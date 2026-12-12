@@ -335,7 +335,7 @@ class KioskPrefs(context: Context) {
     private fun putTextMap(key: String, v: Map<String, String>) =
         sp.edit().putString(key, org.json.JSONObject(v.filterValues { it.isNotBlank() }).toString()).apply()
 
-    /** "Automatisch bijwerken": background checks and the update offer when the admin opens the menu. */
+    /** "Controleren op updates": background checks (never an install) and the update offer when the admin opens the menu. */
     var autoUpdate: Boolean
         get() = sp.getBoolean("autoUpdate", true)
         set(v) = sp.edit().putBoolean("autoUpdate", v).apply()

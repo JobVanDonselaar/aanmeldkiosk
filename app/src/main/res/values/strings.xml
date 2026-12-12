@@ -65,8 +65,8 @@
     </string-array>
     <string name="mc_fit_to_screen">Pagina passend maken op kleine schermen</string>
     <string name="mc_practice_brand">Logo en kleur van de praktijk volgen</string>
-    <string name="mc_auto_update">Automatisch bijwerken</string>
-    <string name="mc_auto_update_desc">Zoek op rustige momenten naar updates en bied ze aan in het beheermenu</string>
+    <string name="mc_auto_update">Controleren op updates</string>
+    <string name="mc_auto_update_desc">Zoek \'s nachts of op rustige momenten naar updates en toon een klein icoon; bijwerken gebeurt alleen via het beheermenu</string>
     <string name="mc_enhanced_look">Verbeterde weergave</string>
     <string name="mc_theme_style">Stijl van de verbeterde weergave</string>
     <string name="mc_custom_css">Eigen CSS</string>

@@ -128,8 +128,8 @@ class SettingsActivity : AppCompatActivity() {
         val wake = number("Herladen na zoveel minuten op de achtergrond (0 = uit)", prefs.wakeReloadMin)
 
         card("Updates")
-        val autoUpdate = switch("Automatisch bijwerken", prefs.autoUpdate,
-            "Zoekt op een rustig moment naar een nieuwe versie. Is er een update, dan wordt die na het invoeren van de beheer-PIN meteen aangeboden. Patiënten zien hier niets van.")
+        val autoUpdate = switch("Controleren op updates", prefs.autoUpdate,
+            "Zoekt 's nachts of op een rustig moment naar een nieuwe versie en toont dan een klein icoon bovenin het scherm. Er wordt nooit vanzelf bijgewerkt: dat doet de praktijk in het beheermenu, na de beheer-PIN.")
         val updateUrl = text("Update-adres (leeg = geen updates)", prefs.updateUrl, InputType.TYPE_TEXT_VARIATION_URI)
         val updateIdle = number("Pas zoeken na zoveel minuten zonder aanraking", prefs.updateIdleMin)
 

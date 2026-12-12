@@ -412,13 +412,13 @@ class WizardActivity : AppCompatActivity() {
     }
 
     private fun updatesStep() {
-        heading("Automatisch bijwerken")
+        heading("Controleren op updates")
         text(
-            "De kiosk zoekt op rustige momenten (niemand raakt het scherm aan) naar een nieuwe versie. " +
-                "Is er een update, dan wordt die aangeboden zodra een beheerder de PIN invoert; je bevestigt alleen nog. " +
-                "Patiënten zien hier niets van."
+            "De kiosk zoekt 's nachts of op rustige momenten naar een nieuwe versie. " +
+                "Is er een update, dan verschijnt er een klein icoon bovenin het scherm. " +
+                "Er wordt nooit vanzelf bijgewerkt: dat doe je zelf in het beheermenu, na de PIN."
         )
-        choice("Aan", "Altijd de nieuwste herstelfuncties en verbeteringen.", recommended = true, selected = autoUpdate) { autoUpdate = true; render() }
+        choice("Aan", "Je ziet op tijd dat er een nieuwe versie is.", recommended = true, selected = autoUpdate) { autoUpdate = true; render() }
         choice("Uit", "Alleen handmatig via beheermenu > 'Zoek naar updates'.", selected = !autoUpdate) { autoUpdate = false; render() }
     }
 
@@ -485,7 +485,7 @@ class WizardActivity : AppCompatActivity() {
             Step.LOCK to ("Vergrendeling" to when { isOwner -> "Volledige kiosk (device owner)"; lockTask -> "Scherm vastzetten"; else -> "Niet vastzetten" }),
             Step.SCREEN to ("Schermstand" to KioskPrefs.orientationLabel(orientation)),
             Step.BOOT to ("Na herstart" to when { isOwner -> "Start vanzelf"; asHome -> "Als startscherm (start vanzelf)"; else -> "Handmatig openen" }),
-            (Step.UPDATES to ("Automatisch bijwerken" to if (autoUpdate) "Aan" else "Uit")).takeIf { Step.UPDATES in steps },
+            (Step.UPDATES to ("Controleren op updates" to if (autoUpdate) "Aan" else "Uit")).takeIf { Step.UPDATES in steps },
             (Step.LOOK to ("Weergave" to styleName(style))).takeIf { Step.LOOK in steps },
             Step.CAMERA to ("Camera" to if (autoCamera) "Toestaan" else "Niet gebruiken"),
             (Step.GENDER to ("Geslachtsvraag" to KioskPrefs.GENDERS.filterKeys { it !in hiddenGenders }.values.joinToString(" / "))).takeIf { Step.GENDER in steps },

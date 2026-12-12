@@ -74,6 +74,7 @@ class MainActivity : AppCompatActivity() {
     private val handler = Handler(Looper.getMainLooper())
 
     private lateinit var root: FrameLayout
+    private lateinit var updateBadge: TextView
     private lateinit var overlay: LinearLayout
     private lateinit var overlayText: TextView
     private var webView: WebView? = null
@@ -149,6 +150,7 @@ class MainActivity : AppCompatActivity() {
             maybeAutoOriginal()
             maybeIdleRefresh()
             maybeAutoUpdate()
+            updateBadge.visibility = if (prefs.updateAvailable.isNotEmpty()) View.VISIBLE else View.GONE
             maybeFetchConfig()
             handler.postDelayed(this, TICK_MS)
         }
@@ -372,6 +374,19 @@ class MainActivity : AppCompatActivity() {
         // Top centre: the site uses the top corners, our admin gesture the bottom-left corner.
         root.addView(siteBackBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
             Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(12) })
+        // Tiny "update available" icon, top centre. Not clickable: updating is for the admin (PIN).
+        updateBadge = TextView(this).apply {
+            text = "↑"
+            textSize = 11f
+            gravity = Gravity.CENTER
+            setTextColor(android.graphics.Color.WHITE)
+            background = Ui.rounded(this@MainActivity, Ui.BRAND_DARK, 20)
+            alpha = 0.75f
+            contentDescription = "Update beschikbaar"
+            visibility = View.GONE
+        }
+        root.addView(updateBadge, FrameLayout.LayoutParams(dp(18), dp(18),
+            Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(3) })
         setContentView(root)
         applyKeyboardInsets()
     }
@@ -1193,7 +1208,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showPinDialog() {
         Ui.askPin(this, "Beheer", null, onSuccess = {
-            // "Automatisch bijwerken": a waiting update is offered first, to the admin only.
+            // "Controleren op updates": a waiting update is offered first, to the admin only.
             showAdminMenu()
             if (prefs.autoUpdate && prefs.updateAvailable.isNotEmpty()) updateNow()
         })
@@ -1659,11 +1674,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * "Automatisch bijwerken" (setting, default on): background update check at a quiet moment
+     * "Controleren op updates" (setting key autoUpdate, default on): background update check at a quiet moment
      * (nobody touched the screen for [KioskPrefs.updateIdleMin] minutes), once after start.
      * Preferably in the night window ([NIGHT_FROM_HOUR]..[NIGHT_TO_HOUR]) when the tablet is on;
      * a tablet that was off at night is checked during the day instead, every 6 hours at most
-     * (a few times a day). It never shows anything to patients: a found update is offered as soon
+     * (a few times a day). It only checks, it never installs: a found update shows a tiny icon at the
+     * top of the screen, and is offered as soon
      * as an admin unlocks the admin menu, or installed silently right away when the app is device
      * owner (sideload build).
      */
@@ -1702,10 +1718,9 @@ class MainActivity : AppCompatActivity() {
                         }
                         prefs.updateAvailable = result.info.versionName
                         prefs.updateAvailableCode = result.info.versionCode
-                        // Device owner: install silently right away (quiet moment, no prompts).
-                        if (DeviceOwner.isDeviceOwner(this)) {
-                            updateInstaller?.installSilently(this, updateHost, result.info)
-                        }
+                        // Never installs by itself: updating is up to the practice, after the admin PIN.
+                        // (Automatic updating can come back with the Play Store build.)
+                        updateBadge.visibility = View.VISIBLE
                     }
                     is Updater.Check.Failed -> log.add("Updatecontrole mislukt: ${result.reason}")
                     else -> Unit

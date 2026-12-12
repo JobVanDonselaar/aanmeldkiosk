@@ -84,7 +84,7 @@ Elke stap legt kort uit wat hij doet en markeert de aanbevolen keuze met **Aanbe
 | **Camera** | De website mag de camera gebruiken (bijvoorbeeld voor QR-codes). | Uit |
 | **Klaar om te starten** | Controleer je keuzes en tik op *Kiosk starten*. | – |
 
-Het scherm blijft altijd aan zolang de kiosk draait; dat is geen keuze. Automatisch bijwerken
+Het scherm blijft altijd aan zolang de kiosk draait; dat is geen keuze. Controleren op updates
 staat aan. Komt de configuratie uit een instel-QR-code met het [siteprofiel](#siteprofiel), dan
 komen daar de stappen *Updates*, *Weergave* en *Geslachtsvraag* bij.
 
@@ -339,10 +339,11 @@ Dit blok staat standaard dicht. De standaardwaarden zijn voor bijna elke praktij
     vanaf een andere pagina) of het startscherm te laten verversen. Laat het op 0 voor gewoon gebruik.
     Tablets die nog op de oude standaard van 45 stonden, gaan bij de update naar 1.2.4 eenmalig
     naar 0.
-- **Updates** – met *Automatisch bijwerken* aan (standaard) zoekt de kiosk op rustige momenten
+- **Updates** – met *Controleren op updates* aan (standaard) zoekt de kiosk op rustige momenten
   naar een nieuwe versie: bij voorkeur 's nachts (tussen 01:00 en 05:00) als de tablet aanstaat,
-  anders een paar keer per dag. Is er een update, dan wordt die aangeboden zodra een beheerder de PIN invoert.
-  Patiënten merken er niets van.
+  anders een paar keer per dag. Is er een update, dan verschijnt er een klein pijltje bovenin het
+  scherm. De kiosk werkt zichzelf nooit bij: dat doe je in het beheermenu, na de PIN
+  (*Zoek naar updates / Nu bijwerken*). Automatisch bijwerken komt pas terug met de Play Store.
 
 ---
 ## Kom je er niet uit?
@@ -627,7 +628,7 @@ De instellingen staan in deze blokken. Tik of beweeg op een **(i)** voor een kor
   - **Schermstand** – *Automatisch* (standaard), *Liggend* of *Staand*; het voorbeeld volgt;
   - schakelaars onder elkaar: **Scherm vastzetten** (standaard **uit** – zet het aan als de
     tablet klaar is voor de wachtkamer), **Camera toestaan** (standaard **aan**, nodig voor de
-    QR-code van de patiënt), **Automatisch bijwerken**, **Passend maken** en
+    QR-code van de patiënt), **Controleren op updates**, **Passend maken** en
     **Extra robuuste werking** (alle drie aan);
 - **Bestaande instellingen inlezen** (dichtgeklapt) – om een QR-code of bestand van een andere
   tablet aan te passen, ook met de **webcam**. Hier staat ook **Standaardwaarden herstellen**
