@@ -101,7 +101,7 @@
   .btnLink[hidden] { display:none; }
   .bmBox { margin-top:10px; }
   .bmBox[hidden] { display:none; }
-  .bmBox .bmLink { cursor:grab; margin-right:6px; }
+  .bmBox .bmLink { cursor:grab; margin:0; }
   .bmSteps { margin:6px 0 0; padding-left:20px; }
   #bmHelp { background:var(--soft); border-radius:10px; padding:9px 12px; font-size:13px; margin:8px 0 0; }
   .logoPick { margin:8px 0 0 30px; }
@@ -369,8 +369,10 @@
   .fl > input[type=password] { padding-right:96px; }
   .fl > input[type=password]:not(:placeholder-shown) ~ .pinWarn { display:none; }
   #siteLinks .fl { margin-bottom:6px; }
-  #siteLinks .links { flex-wrap:wrap; margin-top:0; gap:4px 4px; }
-  #siteLinks .links .btnLink { padding:6px 10px; font-size:13px; }
+  #siteLinks .links { display:grid; grid-template-columns:1fr 1fr; gap:8px 10px; margin-top:0; }
+  #siteLinks .links .btnLink { height:46px; padding:0 8px; font-size:14px; justify-content:center; text-align:center; white-space:nowrap; border-radius:10px; }
+  #f .info { display:none; }
+  #hoverTip { position:fixed; z-index:60; width:340px; background:#1f2933; color:#fff; padding:12px 14px; border-radius:10px; font:400 13px/1.5 'Segoe UI',system-ui,sans-serif; box-shadow:0 8px 24px rgba(0,0,0,.18); pointer-events:none; display:none; }
   .bmBox { display:contents; margin:0; }
   .bmBox[hidden] { display:none; }
   .bmHint { flex-basis:100%; margin:2px 0 0; font-size:12px; }
@@ -443,7 +445,7 @@
     <div id="siteLinks">
       <div class="fl"><input id="url" type="url" placeholder="https://"><label for="url">Aanmeldscherm</label><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Het adres dat de tablet opent. Laat dit staan voor de aanmeldfunctie; vul een ander adres in voor een andere dienst.</span></span></div>
       <div class="links">
-        <a id="openSite" class="btnLink" target="_blank" rel="noopener">Aanmeldscherm openen ↗</a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Opent het echte aanmeldscherm in een nieuw tabblad. Log in met het Microsoft-account van de praktijk om te controleren of inloggen werkt.</span></span>
+        <a id="openSite" class="btnLink" target="_blank" title="Opent het echte aanmeldscherm in een nieuw tabblad" rel="noopener">Aanmeldscherm openen ↗</a>
         <span id="bmBox" class="bmBox"><a id="openSettings" class="btnLink bmLink" draggable="true" title="Sleep naar de bladwijzerbalk">⭐ Instellingen aanmeldscherm</a>
         <p id="bmHelp" class="note" hidden></p></span>
       </div>
@@ -789,6 +791,28 @@ function placeTip(i) {
 document.addEventListener("mouseover", e => { const i = e.target.closest && e.target.closest(".info"); if (i) placeTip(i); });
 document.addEventListener("focusin", e => { if (e.target.classList && e.target.classList.contains("info")) placeTip(e.target); });
 document.addEventListener("scroll", () => { for (const i of document.querySelectorAll(".info.open")) i.classList.remove("open"); }, true);
+// Uitleg in het formulier: een pop-up als je even stil boven een veld blijft hangen.
+(function () {
+  const box = document.createElement("div"); box.id = "hoverTip"; document.body.appendChild(box);
+  let timer = 0, host = null;
+  const hide = () => { clearTimeout(timer); timer = 0; host = null; box.style.display = "none"; };
+  const find = t => { const h = t && t.closest && t.closest("#f .fl, #f label.sw, #f .lbl"); const i = h && h.querySelector(".info .tip"); return i ? { h, tip: i } : null; };
+  document.addEventListener("mouseover", e => {
+    const f = find(e.target);
+    if (f && f.h === host) return;
+    hide();
+    if (!f) return;
+    host = f.h;
+    timer = setTimeout(() => {
+      box.innerHTML = f.tip.innerHTML; box.style.display = "block";
+      const r = f.h.getBoundingClientRect(), w = 340, h = box.offsetHeight;
+      let left = r.right + 12; if (left + w > innerWidth - 8) left = Math.max(8, r.left - w - 12);
+      box.style.left = left + "px"; box.style.top = Math.max(8, Math.min(r.top, innerHeight - 8 - h)) + "px";
+    }, 700);
+  });
+  for (const ev of ["mousedown", "keydown", "scroll", "input"]) document.addEventListener(ev, hide, true);
+  document.addEventListener("mouseleave", hide);
+})();
 const MAX_LANGS = 6;
 const LANG_CODE = /^[a-z]{2,3}$/;
 const isExtra = code => code !== "nl" && code !== "en";
