@@ -407,6 +407,12 @@
   details.fold[open] > summary { margin-bottom:6px; padding-bottom:8px; }
   details.fold > summary::after { width:24px; height:24px; }
   #importFold #drop { padding:8px 12px; }
+  .brandRow { display:block; }
+  .brandRow .logoPick { display:flex; align-items:center; gap:8px; margin:0; }
+  .logoPick button { justify-content:center; align-items:center; }
+  #logoBtn { flex:1 1 auto; height:46px; padding:0 12px; font-size:14.5px; border-radius:10px; }
+  #logoDel { flex:none; width:46px; height:46px; padding:0; font-size:15px; }
+  .logoPick img#logoThumb { height:46px; width:46px; max-width:none; padding:4px; border-radius:10px; object-fit:contain; border:1px solid var(--line-2); background:#fff; }
 </style>
 </head>
 <body>
@@ -464,10 +470,9 @@
           <option value="full">Altijd volledig</option><option value="lite">Altijd licht</option></select><label for="premiumVariant">Variant</label><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Automatisch</b>: de lichte variant op oudere, tragere tablets, anders de volledige.</span></span></div>
     </div>
     <div class="brandRow">
-      <label class="sw"><input type="checkbox" id="practiceBrand" data-bool checked data-screen="start">
-        <span>Logo en kleur van de praktijk volgen <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De tablet toont het logo en de accentkleur uit de instellingen van de aanmeldsite zelf (op de tablet: Beheermenu › Site-instellingen openen). Die gelden voor alle tablets van de praktijk en gaan niet mee in de QR-code. Uit: standaard blauw, zonder logo.</span></span></span></label>
+      <label class="sw" style="display:none !important"><input type="checkbox" id="practiceBrand" data-bool checked data-screen="start"></label>
       <div class="logoPick" id="logoPick" title="Alleen voor het voorbeeld, blijft in deze browser. Het echte logo zet je op de aanmeldsite via Instellingen aanmeldscherm.">
-        <button type="button" id="logoBtn">Voorbeeldlogo…</button><button type="button" id="logoDel" hidden>✕</button><img id="logoThumb" alt="" hidden><input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
+        <button type="button" id="logoBtn">Voorbeeldlogo kiezen…</button><img id="logoThumb" alt="" hidden><button type="button" id="logoDel" hidden title="Voorbeeldlogo verwijderen" aria-label="Voorbeeldlogo verwijderen">✕</button><input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
       </div>
     </div>
 

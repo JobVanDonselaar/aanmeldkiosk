@@ -226,10 +226,10 @@ De instellingen bestaan uit twee delen:
 
 ### Wat de kiosk aanpast aan de aanmeldpagina
 
-**Logo en kleur van de praktijk volgen** (standaard aan). De tablet toont dan het logo en de
+**Logo en kleur van de praktijk volgen** (altijd aan). De tablet toont het logo en de
 accentkleur die in de instellingen van de aanmeldsite zelf staan, ook op het eigen laad- en
 storingsscherm van de kiosk. Het logo staat groot bovenin de welkomsttegel, boven de begroeting
-en de knoppen. Zet je het uit, dan wordt alles standaard blauw, zonder logo. Logo
+en de knoppen. Logo
 en kleur wijzig je in de site zelf: Beheermenu › **Site-instellingen openen**. Het logo en de kleur
 zelf gaan niet mee in de instel-QR-code; alleen dit vinkje gaat mee. Bij de stijl *Origineel* zie je dit vinkje niet.
 Het startscherm centreert logo en welkomst automatisch. Upload een groot, scherp logo (bij
@@ -609,9 +609,9 @@ De instellingen staan in deze blokken. Tik of beweeg op een **(i)** voor een kor
 - **Weergave** – wat patiënten zien:
   - **Stijl** (standaard *Premium*) en **Variant** (standaard *Automatisch*: de lichte variant op
     oudere, tragere tablets);
-  - **Logo en kleur van de praktijk volgen** (standaard aan) – het logo en de accentkleur uit de
-    instellingen van de aanmeldsite. Het logo staat dan groot bovenaan op de kaart. Die gaan zelf
-    niet mee in de QR-code; je wijzigt ze in de site;
+  - **Voorbeeldlogo kiezen…** – alleen voor het voorbeeld; de tablet toont altijd het logo en de
+    accentkleur uit de instellingen van de aanmeldsite. Die gaan zelf niet mee in de QR-code; je
+    wijzigt ze in de site;
   - **Achtergrond** – **Kleur**: *Zoals de stijl*, *Praktijkkleur (zacht)* of *Eigen kleur*
     (met kleurkiezer en een paar rustige voorbeeldkleuren), en **Patroon**: *Geen*, *Stippen*,
     *Raster*, *Strepen*, *Golven*, *Vormen* of *Zachte gloed*. De patronen zijn heel licht, zodat de
