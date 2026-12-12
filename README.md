@@ -573,15 +573,13 @@ het voorbeeld vanzelf naar het scherm waar die instelling over gaat.
   intikken, met controle op fouten;
 - *Geslacht*: **Vrouw**, **Non-binair** en **Man** – welke keuzes de tablet toont (minstens één).
 
-**Het voorbeeld heeft twee standen**, links bovenaan te kiezen:
-
-- **✎ Bewerken** (standaard): klik op een tekst om hem direct aan te passen (zie
-  [Teksten en talen](#teksten-en-talen-in-de-generator)). Klik naast de tekst op de **kaart**,
-  het **logo** of een **knop** om die te selecteren en sleep aan het hoekje om hem groter of
-  kleiner te maken (zie *Indeling* hieronder). Knoppen die naar een ander scherm gaan, doen
-  niets; kies het scherm met de tabs.
-- **▶ Doorklikken**: je doorloopt de aanmelding zoals een patiënt dat doet. Met de NL/EN-vlag
-  wissel je echt van taal; **↺ Opnieuw beginnen** brengt je terug naar het begin.
+**Het voorbeeld** staat rechts. Klik op een tekst om hem direct aan te passen (zie
+[Teksten en talen](#teksten-en-talen-in-de-generator)). Klik naast de tekst op de **kaart**,
+het **logo** of een **knop** om die te selecteren en sleep aan het hoekje om hem groter of
+kleiner te maken (zie *Indeling* hieronder). Knoppen die naar een ander scherm gaan, doen
+niets; kies het scherm met de tabs. Met de NL/EN-vlag kies je de taal die je bewerkt;
+**↺ Opnieuw beginnen** brengt je terug naar het startscherm. Met de twee tabletjes kies je
+liggend of staand.
 
 De instellingen staan in deze blokken. Tik of beweeg op een **(i)** voor een korte uitleg.
 
@@ -665,7 +663,7 @@ talen die je hebt toegevoegd, en **+**. Met **+** zet je een extra taalvlag op d
 Duits, Frans, Turks, Pools, Oekraïens (UA) of Arabisch, of een eigen taalcode (bij *Andere
 taal*). Je kunt tot 6 extra talen toevoegen.
 
-**Teksten pas je aan in het voorbeeld.** Zet het voorbeeld op **✎ Bewerken**, kies een scherm
+**Teksten pas je aan in het voorbeeld.** Kies een scherm
 met de tabs en klik op een tekst. Een tekst die je kunt aanpassen, krijgt bij aanwijzen een
 stippellijn en een potloodje. Er opent een klein venster bij de tekst:
 

@@ -207,7 +207,8 @@
   #pvBar .sp { flex:1; }
   #pvBar { flex-wrap:wrap; }
   #pvBar .pvMode { width:220px; margin-left:0; }
-  #pvBar #pvOrient { width:180px; }
+  #pvBar #pvOrient { width:96px; }
+  #pvOrient button { display:flex; align-items:center; justify-content:center; }
   #pvTabs { display:flex; align-items:center; gap:6px; }
   .tabs { flex:1; min-width:0; display:flex; align-items:stretch; gap:2px; padding:3px; background:var(--soft); border-radius:12px; overflow-x:auto; scrollbar-width:none; }
   .tabs button { flex:1 1 auto; background:transparent; color:var(--muted); padding:7px 10px; font-size:13px; font-weight:600; border-radius:9px; white-space:nowrap;
@@ -239,7 +240,7 @@
   .pvOpt .checks label { padding:5px 10px; font-size:13.5px; }
   #pvDev { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
   #pvDev select { width:auto; max-width:330px; padding:5px 10px; font-size:13px; }
-  #pvOrient { width:180px; }
+  #pvOrient { width:96px; }
   #pvDev select, #pvBar select { width:auto; max-width:300px; flex:0 1 auto; padding:5px 10px; font-size:13px; }
   .sideTitle { display:none; margin:0 0 14px 2px; font-size:22px; font-weight:650; letter-spacing:-.015em; color:var(--ink); }
   @media (min-width:800px) { .sideTitle { display:block; } }
@@ -608,15 +609,12 @@
 <aside id="aside">
   <div id="tabletBox">
     <div id="pvBar">
-      <b>Voorbeeld</b> <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Bewerken</b>: klik op een tekst in het voorbeeld en typ je eigen tekst, in de taal van de gekozen vlag. Klik naast de tekst op de kaart, het logo of een knop om de grootte te slepen. <b>Doorklikken</b>: klik erdoorheen zoals een patiënt. Wissel van scherm met de tabbladen of de pijltjestoetsen.</span></span>
-      <div class="pvMode" role="group" aria-label="Klikken in het voorbeeld">
-        <button type="button" data-mode="edit" aria-pressed="true">✎ Bewerken</button>
-        <button type="button" data-mode="nav" aria-pressed="false">▶ Doorklikken</button></div>
+      <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Klik op een tekst in het voorbeeld en typ je eigen tekst, in de taal van de gekozen vlag. Klik naast de tekst op de kaart, het logo of een knop om de grootte te slepen. Wissel van scherm met de tabbladen of de pijltjestoetsen.</span></span>
       <span id="pvName" hidden></span>
       <select id="pvDevice" aria-label="Tablet"></select>
       <div class="pvMode" id="pvOrient" role="group" aria-label="Stand van de tablet">
-        <button type="button" data-o="landscape" aria-pressed="true">▭ Liggend</button>
-        <button type="button" data-o="portrait" aria-pressed="false">▯ Staand</button></div>
+        <button type="button" data-o="landscape" aria-pressed="true" title="Liggend" aria-label="Liggend"><svg width="20" height="14" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="17" height="11" rx="2"/><path d="M16 7h.01" stroke-linecap="round"/></svg></button>
+        <button type="button" data-o="portrait" aria-pressed="false" title="Staand" aria-label="Staand"><svg width="14" height="20" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="11" height="17" rx="2"/><path d="M7 16h.01" stroke-linecap="round"/></svg></button></div>
       <span class="sizeNote" id="pvSizeNote" hidden></span>
       <span class="sp"></span>
       <button type="button" id="pvRestart" class="secondary" title="Terug naar het startscherm, in het Nederlands">↺ Opnieuw beginnen</button>
@@ -1475,7 +1473,6 @@ function renderPreview() {
   syncLookUi();
   if (edState) edMark();
   if (!$("pvHint").classList.contains("warn")) $("pvHint").innerHTML = site ? edHintText() : "Een gewone website wordt zonder aanpassingen getoond.";
-  document.querySelector(".pvMode").hidden = !site;
   for (const b of document.querySelectorAll(".tabs button")) {
     b.setAttribute("aria-pressed", String(b.dataset.tab === pvScreen));
     const off = b.dataset.tab === "qr" && !$("pvQr").checked;
@@ -1732,7 +1729,7 @@ function onEdClick(e) {
   const sim = t && t.closest("[data-sim]");
   if (sim && ED_NAV.includes(sim.dataset.sim)) {
     e.preventDefault(); e.stopImmediatePropagation();
-    pvHint("Je bent aan het <b>bewerken</b>: kies een ander scherm met de tabbladen boven het voorbeeld, of zet <b>Doorklikken</b> aan.", true);
+    pvHint("Knoppen gaan hier niet naar een ander scherm: kies het scherm met de tabbladen boven het voorbeeld.", true);
   }
 }
 
