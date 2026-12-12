@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><title>Mockup C · Console</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+:root{--d0:#0a0c10;--d1:#11141a;--d2:#181c24;--d3:#232834;--dl:#262c38;--tx:#e6e9ef;--mu:#8b93a3;--acc:#5eead4;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace;--fly-bg:#1b202a;--fly-fg:#c9d1dd;--fly-h:#5eead4}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font:13.5px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:#f4f5f7;color:#0f172a}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+svg{display:block}
+.app{display:grid;grid-template-columns:560px 1fr;height:100%}
+
+/* console */
+.con{background:var(--d0);color:var(--tx);display:flex;flex-direction:column;min-height:0;position:relative}
+.con::before{content:"";position:absolute;inset:0 0 auto;height:260px;background:radial-gradient(420px 200px at 20% 0,rgba(94,234,212,.09),transparent 70%);pointer-events:none}
+.hd{display:flex;align-items:center;gap:10px;padding:20px 22px 14px;position:relative}
+.hd .mk{width:26px;height:26px;border-radius:7px;background:var(--acc);display:grid;place-items:center;color:var(--d0)}
+.hd b{font-weight:600;font-size:14.5px;letter-spacing:-.01em}
+.hd .sp{flex:1}
+.ib{width:32px;height:32px;border:0;border-radius:9px;background:transparent;color:var(--mu);display:grid;place-items:center;transition:.15s}
+.ib:hover{background:var(--d2);color:var(--tx)}
+.search{margin:0 22px 8px;display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:11px;background:var(--d1);box-shadow:0 0 0 1px var(--dl) inset;color:var(--mu);transition:box-shadow .15s}
+.search:focus-within{box-shadow:0 0 0 1px var(--acc) inset,0 0 0 4px rgba(94,234,212,.12)}
+.search input{flex:1;border:0;background:none;color:var(--tx);font:inherit;outline:none}
+.search input::placeholder{color:#5d6576}
+kbd{font:500 11px/1 var(--mono);padding:4px 6px;border-radius:5px;background:var(--d2);color:var(--mu);box-shadow:0 0 0 1px var(--dl) inset}
+.list{flex:1;overflow:auto;padding:4px 22px 18px;scrollbar-width:thin;scrollbar-color:var(--d3) transparent}
+.sec{margin-top:16px}
+.sec h3{margin:0 0 4px;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#5d6576;display:flex;gap:8px;align-items:center}
+.sec h3::after{content:"";flex:1;height:1px;background:var(--d2)}
+.r{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 0;border-bottom:1px solid var(--d1)}
+.r:last-child{border-bottom:0}
+.r>label,.r>span.l{flex:1;color:#c3c9d4;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.i{width:15px;height:15px;border-radius:50%;background:var(--d2);color:var(--mu);font:600 10px/15px var(--mono);text-align:center;cursor:help;box-shadow:0 0 0 1px var(--dl) inset}
+.i:hover{background:var(--acc);color:var(--d0)}
+.in{width:260px;height:32px;border:0;border-radius:8px;background:var(--d1);color:var(--tx);font:inherit;padding:0 10px;text-align:right;box-shadow:0 0 0 1px var(--d2) inset;transition:.15s}
+.in:hover{box-shadow:0 0 0 1px var(--dl) inset}
+.in:focus{outline:none;text-align:left;box-shadow:0 0 0 1px var(--acc) inset}
+.in::placeholder{color:#4d5565}
+.val{font:12.5px var(--mono);color:var(--acc);display:flex;align-items:center;gap:8px}
+.val .ib{width:26px;height:26px}
+.seg{display:flex;padding:2px;border-radius:9px;background:var(--d1);box-shadow:0 0 0 1px var(--d2) inset;gap:1px}
+.seg button{border:0;background:none;padding:5px 10px;border-radius:7px;color:var(--mu);font-size:12.5px;transition:.12s;display:flex;align-items:center;gap:6px}
+.seg button:hover{color:var(--tx)}
+.seg button[aria-pressed=true]{background:var(--d3);color:var(--tx);box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+.seg .sty{width:12px;height:12px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.15) inset}
+.tg{width:36px;height:20px;border-radius:10px;border:0;background:var(--d3);position:relative;transition:.18s;flex:none}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#6b7385;transition:.2s cubic-bezier(.2,.8,.2,1)}
+.tg[aria-pressed=true]{background:rgba(94,234,212,.22)}
+.tg[aria-pressed=true]::after{left:19px;background:var(--acc);box-shadow:0 0 10px rgba(94,234,212,.6)}
+.cols{display:flex;gap:6px;align-items:center}
+.cols button,.cols label{width:22px;height:22px;border-radius:6px;border:0;padding:0;box-shadow:0 0 0 1px rgba(255,255,255,.12) inset;position:relative;transition:.12s}
+.cols button:hover{transform:translateY(-1px)}
+.cols [aria-pressed=true]{box-shadow:0 0 0 2px var(--d0),0 0 0 3.5px var(--acc)}
+.cols .auto{background:linear-gradient(135deg,#dce9f6 50%,#e1f2e8 50%)}
+.cols .auto::after{content:"A";position:absolute;inset:0;display:grid;place-items:center;font:700 10px var(--mono);color:#334155}
+.cols .brandc{background:#e3eef7}.cols .brandc::after{content:"";position:absolute;inset:7px;border-radius:2px;background:#0b6fae}
+.cols label{background:conic-gradient(#f87171,#fbbf24,#a3e635,#22d3ee,#818cf8,#f472b6,#f87171);cursor:pointer}
+.cols label input{opacity:0;position:absolute;inset:0;cursor:pointer}
+.cols i{width:1px;height:16px;background:var(--dl);margin:0 2px}
+.rng{display:flex;align-items:center;gap:10px;width:260px}
+.rng output{font:12px var(--mono);color:var(--mu);width:38px;text-align:right}
+input[type=range]{appearance:none;flex:1;height:3px;border-radius:3px;background:var(--d3)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:var(--tx);box-shadow:0 0 0 3px rgba(94,234,212,.25)}
+input[type=range]:hover::-webkit-slider-thumb{background:var(--acc)}
+.fl{display:flex;gap:5px}
+.fl button{border:0;padding:3px 8px 3px 4px;border-radius:7px;background:var(--d1);box-shadow:0 0 0 1px var(--d2) inset;display:flex;align-items:center;gap:6px;font:500 11.5px var(--mono);color:var(--mu)}
+.fl button svg{width:20px;height:14px;border-radius:2px;overflow:hidden}
+.fl button[aria-pressed=true]{box-shadow:0 0 0 1px var(--acc) inset;color:var(--tx)}
+.empty{padding:40px 0;text-align:center;color:#5d6576;font-size:13px}
+mark{background:rgba(94,234,212,.2);color:var(--tx);border-radius:3px}
+
+/* QR-kaart onderaan */
+.qrc{margin:0 14px 14px;padding:14px;border-radius:16px;background:var(--d1);box-shadow:0 0 0 1px var(--d2) inset;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.qrc canvas{width:112px;height:112px;border-radius:10px;cursor:zoom-in}
+.qrc .st{display:flex;align-items:center;gap:8px;font-weight:600}
+.qrc .st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(94,234,212,.15)}
+.qrc .meta{font:12px var(--mono);color:var(--mu);margin:4px 0 12px}
+.acts{display:flex;gap:6px}
+.btn{height:34px;padding:0 13px;border-radius:9px;border:0;background:var(--d2);color:var(--tx);font-weight:550;font-size:12.5px;display:flex;align-items:center;gap:7px;box-shadow:0 0 0 1px var(--dl) inset;transition:.12s}
+.btn:hover{background:var(--d3)}
+.btn.pri{background:var(--acc);color:var(--d0);box-shadow:none}
+.btn.pri:hover{filter:brightness(1.08)}
+
+/* canvas */
+.cv{display:grid;grid-template-rows:auto 1fr auto;min-height:0}
+.tabs{display:flex;align-items:center;gap:2px;padding:14px 26px 0;border-bottom:1px solid #e3e6ea}
+.tabs button{border:0;background:none;padding:10px 12px 12px;color:#64748b;font-weight:500;position:relative}
+.tabs button:hover{color:#0f172a}
+.tabs button[aria-pressed=true]{color:#0f172a}
+.tabs button[aria-pressed=true]::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:2px;border-radius:2px;background:#0f172a}
+.tabs .sep{width:1px;height:18px;background:#e3e6ea;margin:0 8px}
+.tabs .sp{flex:1}
+.tabs .or{display:flex;gap:2px;margin-bottom:8px}
+.tabs .or button{width:32px;height:30px;padding:0;border-radius:8px;display:grid;place-items:center}
+.tabs .or button::after{display:none}
+.tabs .or button[aria-pressed=true]{background:#0f172a;color:#fff}
+.cv .pv-host{min-height:0;background:radial-gradient(900px 600px at 50% 45%,#fff,#f4f5f7 70%)}
+.foot{display:flex;align-items:center;gap:22px;padding:12px 26px;border-top:1px solid #e3e6ea;background:#fff;min-height:54px;font-size:13px;color:#475569}
+.foot b{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#94a3b8}
+.foot label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.foot .tg{background:#e2e8f0}.foot .tg::after{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.foot .tg[aria-pressed=true]{background:#0f172a}.foot .tg[aria-pressed=true]::after{background:#5eead4;box-shadow:none}
+.foot .kb{margin-left:auto;display:flex;gap:6px;align-items:center;color:#94a3b8;font-size:12px}
+.foot kbd{background:#f1f5f9;color:#64748b;box-shadow:0 0 0 1px #e2e8f0 inset}
+
+.pop{position:fixed;width:330px;padding:16px;border-radius:14px;background:var(--d1);color:var(--tx);box-shadow:0 0 0 1px var(--dl) inset,0 30px 60px -20px rgba(0,0,0,.6);z-index:30;opacity:0;transform:translateY(-6px);pointer-events:none;transition:.16s}
+.pop.on{opacity:1;transform:none;pointer-events:auto}
+.pop h4{margin:0 0 10px;font-size:13.5px}
+.drop{border:1px dashed var(--dl);border-radius:12px;padding:18px;text-align:center;color:var(--mu);font-size:12.5px}
+.drop b{display:block;color:var(--tx);margin-bottom:2px}
+.pop .acts{margin-top:10px}
+.pop .acts .btn{flex:1;justify-content:center}
+.apk{display:flex;gap:12px;align-items:center}
+.apk canvas{width:110px;height:110px;border-radius:9px}
+.apk ol{margin:0;padding-left:16px;font-size:12.5px;color:#c3c9d4}
+</style></head>
+<body>
+<div class="app">
+<section class="con">
+  <div class="hd">
+    <span class="mk"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg></span>
+    <b>Instel-QR-code</b><span class="sp"></span>
+    <button class="ib" id="bImp" data-tip-title="Inlezen" data-tip="Van een andere tablet: QR-afbeelding of bestand. Of laat het op de pagina vallen, of plak met Ctrl+V."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>
+    <button class="ib" id="bApk" data-tip-title="Nieuwe tablet" data-tip="Zet eerst de app op de tablet."><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M12 7v7M9 11l3 3 3-3"/></svg></button>
+    <button class="ib" id="bReset" data-tip="Standaardwaarden herstellen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg></button>
+  </div>
+  <label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" placeholder="Zoek een instelling…" autocomplete="off"><kbd>Ctrl K</kbd></label>
+
+  <div class="list" id="list">
+    <div class="sec"><h3>Koppeling</h3>
+      <div class="r" data-s="naam tablet beheer"><label for="iName">Naam tablet <span class="i" data-tip="Alleen voor beheer: staat in Beheermenu › Info.">i</span></label><input class="in" id="iName" data-k="name" placeholder="Wachtkamer 1"></div>
+      <div class="r" data-s="microsoft account gebruikersnaam e-mail"><label for="iAcc">Microsoft-account <span class="i" data-tip="Wordt ingevuld bij het aanmelden. Wachtwoord en Authenticator blijven handwerk.">i</span></label><input class="in" id="iAcc" data-k="account" placeholder="naam@organisatie.nl"></div>
+      <div class="r" data-s="aanmeldscherm adres url website"><span class="l">Aanmeldscherm</span><span class="val">aanmeldfunctie ✓
+        <button class="ib" data-tip="Echte aanmeldscherm openen"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
+        <button class="ib" data-tip="Instellingen van de aanmeldsite (logo, kleur, velden). Sleep naar de bladwijzerbalk.">★</button>
+        <button class="ib" data-tip="Ander adres"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></span></div>
+      <div class="r" data-s="beheer pin code wachtwoord"><label for="iPin">Beheer-PIN <span class="i" data-tip-title="Beheer-PIN" data-tip="Opent het beheermenu. Leeg = een nieuwe tablet vraagt zelf om een PIN, een ingestelde tablet houdt de zijne. Gaat versleuteld mee.">i</span></label><input class="in" id="iPin" type="password" inputmode="numeric" data-k="pin" placeholder="eigen PIN houden"></div>
+    </div>
+    <div class="sec"><h3>Uiterlijk</h3>
+      <div class="r" data-s="stijl thema premium modern compact contrast origineel"><span class="l">Stijl</span><div class="seg" id="sty"></div></div>
+      <div class="r" data-s="variant licht volledig premium" data-show="style=premium"><span class="l">Variant <span class="i" data-tip="Automatisch: de lichte variant op oudere, tragere tablets.">i</span></span>
+        <div class="seg"><button data-k="variant" data-v="auto">Auto</button><button data-k="variant" data-v="full">Volledig</button><button data-k="variant" data-v="lite">Licht</button></div></div>
+      <div class="r" data-s="achtergrond kleur praktijkkleur" data-show="style=premium|modern|compact"><span class="l">Achtergrond</span><div class="cols" id="cols"></div></div>
+      <div class="r" data-s="patroon stippen raster strepen golven vormen gloed" data-show="style=premium|modern|compact"><span class="l">Patroon</span><div class="seg" id="pat"></div></div>
+      <div class="r" data-s="logo voorbeeldlogo afbeelding"><span class="l">Voorbeeldlogo <span class="i" data-tip="Alleen voor het voorbeeld. Het echte logo staat in de instellingen van de aanmeldsite.">i</span></span><button class="btn">Kiezen…</button></div>
+    </div>
+    <div class="sec"><h3>Indeling</h3>
+      <div class="r" data-s="kaart grootte indeling"><span class="l">Kaart</span><div class="rng"><input type="range" min="60" max="160" step="5" data-k="tile"><output data-out="tile"></output></div></div>
+      <div class="r" data-s="logo grootte indeling"><span class="l">Logo</span><div class="rng"><input type="range" min="60" max="160" step="5" data-k="logo"><output data-out="logo"></output></div></div>
+      <div class="r" data-s="knoppen grootte indeling"><span class="l">Knoppen</span><div class="rng"><input type="range" min="60" max="160" step="5" data-k="buttons"><output data-out="buttons"></output></div></div>
+      <div class="r" data-s="positie boven midden onder indeling"><span class="l">Positie</span><div class="seg"><button data-k="valign" data-v="top">Boven</button><button data-k="valign" data-v="center">Midden</button><button data-k="valign" data-v="bottom">Onder</button></div></div>
+    </div>
+    <div class="sec"><h3>Teksten</h3>
+      <div class="r" data-s="talen taal vlag engels vertalen teksten"><span class="l">Talen <span class="i" data-tip="Elke vlag komt op de tablet; extra talen vertaalt de kiosk zelf. Teksten pas je aan door rechts in het voorbeeld te klikken.">i</span></span><div class="fl" id="fl"></div></div>
+    </div>
+    <div class="sec"><h3>Tablet</h3>
+      <div class="r" data-s="scherm vastzetten kiosk vergrendelen"><span class="l">Scherm vastzetten <span class="i" data-tip="Patiënten kunnen de app niet verlaten. Zet aan als de tablet klaar is voor de wachtkamer.">i</span></span><button class="tg" data-k="lockTask" data-toggle></button></div>
+      <div class="r" data-s="camera qr toestaan"><span class="l">Camera toestaan <span class="i" data-tip="Nodig voor aanmelden met de QR-code van de patiënt.">i</span></span><button class="tg" data-k="camera" data-toggle></button></div>
+      <div class="r" data-s="updates controleren versie"><span class="l">Updates melden <span class="i" data-tip="Zoekt 's nachts naar nieuwe versies en toont een klein icoon. Bijwerken doet de praktijk zelf.">i</span></span><button class="tg" data-k="autoUpdate" data-toggle></button></div>
+      <div class="r" data-s="passend maken schalen scrollen"><span class="l">Passend maken <span class="i" data-tip="Verkleint de pagina op kleine schermen, zodat niemand hoeft te scrollen.">i</span></span><button class="tg" data-k="fit" data-toggle></button></div>
+      <div class="r" data-s="robuust werking taal problemen"><span class="l">Extra robuust <span class="i" data-tip="Vangt bekende problemen van de aanmeldpagina op, zoals bij het wisselen van taal.">i</span></span><button class="tg" data-k="robust" data-toggle></button></div>
+      <div class="r" data-s="schermstand orientatie liggend staand draaien"><span class="l">Schermstand</span><div class="seg"><button data-k="orientation" data-v="auto">Auto</button><button data-k="orientation" data-v="landscape">Liggend</button><button data-k="orientation" data-v="portrait">Staand</button></div></div>
+    </div>
+    <p class="empty" id="empty" hidden>Niets gevonden.</p>
+  </div>
+
+  <div class="qrc">
+    <canvas width="224" height="224" id="qr" data-tip="Klik om groot te tonen"></canvas>
+    <div><div class="st">Klaar om te scannen</div>
+      <div class="meta"><span id="cnt"></span> · Scan instel-QR-code</div>
+      <div class="acts"><button class="btn pri">PNG</button><button class="btn">Afdrukken</button><button class="btn" data-tip="Een .akcfg-bestand heeft geen groottebeperking.">Bestand</button></div></div>
+  </div>
+</section>
+
+<section class="cv">
+  <nav class="tabs" id="tabs"></nav>
+  <div id="pv"></div>
+  <div class="foot" id="foot"></div>
+</section>
+</div>
+
+<div class="pop" id="popImp"><h4>Bestaande instellingen inlezen</h4>
+  <div class="drop"><b>Sleep een QR-afbeelding of bestand hierheen</b>PNG, JPG, .akcfg, .json · of Ctrl+V</div>
+  <div class="acts"><button class="btn">Bestand</button><button class="btn">Webcam</button><button class="btn">Plakken</button></div></div>
+<div class="pop" id="popApk"><h4>App op een nieuwe tablet</h4>
+  <div class="apk"><canvas width="220" height="220" id="apkQr"></canvas><ol><li>Scan met de tablet.</li><li>Sta onbekende apps toe.</li><li>Open › Scan instel-QR-code.</li></ol></div>
+  <div class="acts"><button class="btn pri">Aanmeldkiosk 1.4.5 downloaden</button></div></div>
+
+<script src="../docs/qr/qrcode.js"></script>
+<script src="shared.js"></script>
+<script>
+const { state, DEF, SCREENS, FLAG, set, sync, mountPreview, drawQR, payload, onChange } = AK;
+const $ = id => document.getElementById(id);
+const SC = { premium: "linear-gradient(135deg,#dce9f6,#e1f2e8)", modern: "#0b6fae", compact: "#94a3b8", contrast: "#ffd400", uit: "#fff" };
+$("sty").innerHTML = [["premium", "Premium"], ["modern", "Modern"], ["compact", "Compact"], ["contrast", "Contrast"], ["uit", "Origineel"]]
+  .map(([k, l]) => `<button data-k="style" data-v="${k}"${k === "uit" ? ' data-tip="De website zoals hij is."' : k === "premium" ? ' data-tip="Aanbevolen"' : ""}><span class="sty" style="background:${SC[k]}"></span>${l}</button>`).join("");
+const COLS = [["#eef4f9", "IJsblauw"], ["#eaf5ee", "Mint"], ["#f3efe7", "Zand"], ["#fdf0ea", "Perzik"], ["#f3eef8", "Lavendel"], ["#eceff3", "Lichtgrijs"], ["#1d3b53", "Nachtblauw"]];
+$("cols").innerHTML = `<button class="auto" data-k="bg" data-v="" data-tip="Zoals de stijl"></button><button class="brandc" data-k="bg" data-v="brand" data-tip-title="Praktijkkleur" data-tip="Zachte tint van de accentkleur uit de aanmeldsite."></button><i></i>` +
+  COLS.map(([c, n]) => `<button style="background:${c}" data-col="${c}" data-tip="${n}"></button>`).join("") + `<label data-tip="Eigen kleur"><input type="color" id="colIn"></label>`;
+$("pat").innerHTML = [["none", "—", "Geen"], ["dots", "⋯", "Stippen"], ["grid", "#", "Raster"], ["stripes", "//", "Strepen"], ["waves", "∿", "Golven"], ["shapes", "○", "Vormen"], ["glow", "✦", "Zachte gloed"]]
+  .map(([k, s, l]) => `<button data-k="pattern" data-v="${k}" data-tip="${l}" style="font-family:var(--mono);min-width:28px;justify-content:center">${s}</button>`).join("");
+$("tabs").innerHTML = SCREENS.map(([k, l], i) => (i === 5 ? '<span class="sep"></span>' : "") + `<button data-k="screen" data-v="${k}">${l}</button>`).join("") +
+  `<span class="sp"></span><span class="or"><button data-k="device" data-v="landscape" data-tip="Liggend"><svg width="18" height="13" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="17" height="11" rx="2"/></svg></button><button data-k="device" data-v="portrait" data-tip="Staand"><svg width="13" height="18" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="11" height="17" rx="2"/></svg></button></span>`;
+$("cols").addEventListener("click", e => { const b = e.target.closest("[data-col]"); if (b) set({ bg: "custom", bgColor: b.dataset.col }); });
+$("colIn").addEventListener("input", e => set({ bg: "custom", bgColor: e.target.value }));
+$("bReset").onclick = () => set(Object.assign({}, DEF));
+
+/* zoeken: filtert rijen op label en trefwoorden */
+const rows = [...document.querySelectorAll(".r")];
+$("q").addEventListener("input", () => {
+  const q = $("q").value.trim().toLowerCase();
+  rows.forEach(r => r.classList.toggle("off", !!q && !(r.dataset.s + " " + r.textContent).toLowerCase().includes(q)));
+  rows.forEach(r => r.style.display = r.classList.contains("off") ? "none" : "");
+  document.querySelectorAll(".sec").forEach(s => s.style.display = [...s.querySelectorAll(".r")].some(r => !r.classList.contains("off")) ? "" : "none");
+  $("empty").hidden = rows.some(r => !r.classList.contains("off"));
+});
+addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("q").focus(); $("q").select(); }
+  if (e.key === "Escape") { $("q").value = ""; $("q").dispatchEvent(new Event("input")); $("q").blur(); pop(null); }
+});
+
+/* opties die bij het getoonde scherm horen, in de voetregel */
+const CTX = {
+  start: ["Startscherm", [["pvQr", "Knop “Ik heb een QR-code”", "Alleen voor het voorbeeld: verschijnt als QR-aanmelding aanstaat op de aanmeldsite."]]],
+  birthday: ["Geboortedatum", [["birthday", "Makkelijke invoer", "In één keer dd mm jjjj intikken, met controle. Uit: de drie vakjes van de site."]]],
+  gender: ["Keuzes", [["g_v", "Vrouw"], ["g_x", "Non-binair"], ["g_m", "Man"]]],
+  done: ["Tonen", [["apT", "Tijdstip"], ["apW", "Behandelaar"], ["apR", "Kamer"]]]
+};
+const pop = id => ["popImp", "popApk"].forEach(p => $(p).classList.toggle("on", p === id && !$(p).classList.contains("on")));
+const place = (btn, id) => { const r = btn.getBoundingClientRect(); $(id).style.left = (r.left - 140) + "px"; $(id).style.top = (r.bottom + 8) + "px"; pop(id); };
+$("bImp").onclick = e => { e.stopPropagation(); place(e.currentTarget, "popImp"); };
+$("bApk").onclick = e => { e.stopPropagation(); place(e.currentTarget, "popApk"); };
+document.addEventListener("click", e => { if (!e.target.closest(".pop")) pop(null); });
+
+mountPreview($("pv"));
+drawQR($("apkQr"), "https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest");
+let last = "";
+onChange(s => {
+  $("fl").innerHTML = s.langs.map(l => `<button data-k="lang" data-v="${l}">${FLAG[l]}${l.toUpperCase()}</button>`).join("") + (s.langs.length < 4 ? `<button id="addLang" data-tip="Taal toevoegen" style="padding:3px 9px">+</button>` : "");
+  const c = CTX[s.screen];
+  $("foot").innerHTML = (c ? `<b>${c[0]}</b>` + c[1].map(([k, l, t]) => `<label${t ? ` data-tip="${t}"` : ""}><button class="tg" data-k="${k}" data-toggle></button>${l}</label>`).join("") : `<span>Klik op een tekst in het voorbeeld om hem aan te passen.</span>`) +
+    `<span class="kb"><kbd>←</kbd><kbd>→</kbd> scherm · <kbd>Ctrl K</kbd> zoeken · <kbd>Ctrl V</kbd> inlezen</span>`;
+  document.querySelectorAll("[data-col]").forEach(b => b.setAttribute("aria-pressed", String(s.bg === "custom" && s.bgColor === b.dataset.col)));
+  sync();
+  const p = payload(); if (p === last) return; last = p;
+  $("cnt").textContent = drawQR($("qr"), p, { quiet: 1 }) + " tekens";
+});
+document.addEventListener("click", e => { if (e.target.closest("#addLang")) { const n = ["de", "ar"].find(l => !state.langs.includes(l)); set({ langs: [...state.langs, n], lang: n }); } });
+set({});
+</script>
+</body></html>

@@ -1,0 +1,85 @@
+/* Voorbeeld-tablet en flyovers, gedeeld door de mockups */
+.pv-host{position:relative;display:grid;place-items:center;min-height:0}
+.pv-frame{background:#111318;box-shadow:0 40px 80px -30px rgba(15,23,42,.45),0 0 0 1px rgba(255,255,255,.06) inset;box-sizing:border-box;transition:width .35s cubic-bezier(.2,.8,.2,1),height .35s cubic-bezier(.2,.8,.2,1)}
+.pv-screen{width:100%;height:100%;overflow:hidden;position:relative;background:#fff}
+.pv-scale{transform-origin:0 0;position:absolute;left:0;top:0}
+
+.pv{--acc:#0b6fae;--fg:#0f172a;--mut:#64748b;position:absolute;inset:0;display:flex;flex-direction:column;font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;color:var(--fg);
+  background:var(--pvbg,linear-gradient(135deg,#eaf2fa,#eef7f1 60%,#f3f7fb));overflow:hidden;transition:background .3s}
+.pv::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55}
+.pv-pat-dots::before{background:radial-gradient(rgba(15,23,42,.13) 1.6px,transparent 1.8px) 0 0/26px 26px}
+.pv-pat-grid::before{background:linear-gradient(rgba(15,23,42,.06) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(15,23,42,.06) 1px,transparent 1px) 0 0/40px 40px}
+.pv-pat-stripes::before{background:repeating-linear-gradient(135deg,rgba(15,23,42,.05) 0 14px,transparent 14px 34px)}
+.pv-pat-waves::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40'%3E%3Cpath d='M0 20q30-18 60 0t60 0' fill='none' stroke='%230f172a' stroke-opacity='.09' stroke-width='2'/%3E%3C/svg%3E") 0 0/120px 40px}
+.pv-pat-shapes::before{background:radial-gradient(circle at 12% 18%,rgba(11,111,174,.12) 0 90px,transparent 91px),radial-gradient(circle at 88% 80%,rgba(20,160,110,.12) 0 140px,transparent 141px),radial-gradient(circle at 80% 12%,rgba(11,111,174,.08) 0 50px,transparent 51px)}
+.pv-pat-glow::before{opacity:1;background:radial-gradient(600px 400px at 20% 10%,rgba(255,255,255,.9),transparent 70%),radial-gradient(700px 500px at 90% 100%,rgba(11,111,174,.14),transparent 70%)}
+.pv-top{position:relative;display:flex;align-items:center;gap:16px;padding:26px 32px;z-index:2}
+.pv-flags{display:flex;gap:12px}
+.pv-flags button{width:58px;height:42px;padding:0;border:0;border-radius:10px;overflow:hidden;background:none;opacity:.55;box-shadow:0 2px 6px rgba(0,0,0,.15);cursor:pointer;transition:.15s}
+.pv-flags button.on{opacity:1;outline:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.22)}
+.pv-flags svg{width:100%;height:100%;display:block}
+.pv-back{width:52px;height:52px;border-radius:50%;border:1.5px solid rgba(15,23,42,.2);background:rgba(255,255,255,.7);font-size:34px;line-height:46px;color:var(--fg);cursor:pointer}
+.pv-main{flex:1;display:flex;justify-content:center;align-items:center;padding:0 60px 60px;position:relative;z-index:1}
+.pv-v-top .pv-main{align-items:flex-start}.pv-v-bottom .pv-main{align-items:flex-end}
+.pv-card{width:calc(720px*var(--tile));padding:calc(48px*var(--tile)) 56px;text-align:center;border-radius:36px;background:rgba(255,255,255,.82);
+  box-shadow:0 30px 60px -20px rgba(15,23,42,.18),0 0 0 1px rgba(255,255,255,.7) inset;backdrop-filter:blur(8px);transition:.25s}
+.pv-logo{width:calc(110px*var(--lg));height:calc(110px*var(--lg));margin:0 auto 26px;border:3px dashed #94a3b8;border-radius:22px;display:grid;place-items:center;color:#64748b;font-weight:600;font-size:calc(19px*var(--lg));transition:.25s}
+.pv-h1{font-size:54px;line-height:1.08;font-weight:800;letter-spacing:-.02em;margin:0;outline:none;border-radius:8px}
+.pv-h1[data-ed]{cursor:text;transition:background .15s,box-shadow .15s}
+.pv-h1[data-ed]:hover{background:rgba(11,111,174,.07);box-shadow:0 0 0 6px rgba(11,111,174,.07),0 0 0 8px rgba(11,111,174,.35)}
+.pv-h1[data-ed]:focus{box-shadow:0 0 0 6px rgba(11,111,174,.1),0 0 0 9px var(--acc)}
+.pv-sub{font-size:26px;color:var(--mut);margin:12px 0 0}
+.pv-q{font-size:40px;font-weight:600;margin:0 0 26px;letter-spacing:-.01em}
+.pv-btns{display:flex;justify-content:center;gap:22px;margin-top:38px;flex-wrap:wrap}
+.pv-btn{min-width:calc(270px*var(--bt));padding:calc(28px*var(--bt)) 30px;border-radius:24px;border:1px solid rgba(15,23,42,.08);background:#fff;color:var(--fg);font-family:inherit;font-weight:600;font-size:calc(30px*var(--bt));line-height:1.2;
+  display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 12px 26px -10px rgba(15,23,42,.25);cursor:pointer;transition:.2s}
+.pv-btn svg{width:calc(48px*var(--bt));height:calc(48px*var(--bt))}
+.pv-btn.pv-wide{margin:26px auto 0;width:420px;padding:20px;font-size:26px}
+.pv-date{display:flex;justify-content:center;gap:14px;font-size:44px;font-weight:600;letter-spacing:.08em}
+.pv-date span{padding:10px 22px;border-bottom:3px solid var(--acc)}
+.pv-date.three span{border:2px solid #cbd5e1;border-radius:12px;color:#94a3b8;font-weight:400}
+.pv-keys{display:grid;grid-template-columns:repeat(3,110px);gap:10px;justify-content:center;margin-top:22px}
+.pv-keys b{padding:12px 0;border-radius:14px;background:#fff;border:1px solid #e2e8f0;font-size:28px;font-weight:600}
+.pv-keys b:empty{visibility:hidden}
+.pv-cam{width:300px;height:300px;margin:0 auto 26px;border-radius:30px;background:#0f172a;display:grid;place-items:center;color:#fff}
+.pv-cam svg{width:120px;height:120px;opacity:.85}
+.pv-ok,.pv-warn{width:110px;height:110px;margin:0 auto 22px;color:#16a34a}.pv-warn{color:#d97706}
+.pv-ok svg,.pv-warn svg{width:100%;height:100%}
+.pv-dl{display:grid;grid-template-columns:auto auto;gap:10px 28px;justify-content:center;margin:30px 0 0;font-size:26px;text-align:left}
+.pv-dl dt{color:var(--mut)}.pv-dl dd{margin:0;font-weight:700}
+
+/* stijlen */
+.pv-modern{background:var(--pvbg,#f3f5f8)}
+.pv-modern .pv-card{background:none;box-shadow:none;backdrop-filter:none}
+.pv-modern .pv-h1{font-weight:600}
+.pv-modern .pv-btn{background:var(--acc);color:#fff;border:0;border-radius:16px;box-shadow:0 10px 24px -10px rgba(11,111,174,.7)}
+.pv-compact .pv-card{width:calc(560px*var(--tile));padding:calc(30px*var(--tile)) 36px;border-radius:16px}
+.pv-compact .pv-h1{font-size:40px}.pv-compact .pv-sub{font-size:21px}
+.pv-compact .pv-btn{flex-direction:row;min-width:calc(220px*var(--bt));padding:calc(16px*var(--bt)) 22px;border-radius:12px;font-size:calc(24px*var(--bt))}
+.pv-compact .pv-btn svg{width:30px;height:30px}
+.pv-contrast{--fg:#fff;--mut:#e5e5e5;--acc:#ffd400;background:#000}
+.pv-contrast::before{display:none}
+.pv-contrast .pv-card{background:#000;box-shadow:0 0 0 3px #fff;backdrop-filter:none}
+.pv-contrast .pv-btn{background:#ffd400;color:#000;border:0;box-shadow:none}
+.pv-contrast .pv-logo{border-color:#fff;color:#fff}
+.pv-contrast .pv-keys b{background:#000;border:2px solid #fff;color:#fff}
+.pv-uit{--fg:#374151;background:#fff}
+.pv-uit::before{display:none}
+.pv-uit .pv-top{background:#f9fafb;border-bottom:1px solid #e5e7eb}
+.pv-uit .pv-card{background:none;box-shadow:none;backdrop-filter:none}
+.pv-uit .pv-h1{font-weight:400;color:#6b7280;font-size:48px}
+.pv-uit .pv-btn{background:#fff;color:#1d4ed8;border:1px solid #d1d5db;border-radius:8px;box-shadow:none;font-weight:500}
+.pv-dark{--fg:#fff;--mut:#cbd5e1}
+.pv-dark .pv-card{background:rgba(255,255,255,.08);box-shadow:0 0 0 1px rgba(255,255,255,.12) inset}
+.pv-dark .pv-btn{background:#fff;color:#0f172a}
+.pv-dark .pv-logo{border-color:rgba(255,255,255,.5);color:#e2e8f0}
+
+/* flyover */
+.fly{position:fixed;z-index:9999;max-width:290px;padding:12px 14px 13px;border-radius:12px;background:var(--fly-bg,#0f172a);color:var(--fly-fg,#e2e8f0);
+  font:13px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;box-shadow:0 18px 40px -12px rgba(2,6,23,.45),0 0 0 1px rgba(255,255,255,.06) inset;
+  opacity:0;transform:translateY(4px) scale(.98);transition:opacity .14s,transform .18s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.fly.below{transform:translateY(-4px) scale(.98)}
+.fly.fly-in{opacity:1;transform:none}
+.fly b{display:block;color:var(--fly-h,#fff);font-weight:600;margin-bottom:3px;font-size:13.5px}
+.fly::after{content:"";position:absolute;left:var(--ax);width:10px;height:10px;background:inherit;transform:translateX(-50%) rotate(45deg)}
+.fly.above::after{bottom:-5px}.fly.below::after{top:-5px}

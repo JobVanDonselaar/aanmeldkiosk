@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><title>Mockup A · Studio</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+:root{--ink:#0f172a;--mut:#64748b;--line:#e6e8ec;--acc:#0b6fae;--panel:rgba(255,255,255,.86)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(1200px 700px at 50% 42%,#ffffff 0,#eef0f3 55%,#e3e6ea 100%)}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+svg{display:block}
+
+/* bovenbalk */
+header{position:fixed;inset:0 0 auto;height:64px;display:flex;align-items:center;gap:14px;padding:0 24px;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:15px;letter-spacing:-.01em}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center;color:#fff}
+.screens{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(255,255,255,.7);box-shadow:0 0 0 1px var(--line),0 6px 18px -10px rgba(15,23,42,.25);backdrop-filter:blur(10px)}
+.screens button{border:0;background:none;padding:7px 14px;border-radius:999px;color:var(--mut);font-weight:500;transition:.15s}
+.screens button:hover{color:var(--ink)}
+.screens button[aria-pressed=true]{background:var(--ink);color:#fff}
+.screens .sep{width:1px;margin:6px 4px;background:var(--line)}
+.right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.ic{width:38px;height:38px;border-radius:11px;border:0;background:rgba(255,255,255,.75);box-shadow:0 0 0 1px var(--line);display:grid;place-items:center;color:#334155;transition:.15s}
+.ic:hover{background:#fff;color:var(--ink)}
+.ic[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+.seg2{display:flex;padding:3px;gap:2px;border-radius:12px;background:rgba(255,255,255,.75);box-shadow:0 0 0 1px var(--line)}
+.seg2 .ic{width:32px;height:32px;box-shadow:none;background:none;border-radius:9px}
+.seg2 .ic[aria-pressed=true]{background:var(--ink)}
+
+/* podium */
+#stage{position:fixed;inset:100px 0 150px;display:grid;transition:bottom .3s cubic-bezier(.2,.8,.2,1)}
+#stage .pv-host{width:100%;height:100%}
+.floor{position:fixed;left:50%;bottom:118px;width:62vw;height:40px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(15,23,42,.18),transparent);filter:blur(6px);z-index:-1}
+.ctx{position:fixed;left:50%;top:66px;transform:translateX(-50%);display:flex;gap:6px;z-index:3;min-height:30px}
+.chip{display:flex;align-items:center;gap:7px;padding:6px 12px 6px 9px;border-radius:999px;border:0;background:rgba(255,255,255,.8);box-shadow:0 0 0 1px var(--line);font-size:13px;color:#334155}
+.chip i{width:16px;height:16px;border-radius:5px;border:1.5px solid #94a3b8;display:grid;place-items:center}
+.chip[aria-pressed=true]{color:var(--ink)}
+.chip[aria-pressed=true] i{background:var(--acc);border-color:var(--acc)}
+.chip[aria-pressed=true] i::after{content:"";width:7px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+
+/* dock */
+.dock{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:6px;border-radius:22px;background:var(--panel);
+  box-shadow:0 0 0 1px rgba(15,23,42,.06),0 24px 50px -18px rgba(15,23,42,.35);backdrop-filter:blur(18px) saturate(1.4);z-index:6}
+.dock>button{border:0;background:none;height:52px;padding:0 20px;border-radius:16px;display:flex;align-items:center;gap:9px;font-weight:550;color:#475569;transition:.15s}
+.dock>button:hover{background:rgba(15,23,42,.05);color:var(--ink)}
+.dock>button[aria-expanded=true]{background:#fff;color:var(--ink);box-shadow:0 1px 0 rgba(15,23,42,.04),0 4px 14px -6px rgba(15,23,42,.25)}
+.dock .dsep{width:1px;height:30px;background:var(--line);margin:0 6px}
+.dock .qrb{background:var(--ink);color:#fff;padding:0 16px 0 6px}
+.dock .qrb:hover{background:#1e293b;color:#fff}
+.dock .qrb canvas{width:40px;height:40px;border-radius:9px}
+.dock .qrb small{display:block;font-weight:400;opacity:.6;font-size:11.5px;line-height:1}
+
+/* paneel boven de dock */
+.panel{position:fixed;left:50%;bottom:104px;width:960px;transform:translateX(-50%) translateY(10px);opacity:0;pointer-events:none;padding:22px 24px;border-radius:24px;
+  background:var(--panel);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 0 0 1px rgba(15,23,42,.06),0 30px 70px -24px rgba(15,23,42,.4);
+  transition:opacity .18s,transform .24s cubic-bezier(.2,.8,.2,1);z-index:7}
+.panel.open{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.row{display:flex;gap:28px;align-items:flex-start}
+.row+.row{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.f{display:flex;flex-direction:column;gap:8px;min-width:0}
+.lab{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:6px}
+.i{width:15px;height:15px;border-radius:50%;background:#e2e8f0;color:#475569;font:700 10px/15px Georgia,serif;text-align:center;text-transform:none;letter-spacing:0;cursor:help}
+.i:hover{background:var(--ink);color:#fff}
+.tiles{display:flex;gap:8px}
+.tile{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;color:#475569}
+.tile .th{width:84px;height:56px;border-radius:11px;box-shadow:0 0 0 1px var(--line);position:relative;overflow:hidden;transition:.15s}
+.tile:hover .th{box-shadow:0 0 0 1px #cbd5e1,0 6px 14px -8px rgba(15,23,42,.4)}
+.tile[aria-pressed=true]{color:var(--ink);font-weight:600}
+.tile[aria-pressed=true] .th{box-shadow:0 0 0 2px var(--ink),0 0 0 5px rgba(15,23,42,.08)}
+.th i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46%;height:52%;border-radius:5px}
+.th b{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:24%;height:9px;border-radius:3px}
+.t-premium{background:linear-gradient(135deg,#e7f0fa,#eaf6ef)}.t-premium i{background:#fff;box-shadow:0 3px 8px -3px rgba(15,23,42,.3)}.t-premium b{background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.3)}
+.t-modern{background:#f3f5f8}.t-modern b{background:var(--acc)}
+.t-compact{background:linear-gradient(135deg,#e7f0fa,#eaf6ef)}.t-compact i{width:34%;height:38%;background:#fff;border-radius:3px}.t-compact b{bottom:18px;width:18%;height:6px;background:#fff}
+.t-contrast{background:#000}.t-contrast i{border:1.5px solid #fff}.t-contrast b{background:#ffd400}
+.t-uit{background:#fff}.t-uit::before{content:"";position:absolute;inset:0 0 auto;height:10px;background:#f1f5f9;border-bottom:1px solid #e5e7eb}.t-uit b{background:#fff;border:1px solid #93a3b8}
+.sw{display:flex;gap:7px;align-items:center}
+.sw button{width:30px;height:30px;border-radius:50%;border:0;padding:0;box-shadow:0 0 0 1px rgba(15,23,42,.12) inset;transition:.15s;position:relative}
+.sw button:hover{transform:scale(1.08)}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.sw .auto{background:conic-gradient(from 210deg,#e7f0fa,#eaf6ef,#e7f0fa)}
+.sw .auto::after{content:"A";position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:700;color:#475569}
+.sw .brandc{background:#e3eef7}.sw .brandc::after{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--acc)}
+.sw label{width:30px;height:30px;border-radius:50%;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red);position:relative;cursor:pointer;box-shadow:0 0 0 1px rgba(15,23,42,.12) inset}
+.sw label input{opacity:0;position:absolute;inset:0;cursor:pointer}
+.sw .vsep{width:1px;height:22px;background:var(--line);margin:0 3px}
+.pat{display:flex;gap:6px}
+.pat button{width:38px;height:30px;border-radius:9px;border:0;background:#f1f5f9;box-shadow:0 0 0 1px #cbd5e1 inset;padding:0;transition:.15s}
+.pat button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink) inset;background:#fff}
+.p-none{background:linear-gradient(135deg,transparent 47%,#cbd5e1 47% 53%,transparent 53%)!important}
+.p-dots{background-image:radial-gradient(#64748b 1.2px,transparent 1.4px)!important;background-size:7px 7px!important}
+.p-grid{background-image:linear-gradient(#94a3b8 1px,transparent 1px),linear-gradient(90deg,#94a3b8 1px,transparent 1px)!important;background-size:8px 8px!important}
+.p-stripes{background-image:repeating-linear-gradient(135deg,#94a3b8 0 2px,transparent 2px 6px)!important}
+.p-waves{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='8'%3E%3Cpath d='M0 4q4-4 8 0t8 0' fill='none' stroke='%2364748b' stroke-width='1.3'/%3E%3C/svg%3E") 0 0/16px 8px,#f1f5f9!important}
+.p-shapes{background:radial-gradient(circle at 25% 30%,#93c5fd 0 5px,transparent 5.5px),radial-gradient(circle at 75% 72%,#86efac 0 7px,transparent 7.5px),#f1f5f9!important}
+.p-glow{background:radial-gradient(circle at 30% 30%,#fff 0,transparent 60%),radial-gradient(circle at 80% 90%,#bfdbfe 0,transparent 60%),#e2e8f0!important}
+.seg{display:inline-flex;padding:3px;border-radius:11px;background:#eef1f4;gap:2px}
+.seg button{border:0;background:none;padding:6px 13px;border-radius:8px;font-size:13px;color:#475569;font-weight:500;display:flex;align-items:center;gap:6px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.logo{width:56px;height:56px;border-radius:13px;border:1.5px dashed #94a3b8;display:grid;place-items:center;color:#64748b;background:rgba(255,255,255,.6)}
+.logo:hover{border-color:var(--ink);color:var(--ink)}
+input.tx{height:40px;border:0;border-radius:11px;padding:0 12px;background:#fff;box-shadow:0 0 0 1px var(--line) inset;font:inherit;color:var(--ink);width:100%;transition:box-shadow .15s}
+input.tx:focus{outline:none;box-shadow:0 0 0 2px var(--ink) inset}
+.grid4{display:grid;grid-template-columns:1fr 1.25fr 1.25fr .8fr;gap:16px;width:100%}
+.urlchip{height:40px;display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;border-radius:11px;background:#ecfdf3;color:#15803d;font-weight:550;font-size:13px}
+.urlchip .ic{width:28px;height:28px;border-radius:8px;margin-left:auto;background:transparent;box-shadow:none;color:#15803d}
+.links{display:flex;gap:8px;margin-top:4px}
+.ghost{border:0;background:none;padding:6px 10px;border-radius:9px;color:#334155;font-size:13px;font-weight:550;display:flex;gap:6px;align-items:center}
+.ghost:hover{background:rgba(15,23,42,.06)}
+.slid{display:grid;grid-template-columns:70px 1fr 44px;align-items:center;gap:10px;width:280px}
+.slid span{font-size:13px;color:#334155}.slid output{font-size:12px;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;height:4px;border-radius:4px;background:#e2e8f0;accent-color:var(--ink)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px var(--ink),0 2px 6px rgba(15,23,42,.25)}
+.toggles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:100%}
+.tg{border:0;text-align:left;padding:14px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px var(--line) inset;display:flex;flex-direction:column;gap:12px;transition:.15s;position:relative}
+.tg:hover{box-shadow:0 0 0 1px #cbd5e1 inset,0 8px 18px -12px rgba(15,23,42,.35)}
+.tg svg{color:#94a3b8}
+.tg b{font-weight:600;font-size:13.5px}
+.tg::after{content:"";position:absolute;right:14px;top:14px;width:30px;height:18px;border-radius:9px;background:#e2e8f0;transition:.18s}
+.tg::before{content:"";position:absolute;right:28px;top:16px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);z-index:1;transition:.18s cubic-bezier(.2,.8,.2,1)}
+.tg[aria-pressed=true]{background:#f8fafc}
+.tg[aria-pressed=true] svg{color:var(--ink)}
+.tg[aria-pressed=true]::after{background:var(--ink)}
+.tg[aria-pressed=true]::before{right:16px}
+.langs{display:flex;gap:6px;align-items:center}
+.lang{display:flex;align-items:center;gap:7px;padding:5px 11px 5px 6px;border-radius:10px;border:0;background:#fff;box-shadow:0 0 0 1px var(--line) inset;font-weight:550;font-size:13px}
+.lang svg{width:22px;height:15px;border-radius:3px;overflow:hidden}
+.lang[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink) inset}
+.lang.add{color:var(--mut);padding:5px 11px}
+.hint{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#f1f5f9;color:#334155;font-size:13px}
+.hint kbd{font-weight:600;font-size:11px;line-height:1;padding:4px 6px;border-radius:6px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+
+/* lade rechts */
+.drawer{position:fixed;top:12px;right:12px;bottom:12px;width:420px;border-radius:26px;background:#fff;box-shadow:0 0 0 1px rgba(15,23,42,.06),0 40px 80px -30px rgba(15,23,42,.5);
+  transform:translateX(calc(100% + 24px));transition:transform .32s cubic-bezier(.2,.8,.2,1);z-index:9;display:flex;flex-direction:column;padding:26px}
+.drawer.open{transform:none}
+.drawer h2{margin:0;font-size:20px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.drawer .x{margin-left:auto}
+.qrbig{margin:24px auto 0;width:100%;aspect-ratio:1;border-radius:22px;background:#fff;box-shadow:0 0 0 1px var(--line);padding:18px;cursor:zoom-in}
+.qrbig canvas{width:100%;height:100%}
+.ok{display:flex;align-items:center;gap:8px;margin:18px 0 0;font-weight:600;color:#15803d}
+.ok span{font-weight:400;color:var(--mut);margin-left:auto;font-size:13px}
+.acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:18px}
+.btn{height:44px;border-radius:13px;border:0;background:#f1f5f9;font-weight:600;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:7px}
+.btn:hover{background:#e2e8f0}
+.btn.pri{background:var(--ink);color:#fff}.btn.pri:hover{background:#1e293b}
+.warn{margin-top:auto;padding:12px 14px;border-radius:14px;background:#fffbeb;color:#92400e;font-size:12.5px;display:flex;gap:10px}
+.scrim{position:fixed;inset:0;background:rgba(15,23,42,.12);opacity:0;pointer-events:none;transition:.25s;z-index:8}
+.scrim.on{opacity:1;pointer-events:auto}
+
+/* popovers rechtsboven */
+.pop{position:fixed;top:62px;right:24px;width:360px;padding:18px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px rgba(15,23,42,.06),0 30px 60px -20px rgba(15,23,42,.4);z-index:10;
+  opacity:0;transform:translateY(-6px);pointer-events:none;transition:.18s}
+.pop.open{opacity:1;transform:none;pointer-events:auto}
+.pop h3{margin:0 0 12px;font-size:15px}
+.drop{border:1.5px dashed #cbd5e1;border-radius:16px;padding:22px;text-align:center;color:var(--mut);font-size:13px}
+.drop b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.mini .btn{height:58px;flex-direction:column;gap:4px;font-size:12px;font-weight:550}
+.apk{display:flex;gap:14px;align-items:center}
+.apk canvas{width:112px;height:112px;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+.apk ol{margin:0;padding-left:18px;font-size:13px;color:#334155}
+.apk ol li+li{margin-top:4px}
+.dropall{position:fixed;inset:0;z-index:20;background:rgba(15,23,42,.55);backdrop-filter:blur(6px);display:grid;place-items:center;color:#fff;font-size:22px;font-weight:600;opacity:0;pointer-events:none;transition:.15s}
+.dropall.on{opacity:1}
+.dropall div{padding:60px 90px;border:2px dashed rgba(255,255,255,.7);border-radius:28px;text-align:center}
+.dropall small{display:block;font-weight:400;font-size:14px;opacity:.75;margin-top:6px}
+:root{--fly-bg:#0f172a}
+</style></head>
+<body>
+
+<header>
+  <div class="brand"><span class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg></span>Instel-QR-code</div>
+  <nav class="screens" id="screens"></nav>
+  <div class="right">
+    <div class="seg2">
+      <button class="ic" data-k="device" data-v="landscape" data-tip="Voorbeeld liggend"><svg width="18" height="13" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="17" height="11" rx="2"/></svg></button>
+      <button class="ic" data-k="device" data-v="portrait" data-tip="Voorbeeld staand"><svg width="13" height="18" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="11" height="17" rx="2"/></svg></button>
+    </div>
+    <button class="ic" id="bImp" data-tip-title="Inlezen" data-tip="Neem de instellingen van een andere tablet over. Je kunt ook overal een QR-afbeelding of bestand op deze pagina laten vallen, of plakken met Ctrl+V."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>
+    <button class="ic" id="bApk" data-tip-title="Nieuwe tablet" data-tip="Zet eerst de app op de tablet. Daarna scan je de instel-QR-code."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M12 7v7M9 11l3 3 3-3"/></svg></button>
+  </div>
+</header>
+
+<main id="stage"><div id="pv"></div></main>
+<div class="floor"></div>
+<div class="ctx" id="ctx"></div>
+
+<!-- panelen -->
+<section class="panel" id="p-koppeling">
+  <div class="grid4">
+    <div class="f"><span class="lab">Naam tablet <span class="i" data-tip="Alleen voor beheer: staat in Beheermenu › Info, niet op het scherm.">i</span></span><input class="tx" data-k="name" placeholder="Wachtkamer 1"></div>
+    <div class="f"><span class="lab">Microsoft-account <span class="i" data-tip="De tablet vult deze gebruikersnaam in bij het aanmelden. Wachtwoord en Authenticator blijven handwerk.">i</span></span><input class="tx" data-k="account" placeholder="naam@organisatie.nl"></div>
+    <div class="f"><span class="lab">Aanmeldscherm <span class="i" data-tip="Het adres dat de tablet opent. Laat dit staan voor de aanmeldfunctie.">i</span></span>
+      <div class="urlchip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Standaard aanmeldfunctie
+        <button class="ic" data-tip="Ander adres invullen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div></div>
+    <div class="f"><span class="lab">Beheer-PIN <span class="i" data-tip-title="Beheer-PIN" data-tip="Opent het beheermenu op de tablet. Leeg = een nieuwe tablet vraagt zelf om een PIN, een ingestelde tablet houdt de zijne. Gaat versleuteld mee.">i</span></span><input class="tx" data-k="pin" type="password" inputmode="numeric" placeholder="••••"></div>
+  </div>
+  <div class="links">
+    <button class="ghost">Aanmeldscherm openen <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M9 7h8v8"/></svg></button>
+    <button class="ghost" data-tip="Sleep naar de bladwijzerbalk: opent de instellingen van de aanmeldsite (logo, kleur, velden).">★ Instellingen aanmeldsite</button>
+  </div>
+</section>
+
+<section class="panel" id="p-stijl">
+  <div class="row">
+    <div class="f"><span class="lab">Stijl</span><div class="tiles" id="styles"></div></div>
+    <div class="f" data-show="style=premium"><span class="lab">Variant <span class="i" data-tip="Automatisch: de lichte variant op oudere, tragere tablets, anders de volledige.">i</span></span>
+      <div class="seg"><button data-k="variant" data-v="auto">Auto</button><button data-k="variant" data-v="full">Volledig</button><button data-k="variant" data-v="lite">Licht</button></div></div>
+    <div class="f" style="margin-left:auto"><span class="lab">Logo <span class="i" data-tip="Alleen voor het voorbeeld. Het echte logo zet je in de instellingen van de aanmeldsite.">i</span></span>
+      <button class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+  </div>
+  <div class="row" data-show="style=premium|modern|compact">
+    <div class="f"><span class="lab">Achtergrond</span>
+      <div class="sw" id="sw"></div></div>
+    <div class="f" style="margin-left:auto"><span class="lab">Patroon</span><div class="pat" id="pat"></div></div>
+  </div>
+</section>
+
+<section class="panel" id="p-indeling">
+  <div class="row" style="align-items:center">
+    <div class="f" style="gap:12px">
+      <label class="slid"><span>Kaart</span><input type="range" min="60" max="160" step="5" data-k="tile"><output data-out="tile"></output></label>
+      <label class="slid"><span>Logo</span><input type="range" min="60" max="160" step="5" data-k="logo"><output data-out="logo"></output></label>
+      <label class="slid"><span>Knoppen</span><input type="range" min="60" max="160" step="5" data-k="buttons"><output data-out="buttons"></output></label>
+    </div>
+    <div class="f"><span class="lab">Positie</span>
+      <div class="seg">
+        <button data-k="valign" data-v="top"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="5" rx="1.5" fill="currentColor"/><rect x="1" y="1" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-opacity=".35"/></svg>Boven</button>
+        <button data-k="valign" data-v="center"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="3" y="5.5" width="10" height="5" rx="1.5" fill="currentColor"/><rect x="1" y="1" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-opacity=".35"/></svg>Midden</button>
+        <button data-k="valign" data-v="bottom"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="3" y="9" width="10" height="5" rx="1.5" fill="currentColor"/><rect x="1" y="1" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-opacity=".35"/></svg>Onder</button>
+      </div></div>
+    <div class="hint" style="margin-left:auto;max-width:280px">Of sleep in het voorbeeld aan het hoekje van de kaart, het logo of een knop.</div>
+    <button class="ghost" data-reset>Herstellen</button>
+  </div>
+</section>
+
+<section class="panel" id="p-teksten">
+  <div class="row" style="align-items:center">
+    <div class="f"><span class="lab">Talen op de tablet <span class="i" data-tip="Met + zet je een extra vlag op de tablet. De kiosk vertaalt dan alle schermen zelf.">i</span></span>
+      <div class="langs" id="langs"></div></div>
+    <div class="hint" style="margin-left:auto"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Klik in het voorbeeld op een tekst en typ. Leeg = standaardtekst. <kbd>←</kbd><kbd>→</kbd> ander scherm</div>
+  </div>
+</section>
+
+<section class="panel" id="p-tablet">
+  <div class="toggles">
+    <button class="tg" data-k="lockTask" data-toggle data-tip="Patiënten kunnen de app niet verlaten. Zet aan als de tablet klaar is voor de wachtkamer."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>Scherm vastzetten</b></button>
+    <button class="tg" data-k="camera" data-toggle data-tip="Nodig voor aanmelden met de QR-code van de patiënt."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Camera</b></button>
+    <button class="tg" data-k="autoUpdate" data-toggle data-tip="Zoekt 's nachts naar nieuwe versies en toont dan een klein icoon. Bijwerken doet de praktijk zelf."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg><b>Updates melden</b></button>
+    <button class="tg" data-k="fit" data-toggle data-tip="Verkleint de pagina op kleine schermen, zodat patiënten niet hoeven te scrollen."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><b>Passend maken</b></button>
+    <button class="tg" data-k="robust" data-toggle data-tip="Vangt bekende problemen van de aanmeldpagina op, zoals bij het wisselen van taal."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg><b>Extra robuust</b></button>
+  </div>
+  <div class="row" style="align-items:center">
+    <span class="lab">Schermstand <span class="i" data-tip="Automatisch: de tablet draait mee. Liggend of Staand: de app blijft in die stand.">i</span></span>
+    <div class="seg"><button data-k="orientation" data-v="auto">Automatisch</button><button data-k="orientation" data-v="landscape">Liggend</button><button data-k="orientation" data-v="portrait">Staand</button></div>
+  </div>
+</section>
+
+<nav class="dock" id="dock">
+  <button data-p="koppeling"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Koppeling</button>
+  <button data-p="stijl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-2 0-1.4-1-1.6-1-3 0-1 .8-2 2-2h2a4 4 0 0 0 4-4c0-4-4-7-9-7z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></svg>Stijl</button>
+  <button data-p="indeling"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M3.5 9.5h17M9.5 9.5v11"/></svg>Indeling</button>
+  <button data-p="teksten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 6h14M12 6v13M8 19h8"/></svg>Teksten</button>
+  <button data-p="tablet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M11 18.5h2"/></svg>Tablet</button>
+  <span class="dsep"></span>
+  <button class="qrb" id="bQr"><canvas width="160" height="160" id="qrMini"></canvas><span>QR-code<small id="qrMiniTxt">klaar</small></span></button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer">
+  <h2>Instel-QR-code <span class="i" data-tip-title="Zo gebruik je hem" data-tip="Scan in de app: eerste start › Scan instel-QR-code, of Beheermenu › Instellingen importeren. Klik op de code om hem groot te tonen.">i</span>
+    <button class="ic x" id="bClose" aria-label="Sluiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
+  <div class="qrbig"><canvas width="760" height="760" id="qrBig"></canvas></div>
+  <p class="ok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Klaar om te scannen <span id="qrCnt"></span></p>
+  <div class="acts">
+    <button class="btn pri">PNG</button><button class="btn">Afdrukken</button><button class="btn" data-tip="Een .akcfg-bestand heeft geen groottebeperking. Openen via Beheermenu › Importeren uit bestand.">Bestand</button>
+  </div>
+  <div class="warn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:none"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>De PIN gaat versleuteld mee. Hang de code niet zichtbaar op in de wachtkamer.</div>
+</aside>
+
+<div class="pop" id="popImp">
+  <h3>Bestaande instellingen inlezen</h3>
+  <div class="drop"><b>Sleep een QR-afbeelding of bestand hierheen</b>PNG, JPG, .akcfg of .json · of Ctrl+V</div>
+  <div class="mini">
+    <button class="btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>Bestand</button>
+    <button class="btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Webcam</button>
+    <button class="btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M10 4V3h4v1"/></svg>Plakken</button>
+    <button class="btn" data-reset-all data-tip="Alles terug naar de standaardwaarden."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg>Leeg</button>
+  </div>
+</div>
+<div class="pop" id="popApk">
+  <h3>App op een nieuwe tablet</h3>
+  <div class="apk"><canvas width="224" height="224" id="apkQr"></canvas>
+    <ol><li>Scan met de camera van de tablet.</li><li>Sta <b>onbekende apps</b> toe en installeer.</li><li>Open de app › <b>Scan instel-QR-code</b>.</li></ol></div>
+  <button class="btn pri" style="width:100%;margin-top:14px">Aanmeldkiosk 1.4.5 downloaden</button>
+</div>
+<div class="dropall" id="dropall"><div>Laat los om in te lezen<small>QR-afbeelding, .akcfg of .json</small></div></div>
+
+<script src="../docs/qr/qrcode.js"></script>
+<script src="shared.js"></script>
+<script>
+const { state, DEF, SCREENS, FLAG, set, sync, mountPreview, drawQR, payload, onChange } = AK;
+const $ = id => document.getElementById(id);
+
+$("screens").innerHTML = SCREENS.map(([k, l], i) => (i === 5 ? '<span class="sep"></span>' : "") + `<button data-k="screen" data-v="${k}">${l}</button>`).join("");
+$("styles").innerHTML = [["premium", "Premium"], ["modern", "Modern"], ["compact", "Compact"], ["contrast", "Contrast"], ["uit", "Origineel"]]
+  .map(([k, l]) => `<button class="tile" data-k="style" data-v="${k}"${k === "uit" ? ' data-tip="De website zoals hij is, zonder aanpassingen."' : k === "premium" ? ' data-tip="Aanbevolen."' : ""}><span class="th t-${k}"><i></i><b></b></span>${l}</button>`).join("");
+const COLS = [["#eef4f9", "IJsblauw"], ["#eaf5ee", "Mint"], ["#f3efe7", "Zand"], ["#fdf0ea", "Perzik"], ["#f3eef8", "Lavendel"], ["#eceff3", "Lichtgrijs"], ["#1d3b53", "Nachtblauw"]];
+$("sw").innerHTML = `<button class="auto" data-k="bg" data-v="" data-tip="Zoals de stijl"></button><button class="brandc" data-k="bg" data-v="brand" data-tip-title="Praktijkkleur" data-tip="Een zachte tint van de accentkleur uit de aanmeldsite."></button><span class="vsep"></span>` +
+  COLS.map(([c, n]) => `<button style="background:${c}" data-col="${c}" data-tip="${n}"></button>`).join("") + `<label data-tip="Eigen kleur"><input type="color" id="colIn"></label>`;
+$("pat").innerHTML = [["none", "Geen"], ["dots", "Stippen"], ["grid", "Raster"], ["stripes", "Strepen"], ["waves", "Golven"], ["shapes", "Vormen"], ["glow", "Zachte gloed"]]
+  .map(([k, l]) => `<button class="p-${k}" data-k="pattern" data-v="${k}" data-tip="${l}"></button>`).join("");
+$("sw").addEventListener("click", e => { const b = e.target.closest("[data-col]"); if (b) set({ bg: "custom", bgColor: b.dataset.col }); });
+$("colIn").addEventListener("input", e => set({ bg: "custom", bgColor: e.target.value }));
+document.querySelectorAll("[data-reset]").forEach(b => b.onclick = () => set({ tile: 100, logo: 100, buttons: 100, valign: "center" }));
+document.querySelector("[data-reset-all]").onclick = () => set(Object.assign({}, DEF));
+
+const renderLangs = () => $("langs").innerHTML = state.langs.map(l => `<button class="lang" data-k="lang" data-v="${l}">${FLAG[l]}${l.toUpperCase()}</button>`).join("") +
+  (state.langs.length < 4 ? `<button class="lang add" id="addLang" data-tip="Taal toevoegen">+ Taal</button>` : "");
+document.addEventListener("click", e => { if (e.target.closest("#addLang")) { const n = ["de", "ar"].find(l => !state.langs.includes(l)); set({ langs: [...state.langs, n], lang: n }); } });
+
+/* contextchips onder de tablet: opties die bij het getoonde scherm horen */
+const CTX = {
+  start: [["pvQr", "Knop “Ik heb een QR-code”", "Alleen voor het voorbeeld: verschijnt als QR-aanmelding in de instellingen van de aanmeldsite aanstaat."]],
+  birthday: [["birthday", "Makkelijke datuminvoer", "Patiënten tikken de datum in één keer in, met controle. Uit: de drie losse vakjes van de site."]],
+  gender: [["g_v", "Vrouw"], ["g_x", "Non-binair"], ["g_m", "Man"]],
+  done: [["apT", "Tijdstip"], ["apW", "Behandelaar"], ["apR", "Kamer"]]
+};
+const renderCtx = () => $("ctx").innerHTML = (CTX[state.screen] || []).map(([k, l, t]) => `<button class="chip" data-k="${k}" data-toggle${t ? ` data-tip="${t}"` : ""}><i></i>${l}</button>`).join("");
+
+/* panelen */
+let openP = null;
+function showPanel(p) {
+  openP = openP === p ? null : p;
+  document.querySelectorAll(".panel").forEach(el => el.classList.toggle("open", el.id === "p-" + openP));
+  document.querySelectorAll("#dock [data-p]").forEach(b => b.setAttribute("aria-expanded", String(b.dataset.p === openP)));
+  const el = openP && $("p-" + openP);
+  $("stage").style.bottom = (el ? el.offsetHeight + 120 : 150) + "px";
+}
+$("dock").addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) showPanel(b.dataset.p); });
+const drawer = on => { $("drawer").classList.toggle("open", on); $("scrim").classList.toggle("on", on); };
+$("bQr").onclick = () => drawer(true); $("bClose").onclick = $("scrim").onclick = () => drawer(false);
+const pop = id => { ["popImp", "popApk"].forEach(p => $(p).classList.toggle("open", p === id && !$(p).classList.contains("open"))); };
+$("bImp").onclick = e => { e.stopPropagation(); pop("popImp"); };
+$("bApk").onclick = e => { e.stopPropagation(); pop("popApk"); };
+document.addEventListener("click", e => { if (!e.target.closest(".pop")) pop(null); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { drawer(false); pop(null); if (openP) showPanel(openP); } });
+let dc = 0;
+addEventListener("dragenter", e => { e.preventDefault(); dc++; $("dropall").classList.add("on"); });
+addEventListener("dragleave", () => { if (--dc <= 0) $("dropall").classList.remove("on"); });
+addEventListener("dragover", e => e.preventDefault());
+addEventListener("drop", e => { e.preventDefault(); dc = 0; $("dropall").classList.remove("on"); });
+
+mountPreview($("pv"));
+drawQR($("apkQr"), "https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest");
+let last = "";
+onChange(() => {
+  renderCtx(); renderLangs(); sync();
+  document.querySelectorAll("[data-col]").forEach(b => b.setAttribute("aria-pressed", String(state.bg === "custom" && state.bgColor === b.dataset.col)));
+  const p = payload(); if (p === last) return; last = p;
+  const n = drawQR($("qrBig"), p); drawQR($("qrMini"), p, { quiet: 1 });
+  $("qrCnt").textContent = n + " tekens"; $("qrMiniTxt").textContent = n + " tekens";
+});
+set({}); showPanel("stijl");
+</script>
+</body></html>

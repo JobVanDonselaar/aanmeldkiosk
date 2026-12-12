@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><title>Mockup B · Stappen</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+:root{--ink:#1c1917;--mut:#78716c;--line:#e7e2db;--bg:#fbfaf8;--stage:#efebe5;--acc:#1c1917;--fly-bg:#1c1917;--fly-fg:#e7e5e4}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font:14px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--stage)}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+svg{display:block}
+.app{display:grid;grid-template-columns:520px 1fr;height:100%}
+
+/* linkerkolom */
+.col{background:var(--bg);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.top{display:flex;align-items:center;gap:12px;padding:26px 34px 18px}
+.top h1{margin:0;font:400 26px/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.01em}
+.top .lnk{margin-left:auto}
+.lnk{border:0;background:none;padding:4px 0;color:var(--mut);font-size:13px;border-bottom:1px solid transparent;display:inline-flex;gap:6px;align-items:center}
+.lnk:hover{color:var(--ink);border-color:var(--ink)}
+.steps{flex:1;overflow:auto;padding:0 34px}
+.step{border-top:1px solid var(--line)}
+.sh{width:100%;display:grid;grid-template-columns:44px 1fr auto;align-items:baseline;gap:4px;border:0;background:none;padding:20px 0;text-align:left}
+.sh .n{font:400 22px/1 Georgia,serif;color:#a8a29e;font-variant-numeric:lining-nums}
+.sh .t{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.sh .s{grid-column:2;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:380px}
+.sh .ar{grid-row:1;grid-column:3;color:#a8a29e;transition:transform .25s}
+.step.open .sh .n{color:var(--ink)}
+.step.open .sh .s{display:none}
+.step.open .sh .ar{transform:rotate(180deg)}
+.sb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1)}
+.step.open .sb{grid-template-rows:1fr}
+.sb>div{overflow:hidden;padding-left:48px}
+.sb .inner{padding:0 0 26px}
+.fld{margin-top:16px}
+.fld:first-child,.two .fld{margin-top:0}
+.lab{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);margin-bottom:8px}
+.i{width:15px;height:15px;border-radius:50%;border:1px solid #d6d3d1;color:var(--mut);font:italic 600 10px/13px Georgia,serif;text-align:center;cursor:help}
+.i:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+.tx{width:100%;height:40px;border:0;border-bottom:1px solid #d6d3d1;background:none;font:inherit;font-size:15px;color:var(--ink);padding:0;border-radius:0;transition:border-color .15s}
+.tx:focus{outline:none;border-color:var(--ink)}
+.tx::placeholder{color:#c4bfb8}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.ok{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding-bottom:9px;border-bottom:1px solid #d6d3d1;width:100%}
+.ok svg{color:#4d7c0f}
+.ok .lnk{margin-left:auto}
+.circles{display:flex;gap:16px}
+.circ{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;color:var(--mut)}
+.circ i{width:46px;height:46px;border-radius:50%;box-shadow:0 0 0 1px rgba(28,25,23,.12) inset;position:relative;transition:.2s}
+.circ:hover i{transform:translateY(-2px)}
+.circ[aria-pressed=true]{color:var(--ink);font-weight:600}
+.circ[aria-pressed=true] i{box-shadow:0 0 0 1px rgba(28,25,23,.12) inset,0 0 0 3px var(--bg),0 0 0 4px var(--ink)}
+.c-premium{background:linear-gradient(135deg,#dce9f6,#e1f2e8)}.c-premium::after{content:"";position:absolute;inset:13px;border-radius:6px;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.15)}
+.c-modern{background:#eef1f4}.c-modern::after{content:"";position:absolute;left:14px;right:14px;top:20px;height:7px;border-radius:3px;background:#0b6fae}
+.c-compact{background:linear-gradient(135deg,#dce9f6,#e1f2e8)}.c-compact::after{content:"";position:absolute;inset:16px;border-radius:3px;background:#fff}
+.c-contrast{background:#000}.c-contrast::after{content:"";position:absolute;left:14px;right:14px;top:20px;height:7px;border-radius:3px;background:#ffd400}
+.c-uit{background:#fff}.c-uit::after{content:"";position:absolute;left:12px;right:12px;top:14px;height:2px;background:#d6d3d1;box-shadow:0 6px 0 #d6d3d1,0 12px 0 #d6d3d1}
+.dots{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.dot{width:26px;height:26px;border-radius:50%;border:0;padding:0;box-shadow:0 0 0 1px rgba(28,25,23,.12) inset;transition:.15s;position:relative}
+.dot[aria-pressed=true]{box-shadow:0 0 0 1px rgba(28,25,23,.12) inset,0 0 0 3px var(--bg),0 0 0 4px var(--ink)}
+.dot.auto{background:linear-gradient(135deg,#dce9f6 50%,#e1f2e8 50%)}
+.dot.brandc{background:#e3eef7}.dot.brandc::after{content:"";position:absolute;inset:8px;border-radius:50%;background:#0b6fae}
+.dot.pick{background:conic-gradient(#f87171,#fbbf24,#a3e635,#22d3ee,#818cf8,#f472b6,#f87171);overflow:hidden}
+.dot.pick input{opacity:0;position:absolute;inset:0;cursor:pointer}
+.vbar{width:1px;height:18px;background:var(--line)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:5px 12px;font-size:13px;color:#57534e;transition:.15s}
+.chip:hover{border-color:#a8a29e}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.sl{display:grid;grid-template-columns:62px 1fr 40px;gap:12px;align-items:center;font-size:13px}
+.sl+.sl{margin-top:4px}
+.sl output{color:var(--mut);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;height:2px;background:#d6d3d1;width:100%}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ink)}
+.rowx{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.list{border-top:1px solid var(--line)}
+.li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.li span{flex:1}
+.sw{width:38px;height:22px;border-radius:11px;border:0;background:#d6d3d1;position:relative;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:.2s cubic-bezier(.2,.8,.2,1)}
+.sw[aria-pressed=true]{background:var(--ink)}
+.sw[aria-pressed=true]::after{left:19px}
+.flags{display:flex;gap:8px;align-items:center}
+.flag{border:0;padding:0;background:none;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;color:var(--mut)}
+.flag svg{width:40px;height:28px;border-radius:5px;box-shadow:0 0 0 1px rgba(0,0,0,.08);transition:.15s}
+.flag[aria-pressed=true]{color:var(--ink);font-weight:600}
+.flag[aria-pressed=true] svg{box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--ink)}
+.flag.add span{width:40px;height:28px;border-radius:5px;border:1px dashed #a8a29e;display:grid;place-items:center;font-size:16px}
+.note{font-size:13px;color:var(--mut);margin:14px 0 0;display:flex;gap:8px}
+.next{margin-top:20px;border:0;background:none;padding:0;font-weight:600;display:inline-flex;gap:8px;align-items:center;border-bottom:1px solid var(--ink)}
+
+/* onderbalk: overzetten */
+.out{border-top:1px solid var(--line);padding:18px 34px 22px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:#fff}
+.out canvas{width:104px;height:104px;cursor:zoom-in;border-radius:6px;transition:transform .2s}
+.out canvas:hover{transform:scale(1.04)}
+.out h2{margin:0;font:400 20px/1.2 Georgia,serif}
+.out p{margin:3px 0 12px;font-size:12.5px;color:var(--mut)}
+.btns{display:flex;gap:6px}
+.btn{height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:13px}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* podium */
+.stage{position:relative;display:grid;grid-template-rows:auto 1fr auto;min-height:0;padding:22px 34px 26px}
+.bar{display:flex;align-items:center;gap:10px}
+.bar .sp{flex:1}
+.or{display:flex;border:1px solid #d6cfc6;border-radius:999px;padding:3px}
+.or button{border:0;background:none;width:34px;height:28px;border-radius:999px;display:grid;place-items:center;color:var(--mut)}
+.or button[aria-pressed=true]{background:var(--ink);color:#fff}
+.ctx{display:flex;align-items:center;gap:20px;min-height:36px}
+.ctx b{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.ctx label{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer}
+.ctx .sw{transform:scale(.85);transform-origin:left center}
+.stage .pv-host{min-height:0}
+.film{display:flex;justify-content:center;gap:4px}
+.film button{border:0;background:none;padding:8px 10px 6px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;color:var(--mut);border-radius:10px}
+.film button i{width:58px;height:38px;border-radius:5px;background:#fff;box-shadow:0 0 0 1px rgba(28,25,23,.08);display:grid;place-items:center;transition:.2s}
+.film button i::after{content:"";width:20px;height:4px;border-radius:2px;background:#d6d3d1;box-shadow:0 -7px 0 #e7e5e4}
+.film button.err i::after{background:#fbbf24}
+.film button:hover i{transform:translateY(-2px)}
+.film button[aria-pressed=true]{color:var(--ink);font-weight:600}
+.film button[aria-pressed=true] i{box-shadow:0 0 0 2px var(--ink)}
+.film .gap{width:1px;background:#d6cfc6;margin:8px 10px 26px}
+
+/* app-installeren flyover-kaart */
+.card{position:fixed;width:300px;padding:16px;border-radius:16px;background:#fff;box-shadow:0 30px 60px -20px rgba(28,25,23,.45),0 0 0 1px rgba(28,25,23,.06);z-index:20;opacity:0;transform:translateY(6px);pointer-events:none;transition:.18s}
+.card.on{opacity:1;transform:none;pointer-events:auto}
+.card canvas{width:120px;height:120px;float:left;margin:0 14px 6px 0}
+.card ol{margin:0;padding-left:16px;font-size:12.5px;color:#57534e}
+.card .btn{clear:both;width:100%;margin-top:10px}
+.zoom{position:fixed;inset:0;background:rgba(28,25,23,.6);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:30;opacity:0;pointer-events:none;transition:.2s}
+.zoom.on{opacity:1;pointer-events:auto}
+.zoom canvas{width:min(72vh,620px);height:min(72vh,620px);border-radius:24px;box-shadow:0 40px 80px -20px rgba(0,0,0,.5)}
+</style></head>
+<body>
+<div class="app">
+<section class="col">
+  <div class="top">
+    <h1>Tablet instellen</h1>
+    <button class="lnk" data-tip-title="Inlezen" data-tip="Begin vanaf een tablet die al goed staat: sleep de QR-afbeelding of het bestand ergens op deze pagina, of plak met Ctrl+V."><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Bestaande inlezen</button>
+  </div>
+
+  <div class="steps" id="steps">
+    <article class="step open">
+      <button class="sh"><span class="n">01</span><span class="t">Koppelen</span><span class="s" data-sum="1"></span><svg class="ar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="sb"><div><div class="inner">
+        <div class="two">
+          <div class="fld"><div class="lab">Naam tablet <span class="i" data-tip="Alleen voor beheer, niet op het scherm. Handig bij meerdere tablets.">i</span></div><input class="tx" data-k="name" placeholder="Wachtkamer 1"></div>
+          <div class="fld"><div class="lab">Beheer-PIN <span class="i" data-tip-title="Beheer-PIN" data-tip="Opent het beheermenu. Leeg = een nieuwe tablet vraagt zelf om een PIN; een ingestelde tablet houdt de zijne. Gaat versleuteld mee.">i</span></div><input class="tx" data-k="pin" type="password" inputmode="numeric" placeholder="Leeg = eigen PIN"></div>
+        </div>
+        <div class="fld"><div class="lab">Microsoft-account <span class="i" data-tip="De tablet vult deze gebruikersnaam in. Wachtwoord en Authenticator blijven handwerk.">i</span></div><input class="tx" data-k="account" placeholder="naam@organisatie.nl"></div>
+        <div class="fld"><div class="lab">Aanmeldscherm</div>
+          <div class="ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Standaard aanmeldfunctie
+            <button class="lnk" data-tip="Opent het echte aanmeldscherm in een nieuw tabblad.">Openen ↗</button>
+            <button class="lnk" data-tip="Sleep naar de bladwijzerbalk: daar stel je logo, kleur en velden van de aanmeldsite in.">★ Instellingen</button></div></div>
+        <p class="note"><span>App nog niet op de tablet?</span><button class="lnk" id="apkLnk" style="color:var(--ink);border-color:var(--ink)">Installeren</button></p>
+        <button class="next" data-next>Verder met vormgeven <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div></div></div>
+    </article>
+
+    <article class="step">
+      <button class="sh"><span class="n">02</span><span class="t">Vormgeven</span><span class="s" data-sum="2"></span><svg class="ar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="sb"><div><div class="inner">
+        <div class="fld"><div class="lab">Stijl</div><div class="circles" id="styles"></div></div>
+        <div class="fld" data-show="style=premium"><div class="lab">Variant <span class="i" data-tip="Automatisch: de lichte variant op oudere, tragere tablets.">i</span></div>
+          <div class="chips"><button class="chip" data-k="variant" data-v="auto">Automatisch</button><button class="chip" data-k="variant" data-v="full">Altijd volledig</button><button class="chip" data-k="variant" data-v="lite">Altijd licht</button></div></div>
+        <div data-show="style=premium|modern|compact">
+          <div class="fld"><div class="lab">Achtergrond</div><div class="dots" id="dots"></div></div>
+          <div class="fld"><div class="lab">Patroon</div><div class="chips" id="pat"></div></div>
+        </div>
+        <div class="fld"><div class="rowx"><div class="lab" style="margin:0">Indeling <span class="i" data-tip="Of klik in het voorbeeld op de kaart, het logo of een knop en sleep aan het hoekje.">i</span></div>
+          <div class="chips"><button class="chip" data-k="valign" data-v="top">Boven</button><button class="chip" data-k="valign" data-v="center">Midden</button><button class="chip" data-k="valign" data-v="bottom">Onder</button></div></div>
+          <div style="margin-top:10px">
+            <label class="sl">Kaart<input type="range" min="60" max="160" step="5" data-k="tile"><output data-out="tile"></output></label>
+            <label class="sl">Logo<input type="range" min="60" max="160" step="5" data-k="logo"><output data-out="logo"></output></label>
+            <label class="sl">Knoppen<input type="range" min="60" max="160" step="5" data-k="buttons"><output data-out="buttons"></output></label></div></div>
+        <button class="next" data-next>Verder met teksten <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div></div></div>
+    </article>
+
+    <article class="step">
+      <button class="sh"><span class="n">03</span><span class="t">Teksten</span><span class="s" data-sum="3"></span><svg class="ar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="sb"><div><div class="inner">
+        <div class="fld"><div class="lab">Talen op de tablet <span class="i" data-tip="Elke vlag komt op de tablet. Extra talen vertaalt de kiosk zelf.">i</span></div><div class="flags" id="flags"></div></div>
+        <p class="note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:none;margin-top:2px"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Klik rechts op een tekst en typ. Leeg laten geeft de standaardtekst.</p>
+        <button class="next" data-next>Verder met de tablet <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div></div></div>
+    </article>
+
+    <article class="step">
+      <button class="sh"><span class="n">04</span><span class="t">Op de tablet</span><span class="s" data-sum="4"></span><svg class="ar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="sb"><div><div class="inner">
+        <div class="list">
+          <div class="li"><span>Scherm vastzetten</span><span class="i" style="flex:none" data-tip="Patiënten kunnen de app niet verlaten. Zet aan als de tablet klaar is voor de wachtkamer.">i</span><button class="sw" data-k="lockTask" data-toggle></button></div>
+          <div class="li"><span>Camera toestaan</span><span class="i" style="flex:none" data-tip="Nodig voor aanmelden met de QR-code van de patiënt.">i</span><button class="sw" data-k="camera" data-toggle></button></div>
+          <div class="li"><span>Updates melden</span><span class="i" style="flex:none" data-tip="Zoekt 's nachts naar nieuwe versies en toont een klein icoon. Bijwerken doet de praktijk zelf.">i</span><button class="sw" data-k="autoUpdate" data-toggle></button></div>
+          <div class="li"><span>Passend maken</span><span class="i" style="flex:none" data-tip="Verkleint de pagina op kleine schermen, zodat niemand hoeft te scrollen.">i</span><button class="sw" data-k="fit" data-toggle></button></div>
+          <div class="li"><span>Extra robuust</span><span class="i" style="flex:none" data-tip="Vangt bekende problemen van de aanmeldpagina op, zoals bij het wisselen van taal.">i</span><button class="sw" data-k="robust" data-toggle></button></div>
+          <div class="li"><span>Schermstand</span><div class="chips"><button class="chip" data-k="orientation" data-v="auto">Auto</button><button class="chip" data-k="orientation" data-v="landscape">Liggend</button><button class="chip" data-k="orientation" data-v="portrait">Staand</button></div></div>
+        </div>
+      </div></div></div>
+    </article>
+  </div>
+
+  <div class="out">
+    <canvas width="208" height="208" id="qr" data-tip="Klik om groot te tonen"></canvas>
+    <div>
+      <h2>Klaar om te scannen</h2>
+      <p>In de app: <b>Scan instel-QR-code</b> · <span id="cnt"></span></p>
+      <div class="btns"><button class="btn pri">Download</button><button class="btn">Afdrukken</button><button class="btn" data-tip="Een .akcfg-bestand heeft geen groottebeperking.">Bestand</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="stage">
+  <div class="bar"><div class="ctx" id="ctx"></div><span class="sp"></span>
+    <div class="or"><button data-k="device" data-v="landscape" data-tip="Liggend"><svg width="18" height="13" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="17" height="11" rx="2"/></svg></button>
+      <button data-k="device" data-v="portrait" data-tip="Staand"><svg width="13" height="18" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="11" height="17" rx="2"/></svg></button></div>
+  </div>
+  <div id="pv"></div>
+  <nav class="film" id="film"></nav>
+</section>
+</div>
+
+<div class="card" id="apk"><canvas width="240" height="240" id="apkQr"></canvas>
+  <ol><li>Scan met de camera van de tablet.</li><li>Sta onbekende apps toe en installeer.</li><li>Open de app › Scan instel-QR-code.</li></ol>
+  <button class="btn pri">Aanmeldkiosk 1.4.5 downloaden</button></div>
+<div class="zoom" id="zoom"><canvas width="1240" height="1240" id="qrZoom"></canvas></div>
+
+<script src="../docs/qr/qrcode.js"></script>
+<script src="shared.js"></script>
+<script>
+const { state, SCREENS, FLAG, set, sync, mountPreview, drawQR, payload, onChange } = AK;
+const $ = id => document.getElementById(id);
+const STY = [["premium", "Premium"], ["modern", "Modern"], ["compact", "Compact"], ["contrast", "Contrast"], ["uit", "Origineel"]];
+const PAT = [["none", "Geen"], ["dots", "Stippen"], ["grid", "Raster"], ["stripes", "Strepen"], ["waves", "Golven"], ["shapes", "Vormen"], ["glow", "Gloed"]];
+const COLS = [["#eef4f9", "IJsblauw"], ["#eaf5ee", "Mint"], ["#f3efe7", "Zand"], ["#fdf0ea", "Perzik"], ["#f3eef8", "Lavendel"], ["#eceff3", "Lichtgrijs"], ["#1d3b53", "Nachtblauw"]];
+$("styles").innerHTML = STY.map(([k, l]) => `<button class="circ" data-k="style" data-v="${k}"${k === "premium" ? ' data-tip="Aanbevolen"' : k === "uit" ? ' data-tip="De website zoals hij is."' : ""}><i class="c-${k}"></i>${l}</button>`).join("");
+$("dots").innerHTML = `<button class="dot auto" data-k="bg" data-v="" data-tip="Zoals de stijl"></button><button class="dot brandc" data-k="bg" data-v="brand" data-tip-title="Praktijkkleur" data-tip="Zachte tint van de accentkleur uit de aanmeldsite."></button><span class="vbar"></span>` +
+  COLS.map(([c, n]) => `<button class="dot" style="background:${c}" data-col="${c}" data-tip="${n}"></button>`).join("") + `<span class="dot pick" data-tip="Eigen kleur"><input type="color" id="colIn"></span>`;
+$("pat").innerHTML = PAT.map(([k, l]) => `<button class="chip" data-k="pattern" data-v="${k}">${l}</button>`).join("");
+$("film").innerHTML = SCREENS.map(([k, l], i) => (i === 5 ? '<span class="gap"></span>' : "") + `<button data-k="screen" data-v="${k}"${i > 4 ? ' class="err"' : ""}><i></i>${l}</button>`).join("");
+$("dots").addEventListener("click", e => { const b = e.target.closest("[data-col]"); if (b) set({ bg: "custom", bgColor: b.dataset.col }); });
+$("colIn").addEventListener("input", e => set({ bg: "custom", bgColor: e.target.value }));
+
+/* accordeon */
+const steps = [...document.querySelectorAll(".step")];
+const open = i => steps.forEach((s, j) => s.classList.toggle("open", j === i ? !s.classList.contains("open") : false));
+steps.forEach((s, i) => {
+  s.querySelector(".sh").onclick = () => open(i);
+  const n = s.querySelector("[data-next]"); if (n) n.onclick = () => { steps.forEach((t, j) => t.classList.toggle("open", j === i + 1)); };
+});
+
+/* samenvattingen in ingeklapte stappen */
+const name = (arr, k) => (arr.find(a => a[0] === k) || [, ""])[1];
+const SUM = {
+  1: s => [s.name || "Naamloze tablet", s.account || "geen account", s.pin ? "PIN ingesteld" : "eigen PIN"].join(" · "),
+  2: s => [name(STY, s.style), s.bg === "custom" ? name(COLS, s.bgColor) || "eigen kleur" : s.bg === "brand" ? "praktijkkleur" : "", s.pattern !== "none" ? name(PAT, s.pattern).toLowerCase() : "", { top: "boven", center: "midden", bottom: "onder" }[s.valign]].filter(Boolean).join(" · "),
+  3: s => s.langs.map(l => l.toUpperCase()).join(" · ") + (s.welcome ? " · eigen welkomsttekst" : ""),
+  4: s => [s.lockTask ? "vastgezet" : "niet vastgezet", s.camera ? "camera" : "", { auto: "draait mee", landscape: "liggend", portrait: "staand" }[s.orientation]].filter(Boolean).join(" · ")
+};
+
+/* opties die bij het getoonde scherm horen */
+const CTX = {
+  start: ["Startscherm", [["pvQr", "Knop “Ik heb een QR-code”", "Alleen voor het voorbeeld: verschijnt als QR-aanmelding aanstaat op de aanmeldsite."]]],
+  birthday: ["Geboortedatum", [["birthday", "Makkelijke invoer", "In één keer dd mm jjjj intikken, met controle. Uit: de drie vakjes van de site."]]],
+  gender: ["Keuzes", [["g_v", "Vrouw"], ["g_x", "Non-binair"], ["g_m", "Man"]]],
+  done: ["Tonen na aanmelden", [["apT", "Tijdstip"], ["apW", "Behandelaar"], ["apR", "Kamer"]]]
+};
+const flags = () => $("flags").innerHTML = state.langs.map(l => `<button class="flag" data-k="lang" data-v="${l}">${FLAG[l]}${l.toUpperCase()}</button>`).join("") +
+  (state.langs.length < 4 ? `<button class="flag add" id="addLang" data-tip="Taal toevoegen"><span>+</span>Taal</button>` : "");
+document.addEventListener("click", e => { if (e.target.closest("#addLang")) { const n = ["de", "ar"].find(l => !state.langs.includes(l)); set({ langs: [...state.langs, n], lang: n }); } });
+
+/* app installeren */
+$("apkLnk").onclick = e => { e.stopPropagation(); const r = e.target.getBoundingClientRect(), c = $("apk"); c.style.left = r.left + "px"; c.style.top = (r.bottom + 10) + "px"; c.classList.toggle("on"); };
+document.addEventListener("click", e => { if (!e.target.closest("#apk")) $("apk").classList.remove("on"); });
+$("qr").onclick = () => { drawQR($("qrZoom"), payload(), { fg: "#1c1917" }); $("zoom").classList.add("on"); };
+$("zoom").onclick = () => $("zoom").classList.remove("on");
+
+mountPreview($("pv"));
+drawQR($("apkQr"), "https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest", { fg: "#1c1917" });
+let last = "";
+onChange(s => {
+  document.querySelectorAll("[data-sum]").forEach(el => el.textContent = SUM[el.dataset.sum](s));
+  document.querySelectorAll("[data-col]").forEach(b => b.setAttribute("aria-pressed", String(s.bg === "custom" && s.bgColor === b.dataset.col)));
+  const c = CTX[s.screen];
+  $("ctx").hidden = !c;
+  if (c) $("ctx").innerHTML = `<b>${c[0]}</b>` + c[1].map(([k, l, t]) => `<label${t ? ` data-tip="${t}"` : ""}><button class="sw" data-k="${k}" data-toggle></button>${l}</label>`).join("");
+  flags(); sync();
+  const p = payload(); if (p === last) return; last = p;
+  $("cnt").textContent = drawQR($("qr"), p, { fg: "#1c1917", quiet: 1 }) + " tekens";
+});
+set({});
+</script>
+</body></html>
