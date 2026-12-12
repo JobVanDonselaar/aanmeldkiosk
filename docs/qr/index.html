@@ -276,6 +276,12 @@
   .pop.open { opacity:1; visibility:visible; transform:none; transition:opacity .18s,transform .2s var(--ease); }
   .pop.popL { right:auto; left:22px; top:60px; transform-origin:top left; transform:translateY(-10px) scale(.97); }
   .pop.popL.open { transform:none; }
+  #popHelp { width:440px; max-height:calc(100vh - 90px); overflow:auto; }
+  #popHelp h4 { margin:16px 0 6px; font-size:13.5px; font-weight:650; display:flex; align-items:center; gap:8px; }
+  #popHelp h4 i { font-style:normal; display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--ink); color:#fff; font-size:11px; }
+  #popHelp h3 + h4 { margin-top:0; }
+  #popHelp p, #popHelp li { font-size:12.5px; line-height:1.5; color:var(--muted); margin:0 0 6px; }
+  #popHelp ol, #popHelp ul { margin:0 0 6px; padding-left:18px; } #popHelp b { color:var(--ink); font-weight:600; }
   .pop h3 { margin:0 0 12px; font-size:15px; font-weight:650; display:flex; align-items:center; gap:7px; }
   #drop { border:1.5px dashed var(--line-2); border-radius:16px; padding:20px; text-align:center; color:var(--muted); font-size:12.5px; cursor:pointer; transition:.15s; }
   #drop b { display:block; color:var(--ink); font-size:13.5px; margin-bottom:2px; }
@@ -386,6 +392,7 @@
     <button type="button" id="pvToggle" hidden>Verbergen</button>
     <span class="vsep"></span>
     <button type="button" class="ic" id="bImp" aria-haspopup="dialog" aria-label="Bestaande instellingen inlezen" title="Bestaande instellingen inlezen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>
+    <button type="button" class="ic" id="bHelp" aria-haspopup="dialog" aria-expanded="false" aria-label="Help" title="Help" style="font-weight:700;font-size:16px">?</button>
   </div>
 </header>
 
@@ -614,6 +621,26 @@
       </div>
       <div id="importStatus"></div>
     </section>
+  </div>
+
+  <div class="pop" id="popHelp" role="dialog" aria-label="Help">
+    <h3>Zo werkt het</h3>
+    <h4><i>1</i>Alleen de app installeren</h4>
+    <ol>
+      <li>Open op de tablet de <b>downloadlink</b> (knop linksboven) en tik op <b>Installeren</b>. Sta <b>onbekende apps</b> toe als Android daarom vraagt.</li>
+      <li>Open de app, typ het <b>adres van de aanmeldfunctie</b> van de praktijk en tik op <b>Volgende</b>.</li>
+      <li>Doorloop de wizard: kies een <b>beheer-PIN</b> (4 tot 12 cijfers, schrijf hem op), laat <b>startscherm</b> en <b>scherm vastzetten</b> aan en kies de schermstand en de camera.</li>
+      <li>Log eenmalig in met het praktijkaccount en kies licentie, administratie en locatie.</li>
+    </ol>
+    <h4><i>2</i>Met instel-QR-code (aanbevolen)</h4>
+    <ol>
+      <li>Pas hier het voorbeeld aan: <b>Koppeling</b>, <b>Stijl</b>, <b>Indeling</b>, <b>Teksten</b> en <b>Tablet</b> onderin. Het voorbeeld verandert meteen mee.</li>
+      <li>Open de app op de tablet en kies <b>Scan instel-QR-code</b>. Houd de tablet voor het scherm (of voor een uitdraai) en bevestig wat er verandert.</li>
+    </ol>
+    <p>Aanpasbaar: logo en kleuren, teksten en talen, de knoppen en schermen, de geslachtsvraag, updates, PIN en schermstand.</p>
+    <p><b>Privacy:</b> alles gebeurt in deze browser. Er wordt niets online opgeslagen of verstuurd. De instellingen zitten in de QR-code zelf en komen via de scan op de tablet. De PIN gaat versleuteld mee, dus hang de code niet op in de wachtkamer.</p>
+    <p><b>Opslaan:</b> deze pagina onthoudt je keuzes in deze browser. Wil je ze bewaren of delen, download dan de <b>PNG</b> of het <b>bestand (.akcfg)</b> via de QR-code-knop onderin. Later lees je dat weer in met <b>Inlezen</b> (pijltje rechtsboven).</p>
+    <p><b>Meer tablets:</b> scan dezelfde code op elke tablet; ze worden dan identiek ingesteld. Heeft een tablet een andere locatie of PIN nodig, maak dan een aparte code (lees de eerste in, pas aan, sla op). Bij een te grote code: kies <b>In twee codes splitsen</b> of gebruik het bestand.</p>
   </div>
 
   <!-- TIJDELIJK: APK-download. Vervang dit blok (plus het script "TIJDELIJK" onderaan) door een Play Store-link zodra de app daar staat. -->
@@ -2447,13 +2474,14 @@ $("bQr").onclick = () => openDrawer(true);
 $("bClose").onclick = $("scrim").onclick = () => openDrawer(false);
 
 function openPop(id, force) {
-  for (const p of ["popImp", "popApk"]) {
+  for (const p of ["popImp", "popApk", "popHelp"]) {
     const on = p === id && (force || !$(p).classList.contains("open"));
     $(p).classList.toggle("open", on);
-    $(p === "popImp" ? "bImp" : "bApk").setAttribute("aria-expanded", String(on));
+    $({ popImp: "bImp", popApk: "bApk", popHelp: "bHelp" }[p]).setAttribute("aria-expanded", String(on));
   }
 }
 $("bImp").onclick = e => { e.stopPropagation(); openPop("popImp"); };
+$("bHelp").onclick = e => { e.stopPropagation(); openPop("popHelp"); };
 $("bApk").onclick = e => { e.stopPropagation(); openPop("popApk"); };
 document.addEventListener("click", e => { if (e.target.closest && !e.target.closest(".pop, #qrZoom")) openPop(null); });
 for (const ev of ["input", "change", "wheel"]) document.addEventListener(ev, e => { if (!e.target.closest || !e.target.closest(".pop")) $("popApk").classList.contains("open") && openPop(null); }, { passive: true });

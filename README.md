@@ -536,10 +536,12 @@ ziet. Beweeg over een **(i)** voor een korte uitleg.
 - **QR-code** (rechts in het dock) – toont de actuele code in het klein met het aantal tekens.
   Een klik opent de lade met de instel-QR-code, **PNG**, **Afdrukken** en **Bestand**. Scan hem
   in de app met *Scan instel-QR-code*. Bij afdrukken komt alleen de instel-QR-code op papier.
-- **App op een nieuwe tablet** (knop rechtsboven) – een QR-code naar de app, drie korte stappen
+- **App op een nieuwe tablet** (knop met titel en downloadicoon linksboven; staat bij het openen uitgeklapt en verdwijnt zodra je iets anders doet) – een QR-code naar de app, drie korte stappen
   en de downloadknop. Scan hem met de camera van de tablet, sta *onbekende apps* toe en tik op
   *Installeren*.
 - **Inlezen** (knop rechtsboven, zie hieronder).
+- **Help** (knop **?** rechtsboven) – korte uitleg: alleen de app installeren, of werken met een
+  instel-QR-code, met privacy, opslaan en meerdere tablets.
 
 Is de code te groot (meer dan 1400 tekens), dan scant hij lastig. De generator toont de
 **tekenteller** en biedt dan **In twee codes splitsen**: een basiscode (adres, login, PIN,
