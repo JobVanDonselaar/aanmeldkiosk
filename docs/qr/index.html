@@ -529,7 +529,7 @@
         <label class="sw"><input type="checkbox" id="camera" data-bool checked>
           <span>Camera toestaan <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Geeft de website automatisch toegang tot de camera. Nodig voor aanmelden met de QR-code van de patiënt.</span></span></span></label>
         <label class="sw"><input type="checkbox" id="autoUpdate" data-bool checked>
-          <span>Automatisch bijwerken <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De app haalt zelf nieuwe versies op en installeert ze op een rustig moment.</span></span></span></label>
+          <span>Automatisch bijwerken <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De app zoekt zelf naar nieuwe versies, op rustige momenten en een paar keer per dag.</span></span></span></label>
         <label class="sw"><input type="checkbox" id="fit" data-bool checked>
           <span>Passend maken <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Verkleint de pagina op kleine schermen als die niet past, zodat patiënten niet hoeven te scrollen.</span></span></span></label>
         <label class="sw"><input type="checkbox" id="cultureGuard" data-bool checked>
@@ -541,10 +541,10 @@
             <option value="geen">Gewone website</option>
           </select></div>
         <div class="fl sel"><select id="orientation"><option value="auto">Automatisch</option><option value="landscape">Liggend</option><option value="portrait">Staand</option></select><label for="orientation">Schermstand</label><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Automatisch</b>: de tablet draait mee. <b>Liggend</b> of <b>Staand</b>: de app blijft in die stand, ook als de tablet gedraaid wordt. Het voorbeeld rechts volgt de keuze.</span></span></div>
-        <div class="fl sel"><select id="nightly"><option value="">Uit</option></select><label for="nightly">Nachtelijk onderhoud</label><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Wist 's nachts tijdelijke bestanden en laadt de pagina opnieuw, tegen de bekende storing. Inloggen blijft bewaard. Dit is geen controle op updates.</span></span></div>
+        <div hidden><select id="nightly"><option value="">Uit</option></select></div>
       </div>
-      <details class="sub">
-        <summary>Extra instellingen als JSON <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Wordt samengevoegd met het formulier. Bijv. <code>{"customCss":"body{font-size:18px}","reloadAttempts":2}</code></span></span></summary>
+      <details class="sub" hidden>
+        <summary>Extra instellingen</summary>
         <textarea id="extra" spellcheck="false"></textarea>
       </details>
     </div>

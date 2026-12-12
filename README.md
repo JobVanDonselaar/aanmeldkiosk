@@ -628,9 +628,6 @@ De instellingen staan in deze blokken. Tik of beweeg op een **(i)** voor een kor
     tablet klaar is voor de wachtkamer), **Camera toestaan** (standaard **aan**, nodig voor de
     QR-code van de patiënt), **Automatisch bijwerken**, **Passend maken** en
     **Extra robuuste werking** (alle drie aan);
-  - **Nachtelijk onderhoud** om 03:00 – wist 's nachts tijdelijke bestanden en laadt het
-    startscherm opnieuw; dit is geen zoektocht naar updates;
-  - **Extra instellingen als JSON** voor gevorderden.
 - **Bestaande instellingen inlezen** (dichtgeklapt) – om een QR-code of bestand van een andere
   tablet aan te passen, ook met de **webcam**. Hier staat ook **Standaardwaarden herstellen**
   (zie [Instellingen later aanpassen](#instellingen-later-aanpassen)).
