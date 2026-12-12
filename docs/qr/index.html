@@ -1646,6 +1646,14 @@ function tabStep(d) {
   if (b) b.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => { if (edState) edClose(true); pvGo(b.dataset.tab); };
+// De pijltjes naast de tabs alleen tonen als niet alle tabs passen.
+function tabNavFit() {
+  const tabs = document.querySelector(".tabs");
+  $("tabPrev").hidden = $("tabNext").hidden = true;
+  if (tabs.scrollWidth > tabs.clientWidth + 1) $("tabPrev").hidden = $("tabNext").hidden = false;
+}
+new ResizeObserver(tabNavFit).observe($("pvTabs"));
+addEventListener("load", tabNavFit);
 $("tabPrev").onclick = () => tabStep(-1);
 $("tabNext").onclick = () => tabStep(1);
 document.querySelector(".tabs").addEventListener("keydown", e => {
