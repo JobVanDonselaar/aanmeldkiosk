@@ -20,8 +20,8 @@ android {
         applicationId = "nl.aanmeldkiosk.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 32
-        versionName = "1.4.7"
+        versionCode = 33
+        versionName = "1.4.8"
     }
 
     // One general app: no built-in address or site profile; configured by a setup QR code.
