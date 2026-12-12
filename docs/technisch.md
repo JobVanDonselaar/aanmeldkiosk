@@ -1,0 +1,201 @@
+# Aanmeldkiosk – technische informatie
+
+Deze pagina is bedoeld voor IT-beheerders. De handleiding voor de praktijk staat in de
+[README](../README.md).
+
+De app wordt als APK geïnstalleerd (niet via de Play Store): `Aanmeldkiosk-<versie>.apk`, pakket
+`nl.aanmeldkiosk.app`. Er is één app, zonder varianten. Hij heeft **geen standaardadres en geen
+standaardprofiel**: na het installeren richt je hem in met een instel-QR-code, een
+`.akcfg`-bestand of MDM (zie [Beheerde configuratie](#beheerde-configuratie-mdm)). Het
+siteprofiel `blazor-aanmelden` voor de aanmeldsite staat standaard uit.
+
+## Installeren via een pc
+
+```
+adb install Aanmeldkiosk-<versie>.apk
+```
+
+## Volledige kiosk als device owner
+
+Hiermee is "App vastmaken" niet nodig en kan niemand de app verlaten. De statusbalk en het
+vergrendelscherm worden uitgeschakeld, het scherm blijft aan zolang de lader is aangesloten,
+de camera wordt automatisch toegestaan, de app start na een herstart vanzelf en is vast
+startscherm. Er verschijnen geen systeemmeldingen meer en het aan/uit-menu is uitgeschakeld;
+herstarten kan via het beheermenu of door aan/uit + volume-omlaag ±10 s ingedrukt te houden.
+
+Voorwaarden: een pc met `adb` (Android platform-tools) en een tablet **zonder accounts**
+(meestal na fabrieksreset: tijdens de installatie Google- en Samsung-account overslaan).
+
+1. Schakel op de tablet *Ontwikkelaarsopties* en *USB-foutopsporing* in
+   (*Instellingen > Over de tablet > Software-informatie > 7× op Buildnummer tikken*).
+2. Sluit de tablet aan op de pc en voer uit:
+   ```
+   adb install Aanmeldkiosk-<versie>.apk
+   adb shell dpm set-device-owner nl.aanmeldkiosk.app/nl.aanmeldkiosk.KioskDeviceAdminReceiver
+   ```
+   Verwacht: `Success: Device owner set to package ...`. Melding *"already several accounts on
+   the device"*: verwijder alle accounts of doe een fabrieksreset.
+3. Open de app en doorloop de wizard. USB-foutopsporing mag daarna weer uit.
+
+Verwijderen: beheermenu > *Device owner verwijderen*; daarna kan de app normaal worden
+verwijderd.
+
+### Zonder device owner
+
+- Android toont bij het vastzetten zelf een korte melding; die is niet te onderdrukken.
+- Losmaken kan door *Terug* en *Recente apps* tegelijk ingedrukt te houden.
+- Android 10+ start een app na het opstarten alleen zelf als die device owner is, of als de
+  kiosk als **startscherm** is ingesteld (wizard of beheermenu > *Als startscherm instellen*;
+  terugzetten met *Terug naar origineel startscherm*). Op Android 9 en ouder start de app altijd
+  vanzelf.
+
+## PIN kwijt (geavanceerd)
+
+De beheer-PIN is niet uit te lezen of te omzeilen vanuit de app. Opties, van licht naar zwaar:
+
+1. **Zonder device owner:** hef het vastzetten op en kies *Instellingen > Apps > Aanmeldkiosk >
+   Opslag > Gegevens wissen* of *Verwijderen*. Is de app als startscherm ingesteld, kies dan eerst
+   onder *Standaard apps > Startscherm* een ander startscherm.
+2. **Veilige modus:** houd de aan/uit-knop ingedrukt, houd *Uitschakelen* vast en kies
+   *Veilige modus*; verwijder of wis daar de app. (Werkt niet bij device owner.)
+3. **Via adb** (USB-foutopsporing aan): `adb shell pm clear nl.aanmeldkiosk.app` of
+   `adb uninstall nl.aanmeldkiosk.app`.
+4. **Fabrieksinstellingen herstellen** via het Recovery-menu: altijd mogelijk, wist de hele
+   tablet.
+
+## Automatisch herstel in detail
+
+De app let op de foutbalk van de pagina (`#blazor-error-ui`) en op het venster "verbinding
+mislukt". Via *Instellingen* kun je een eigen CSS-selector toevoegen. Herstelstappen:
+
+1. **Herladen.**
+2. **Cache + sessie wissen en herladen** (standaard 2×). Inlog en locatie blijven bewaard.
+3. **Sitegegevens wissen**: wist opslag, cookies en cache van de aanmeldpagina, maar de
+   Microsoft-aanmelding blijft bewaard. Licentie/administratie/locatie worden vooraf bewaard en
+   teruggezet. Deze stap kan in de instellingen worden uitgezet.
+
+Komt de fout binnen 10 minuten na een herstel terug, dan gaat de app naar de volgende stap.
+Blijft het misgaan, dan stopt de kiosk met herladen en toont hij het storingsscherm met een
+automatische nieuwe poging na enkele minuten. Alle acties staan in het herstel-logboek.
+
+## Beheerde configuratie (MDM)
+
+Met een MDM (Android Enterprise) kunnen onder meer `start_url`, `admin_pin`, `lock_task`,
+`auto_grant_camera`, `login_user` (gebruikersnaam voor de inlogpagina; nooit een wachtwoord), `error_selector`, `update_url`, `auto_update`, `enhanced_look`,
+`theme_style` (standaard `premium`), `premium_variant` (`auto`/`full`/`lite`), `practice_brand` (logo en kleur van de praktijk volgen, standaard aan; in config `practiceBrand`), `fit_to_screen`
+(passend maken op kleine schermen, standaard aan), `site_profile` (`blazor-aanmelden`/`geen`; het oude `aanmeldfunctie` blijft geldig), `orientation` (`auto`/`landscape`/`portrait`),
+`custom_css`, `text_replacements`, `text_replacements_en`, `site_texts`,
+`site_texts_en` (JSON), `welcome_name_mode` en `welcome_location_mode` (`show`, `hide` of `custom`; naam administratie en locatieregel op het startscherm), `welcome_name_text` en `welcome_location_text` (eigen tekst, NL en EN; het oude `welcome_show_name` werkt nog als terugval), `original_site` (noodknop), `culture_guard` (extra robuuste werking), `languages` (extra taalvlaggen als komma-lijst, bijv. `de,fr,tr`; maximaal 6) en `lang_texts` (JSON met eigen teksten per extra taal) centraal worden ingesteld. Een MDM voorkomt
+ook Play Protect-meldingen (privé-app) en kan updates stil uitrollen.
+
+Zonder `start_url` toont een tablet met PIN *Scan de instel-QR-code*; zonder PIN start de wizard.
+
+In een instel-QR-code of `.akcfg`-bestand heten de startschermkeuzes `welcomeNameMode` en
+`welcomeLocationMode` (`show`/`hide`/`custom`) met `welcomeNameText` en `welcomeLocationText`.
+Het oude `welcomeName` (true/false, uit v1.2.2) wordt nog steeds begrepen. De gebruikersnaam voor de inlogpagina heet daar `loginUser`.
+
+Het siteprofiel heet in de config `profile` (`blazor-aanmelden` of `geen`; een oud `aanmeldfunctie`
+wordt omgezet) en de schermstand `orientation` (`auto`, standaard, `landscape` of `portrait`;
+toegepast met `requestedOrientation`, 180° draaien blijft mogelijk). Zonder `profile` blijft het
+profiel uit; een import overschrijft alleen de sleutels die erin staan. Een instel-QR-code heeft
+de vorm `AK1:` + base64url(raw deflate(JSON)) met een grens van 2300 tekens. De generator
+splitst boven 1400 tekens op verzoek in twee codes (basis + siteprofiel, in willekeurige
+volgorde te scannen). Setuplinks heten `aanmeldkiosk://setup?...`; `kioskbrowser://setup?...`
+leest de app ook.
+
+Indeling en achtergrond (v1.3.7) staan in `layout` en `background`:
+`"layout": {"tile": 100, "logo": 100, "buttons": 100, "valign": "center"}` (schaal in procenten,
+60–160; `valign` is `top`, `center` of `bottom`) en `"background": {"color": "", "pattern": "none"}`
+(`color` leeg = zoals de stijl, `brand` = praktijkkleur, of `#rrggbb`; `pattern` is `none`, `dots`,
+`grid`, `stripes`, `waves`, `shapes` of `glow`). De kiosk zet ze als klassen en CSS-variabelen op
+de pagina (zie `theme/base.css`); bij *Origineel* doen ze niets en bij *Hoog contrast* geldt alleen
+de indeling.
+
+Extra talen (v1.3.0) staan in `languages` (lijst met taalcodes) en `langTexts` (eigen teksten per
+extra taal); de Nederlandse en Engelse teksten staan in `texts` en `textsEn`. Voor elke tekst
+kiest de kiosk: eerst de eigen tekst, dan de ingebouwde vertaling, en anders het Engels. Bij een
+extra taal draait de site in het Nederlands en vertaalt de kiosk de schermen; na de
+resultaatpagina of 2 minuten zonder aanraking gaat de tablet terug naar Nederlands.
+
+## Bijwerken naar 1.4.0 (migratie)
+
+- Pakket en sleutel blijven gelijk, dus de bestaande updater werkt in-place bij; PIN, inlog en
+  overige instellingen blijven.
+- Er is geen standaardadres meer. Een tablet met PIN maar zonder opgeslagen adres toont *Scan de
+  instel-QR-code*. Een tablet met een met de hand aangepast adres moet één keer opnieuw scannen om het
+  siteprofiel weer aan te zetten; een opgeslagen `aanmeldfunctie` wordt omgezet naar
+  `blazor-aanmelden`.
+- De service-PIN van de bouwer (`masterPin`) is verwijderd.
+- Het pakket `nl.aanmeldkiosk.kiosk` (Kioskbrowser) wordt niet meer bijgewerkt. Android werkt niet
+  over pakketten heen bij: installeer `nl.aanmeldkiosk.app`, verwijder de oude app en scan de
+  instel-QR-code.
+
+## Google Play Protect
+
+Vanaf versie 1.1.3 is alles weggelaten wat op verdacht gedrag lijkt: geen opgeslagen
+wachtwoorden of automatisch inloggen (alleen een ingestelde gebruikersnaam wordt voorgevuld), geen recht "boven andere apps weergeven", geen zelf
+downloaden of installeren van apps, en de code is niet versluierd. De app vraagt alleen:
+internet, netwerkstatus, camera en starten na opstarten.
+
+- **Waarschuwing met *Meer details*:** kies *Meer details > Toch installeren*.
+- **Geblokkeerd zonder installatie-optie:** zet tijdelijk *Play Store > profielicoon > Play
+  Protect > tandwiel > Apps scannen met Play Protect* uit, installeer en zet het daarna weer aan.
+  Of installeer via adb.
+
+## Updates
+
+Nieuwe versies staan als [release op GitHub](https://github.com/JobVanDonselaar/aanmeldkiosk/releases).
+De app kijkt standaard op
+`https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest/download/version.json`
+(aan te passen in *Instellingen > Update-adres* of via MDM `update_url`; leeg = updates uit).
+
+De app zoekt alleen als er minstens 15 minuten niemand het scherm heeft aangeraakt. Een gevonden
+update wordt aangeboden zodra een beheerder de PIN invoert. Bij **Downloaden** verlaat de kiosk
+10 minuten de kioskmodus en opent de APK-link in de browser; Android installeert de update.
+
+Er is ook een ingebouwde installer (bronmap `app/src/sideload`): eigen download naar de cache,
+controle van SHA-256, pakketnaam, hoger versienummer en dezelfde sleutel, installatie via de
+PackageInstaller, stil als device owner. Die zit **niet** in de gepubliceerde APK's: met het recht
+`REQUEST_INSTALL_PACKAGES` in een app van buiten de Play Store blokkeert Play Protect de installatie
+(gezien bij 1.3.5). Ook een overdracht aan het systeem via `ACTION_VIEW`/FileProvider heeft dat recht
+nodig. Bouwen met installer kan alleen bewust met `-PinAppInstall=true`, bijvoorbeeld voor beheerde
+tablets waar Play Protect via MDM is geregeld.
+
+**Update publiceren (pc met deze map):**
+```
+.\publiceer-update.ps1 -Notes "Wat er veranderd is"
+```
+Het script verhoogt `versionCode` en `versionName`, bouwt en ondertekent de app en schrijft
+`Aanmeldkiosk-<versie>.apk` en `version.json` (met sha256) naar `dist\update\`. Daarna maakt het
+een GitHub-release met die twee bestanden. `version-algemeen.json` en de Kioskbrowser-APK bestaan
+niet meer; tablets met `nl.aanmeldkiosk.kiosk` moeten opnieuw installeren (zie hieronder). Zonder GitHub: `-NoGitHub -BaseUrl https://server/map` en zet alle bestanden uit
+`dist\update\` op die plek.
+
+## Zelf bouwen en ondertekenen
+
+Vereist JDK 17 en de Android SDK (platform 36). Maak `local.properties` met
+`sdk.dir=C\:/pad/naar/Android/Sdk`.
+
+De release-sleutel staat in `signing\aanmeldkiosk-release.jks`, met wachtwoord en alias in
+`keystore.properties` (nooit meegecommit). Maak hem eenmalig met `.\maak-releasesleutel.ps1`.
+
+> **Maak een back-up van `signing\` en `keystore.properties`.** Elke update moet met dezelfde
+> sleutel worden ondertekend. Raak je de sleutel kwijt, dan moet de app op elke tablet eerst
+> worden verwijderd voordat een nieuwe versie kan worden geïnstalleerd.
+
+Handmatig bouwen (verhoog eerst `versionCode` en `versionName` in `app\build.gradle.kts`):
+```
+.\gradlew.bat assembleRelease
+```
+Uitvoer: één APK, `app\build\outputs\apk\release\app-release.apk`.
+
+Achter een bedrijfsproxy met TLS-inspectie: zet vóór het bouwen
+`$env:JAVA_TOOL_OPTIONS="-Djavax.net.ssl.trustStoreType=Windows-ROOT"`.
+
+## Beperkingen
+
+- Welke camera (voor/achter) gebruikt wordt, bepaalt de aanmeldpagina zelf.
+- Een volledige reset vraagt altijd een nieuwe Microsoft-inlog met Authenticator.
+- Verloopt de Microsoft-aanmelding door IT-beleid, dan moet een medewerker opnieuw inloggen.
+  Vraag IT eventueel om een Conditional Access-uitzondering voor het kioskaccount.
+- Het scherm blijft alleen aan zolang de app open is en de tablet stroom heeft.

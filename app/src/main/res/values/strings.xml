@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Kiosk-instellingen</string>
+    <string name="setup_title">Kiosk instellen</string>
+
+    <string name="mc_premium_variant">Premium-variant</string>
+    <string name="mc_premium_variant_desc">Automatisch: Modern bij WebView ouder dan 105, Premium licht bij weinig geheugen of trage weergave.</string>
+    <string name="mc_original_site">Noodknop: originele site tonen (alle aanpassingen uit)</string>
+    <string name="mc_original_site_desc">Injecteert niets in de pagina (geen stijl, teksten of hulpjes). Kiosk, beheer, camera en herstel blijven werken.</string>
+    <string name="mc_culture_guard">Extra robuuste werking</string>
+    <string name="mc_culture_guard_desc">Vangt bekende problemen van de pagina op, zoals bij het wisselen van taal, zodat het aanmeldscherm altijd blijft werken. Werkt ook als de originele site wordt getoond.</string>
+    <string name="mc_start_url">Startadres (https)</string>
+    <string name="mc_start_url_desc">Webpagina die de kiosk schermvullend toont.</string>
+    <string name="mc_orientation">Schermstand</string>
+    <string name="mc_orientation_desc">Automatisch volgt de tablet. Liggend of Staand zet de stand vast (180° draaien blijft mogelijk).</string>
+    <string-array name="mc_orientation_entries">
+        <item>Automatisch</item>
+        <item>Liggend</item>
+        <item>Staand</item>
+    </string-array>
+    <string-array name="mc_orientation_values" translatable="false">
+        <item>auto</item>
+        <item>landscape</item>
+        <item>portrait</item>
+    </string-array>
+    <string name="mc_site_profile">Siteprofiel</string>
+    <string name="mc_site_profile_desc">Zet de aanpassingen voor deze website aan (stijlen, teksten, geboortedatum, geslachtsvraag, extra robuuste werking). Geen: gewone kioskbrowser.</string>
+    <string name="mc_config_url">Online instellingenbestand (https)</string>
+    <string name="mc_config_url_desc">Wordt periodiek opgehaald en toegepast (JSON of AK1-tekst van de instel-QR-generator). Leeg = uit.</string>
+    <string-array name="mc_site_profile_entries">
+        <item>Aanpassingen voor de website (blazor-aanmelden)</item>
+        <item>Geen (gewone kioskbrowser)</item>
+    </string-array>
+    <string-array name="mc_site_profile_values" translatable="false">
+        <item>blazor-aanmelden</item>
+        <item>geen</item>
+    </string-array>
+    <string name="mc_admin_pin">Beheer-PIN</string>
+    <string name="mc_admin_pin_desc">4 tot 12 cijfers, voor het verborgen beheermenu.</string>
+    <string name="mc_lock_task">Kioskmodus (vastzetten)</string>
+    <string name="mc_camera">Camera automatisch toestaan voor het startadres</string>
+    <string name="mc_error_selector">Extra CSS-selector voor foutmelding</string>
+    <string name="mc_error_selector_desc">Wordt een element met deze selector zichtbaar, dan herstelt de kiosk de pagina.</string>
+    <string name="device_admin_description">Nodig voor volledige kioskmodus (device owner).</string>
+    <string name="mc_update_url">Update-adres</string>
+    <string name="mc_update_url_desc">https-adres van version.json of een GitHub-releases-API; leeg = geen automatische updates.</string>
+    <string name="mc_smart_birthday">Slimme geboortedatum-invoer (dd mm jj)</string>
+    <string name="mc_welcome_name_mode">Startscherm: naam van de administratie</string>
+    <string name="mc_welcome_name_mode_desc">De naam die de website achter de welkomsttekst zet. Eigen tekst: vul ook het veld eronder in.</string>
+    <string name="mc_welcome_name_text">Startscherm: eigen tekst in plaats van de naam</string>
+    <string name="mc_welcome_location_mode">Startscherm: locatieregel</string>
+    <string name="mc_welcome_location_mode_desc">De regel onder de welkomsttekst (de plaats of locatie). Eigen tekst: vul ook het veld eronder in.</string>
+    <string name="mc_welcome_location_text">Startscherm: eigen tekst in plaats van de locatie</string>
+    <string name="mc_login_user">Microsoft-account (gebruikersnaam voor de aanmelding)</string>
+    <string name="mc_login_user_desc">Wordt vooraf ingevuld op de Microsoft-inlogpagina. Wachtwoord en verificatie blijven handmatig.</string>
+    <string-array name="mc_welcome_mode_entries">
+        <item>Tonen zoals de website het geeft</item>
+        <item>Weglaten</item>
+        <item>Eigen tekst</item>
+    </string-array>
+    <string-array name="mc_welcome_mode_values" translatable="false">
+        <item>show</item>
+        <item>hide</item>
+        <item>custom</item>
+    </string-array>
+    <string name="mc_fit_to_screen">Pagina passend maken op kleine schermen</string>
+    <string name="mc_practice_brand">Logo en kleur van de praktijk volgen</string>
+    <string name="mc_auto_update">Automatisch bijwerken</string>
+    <string name="mc_auto_update_desc">Zoek op rustige momenten naar updates en bied ze aan in het beheermenu</string>
+    <string name="mc_enhanced_look">Verbeterde weergave</string>
+    <string name="mc_theme_style">Stijl van de verbeterde weergave</string>
+    <string name="mc_custom_css">Eigen CSS</string>
+    <string name="mc_text_replacements">Teksten vervangen</string>
+    <string name="mc_text_replacements_desc">Eén per regel: oud =&gt; nieuw</string>
+    <string name="mc_text_replacements_en">Teksten vervangen (Engels)</string>
+    <string name="mc_site_texts">Teksten op de website (Nederlands)</string>
+    <string name="mc_site_texts_en">Teksten op de website (Engels)</string>
+    <string name="mc_site_texts_desc">JSON, bijvoorbeeld {\"welcome\": \"Welkom bij\", \"next_patient\": \"Volgende\"}. Sleutels: welcome, qr_button, manual_button, checkin_button, qr_instruction, qr_loading, birthday_title, continue_button, gender_title, female, nonbinary, male, checked_in_title, check_contact, not_found_title, too_late_title, wid_title, error_title, go_to_desk, next_patient, back_button</string>
+    <string name="mc_languages">Extra talen (vlaggen naast NL/EN)</string>
+    <string name="mc_languages_desc">Taalcodes met komma, hoogstens 6, bijvoorbeeld de,fr,tr. Ingebouwde vertaling: de, fr, tr, pl, uk, ar. Leeg = alleen NL/EN.</string>
+    <string name="mc_lang_texts">Teksten per extra taal</string>
+    <string name="mc_lang_texts_desc">JSON per taalcode, bijvoorbeeld {\"de\": {\"welcome\": \"Willkommen\"}}. Zelfde sleutels als bij de teksten, plus name en location. Leeg veld = ingebouwde vertaling.</string>
+    <string-array name="mc_theme_style_entries">
+        <item>Premium</item>
+        <item>Modern</item>
+        <item>Hoog contrast</item>
+        <item>Compact</item>
+    </string-array>
+    <string-array name="mc_theme_style_values" translatable="false">
+        <item>premium</item>
+        <item>modern</item>
+        <item>contrast</item>
+        <item>compact</item>
+    </string-array>
+    <string-array name="mc_premium_variant_entries">
+        <item>Automatisch</item>
+        <item>Altijd volledig</item>
+        <item>Altijd licht</item>
+    </string-array>
+    <string-array name="mc_premium_variant_values" translatable="false">
+        <item>auto</item>
+        <item>full</item>
+        <item>lite</item>
+    </string-array>
+</resources>

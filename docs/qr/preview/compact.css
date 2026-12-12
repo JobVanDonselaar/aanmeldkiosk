@@ -1,0 +1,4 @@
+/* Stijl "Compact": alleen de schaalcorrecties plus nette ronde knoppen, verder origineel. */
+#app [class*="[--btn-bg:"] { border-radius: 14px !important; }
+#app [class*="[--btn-bg:"]::before, #app [class*="[--btn-bg:"]::after { border-radius: inherit !important; }
+h2.font-display { color: #374151 !important; }

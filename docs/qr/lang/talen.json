@@ -1,0 +1,508 @@
+{
+ "_info": "Ingebouwde vertalingen van de aanmeldkiosk. Gedeeld door de app (assets) en de QR-generator.",
+ "max": 6,
+ "languages": {
+  "de": {
+   "name": "Deutsch",
+   "label": "DE",
+   "dir": "ltr",
+   "flag": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 30 20\"><path fill=\"#000\" d=\"M0 0h30v7H0z\"/><path fill=\"#D00\" d=\"M0 6.66h30v6.67H0z\"/><path fill=\"#FFCE00\" d=\"M0 13.33h30V20H0z\"/></svg>",
+   "texts": {
+    "welcome": "Willkommen in der Praxis",
+    "qr_button": "Ich habe einen QR-Code",
+    "manual_button": "Ohne QR-Code anmelden",
+    "qr_instruction": "Halten Sie Ihren QR-Code vor die Kamera, um sich anzumelden.",
+    "qr_loading": "Kamera wird geladen",
+    "birthday_title": "Wählen Sie Ihr Geburtsdatum",
+    "continue_button": "Weiter",
+    "gender_title": "Was ist Ihr Geschlecht?",
+    "checked_in_title": "Sie sind angemeldet",
+    "check_contact": "Bitte überprüfen Sie Ihre Kontaktdaten",
+    "not_found_title": "Termin nicht gefunden",
+    "too_late_title": "Sie sind zu spät",
+    "wid_title": "Ihre Anmeldung ist noch nicht vollständig",
+    "error_title": "Etwas ist schiefgelaufen",
+    "go_to_desk": "Bitte melden Sie sich am Empfang",
+    "next_patient": "Nächster Patient",
+    "back_button": "Zurück",
+    "day": "Tag",
+    "month": "Monat",
+    "year": "Jahr",
+    "female": "Frau",
+    "nonbinary": "Nicht-binär",
+    "male": "Mann",
+    "family": "Folgende Familienmitglieder sind angemeldet",
+    "checking_in": "Anmeldung läuft...",
+    "checkin_button": "Anmelden",
+    "appt_time_with_room": "Ihr Termin ist um {0} bei {1} in Raum {2}",
+    "appt_with_room": "Ihr Termin bei {1} ist in Raum {2}",
+    "appt_time_room": "Ihr Termin ist um {0} in Raum {2}",
+    "appt_with_time": "Ihr Termin bei {1} ist um {0}",
+    "appt_room": "Ihr Termin ist in Raum {2}",
+    "appt_with": "Ihr Termin bei {1} ist eingeplant",
+    "appt_time": "Ihr Termin ist um {0}"
+   },
+   "bd": {
+    "ph": [
+     "tt",
+     "mm",
+     "jj"
+    ],
+    "months": [
+     "Januar",
+     "Februar",
+     "März",
+     "April",
+     "Mai",
+     "Juni",
+     "Juli",
+     "August",
+     "September",
+     "Oktober",
+     "November",
+     "Dezember"
+    ],
+    "more": "(oder weitertippen für 19.. / 20..)",
+    "invalid": "Dieses Datum gibt es nicht",
+    "future": "Dieses Datum liegt in der Zukunft",
+    "last": "Tippen Sie die letzte Ziffer des Jahres",
+    "example": "Zum Beispiel 12 03 85 oder 12 03 1985"
+   }
+  },
+  "fr": {
+   "name": "Français",
+   "label": "FR",
+   "dir": "ltr",
+   "flag": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 30 20\"><path fill=\"#002654\" d=\"M0 0h10v20H0z\"/><path fill=\"#fff\" d=\"M10 0h10v20H10z\"/><path fill=\"#CE1126\" d=\"M20 0h10v20H20z\"/><path fill=\"none\" stroke=\"#d0d5dd\" stroke-width=\".4\" d=\"M.2.2h29.6v19.6H.2z\"/></svg>",
+   "texts": {
+    "welcome": "Bienvenue au cabinet",
+    "qr_button": "J'ai un code QR",
+    "manual_button": "S'enregistrer sans code QR",
+    "qr_instruction": "Présentez votre code QR devant la caméra pour vous enregistrer.",
+    "qr_loading": "Chargement de la caméra",
+    "birthday_title": "Indiquez votre date de naissance",
+    "continue_button": "Continuer",
+    "gender_title": "Quel est votre genre ?",
+    "checked_in_title": "Vous êtes enregistré(e)",
+    "check_contact": "Veuillez vérifier vos coordonnées",
+    "not_found_title": "Rendez-vous introuvable",
+    "too_late_title": "Vous êtes en retard",
+    "wid_title": "Votre inscription n'est pas encore complète",
+    "error_title": "Une erreur s'est produite",
+    "go_to_desk": "Veuillez vous présenter à l'accueil",
+    "next_patient": "Patient suivant",
+    "back_button": "Retour",
+    "day": "Jour",
+    "month": "Mois",
+    "year": "Année",
+    "female": "Femme",
+    "nonbinary": "Non-binaire",
+    "male": "Homme",
+    "family": "Les membres de la famille suivants sont enregistrés",
+    "checking_in": "Enregistrement en cours...",
+    "checkin_button": "S'enregistrer",
+    "appt_time_with_room": "Votre rendez-vous est à {0} avec {1} en salle {2}",
+    "appt_with_room": "Votre rendez-vous avec {1} est en salle {2}",
+    "appt_time_room": "Votre rendez-vous est à {0} en salle {2}",
+    "appt_with_time": "Votre rendez-vous avec {1} est à {0}",
+    "appt_room": "Votre rendez-vous est en salle {2}",
+    "appt_with": "Votre rendez-vous avec {1} est prévu",
+    "appt_time": "Votre rendez-vous est à {0}"
+   },
+   "bd": {
+    "ph": [
+     "jj",
+     "mm",
+     "aa"
+    ],
+    "months": [
+     "janvier",
+     "février",
+     "mars",
+     "avril",
+     "mai",
+     "juin",
+     "juillet",
+     "août",
+     "septembre",
+     "octobre",
+     "novembre",
+     "décembre"
+    ],
+    "more": "(ou continuez pour 19.. / 20..)",
+    "invalid": "Cette date n'existe pas",
+    "future": "Cette date est dans le futur",
+    "last": "Tapez le dernier chiffre de l'année",
+    "example": "Par exemple 12 03 85 ou 12 03 1985"
+   }
+  },
+  "tr": {
+   "name": "Türkçe",
+   "label": "TR",
+   "dir": "ltr",
+   "flag": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 30 20\"><path fill=\"#E30A17\" d=\"M0 0h30v20H0z\"/><circle cx=\"11\" cy=\"10\" r=\"5\" fill=\"#fff\"/><circle cx=\"12.25\" cy=\"10\" r=\"4\" fill=\"#E30A17\"/><polygon fill=\"#fff\" points=\"19.70,10.00 18.01,10.59 17.97,12.38 16.89,10.95 15.18,11.47 16.20,10.00 15.18,8.53 16.89,9.05 17.97,7.62 18.01,9.41\"/></svg>",
+   "texts": {
+    "welcome": "Muayenehanemize hoş geldiniz",
+    "qr_button": "QR kodum var",
+    "manual_button": "QR kodu olmadan kayıt yaptırın",
+    "qr_instruction": "Kayıt için QR kodunuzu kameraya doğru tutun.",
+    "qr_loading": "Kamera yükleniyor",
+    "birthday_title": "Doğum tarihinizi girin",
+    "continue_button": "Devam",
+    "gender_title": "Cinsiyetiniz nedir?",
+    "checked_in_title": "Kaydınız alındı",
+    "check_contact": "Lütfen iletişim bilgilerinizi kontrol edin",
+    "not_found_title": "Randevu bulunamadı",
+    "too_late_title": "Geç kaldınız",
+    "wid_title": "Kaydınız henüz tamamlanmadı",
+    "error_title": "Bir sorun oluştu",
+    "go_to_desk": "Lütfen danışmaya başvurun",
+    "next_patient": "Sonraki hasta",
+    "back_button": "Geri",
+    "day": "Gün",
+    "month": "Ay",
+    "year": "Yıl",
+    "female": "Kadın",
+    "nonbinary": "İkili olmayan",
+    "male": "Erkek",
+    "family": "Aşağıdaki aile üyelerinin kaydı alındı",
+    "checking_in": "Kayıt yapılıyor...",
+    "checkin_button": "Kayıt ol",
+    "appt_time_with_room": "Randevunuz: saat {0}, {1}, oda {2}",
+    "appt_with_room": "Randevunuz: {1}, oda {2}",
+    "appt_time_room": "Randevunuz: saat {0}, oda {2}",
+    "appt_with_time": "Randevunuz: {1}, saat {0}",
+    "appt_room": "Randevunuz: oda {2}",
+    "appt_with": "Randevunuz: {1}",
+    "appt_time": "Randevunuz: saat {0}"
+   },
+   "bd": {
+    "ph": [
+     "gg",
+     "aa",
+     "yy"
+    ],
+    "months": [
+     "Ocak",
+     "Şubat",
+     "Mart",
+     "Nisan",
+     "Mayıs",
+     "Haziran",
+     "Temmuz",
+     "Ağustos",
+     "Eylül",
+     "Ekim",
+     "Kasım",
+     "Aralık"
+    ],
+    "more": "(19.. / 20.. için yazmaya devam edin)",
+    "invalid": "Bu tarih geçerli değil",
+    "future": "Bu tarih gelecekte",
+    "last": "Yılın son rakamını yazın",
+    "example": "Örneğin 12 03 85 veya 12 03 1985"
+   }
+  },
+  "pl": {
+   "name": "Polski",
+   "label": "PL",
+   "dir": "ltr",
+   "flag": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 30 20\"><path fill=\"#fff\" d=\"M0 0h30v10H0z\"/><path fill=\"#DC143C\" d=\"M0 10h30v10H0z\"/><path fill=\"none\" stroke=\"#d0d5dd\" stroke-width=\".4\" d=\"M.2.2h29.6v19.6H.2z\"/></svg>",
+   "texts": {
+    "welcome": "Witamy w gabinecie",
+    "qr_button": "Mam kod QR",
+    "manual_button": "Zarejestruj się bez kodu QR",
+    "qr_instruction": "Przyłóż kod QR do kamery, aby się zarejestrować.",
+    "qr_loading": "Ładowanie kamery",
+    "birthday_title": "Podaj datę urodzenia",
+    "continue_button": "Dalej",
+    "gender_title": "Proszę wybrać płeć",
+    "checked_in_title": "Rejestracja zakończona",
+    "check_contact": "Prosimy sprawdzić dane kontaktowe",
+    "not_found_title": "Nie znaleziono wizyty",
+    "too_late_title": "Spóźnienie na wizytę",
+    "wid_title": "Rejestracja nie jest jeszcze kompletna",
+    "error_title": "Coś poszło nie tak",
+    "go_to_desk": "Prosimy zgłosić się do recepcji",
+    "next_patient": "Następny pacjent",
+    "back_button": "Wstecz",
+    "day": "Dzień",
+    "month": "Miesiąc",
+    "year": "Rok",
+    "female": "Kobieta",
+    "nonbinary": "Osoba niebinarna",
+    "male": "Mężczyzna",
+    "family": "Zarejestrowano następujących członków rodziny",
+    "checking_in": "Trwa rejestracja...",
+    "checkin_button": "Zarejestruj się",
+    "appt_time_with_room": "Wizyta: godz. {0}, {1}, gabinet {2}",
+    "appt_with_room": "Wizyta: {1}, gabinet {2}",
+    "appt_time_room": "Wizyta: godz. {0}, gabinet {2}",
+    "appt_with_time": "Wizyta: {1}, godz. {0}",
+    "appt_room": "Wizyta: gabinet {2}",
+    "appt_with": "Wizyta: {1}",
+    "appt_time": "Wizyta: godz. {0}"
+   },
+   "bd": {
+    "ph": [
+     "dd",
+     "mm",
+     "rr"
+    ],
+    "months": [
+     "stycznia",
+     "lutego",
+     "marca",
+     "kwietnia",
+     "maja",
+     "czerwca",
+     "lipca",
+     "sierpnia",
+     "września",
+     "października",
+     "listopada",
+     "grudnia"
+    ],
+    "more": "(lub pisz dalej: 19.. / 20..)",
+    "invalid": "Taka data nie istnieje",
+    "future": "Ta data jest w przyszłości",
+    "last": "Wpisz ostatnią cyfrę roku",
+    "example": "Na przykład 12 03 85 lub 12 03 1985"
+   }
+  },
+  "uk": {
+   "name": "Українська",
+   "label": "UA",
+   "dir": "ltr",
+   "flag": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 30 20\"><path fill=\"#0057B7\" d=\"M0 0h30v10H0z\"/><path fill=\"#FFD700\" d=\"M0 10h30v10H0z\"/></svg>",
+   "texts": {
+    "welcome": "Ласкаво просимо до клініки",
+    "qr_button": "У мене є QR-код",
+    "manual_button": "Зареєструватися без QR-коду",
+    "qr_instruction": "Піднесіть QR-код до камери, щоб зареєструватися.",
+    "qr_loading": "Завантаження камери",
+    "birthday_title": "Вкажіть дату народження",
+    "continue_button": "Далі",
+    "gender_title": "Вкажіть вашу стать",
+    "checked_in_title": "Вас зареєстровано",
+    "check_contact": "Будь ласка, перевірте свої контактні дані",
+    "not_found_title": "Запис не знайдено",
+    "too_late_title": "Ви запізнилися",
+    "wid_title": "Ваша реєстрація ще не завершена",
+    "error_title": "Щось пішло не так",
+    "go_to_desk": "Будь ласка, зверніться до реєстратури",
+    "next_patient": "Наступний пацієнт",
+    "back_button": "Назад",
+    "day": "День",
+    "month": "Місяць",
+    "year": "Рік",
+    "female": "Жінка",
+    "nonbinary": "Небінарна особа",
+    "male": "Чоловік",
+    "family": "Зареєстровано таких членів родини",
+    "checking_in": "Реєстрація...",
+    "checkin_button": "Зареєструватися",
+    "appt_time_with_room": "Ваш прийом: {0}, {1}, кабінет {2}",
+    "appt_with_room": "Ваш прийом: {1}, кабінет {2}",
+    "appt_time_room": "Ваш прийом: {0}, кабінет {2}",
+    "appt_with_time": "Ваш прийом: {1}, {0}",
+    "appt_room": "Ваш прийом: кабінет {2}",
+    "appt_with": "Ваш прийом: {1}",
+    "appt_time": "Ваш прийом: {0}"
+   },
+   "bd": {
+    "ph": [
+     "дд",
+     "мм",
+     "рр"
+    ],
+    "months": [
+     "січня",
+     "лютого",
+     "березня",
+     "квітня",
+     "травня",
+     "червня",
+     "липня",
+     "серпня",
+     "вересня",
+     "жовтня",
+     "листопада",
+     "грудня"
+    ],
+    "more": "(або вводьте далі для 19.. / 20..)",
+    "invalid": "Такої дати не існує",
+    "future": "Ця дата в майбутньому",
+    "last": "Введіть останню цифру року",
+    "example": "Наприклад 12 03 85 або 12 03 1985"
+   }
+  },
+  "ar": {
+   "name": "العربية",
+   "label": "AR",
+   "dir": "rtl",
+   "flag": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 30 20\"><path fill=\"#00843D\" d=\"M0 0h30v20H0z\"/><text x=\"15\" y=\"14.6\" font-size=\"13\" font-family=\"sans-serif\" font-weight=\"bold\" fill=\"#fff\" text-anchor=\"middle\">ع</text></svg>",
+   "texts": {
+    "welcome": "مرحبًا بكم في العيادة",
+    "qr_button": "لدي رمز QR",
+    "manual_button": "تسجيل الوصول بدون رمز QR",
+    "qr_instruction": "ضع رمز QR أمام الكاميرا لتسجيل وصولك.",
+    "qr_loading": "جارٍ تحميل الكاميرا",
+    "birthday_title": "أدخل تاريخ ميلادك",
+    "continue_button": "متابعة",
+    "gender_title": "ما هو جنسك؟",
+    "checked_in_title": "تم تسجيل وصولك",
+    "check_contact": "يرجى التحقق من بيانات الاتصال الخاصة بك",
+    "not_found_title": "لم يتم العثور على الموعد",
+    "too_late_title": "لقد تأخرت",
+    "wid_title": "تسجيلك غير مكتمل بعد",
+    "error_title": "حدث خطأ ما",
+    "go_to_desk": "يرجى التوجه إلى مكتب الاستقبال",
+    "next_patient": "المريض التالي",
+    "back_button": "رجوع",
+    "day": "اليوم",
+    "month": "الشهر",
+    "year": "السنة",
+    "female": "أنثى",
+    "nonbinary": "غير ثنائي",
+    "male": "ذكر",
+    "family": "تم تسجيل وصول أفراد العائلة التالية أسماؤهم",
+    "checking_in": "جارٍ تسجيل الوصول...",
+    "checkin_button": "تسجيل الوصول",
+    "appt_time_with_room": "موعدك الساعة {0} مع {1} في الغرفة {2}",
+    "appt_with_room": "موعدك مع {1} في الغرفة {2}",
+    "appt_time_room": "موعدك الساعة {0} في الغرفة {2}",
+    "appt_with_time": "موعدك مع {1} الساعة {0}",
+    "appt_room": "موعدك في الغرفة {2}",
+    "appt_with": "موعدك مع {1} مُجدول",
+    "appt_time": "موعدك الساعة {0}"
+   },
+   "bd": {
+    "ph": [
+     "dd",
+     "mm",
+     "yy"
+    ],
+    "months": [
+     "يناير",
+     "فبراير",
+     "مارس",
+     "أبريل",
+     "مايو",
+     "يونيو",
+     "يوليو",
+     "أغسطس",
+     "سبتمبر",
+     "أكتوبر",
+     "نوفمبر",
+     "ديسمبر"
+    ],
+    "more": "(أو تابع الكتابة لـ 19.. / 20..)",
+    "invalid": "هذا التاريخ غير موجود",
+    "future": "هذا التاريخ في المستقبل",
+    "last": "اكتب الرقم الأخير من السنة",
+    "example": "مثال: 12 03 85 أو 12 03 1985"
+   }
+  }
+ },
+ "extra": {
+  "day": [
+   "Dag",
+   "Day"
+  ],
+  "month": [
+   "Maand",
+   "Month"
+  ],
+  "year": [
+   "Jaar",
+   "Year"
+  ],
+  "female": [
+   "vrouw",
+   "woman"
+  ],
+  "nonbinary": [
+   "non-binair",
+   "non-binary"
+  ],
+  "male": [
+   "man",
+   "man"
+  ],
+  "family": [
+   "De volgende familieleden zijn aangemeld",
+   "The following family members are checked-in"
+  ],
+  "checking_in": [
+   "Bezig met inchecken...",
+   "Checking in..."
+  ],
+  "checkin_button": [
+   "Aanmelden",
+   "Check in"
+  ],
+  "appt_time_with_room": [
+   "Uw afspraak is om {0} bij {1} in kamer {2}",
+   "Your appointment is at {0} with {1} in room {2}"
+  ],
+  "appt_with_room": [
+   "Uw afspraak bij {1} is in kamer {2}",
+   "Your appointment with {1} is in room {2}"
+  ],
+  "appt_time_room": [
+   "Uw afspraak is om {0} in kamer {2}",
+   "Your appointment is at {0} in room {2}"
+  ],
+  "appt_with_time": [
+   "Uw afspraak met {1} is om {0}",
+   "Your appointment with {1} is at {0}"
+  ],
+  "appt_room": [
+   "Uw afspraak is in kamer {2}",
+   "Your appointment is in room {2}"
+  ],
+  "appt_with": [
+   "Uw afspraak bij {1} is gepland",
+   "Your appointment with {1} is scheduled"
+  ],
+  "appt_time": [
+   "Uw afspraak is om {0}",
+   "Your appointment is at {0}"
+  ]
+ },
+ "aliases": {
+  "go_to_desk": [
+   "Gelieve naar de balie te gaan."
+  ],
+  "qr_loading": [
+   "QR scanner aan het laden"
+  ]
+ },
+ "bdEn": {
+  "ph": [
+   "dd",
+   "mm",
+   "yy"
+  ],
+  "months": [
+   "January",
+   "February",
+   "March",
+   "April",
+   "May",
+   "June",
+   "July",
+   "August",
+   "September",
+   "October",
+   "November",
+   "December"
+  ],
+  "more": "(or keep typing for 19.. / 20..)",
+  "invalid": "This date does not exist",
+  "future": "This date is in the future",
+  "last": "Type the last digit of the year",
+  "example": "For example 12 03 85 or 12 03 1985"
+ }
+}

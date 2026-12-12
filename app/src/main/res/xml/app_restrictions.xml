@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<restrictions xmlns:android="http://schemas.android.com/apk/res/android">
+    <restriction
+        android:key="original_site"
+        android:defaultValue="false"
+        android:description="@string/mc_original_site_desc"
+        android:restrictionType="bool"
+        android:title="@string/mc_original_site" />
+    <restriction
+        android:key="culture_guard"
+        android:defaultValue="true"
+        android:description="@string/mc_culture_guard_desc"
+        android:restrictionType="bool"
+        android:title="@string/mc_culture_guard" />
+    <restriction
+        android:key="start_url"
+        android:restrictionType="string"
+        android:title="@string/mc_start_url"
+        android:description="@string/mc_start_url_desc" />
+    <restriction
+        android:key="site_profile"
+        android:restrictionType="choice"
+        android:entries="@array/mc_site_profile_entries"
+        android:entryValues="@array/mc_site_profile_values"
+        android:title="@string/mc_site_profile"
+        android:description="@string/mc_site_profile_desc" />
+    <restriction
+        android:key="orientation"
+        android:defaultValue="auto"
+        android:restrictionType="choice"
+        android:entries="@array/mc_orientation_entries"
+        android:entryValues="@array/mc_orientation_values"
+        android:title="@string/mc_orientation"
+        android:description="@string/mc_orientation_desc" />
+    <restriction
+        android:key="config_url"
+        android:restrictionType="string"
+        android:title="@string/mc_config_url"
+        android:description="@string/mc_config_url_desc" />
+    <restriction
+        android:key="admin_pin"
+        android:restrictionType="string"
+        android:title="@string/mc_admin_pin"
+        android:description="@string/mc_admin_pin_desc" />
+    <restriction
+        android:key="lock_task"
+        android:defaultValue="true"
+        android:restrictionType="bool"
+        android:title="@string/mc_lock_task" />
+    <restriction
+        android:key="auto_grant_camera"
+        android:defaultValue="true"
+        android:restrictionType="bool"
+        android:title="@string/mc_camera" />
+    <restriction
+        android:key="error_selector"
+        android:restrictionType="string"
+        android:title="@string/mc_error_selector"
+        android:description="@string/mc_error_selector_desc" />
+    <restriction
+        android:key="update_url"
+        android:restrictionType="string"
+        android:title="@string/mc_update_url"
+        android:description="@string/mc_update_url_desc" />
+    <restriction
+        android:key="auto_update"
+        android:defaultValue="true"
+        android:restrictionType="bool"
+        android:title="@string/mc_auto_update"
+        android:description="@string/mc_auto_update_desc" />
+    <restriction
+        android:key="smart_birthday"
+        android:defaultValue="true"
+        android:restrictionType="bool"
+        android:title="@string/mc_smart_birthday" />
+    <restriction
+        android:key="welcome_name_mode"
+        android:description="@string/mc_welcome_name_mode_desc"
+        android:restrictionType="choice"
+        android:entries="@array/mc_welcome_mode_entries"
+        android:entryValues="@array/mc_welcome_mode_values"
+        android:title="@string/mc_welcome_name_mode" />
+    <restriction
+        android:key="welcome_name_text"
+        android:restrictionType="string"
+        android:title="@string/mc_welcome_name_text" />
+    <restriction
+        android:key="welcome_location_mode"
+        android:description="@string/mc_welcome_location_mode_desc"
+        android:restrictionType="choice"
+        android:entries="@array/mc_welcome_mode_entries"
+        android:entryValues="@array/mc_welcome_mode_values"
+        android:title="@string/mc_welcome_location_mode" />
+    <restriction
+        android:key="welcome_location_text"
+        android:restrictionType="string"
+        android:title="@string/mc_welcome_location_text" />
+    <restriction
+        android:key="login_user"
+        android:description="@string/mc_login_user_desc"
+        android:restrictionType="string"
+        android:title="@string/mc_login_user" />
+    <restriction
+        android:key="fit_to_screen"
+        android:defaultValue="true"
+        android:restrictionType="bool"
+        android:title="@string/mc_fit_to_screen" />
+    <restriction
+        android:key="practice_brand"
+        android:defaultValue="true"
+        android:restrictionType="bool"
+        android:title="@string/mc_practice_brand" />
+    <restriction
+        android:key="enhanced_look"
+        android:defaultValue="true"
+        android:restrictionType="bool"
+        android:title="@string/mc_enhanced_look" />
+    <restriction
+        android:key="theme_style"
+        android:defaultValue="premium"
+        android:restrictionType="choice"
+        android:entries="@array/mc_theme_style_entries"
+        android:entryValues="@array/mc_theme_style_values"
+        android:title="@string/mc_theme_style" />
+    <restriction
+        android:key="premium_variant"
+        android:defaultValue="auto"
+        android:description="@string/mc_premium_variant_desc"
+        android:restrictionType="choice"
+        android:entries="@array/mc_premium_variant_entries"
+        android:entryValues="@array/mc_premium_variant_values"
+        android:title="@string/mc_premium_variant" />
+    <restriction
+        android:key="custom_css"
+        android:restrictionType="string"
+        android:title="@string/mc_custom_css" />
+    <restriction
+        android:key="text_replacements"
+        android:restrictionType="string"
+        android:title="@string/mc_text_replacements"
+        android:description="@string/mc_text_replacements_desc" />
+    <restriction
+        android:key="text_replacements_en"
+        android:restrictionType="string"
+        android:title="@string/mc_text_replacements_en"
+        android:description="@string/mc_text_replacements_desc" />
+    <restriction
+        android:key="site_texts"
+        android:restrictionType="string"
+        android:title="@string/mc_site_texts"
+        android:description="@string/mc_site_texts_desc" />
+    <restriction
+        android:key="site_texts_en"
+        android:restrictionType="string"
+        android:title="@string/mc_site_texts_en"
+        android:description="@string/mc_site_texts_desc" />
+    <restriction
+        android:key="languages"
+        android:restrictionType="string"
+        android:title="@string/mc_languages"
+        android:description="@string/mc_languages_desc" />
+    <restriction
+        android:key="lang_texts"
+        android:restrictionType="string"
+        android:title="@string/mc_lang_texts"
+        android:description="@string/mc_lang_texts_desc" />
+</restrictions>

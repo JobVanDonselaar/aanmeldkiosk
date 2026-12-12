@@ -1,0 +1,27 @@
+/* Stijl "Modern" (standaard): zachte achtergrond, kaartvlak, ronde grote knoppen. */
+body { background: linear-gradient(180deg, var(--brand-50, #E2F3FE) 0%, #ffffff 45%) fixed !important; }
+#app [class*="h-[calc(100vh-224px)]"] > div > .grid.place-items-center {
+  background: rgba(255,255,255,.92);
+  border-radius: 28px;
+  box-shadow: 0 10px 40px rgba(2, 25, 39, .08), 0 1px 3px rgba(2, 25, 39, .06);
+  padding: clamp(1.25rem, 4vw, 3rem);
+  max-width: 1100px; margin: 0 auto; height: auto !important;
+}
+h2.font-display { color: #1f2937 !important; font-weight: 600 !important; letter-spacing: -.02em; }
+#app p.text-gray-600, #app p.text-3xl { color: #4b5563 !important; }
+
+#app [class*="[--btn-bg:"] {
+  border-radius: 20px !important;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--brand-500, #0A81C4) 28%, transparent);
+  transition: transform .08s ease, box-shadow .15s ease;
+  min-height: 56px; font-weight: 600 !important;
+}
+#app [class*="[--btn-bg:"]::before, #app [class*="[--btn-bg:"]::after { border-radius: inherit !important; }
+#app [class*="[--btn-bg:"]:active { transform: scale(.97); box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+#app [class*="[--btn-bg:white]"] { box-shadow: 0 2px 10px rgba(2,25,39,.08); }
+
+#app input[inputmode="none"] { border-radius: 14px !important; }
+#app input[readonly][inputmode="none"] { background: #fff; }
+#app label { color: #374151; }
+
+#app header button img { filter: drop-shadow(0 1px 2px rgba(0,0,0,.15)); border-radius: 4px; }

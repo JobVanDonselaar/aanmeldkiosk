@@ -1,0 +1,2422 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instel-QR-code maken – kioskbrowser</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --brand:#0b6fae; --brand-ink:#0a5a8e; --dark:#0e3a5b; --ink:#17222d; --line:#e3e8ee; --line-2:#cfd8e1; --muted:#5f6d7a;
+    --bg:#f5f7fa; --soft:#eef4f9; --ok:#17804a; --top:64px; --r:16px;
+    --shadow:0 1px 2px rgba(16,24,40,.05), 0 2px 6px -2px rgba(16,24,40,.06); }
+  * { box-sizing:border-box; }
+  html { scroll-padding-top:calc(var(--top) + 12px); }
+  body { margin:0; font:15.5px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif; color:var(--ink); background:var(--bg);
+    -webkit-font-smoothing:antialiased; }
+
+  /* ---------- Kop: licht, met de drie stappen ---------- */
+  #top { position:relative; z-index:30; height:var(--top); background:rgba(255,255,255,.92); border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; padding:0 24px; }
+  #top .mark { width:34px; height:34px; border-radius:10px; flex:none; display:grid; place-items:center;
+    background:linear-gradient(140deg,#1683c7,#0a5a8e); box-shadow:inset 0 0 0 1px rgba(255,255,255,.18); }
+  #top h1 { margin:0; font-size:17px; font-weight:650; letter-spacing:-.01em; white-space:nowrap; }
+  #top .hint { margin-left:auto; color:var(--muted); font-size:14px; white-space:nowrap; }
+  #top .hint b { color:var(--dark); font-weight:600; }
+
+  /* ---------- Stappen ---------- */
+  .eyebrow { display:block; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--brand); margin-bottom:2px; }
+  .stepHead { margin:22px 2px 10px; }
+  .stepHead h2 { font-size:22px; letter-spacing:-.015em; color:var(--ink); margin:0; }
+  .stepHead p { margin:4px 0 0; color:var(--muted); font-size:14.5px; }
+  .qrTile { margin:0; flex:none; align-self:flex-start; background:#fff; border:1px solid var(--line); border-radius:14px; padding:6px; box-shadow:var(--shadow); }
+  /* White background plus the quiet zone drawn in the canvas itself; both codes the same size. */
+  #apkQr, #qr, #qr2 { width:var(--qr); height:var(--qr); image-rendering:pixelated; display:block; background:#fff; cursor:zoom-in; }
+  #qrZoom { position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; background:rgba(15,23,42,.72); cursor:zoom-out; }
+  #qrZoom.open { display:flex; }
+  #qrZoom figure { margin:0; background:#fff; padding:14px; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,.4); cursor:default; position:relative; }
+  #qrZoom canvas { display:block; image-rendering:pixelated; image-rendering:crisp-edges; }
+  #qrZoom button { position:absolute; top:-14px; right:-14px; width:36px; height:36px; border-radius:50%; border:0; background:#fff; color:#0f172a; font-size:22px; line-height:36px; padding:0; box-shadow:0 2px 8px rgba(0,0,0,.3); cursor:pointer; }
+  @media print { #qrZoom { display:none !important; } }
+  #apk ol { list-style:none; counter-reset:s; margin:0; padding:0; display:grid; gap:7px; }
+  #apk li { counter-increment:s; display:grid; grid-template-columns:20px minmax(0,1fr); gap:8px; align-items:start; font-size:13.5px; line-height:1.4; }
+  #apk li::before { content:counter(s,lower-alpha); width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:11.5px;
+    background:var(--soft); color:var(--brand-ink); }
+  #apkMain { display:flex; align-items:center; justify-content:center; gap:8px; font-weight:600; font-size:14px; border-radius:10px; padding:9px 14px; margin-top:auto; text-align:center;
+    text-decoration:none; background:var(--ok); color:#fff; box-shadow:0 1px 2px rgba(16,24,40,.12); }
+  #apkMain:hover { background:#136c3e; }
+
+  /* ---------- Split screen ---------- */
+  main { display:grid; grid-template-columns:clamp(420px, 30vw, 520px) minmax(0,1fr); gap:28px; max-width:2000px; margin:0 auto; padding:20px; align-items:start; }
+  #aside { display:flex; flex-direction:column; gap:12px; }
+  /* Split screen: only the settings column scrolls, so the tablet preview never leaves the screen. */
+  @media (min-width:800px) {
+    body { height:100vh; height:100dvh; overflow:hidden; display:flex; flex-direction:column; }
+    #top { flex:none; }
+    main { flex:1 1 auto; min-height:0; width:100%; padding:0 24px; align-items:stretch; }
+    #f { min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:24px 10px 48px 2px; scroll-padding-top:16px; scroll-behavior:smooth;
+      scrollbar-width:thin; scrollbar-color:#c5ced8 transparent; }
+    #aside { min-height:0; overflow-y:auto; padding:16px 0; scrollbar-gutter:stable; scrollbar-width:thin; scrollbar-color:#c5ced8 transparent; }
+  }
+  @media (max-width:799px) {
+    body { overflow-x:clip; }
+    main { display:flex; flex-direction:column; gap:16px; padding:12px; }
+    #aside { display:contents; }
+    #tabletBox { order:-1; width:100%; }
+    #f { order:0; width:100%; }
+  }
+
+  section { background:#fff; border:1px solid var(--line); border-radius:var(--r); padding:16px 20px; margin-bottom:10px; box-shadow:var(--shadow); }
+  h2 { margin:0 0 4px; font-size:17px; font-weight:650; letter-spacing:-.01em; color:var(--ink); }
+  .lead { margin:0 0 6px; color:var(--muted); font-size:14px; }
+  label, .lbl { display:block; margin:12px 0 5px; font-weight:600; font-size:14px; color:#25313d; }
+  .hint { color:var(--muted); font-size:13px; margin:5px 0 0; line-height:1.45; }
+  input[type=text], input[type=url], input[type=password], input[type=number], input[type=email], select, textarea {
+    width:100%; padding:7px 11px; font:inherit; font-size:14.5px; color:inherit; border:1px solid var(--line-2); border-radius:10px; background:#fff;
+    transition:border-color .15s, box-shadow .15s; }
+  input:hover, select:hover, textarea:hover { border-color:#b6c3cf; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(11,111,174,.16); }
+  textarea { min-height:90px; font-family:ui-monospace,Consolas,monospace; font-size:13px; }
+  /* Settings stay one narrow column, so the tablet preview gets the width. */
+  .row { display:grid; grid-template-columns:1fr; gap:0; }
+.row.pair, .modes { grid-template-columns:1fr 1fr; gap:0 12px; }
+.modes { display:grid; margin-top:4px; }
+.modes + .hint { margin-bottom:2px; }
+  .group { border-top:1px solid var(--line); margin-top:14px; padding-top:2px; }
+  .swgrid { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+  .sw.swpad { margin-top:36px; }
+  h2 .info, .lbl .info, label .info, summary .info { margin-left:4px; vertical-align:1px; }
+  .custom { margin-top:6px; }
+  [hidden] { display:none !important; }
+
+  /* Taaltabs bij de teksten */
+  .langtabs { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 0; padding:4px; background:var(--soft); border-radius:12px; }
+  #siteLinks .links { display:flex; flex-wrap:wrap; align-items:center; gap:6px 6px; margin-top:10px; }
+  #siteLinks .links { flex-wrap:nowrap; }
+  #siteLinks .links .btnLink { white-space:nowrap; }
+  #siteLinks .links .info { margin-right:4px; flex:none; }
+  .btnLink { display:inline-flex; align-items:center; padding:7px 13px; border-radius:10px; font-size:13.5px; font-weight:600; text-decoration:none;
+    background:#fff; color:var(--brand-ink); box-shadow:inset 0 0 0 1px var(--line-2); }
+  .btnLink:hover { background:var(--soft); }
+  .btnLink[aria-disabled=true] { opacity:.45; pointer-events:none; }
+  .btnLink[hidden] { display:none; }
+  .bmBox { margin-top:10px; }
+  .bmBox[hidden] { display:none; }
+  .bmBox .bmLink { cursor:grab; margin-right:6px; }
+  .bmSteps { margin:6px 0 0; padding-left:20px; }
+  #bmHelp { background:var(--soft); border-radius:10px; padding:9px 12px; font-size:13px; margin:8px 0 0; }
+  .logoPick { margin:8px 0 0 30px; }
+  .logoPick .row2 { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .logoPick button { display:inline-flex; width:auto; color:var(--brand-ink); box-shadow:none; padding:6px 12px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer; background:#fff; border:1px solid var(--line-2); }
+  .logoPick button[hidden], .logoPick img[hidden] { display:none; }
+  .logoPick img { height:28px; max-width:60px; object-fit:contain; border:1px solid #e2e8f0; border-radius:6px; background:#fff; }
+  .edTip { font-size:12.5px; color:var(--dark); background:#eef6fc; border-radius:9px; padding:7px 10px; margin:8px 0 0; line-height:1.4; }
+  .edTip a { color:var(--brand-ink); }
+  /* The text fields stay in the DOM (state/import), but texts are edited in the preview; only "remove language" shows. */
+  #langPanel > :not(.rm) { display:none !important; }
+  #langPanel .rm { margin-top:8px; }
+  .langtabs button { display:inline-flex; align-items:center; gap:7px; padding:6px 11px 6px 8px; font-size:13.5px; font-weight:600; border-radius:9px;
+    background:transparent; color:var(--muted); box-shadow:none; position:relative; }
+  .langtabs button:hover { background:rgba(255,255,255,.7); color:var(--ink); }
+  .langtabs button[aria-selected=true] { background:#fff; color:var(--ink); box-shadow:0 1px 2px rgba(16,24,40,.12), inset 0 0 0 1px var(--line-2); }
+  .langtabs img { width:24px; height:16px; object-fit:cover; border-radius:3px; box-shadow:0 0 0 1px rgba(0,0,0,.08); }
+  .langtabs .own::after { content:""; position:absolute; top:5px; right:5px; width:6px; height:6px; border-radius:50%; background:var(--brand); }
+  .langtabs .add { padding:6px 12px; font-size:16px; line-height:1; color:var(--brand-ink); }
+  #langAdd { margin-top:8px; border:1px solid var(--line); border-radius:12px; padding:12px; background:#fff; box-shadow:var(--shadow); }
+  #langAdd .opts { display:flex; flex-wrap:wrap; gap:6px; }
+  #langAdd .opts button { display:inline-flex; align-items:center; gap:7px; font-weight:500; font-size:13.5px; padding:6px 10px; }
+  #langAdd .opts img { width:22px; height:15px; object-fit:cover; border-radius:2px; }
+  #langAdd .own { display:flex; gap:8px; margin-top:10px; align-items:center; font-size:13px; color:var(--muted); }
+  #langAdd .own input { width:80px; padding:6px 10px; font-size:14px; }
+  #langPanel .scr { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--brand); margin:14px 0 0; }
+  #langPanel label { font-weight:500; margin:8px 0 4px; font-size:13.5px; }
+  #langPanel label small { color:var(--muted); font-weight:400; }
+  #langPanel .first { margin-top:10px; font-weight:600; font-size:14px; }
+  #langPanel .note { background:var(--soft); border-radius:10px; padding:9px 12px; font-size:13px; color:var(--dark); margin:12px 0 0; }
+  #langPanel .rm { margin-top:16px; background:none; color:#b3261e; padding:4px 0; font-weight:600; font-size:13.5px; }
+  #langPanel .rm:hover { text-decoration:underline; background:none; }
+
+  /* Schakelaars */
+  .sw { display:flex; align-items:center; gap:10px; margin:12px 0 0; font-weight:600; font-size:14px; cursor:pointer; }
+  .sw input { appearance:none; -webkit-appearance:none; flex:none; width:40px; height:24px; margin:0; border-radius:999px; background:#cdd6df;
+    position:relative; cursor:pointer; transition:background .15s; }
+  .sw input::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff;
+    box-shadow:0 1px 2px rgba(0,0,0,.25); transition:left .15s; }
+  .sw input:checked { background:var(--brand); }
+  .sw input:checked::after { left:19px; }
+  .sw input:focus-visible { outline:none; box-shadow:0 0 0 3px rgba(11,111,174,.25); }
+  .sw > span { display:block; }
+  .sw small { display:block; font-weight:400; color:var(--muted); font-size:13px; margin-top:2px; }
+  .checks { display:flex; flex-wrap:wrap; gap:8px; }
+  .checks label { display:inline-flex; gap:8px; align-items:center; font-weight:500; margin:2px 0; padding:7px 12px; border:1px solid var(--line-2);
+    border-radius:10px; cursor:pointer; }
+  .checks label:has(input:checked) { border-color:#9cc4e0; background:var(--soft); }
+  .checks input { accent-color:var(--brand); width:16px; height:16px; margin:0; }
+
+  button { font:inherit; font-size:14.5px; font-weight:600; border:0; border-radius:10px; padding:9px 16px; cursor:pointer; background:var(--brand); color:#fff;
+    transition:background .15s; }
+  button:hover { background:var(--brand-ink); }
+  button.secondary { background:#fff; color:var(--dark); box-shadow:inset 0 0 0 1px var(--line-2); }
+  button.secondary:hover { background:var(--soft); }
+  button:disabled { opacity:.5; cursor:default; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+
+  details.fold > summary { cursor:pointer; list-style:none; display:flex; align-items:center; gap:14px; }
+  details.fold > summary::-webkit-details-marker { display:none; }
+  details.fold > summary h2 { margin:0; }
+  details.fold > summary::after { content:""; margin-left:auto; flex:none; width:30px; height:30px; border-radius:50%;
+    background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230a5a8e' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center no-repeat;
+    transition:transform .2s; }
+  details.fold[open] > summary::after { transform:rotate(180deg); }
+  details.fold > summary .lead { margin:2px 0 0; }
+  details.fold[open] > summary { margin-bottom:10px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  .ico { flex:none; width:40px; height:40px; border-radius:12px; display:grid; place-items:center; background:var(--soft); color:var(--brand-ink); }
+  details.sub summary { cursor:pointer; font-weight:600; color:var(--brand-ink); font-size:14px; margin-top:14px; }
+
+  .warn { background:#fff7e6; border:1px solid #f0d9a4; border-radius:10px; padding:10px 12px; font-size:13px; margin:10px 0 0; }
+  #drop { display:flex; align-items:center; gap:14px; border:1.5px dashed #a9c6dc; border-radius:14px; padding:12px 16px; color:var(--muted);
+    font-size:14px; background:#f9fbfd; cursor:pointer; transition:background .15s,border-color .15s; }
+  #drop b { display:block; color:var(--ink); font-size:15px; }
+  #drop:hover, #drop:focus-visible { border-color:var(--brand); background:var(--soft); outline:none; }
+  #drop.over { border-color:var(--brand); background:#e3f0f9; }
+  #cam { display:none; margin-top:12px; }
+  #cam video { width:100%; max-height:320px; background:#000; border-radius:12px; }
+  #importStatus { font-size:13px; }
+  #importStatus:not(:empty) { margin-top:10px; }
+  #importStatus.ok { color:#17663a; }
+  #importStatus.err { color:#b3261e; }
+  #pinKept { display:none; color:#1e7a46; font-size:13px; margin-top:6px; }
+#pinSection { padding:14px 22px 16px; }
+.pinHead { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+.pinHead label { margin:0; font-size:15px; }
+.pinHead .sub { font-weight:400; color:var(--muted); font-size:13px; margin-left:4px; }
+.info { position:relative; display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; border:1px solid #b8c2cc;
+  color:#5b6875; font:italic 600 12px/1 Georgia, serif; cursor:help; flex:none; }
+.info:focus { outline:2px solid var(--brand, #1667b8); outline-offset:1px; }
+.info .tip { display:none; position:fixed; left:0; top:0; width:340px; text-align:left; text-transform:none; letter-spacing:0; background:#1f2933; color:#fff; padding:12px 14px; border-radius:10px;
+  font:normal 400 13px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; box-shadow:0 8px 24px rgba(0,0,0,.18); z-index:30; }
+.info:hover .tip, .info:focus .tip, .info.open .tip { display:block; }
+.pinWarn { color:#b45309; font-size:12.5px; font-weight:600; margin-left:auto; }
+.pinWarn[hidden] { display:none; }
+#pin.empty { border-color:#f0b35a; }
+  #pinKept label { display:inline; font-weight:400; margin:0; }
+
+  /* ---------- Tabletvoorbeeld ---------- */
+  #tabletBox { background:#fff; border:1px solid var(--line); border-radius:var(--r); padding:12px 18px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:10px; }
+  #pvBar { display:flex; align-items:center; gap:10px; min-height:34px; }
+  #pvBar > b { font-size:15px; font-weight:650; color:var(--ink); }
+  #pvBar .sp { flex:1; }
+  #pvBar .pvMode { width:240px; margin-left:8px; }
+  #pvTabs { display:flex; align-items:center; gap:6px; }
+  .tabs { flex:1; min-width:0; display:flex; align-items:stretch; gap:2px; padding:3px; background:var(--soft); border-radius:12px; overflow-x:auto; scrollbar-width:none; }
+  .tabs button { flex:1 1 auto; background:transparent; color:var(--muted); padding:7px 10px; font-size:13px; font-weight:600; border-radius:9px; white-space:nowrap;
+    box-shadow:none; position:relative; min-height:0; }
+  .tabs button:hover { background:rgba(255,255,255,.7); color:var(--ink); }
+  .tabs button[aria-pressed="true"] { background:#fff; color:var(--brand-ink); box-shadow:0 1px 2px rgba(16,24,40,.14), inset 0 0 0 1px var(--line-2); }
+  .tabs button[aria-pressed="true"]::after { content:""; position:absolute; left:14px; right:14px; bottom:3px; height:3px; border-radius:3px; background:var(--brand); }
+  .tabs button.off { opacity:.42; }
+  .tabs button.off[aria-pressed="true"] { opacity:.7; }
+  .tabs button:focus-visible { outline:2px solid var(--brand); outline-offset:-2px; }
+  .tabSep { flex:none; width:1px; margin:6px 3px; background:var(--line-2); }
+  .tabNav { flex:none; width:36px; height:36px; padding:0; font-size:22px; line-height:1; background:#fff; color:var(--dark); box-shadow:inset 0 0 0 1px var(--line-2); }
+  .tabNav:hover { background:var(--soft); }
+  .tabNav:disabled { opacity:.35; }
+  #pvStage { display:flex; justify-content:center; min-width:0; }
+  #pvRestart, #pvToggle { padding:6px 11px; font-size:13px; min-height:0; }
+  #pvToggle { display:none; }
+  #frame { margin:0; background:linear-gradient(160deg,#2a323b,#161b21); border-radius:24px; padding:14px; box-shadow:0 22px 40px -22px rgba(16,38,59,.55), inset 0 0 0 1px rgba(255,255,255,.06); }
+  #screen { position:relative; overflow:hidden; border-radius:6px; background:#fff; }
+  #pv { position:absolute; left:0; top:0; width:1280px; height:800px; /* echte maat zet setPvSize() */ border:0; transform-origin:0 0; }
+  #pvFoot { display:flex; align-items:center; gap:16px; font-size:12.5px; line-height:1.4; color:var(--muted); min-height:46px; }
+  #pvFoot #pvHint { flex:0 1 360px; }
+  #pvOpts { flex:1; min-width:0; }
+  .pvOpt { display:none; align-items:center; gap:8px 14px; flex-wrap:wrap; }
+  .pvOpt.on { display:flex; }
+  .pvOpt .sw { margin:0; font-size:13.5px; }
+  .pvOpt .lbl { margin:0; font-size:13.5px; }
+  .pvOpt small { display:block; font-weight:400; color:var(--muted); font-size:12px; line-height:1.35; }
+  .pvOpt .checks label { padding:5px 10px; font-size:13.5px; }
+  #pvDev { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  #pvDev select { width:auto; max-width:330px; padding:5px 10px; font-size:13px; }
+  #pvOrient { width:190px; }
+  #pvDev .sizeNote { font-size:12px; color:var(--muted); }
+  #tabletBox.portrait #pvHint { flex-basis:220px; }
+  #tabletBox.portrait #pvFoot { flex-wrap:wrap; }
+  #tabletBox.portrait #pvInfo { max-width:none; flex-basis:100%; text-align:left; margin-left:0; }
+  #cnt { font-size:12.5px; color:var(--muted); margin:0; }
+  #cnt.big { color:#8a4b00; font-weight:600; }
+  #splitBox { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+  #splitBox[hidden] { display:none; }
+  #splitHint { font-size:12.5px; background:#fff7e6; border:1px solid #f0d9a4; border-radius:10px; padding:8px 10px; margin:0 0 10px; line-height:1.4; }
+  #splitHint button { margin-top:6px; padding:6px 12px; font-size:13px; min-height:0; }
+  #splitHint[hidden] { display:none; }
+  #half2 { margin-top:12px; }
+  #half2 #qrTitle2 { font-weight:600; font-size:14px; margin:0; color:var(--dark); }
+  #half2 #status2 { font-size:12.5px; color:var(--muted); word-break:break-word; line-height:1.4; }
+  #half2[hidden] { display:none; }
+  #pvInfo { flex:none; margin-left:auto; text-align:right; max-width:280px; }
+  #pvName { background:var(--soft); color:var(--dark); border-radius:999px; padding:2px 10px; font-weight:600; font-size:12.5px; }
+  /* Klikken in het voorbeeld: tekst aanpassen of doorklikken als patiënt */
+  .pvMode { display:grid; grid-template-columns:1fr 1fr; gap:2px; padding:3px; background:var(--soft); border-radius:10px; }
+  .pvMode button { background:transparent; color:var(--muted); box-shadow:none; padding:6px 4px; font-size:12.5px; font-weight:650; border-radius:8px; min-height:0; }
+  .pvMode button:hover { color:var(--ink); background:rgba(255,255,255,.6); }
+  .pvMode button[aria-pressed=true] { background:#fff; color:var(--brand-ink); box-shadow:0 1px 2px rgba(16,24,40,.14), inset 0 0 0 1px var(--line-2); }
+  #pvHint { font-size:12px; line-height:1.4; color:var(--dark); background:#eef6fc; border-radius:9px; padding:7px 10px; margin:0; }
+  #pvHint.warn { background:#fff4e5; color:#7a4100; }
+  #edPop { position:fixed; z-index:90; width:400px; max-width:calc(100vw - 24px); background:#fff; border:1px solid var(--line-2); border-radius:14px;
+    box-shadow:0 18px 48px -12px rgba(16,24,40,.35), 0 2px 6px rgba(16,24,40,.08); padding:12px 14px 12px; display:none; }
+  #edPop.open { display:block; }
+  #edPop .t { display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--brand); margin:0 0 8px; }
+  #edPop .t img { width:20px; height:14px; object-fit:cover; border-radius:3px; box-shadow:0 0 0 1px rgba(0,0,0,.1); }
+  #edPop textarea { min-height:0; height:auto; resize:none; font-size:15px; line-height:1.4; padding:8px 10px; font-family:inherit; }
+  #edPop select { margin-bottom:8px; }
+  #edPop .d { font-size:12px; color:var(--muted); margin:6px 0 0; line-height:1.4; }
+  #edPop .d b { font-weight:600; color:var(--dark); }
+  #edPop .row2 { display:flex; align-items:center; gap:8px; margin-top:10px; }
+  #edPop .row2 .k { font-size:11.5px; color:var(--muted); margin-right:auto; }
+  #edPop .row2 button { padding:6px 12px; font-size:13px; min-height:0; }
+  #edVar { margin-top:8px; font-size:12.5px; }
+  #edVar summary { font-size:12.5px; }
+  #edVarList { max-height:260px; overflow-y:auto; padding-right:4px; }
+  #edVarList label { font-size:11.5px; font-weight:600; color:var(--muted); margin:8px 0 2px; display:block; }
+  #edVarList input { font-size:13px; padding:5px 8px; }
+  @media (max-width:799px) {
+    #pvToggle { display:inline-block; } #tabletBox.closed #pvTabs, #tabletBox.closed #pvStage, #tabletBox.closed #pvFoot { display:none; }
+    #pvBar, #pvFoot { flex-wrap:wrap; } }
+
+  /* ---------- Stappen in de linkerkolom: app installeren (eerst), instellingen overzetten (laatst) ---------- */
+  .step { border-color:#cfe2f1; background:linear-gradient(180deg,#f6fafe,#fff 70%); }
+  .step > .hh, .stepHead .hh { margin-bottom:12px; }
+  .stepHead .hh { margin:0; }
+  #apkHalf { --qr:128px; }
+  #result { --qr:184px; }
+  #result.ping { animation:ping 1.2s ease-out; }
+  @keyframes ping { 0% { box-shadow:0 0 0 0 rgba(11,111,174,.45); } 100% { box-shadow:0 0 0 14px rgba(11,111,174,0); } }
+  .hh { display:flex; align-items:center; gap:10px; }
+  .hh > i { font-style:normal; flex:none; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-size:13px; font-weight:700;
+    background:var(--brand); color:#fff; }
+  .hh h3 { margin:0; font-size:16px; font-weight:650; letter-spacing:-.01em; line-height:1.25; }
+  .hh small { display:block; color:var(--muted); font-size:12.5px; line-height:1.3; }
+  .hb { display:flex; gap:16px; align-items:stretch; }
+  .hx { display:flex; flex-direction:column; gap:8px; min-width:0; flex:1; }
+  #qrTitle { font-weight:600; font-size:14px; margin:0; color:var(--dark); }
+  #status { font-size:12.5px; color:var(--muted); word-break:break-word; line-height:1.4; }
+  #status.err { color:#b3261e; }
+  #result .actions { margin:auto 0 0; display:grid; gap:6px; }
+  #result .actions button { padding:7px 12px; font-size:13.5px; width:100%; }
+  #result .more { font-size:13px; border-top:1px solid var(--line); margin-top:12px; }
+  #result .more summary { cursor:pointer; color:var(--brand-ink); font-weight:600; margin-top:6px; }
+
+  /* ---------- Achtergrond en indeling ---------- */
+  .swlist { display:flex; flex-direction:column; margin-bottom:4px; }
+  .swlist .sw { margin:9px 0 0; }
+  .sl { display:grid; grid-template-columns:70px minmax(0,1fr) 46px; align-items:center; gap:10px; margin-top:8px; }
+  .sl > label { margin:0; font-weight:500; font-size:13.5px; }
+  .sl output { font-variant-numeric:tabular-nums; font-size:13px; color:var(--dark); text-align:right; }
+  .sl input[type=range] { width:100%; accent-color:var(--brand); margin:0; }
+  .sl.pos { grid-template-columns:70px auto 1fr; }
+  .sl.pos .linkBtn { justify-self:end; }
+  .seg { display:inline-flex; gap:2px; padding:3px; background:var(--soft); border-radius:10px; }
+  .seg label { margin:0; padding:5px 12px; border-radius:8px; font-weight:600; font-size:13px; color:var(--muted); cursor:pointer; position:relative; }
+  .seg input { position:absolute; opacity:0; pointer-events:none; }
+  .seg label:has(input:checked) { background:#fff; color:var(--brand-ink); box-shadow:0 1px 2px rgba(16,24,40,.14), inset 0 0 0 1px var(--line-2); }
+  .seg label:has(input:focus-visible) { outline:2px solid var(--brand); }
+  .linkBtn { background:none; color:var(--brand-ink); padding:5px 8px; font-size:13px; box-shadow:none; }
+  .linkBtn:hover { background:var(--soft); }
+  .bgCustom { display:flex; align-items:center; gap:10px; margin-top:10px; }
+  .bgCustom input[type=color] { flex:none; width:46px; height:34px; padding:2px; border:1px solid var(--line-2); border-radius:9px; background:#fff; cursor:pointer; }
+  .swatches { display:flex; gap:7px; flex-wrap:wrap; }
+  .swatches button { width:26px; height:26px; padding:0; border-radius:50%; background:var(--c); box-shadow:inset 0 0 0 1px rgba(0,0,0,.16); min-height:0; }
+  .swatches button[aria-pressed=true] { box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--brand); }
+  .warnTxt { color:#8a4b00; }
+
+  @media print {
+    #top, #tabletBox, #f > :not(#result), #result > .hh, #result .actions, #status, .noprint { display:none !important; }
+    body { background:#fff; height:auto; overflow:visible; display:block; }
+    main, #aside, #f { display:block; padding:0; overflow:visible; position:static; }
+    #result { display:block; border:0; box-shadow:none; background:none; text-align:center; }
+    .hb { display:block; } .qrTile { border:0; box-shadow:none; display:inline-block; }
+    #qr, #qr2 { width:12cm; height:12cm; border:0; }
+    #half2 { page-break-before:always; } #half2 .actions, #status2, #splitHint, #cnt { display:none !important; }
+    #qrTitle2 { font-size:20px; margin-top:8px; }
+    #qrTitle { font-size:20px; margin-top:8px; }
+  }
+</style>
+</head>
+<body>
+<div id="top">
+  <span class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg></span>
+  <h1>Instel-QR-code maken</h1>
+</div>
+
+<main>
+<form id="f" autocomplete="off" onsubmit="return false">
+  <!-- TIJDELIJK: APK-download. Vervang dit blok (plus het script "TIJDELIJK" onderaan) door een Play Store-link zodra de app daar staat. -->
+  <section class="step" id="apkHalf">
+    <div class="hh"><i>1</i><div><h3>App installeren</h3><small>Scan met de camera van de tablet</small></div></div>
+    <div class="hb">
+      <figure class="qrTile"><canvas id="apkQr" width="120" height="120" aria-label="QR-code met de downloadlink van de app"></canvas></figure>
+      <div class="hx" id="apk">
+        <ol>
+          <li><span>Scan de code, of open de downloadlink op de tablet.</span></li>
+          <li><span>Sta <b>onbekende apps</b> toe en tik op <b>Installeren</b>.</span></li>
+          <li><span>Open de app en kies <b>Scan instel-QR-code</b>.</span></li>
+        </ol>
+        <a id="apkMain" href="https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest">Aanmeldkiosk downloaden</a>
+      </div>
+    </div>
+  </section>
+  <!-- /TIJDELIJK -->
+
+  <div class="stepHead" id="step2"><div class="hh"><i>2</i><div><h3>Instellingen</h3><small>Het voorbeeld rechts loopt direct mee</small></div></div></div>
+
+  <section>
+    <h2>Tablet</h2>
+    <div class="row pair">
+      <div><label for="name">Naam tablet <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Alleen voor beheer: staat in Beheermenu › Info, niet op het scherm. Handig als je meerdere tablets hebt, bijv. Wachtkamer 1.</span></span></label>
+        <input id="name" type="text" maxlength="60" placeholder="Bijv. Wachtkamer 1"></div>
+      <div><label for="loginUser">Microsoft-account <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De tablet vult deze gebruikersnaam in bij de Microsoft-aanmelding. Wachtwoord en Authenticator blijven handwerk.</span></span></label>
+        <input id="loginUser" type="email" autocomplete="off" spellcheck="false" maxlength="256" placeholder="naam@organisatie.nl"></div>
+    </div>
+  </section>
+
+  <section id="siteLinks">
+    <label for="url">Aanmeldscherm <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Het adres dat de tablet opent. Laat dit staan voor de aanmeldfunctie; vul een ander adres in voor een andere dienst.</span></span></label>
+    <input id="url" type="url" placeholder="https://">
+    <div class="links">
+      <a id="openSite" class="btnLink" target="_blank" rel="noopener">Aanmeldscherm openen ↗</a>
+      <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Opent het echte aanmeldscherm in een nieuw tabblad. Log in met het Microsoft-account van de praktijk; zo controleer je of inloggen werkt en het aanmeldscherm goed staat, voordat je de tablet instelt.</span></span>
+    </div>
+    <div id="bmBox" class="bmBox">
+      <a id="openSettings" class="btnLink bmLink" draggable="true" title="Sleep naar de bladwijzerbalk">⭐ Instellingen aanmeldscherm</a>
+      <span class="info" tabindex="0" aria-label="Uitleg" id="openSettingsInfo">i<span class="tip" role="tooltip">De instellingen van de aanmeldsite zelf (logo, kleur, welkomstbericht, tijdvak en QR-aanmelding) zijn niet rechtstreeks vanaf deze pagina te openen: de site laat dat alleen toe vanuit het aanmeldscherm zelf. Daarom is dit een <b>bladwijzer</b>: sleep hem naar de bladwijzerbalk, open het aanmeldscherm, log in en klik op de bladwijzer. Hij opent dan de instellingen binnen die site. Die gelden voor alle tablets van de praktijk en gaan niet mee in deze QR-code.</span></span>
+      <ol class="hint bmSteps"><li>Sleep de knop naar de bladwijzerbalk.</li><li>Open het aanmeldscherm en log in.</li><li>Klik op de bladwijzer.</li></ol>
+      <p id="bmHelp" class="note" hidden>Een bladwijzer werkt alleen vanuit het aanmeldscherm. Sleep hem naar de bladwijzerbalk, open het aanmeldscherm, log in en klik dan op de bladwijzer.</p>
+    </div>
+  </section>
+
+  <section id="pinSection">
+    <div class="pinHead"><label for="pin">Beheer-PIN <span class="sub">4–12 cijfers</span></label>
+      <span class="info" tabindex="0" aria-label="Uitleg over de PIN">i<span class="tip" role="tooltip">
+        Met deze PIN open je het beheermenu op de tablet. Er is geen standaard-PIN.<br><br>
+        <b>Leeg gelaten?</b> Een nieuwe tablet vraagt dan tijdens het instellen zelf om een PIN; een tablet die al is ingesteld houdt zijn eigen PIN.<br><br>
+        <b>PIN behouden</b> verschijnt als de ingelezen of onthouden instellingen al een PIN bevatten: die gaat ongewijzigd mee, tenzij je een nieuwe invult of "niet meenemen" aanvinkt.<br><br>
+        De PIN gaat mee: de tablet krijgt deze PIN. In de QR-code staat hij versleuteld, dus niet leesbaar voor een gewone QR-lezer. Hang de QR-code toch niet zichtbaar op in de wachtkamer.</span></span>
+      <span id="pinWarn" class="pinWarn">Geen PIN</span></div>
+    <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="Leeg = tablet houdt zijn eigen PIN">
+    <div id="pinKept">PIN behouden · <label><input type="checkbox" id="pinDrop"> niet meenemen</label></div>
+  </section>
+
+  <section id="siteSection">
+    <h2>Weergave <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Wat patiënten op de tablet zien. Het voorbeeld rechts loopt direct mee.</span></span></h2>
+    <div class="row pair">
+      <div><label for="style">Stijl <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Premium</b> is aanbevolen. <b>Origineel</b> toont de website zoals hij is, zonder aanpassingen aan de vormgeving.</span></span></label>
+        <select id="style" data-screen="start">
+          <option value="premium">Premium (aanbevolen)</option><option value="modern">Modern</option>
+          <option value="compact">Compact</option><option value="contrast">Hoog contrast</option><option value="uit">Origineel (website)</option>
+        </select></div>
+      <div id="variantBox"><label for="premiumVariant">Variant <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Automatisch</b>: de lichte variant op oudere, tragere tablets, anders de volledige. Of kies vast volledig of licht.</span></span></label>
+        <select id="premiumVariant" data-screen="start"><option value="auto">Automatisch</option>
+          <option value="full">Altijd volledig</option><option value="lite">Altijd licht</option></select></div>
+    </div>
+    <label class="sw"><input type="checkbox" id="practiceBrand" data-bool checked data-screen="start">
+      <span>Logo en kleur van de praktijk volgen <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De tablet toont het logo en de accentkleur die in de instellingen van de aanmeldsite zelf staan (op de tablet: Beheermenu › Site-instellingen openen). Die gelden voor alle tablets van de praktijk en gaan niet mee in deze QR-code. Uit: standaard blauw, zonder logo. Het voorbeeld toont een neplogo, of het logo dat je hieronder kiest.</span></span></span></label>
+    <div class="logoPick" id="logoPick">
+      <div class="row2"><button type="button" id="logoBtn">Logo voor voorbeeld kiezen…</button><button type="button" id="logoDel" hidden>Verwijderen</button><img id="logoThumb" alt="" hidden><input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden></div>
+      <p class="hint">Alleen voor het voorbeeld, blijft in deze browser. Het echte logo zet je op de aanmeldsite via Instellingen aanmeldscherm.</p>
+    </div>
+
+    <div class="group" id="bgGroup">
+      <span class="lbl">Achtergrond <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De achtergrond achter de kaart. <b>Zoals de stijl</b> houdt de achtergrond van de gekozen stijl. <b>Praktijkkleur</b> gebruikt een zachte tint van de accentkleur uit de aanmeldsite. Een patroon ligt er heel licht overheen. Niet bij Hoog contrast en Origineel.</span></span></span>
+      <div class="row pair">
+        <div><label for="bgMode">Kleur</label>
+          <select id="bgMode" data-screen="start"><option value="">Zoals de stijl</option><option value="brand">Praktijkkleur (zacht)</option><option value="custom">Eigen kleur</option></select></div>
+        <div><label for="bgPattern">Patroon</label>
+          <select id="bgPattern" data-screen="start"><option value="none">Geen</option><option value="dots">Stippen</option><option value="grid">Raster</option>
+            <option value="stripes">Strepen</option><option value="waves">Golven</option><option value="shapes">Vormen</option><option value="glow">Zachte gloed</option></select></div>
+      </div>
+      <div id="bgCustom" class="bgCustom">
+        <input type="color" id="bgColor" value="#eef4f9" data-screen="start" aria-label="Eigen achtergrondkleur">
+        <div class="swatches" id="bgSwatches" role="group" aria-label="Voorbeeldkleuren">
+          <button type="button" data-c="#eef4f9" title="IJsblauw"></button><button type="button" data-c="#eaf5ee" title="Mint"></button>
+          <button type="button" data-c="#f3efe7" title="Zand"></button><button type="button" data-c="#fdf0ea" title="Perzik"></button>
+          <button type="button" data-c="#f3eef8" title="Lavendel"></button><button type="button" data-c="#eceff3" title="Lichtgrijs"></button>
+          <button type="button" data-c="#1d3b53" title="Nachtblauw"></button>
+        </div>
+      </div>
+      <p class="hint warnTxt" id="bgWarn" hidden>Donkere achtergrond: de kaart blijft licht, maar controleer of de vlaggen en de terugknop goed zichtbaar blijven.</p>
+    </div>
+
+    <div class="group" id="layGroup">
+      <span class="lbl">Indeling <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Maak onderdelen groter of kleiner (60–160%) en kies waar de kaart staat. Of klik in het voorbeeld (Bewerken) naast de tekst op de kaart, het logo of een knop en sleep aan het hoekje. De kiosk schaalt mee met elk scherm, liggend en staand.</span></span></span>
+      <div class="sl"><label for="layTile">Kaart</label><input type="range" id="layTile" min="60" max="160" step="5" value="100" data-screen="start"><output id="layTileOut" for="layTile">100%</output></div>
+      <div class="sl"><label for="layLogo">Logo</label><input type="range" id="layLogo" min="60" max="160" step="5" value="100" data-screen="start"><output id="layLogoOut" for="layLogo">100%</output></div>
+      <div class="sl"><label for="layButtons">Knoppen</label><input type="range" id="layButtons" min="60" max="160" step="5" value="100" data-screen="start"><output id="layButtonsOut" for="layButtons">100%</output></div>
+      <div class="sl pos"><label>Positie</label>
+        <div class="seg" role="radiogroup" aria-label="Positie op het scherm">
+          <label><input type="radio" name="layValign" value="top" data-screen="start">Boven</label><label><input type="radio" name="layValign" value="center" checked data-screen="start">Midden</label><label><input type="radio" name="layValign" value="bottom" data-screen="start">Onder</label>
+        </div>
+        <button type="button" id="layReset" class="linkBtn">Herstellen</button></div>
+    </div>
+
+    <div class="group" id="textsGroup">
+      <span class="lbl">Talen <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Alle teksten pas je aan in het voorbeeld rechts: klik op een tekst en typ. Kies hier of met de vlag in het voorbeeld welke taal je bewerkt. Leeg = de standaardtekst van die taal. Met <b>+</b> zet je extra taalvlaggen op de tablet; de kiosk vertaalt dan alle schermen zelf.</span></span></span>
+      <div class="langtabs" id="langTabs" role="tablist" aria-label="Taal"></div>
+      <div id="langAdd" hidden></div>
+      <p class="edTip">✎ Teksten pas je aan door in het voorbeeld op de tekst te klikken. <span id="edCount"></span></p>
+      <div id="langPanel"></div>
+      <div hidden>
+      <div id="nameModes"><div class="modes">
+        <div><label for="welcomeNameMode">Naam administratie</label>
+          <select id="welcomeNameMode" data-screen="start" data-hl="name"><option value="show">Tonen</option><option value="hide">Weglaten</option><option value="custom">Eigen tekst</option></select></div>
+        <div><label for="welcomeLocationMode">Locatie</label>
+          <select id="welcomeLocationMode" data-screen="start" data-hl="loc"><option value="show">Tonen</option><option value="hide">Weglaten</option><option value="custom">Eigen tekst</option></select></div>
+      </div></div></div>
+    </div>
+  </section>
+
+  <section>
+    <details class="fold" id="advFold" open>
+      <summary><div><h2>Geavanceerd <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Goed ingesteld zoals het staat. Alleen aanpassen als je weet waarvoor.</span></span></h2></div></summary>
+      <div class="swlist">
+        <label class="sw"><input type="checkbox" id="lockTask" data-bool>
+          <span>Scherm vastzetten <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Patiënten kunnen de app niet verlaten. Zet dit aan als de tablet klaar is voor de wachtkamer.</span></span></span></label>
+        <label class="sw"><input type="checkbox" id="camera" data-bool checked>
+          <span>Camera toestaan <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Geeft de website automatisch toegang tot de camera. Nodig voor aanmelden met de QR-code van de patiënt.</span></span></span></label>
+        <label class="sw"><input type="checkbox" id="autoUpdate" data-bool checked>
+          <span>Automatisch bijwerken <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De app haalt zelf nieuwe versies op en installeert ze op een rustig moment.</span></span></span></label>
+        <label class="sw"><input type="checkbox" id="fit" data-bool checked>
+          <span>Passend maken <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Verkleint de pagina op kleine schermen als die niet past, zodat patiënten niet hoeven te scrollen.</span></span></span></label>
+        <label class="sw"><input type="checkbox" id="cultureGuard" data-bool checked>
+          <span>Extra robuuste werking <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Vangt bekende problemen van de aanmeldpagina op, zoals bij het wisselen van taal, zodat het aanmeldscherm altijd blijft werken.</span></span></span></label>
+      </div>
+      <div class="row pair">
+        <div><label for="profile">Soort website <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Aanmeldfunctie</b>: alle aanpassingen voor de aanmeldpagina. <b>Gewone website</b>: de kiosk toont de site zonder aanpassingen.</span></span></label>
+          <select id="profile">
+            <option value="blazor-aanmelden">Aanmeldfunctie</option>
+            <option value="geen">Gewone website</option>
+          </select></div>
+        <div><label for="orientation">Schermstand <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Automatisch</b>: de tablet draait mee. <b>Liggend</b> of <b>Staand</b>: de app blijft in die stand, ook als de tablet gedraaid wordt. Het voorbeeld rechts volgt de keuze.</span></span></label>
+          <select id="orientation"><option value="auto">Automatisch</option><option value="landscape">Liggend</option><option value="portrait">Staand</option></select></div>
+        <div><label for="nightly">Nachtelijk onderhoud <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Wist 's nachts tijdelijke bestanden en laadt de pagina opnieuw, tegen de bekende storing. Inloggen blijft bewaard. Dit is geen controle op updates.</span></span></label>
+          <select id="nightly"><option value="">Uit</option></select></div>
+      </div>
+      <details class="sub">
+        <summary>Extra instellingen als JSON <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Wordt samengevoegd met het formulier. Bijv. <code>{"customCss":"body{font-size:18px}","reloadAttempts":2}</code></span></span></summary>
+        <textarea id="extra" spellcheck="false"></textarea>
+      </details>
+    </details>
+  </section>
+  <section id="importSection">
+    <details class="fold" id="importFold">
+      <summary><span class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></span>
+        <div><h2>Bestaande instellingen inlezen <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Begin vanaf de QR-code of het instellingenbestand van een andere tablet. Een foto van 'Exporteer als QR' werkt ook; plakken met Ctrl+V kan ook.</span></span></h2></div></summary>
+      <div id="drop" tabindex="0" role="button"><span class="ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8M12 8v8"/></svg></span>
+        <span><b>Sleep een QR-afbeelding of bestand hierheen</b>PNG, JPG, .akcfg of .json</span></div>
+      <div class="actions">
+        <button type="button" id="pickFile">Bestand openen…</button>
+        <button type="button" id="camStart" class="secondary">Webcam gebruiken</button>
+        <button type="button" id="clearForm" class="secondary">Standaardwaarden herstellen</button>
+        <input type="file" id="fileIn" accept="image/*,.akcfg,.json,.txt,application/json,text/plain" hidden>
+      </div>
+      <div id="cam"><video id="video" playsinline muted></video>
+        <div class="actions"><button type="button" id="camStop" class="secondary">Webcam stoppen</button></div></div>
+      <details class="sub">
+        <summary>Tekst plakken</summary>
+        <label for="pasteIn">AK1-tekst, JSON of setup-link</label>
+        <textarea id="pasteIn" spellcheck="false" placeholder="AK1:… of kioskbrowser://setup?c=…"></textarea>
+        <div class="actions"><button type="button" id="pasteGo" class="secondary">Inlezen</button></div>
+      </details>
+    </details>
+    <div id="importStatus"></div>
+  </section>
+
+  <section class="step" id="result">
+    <div class="hh"><i>3</i><div><h3>Instellingen overzetten</h3><small>Scan in de app met <b>Scan instel-QR-code</b></small></div></div>
+    <div class="hb" id="cfgHalf">
+      <figure class="qrTile"><canvas id="qr" width="340" height="340" aria-label="Instel-QR-code"></canvas></figure>
+      <div class="hx">
+        <p id="qrTitle"></p>
+        <div id="status"></div>
+        <p id="cnt"></p>
+        <div class="actions">
+          <button id="png" type="button">Download PNG</button>
+          <button id="print" type="button" class="secondary">Afdrukken / PDF</button>
+          <button id="json" type="button" class="secondary">Opslaan als bestand</button>
+        </div>
+      </div>
+    </div>
+    <p id="splitHint" class="noprint" hidden>Groot: één code met zoveel tekens scant lastig. <button type="button" id="splitBtn">In twee codes splitsen</button></p>
+    <div class="hb" id="half2" hidden>
+      <figure class="qrTile"><canvas id="qr2" width="340" height="340" aria-label="Instel-QR-code, deel 2"></canvas></figure>
+      <div class="hx">
+        <p id="qrTitle2"></p>
+        <div id="status2"></div>
+        <div class="actions">
+          <button id="png2" type="button">Download PNG</button>
+          <button id="json2" type="button" class="secondary">Opslaan als bestand</button>
+          <button id="unsplit" type="button" class="secondary noprint">Weer één code</button>
+        </div>
+      </div>
+    </div>
+    <details class="more noprint">
+      <summary>Hoe gebruik ik dit?</summary>
+      <p class="hint">Scan in de app: eerste start › 'Scan instel-QR-code', of Beheermenu › 'Instellingen importeren (QR)'.
+        Het bestand (.akcfg) open je via Beheermenu › 'Instellingen importeren uit bestand'.
+        Een bestand heeft geen groottebeperking, dus eigen CSS en lange teksten passen altijd. Klik op een QR-code om hem groot en scherp te tonen.</p>
+      <p class="warn">De PIN gaat mee: de tablet krijgt de PIN die je hier invult. In de QR-code en het bestand staat hij versleuteld,
+        dus niet leesbaar voor een gewone QR-lezer. Hang de QR-code toch niet zichtbaar op in de wachtkamer.</p>
+      <details class="sub"><summary>Inhoud bekijken</summary><textarea id="preview" readonly></textarea></details>
+    </details>
+  </section>
+</form>
+
+<aside id="aside">
+  <div id="tabletBox">
+    <div id="pvBar">
+      <b>Voorbeeld</b> <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Bewerken</b>: klik op een tekst in het voorbeeld en typ je eigen tekst, in de taal van de gekozen vlag. Klik naast de tekst op de kaart, het logo of een knop om de grootte te slepen. <b>Doorklikken</b>: klik erdoorheen zoals een patiënt. Wissel van scherm met de tabbladen of de pijltjestoetsen.</span></span>
+      <div class="pvMode" role="group" aria-label="Klikken in het voorbeeld">
+        <button type="button" data-mode="edit" aria-pressed="true">✎ Bewerken</button>
+        <button type="button" data-mode="nav" aria-pressed="false">▶ Doorklikken</button></div>
+      <span id="pvName" hidden></span>
+      <span class="sp"></span>
+      <button type="button" id="pvRestart" class="secondary" title="Terug naar het startscherm, in het Nederlands">↺ Opnieuw beginnen</button>
+      <button type="button" id="pvToggle" class="secondary">Verbergen</button>
+    </div>
+    <div id="pvDev">
+      <select id="pvDevice" aria-label="Tablet"></select>
+      <div class="pvMode" id="pvOrient" role="group" aria-label="Stand van de tablet">
+        <button type="button" data-o="landscape" aria-pressed="true">▭ Liggend</button>
+        <button type="button" data-o="portrait" aria-pressed="false">▯ Staand</button></div>
+      <span class="sizeNote" id="pvSizeNote"></span>
+    </div>
+    <div id="pvTabs">
+      <button type="button" class="tabNav" id="tabPrev" aria-label="Vorig scherm" title="Vorig scherm (←)">‹</button>
+      <div class="tabs" role="toolbar" aria-label="Ga naar scherm">
+        <button type="button" data-tab="start" aria-pressed="true">Startscherm</button>
+        <button type="button" data-tab="qr" aria-pressed="false">QR-code</button>
+        <button type="button" data-tab="birthday" aria-pressed="false">Geboortedatum</button>
+        <button type="button" data-tab="gender" aria-pressed="false">Geslacht</button>
+        <button type="button" data-tab="done" aria-pressed="false">Aangemeld</button>
+        <span class="tabSep" aria-hidden="true"></span>
+        <button type="button" data-tab="notfound" aria-pressed="false">Niet gevonden</button>
+        <button type="button" data-tab="toolate" aria-pressed="false">Te laat</button>
+        <button type="button" data-tab="wid" aria-pressed="false">Niet compleet</button>
+        <button type="button" data-tab="error" aria-pressed="false">Foutpagina</button>
+      </div>
+      <button type="button" class="tabNav" id="tabNext" aria-label="Volgend scherm" title="Volgend scherm (→)">›</button>
+    </div>
+    <div id="pvStage">
+      <div id="frame"><div id="screen"><iframe id="pv" title="Klikbaar voorbeeld van het tabletscherm"
+      srcdoc='<!doctype html><html><head><meta charset="utf-8"><link id="t0" rel="stylesheet"><link id="t1" rel="stylesheet"><link id="t2" rel="stylesheet"><style id="cc"></style><style>.ak-nobrand #app img[alt=logo]{display:none}
+.ak-edit [data-ed]{cursor:text;position:relative;border-radius:6px;outline:2px dashed transparent;outline-offset:5px;transition:outline-color .12s,background-color .12s}
+.ak-edit [data-ed]:hover{outline-color:rgba(11,111,174,.8);background-color:rgba(11,111,174,.08)}
+.ak-edit [data-ed]:hover::after{content:"✎";position:absolute;top:-17px;right:-19px;width:26px;height:26px;border-radius:50%;background:#0b6fae;color:#fff;font:600 15px/26px system-ui,sans-serif;text-align:center;letter-spacing:0;text-transform:none;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:5}
+.ak-edit .ak-own{text-decoration:underline dotted rgba(11,111,174,.75);text-decoration-thickness:2px;text-underline-offset:6px}
+.ak-edit [data-ed].ak-editing{outline:3px solid #0b6fae;outline-offset:5px;background-color:rgba(11,111,174,.1)}
+.ak-edit .ak-off{opacity:.3;text-decoration:line-through}
+.ak-edit [data-sim]:not([data-sim=lang]):not([data-sim=key]){cursor:default}
+.ak-edit [data-test-id^=button-]{cursor:pointer}
+#ak-lsel{position:fixed;z-index:50;pointer-events:none;border:2px solid #0b6fae;border-radius:14px;box-shadow:0 0 0 4000px rgba(11,40,70,.06);display:none}
+#ak-lsel.on{display:block}
+#ak-lsel b{position:absolute;left:-2px;top:-30px;background:#0b6fae;color:#fff;font:600 14px/1 system-ui,sans-serif;padding:7px 10px;border-radius:8px 8px 8px 0;white-space:nowrap}
+#ak-lsel i{position:absolute;right:-13px;bottom:-13px;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #0b6fae;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:nwse-resize;pointer-events:auto}
+#ak-lsel i::after{content:"";position:absolute;inset:5px;border-right:2px solid #0b6fae;border-bottom:2px solid #0b6fae;border-radius:0 0 3px 0}</style></head><body><div id="app"></div><div id="ak-lsel"><b></b><i></i></div></body></html>'></iframe></div></div>
+    </div>
+    <div id="pvFoot">
+      <p id="pvHint">Klik op een tekst in het voorbeeld om hem aan te passen.</p>
+      <div id="pvOpts">
+        <div class="pvOpt" data-for="start">
+          <label class="sw"><input type="checkbox" id="pvQr"><span>Knop "Ik heb een QR code" tonen <small>Alleen voor het voorbeeld: de knop verschijnt als QR-aanmelding in de instellingen van de aanmeldsite aanstaat.</small></span></label></div>
+        <div class="pvOpt" data-for="done">
+          <label class="sw"><input type="checkbox" id="pvApT" class="pvDone" checked><span>Tijdstip afspraak</span></label>
+          <label class="sw"><input type="checkbox" id="pvApW" class="pvDone" checked><span>Behandelaar naam</span></label>
+          <label class="sw"><input type="checkbox" id="pvApR" class="pvDone" checked><span>Kamernaam</span></label>
+          <label class="sw"><input type="checkbox" id="pvContact" class="pvDone" checked><span>Contactgegevens patiënt <small>Alleen voor het voorbeeld, ze gaan niet mee in de QR-code. De echte instelling staat in de instellingen van de aanmeldsite (bladwijzer Instellingen aanmeldscherm).</small></span></label></div>
+        <div class="pvOpt" data-for="birthday">
+          <label class="sw"><input type="checkbox" id="birthday" form="f" data-bool checked data-screen="birthday"><span>Makkelijke geboortedatum-invoer <small>Patiënten tikken de datum in één keer in (dd mm jjjj), met controle op fouten. Uit: de drie losse vakjes van de site.</small></span></label></div>
+        <div class="pvOpt" data-for="gender">
+          <span class="lbl">Keuzes op dit scherm <small>Minstens één; de rest verdwijnt van de tablet.</small></span>
+          <div class="checks">
+            <label><input type="checkbox" class="g" form="f" value="vrouw" checked data-screen="gender"> Vrouw</label>
+            <label><input type="checkbox" class="g" form="f" value="nonbinair" checked data-screen="gender"> Non-binair</label>
+            <label><input type="checkbox" class="g" form="f" value="man" checked data-screen="gender"> Man</label>
+          </div></div>
+      </div>
+      <span id="pvInfo">Standaard tablet, liggend (1280 × 800) · nepgegevens</span>
+    </div>
+  </div>
+</aside>
+</main>
+
+<div id="edPop" role="dialog" aria-label="Tekst aanpassen">
+  <p class="t"><img id="edFlag" alt=""><span id="edTitle"></span></p>
+  <select id="edMode" aria-label="Wat staat hier"><option value="show">Uit de aanmeldsite</option><option value="hide">Weglaten</option><option value="custom">Eigen tekst</option></select>
+  <textarea id="edIn" rows="2" maxlength="300" spellcheck="true"></textarea>
+  <p class="d" id="edDef"></p>
+  <details id="edVar" class="sub"><summary>Andere varianten van deze regel</summary><div id="edVarList"></div></details>
+  <div class="row2"><span class="k">Enter klaar · Esc terug</span>
+    <button type="button" class="secondary" id="edReset">Standaardtekst</button><button type="button" id="edOk">Klaar</button></div>
+</div>
+
+<script src="qrcode.js"></script>
+<script src="jsQR.js"></script>
+<script>
+// TIJDELIJK: APK-download (zie blok bovenaan). Haalt de echte downloadlinks van de nieuwste release op;
+// lukt dat niet, dan blijven de knoppen en de QR-code naar de releasepagina wijzen.
+(() => {
+  const REPO = "JobVanDonselaar/aanmeldkiosk";
+  const el = id => document.getElementById(id);
+  function drawApkQr(url) {
+    const qr = qrcode(0, "M");
+    qr.addData(url, "Byte");
+    qr.make();
+    (window.qrObjs = window.qrObjs || {}).apkQr = qr;
+    const n = qr.getModuleCount(), quiet = 4, px = Math.max(2, Math.floor(300 / (n + 2 * quiet)));
+    const cv = el("apkQr");
+    cv.width = cv.height = (n + 2 * quiet) * px;
+    const g = cv.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
+    g.fillStyle = "#000";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++)
+      if (qr.isDark(r, c)) g.fillRect((c + quiet) * px, (r + quiet) * px, px, px);
+  }
+  drawApkQr(el("apkMain").href);
+  fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } })
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(rel => {
+      const find = p => (rel.assets || []).find(a => p.test(a.name));
+      const main = find(/^Aanmeldkiosk.*\.apk$/i);
+      const ver = String(rel.tag_name || "").replace(/^v/i, "");
+      if (main) {
+        el("apkMain").href = main.browser_download_url;
+        el("apkMain").textContent = `Aanmeldkiosk ${ver} downloaden`;
+        drawApkQr(main.browser_download_url);
+      }
+    })
+    .catch(() => {});
+})();
+</script>
+<script>
+"use strict";
+const PREFIX = "AK1:", ITER = 20000, MAX_CHARS = 2300, SPLIT_AT = 1400;
+const $ = id => document.getElementById(id);
+
+/** Values the app uses when nothing is set; the form always starts from these and writes them all out. */
+const DEFAULTS = {
+  url: "https://aanmeldfunctie.exquise.nl/", profile: "blazor-aanmelden", orientation: "auto",
+  style: "premium", premiumVariant: "auto", practiceBrand: true, birthday: true,
+  welcomeNameMode: "show", welcomeLocationMode: "show",
+  lockTask: false, camera: true,
+  autoUpdate: true, nightly: "03:00", fit: true, cultureGuard: true,
+};
+// No field: refreshing on inactivity is off (the nightly maintenance covers it); an imported value is kept as is.
+let keptIdle = 0;
+const BOOLS = [...document.querySelectorAll("input[data-bool]")].map(x => x.id);
+
+for (let h = 0; h < 24; h++) {
+  const t = String(h).padStart(2, "0") + ":00";
+  $("nightly").insertAdjacentHTML("beforeend", `<option value="${t}">Elke nacht om ${t}</option>`);
+}
+
+const b64 = bytes => btoa(String.fromCharCode(...bytes));
+const b64url = bytes => b64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+
+let pinCache = { pin: "", hash: "" };
+async function pinHash(pin) {
+  if (pinCache.pin === pin) return pinCache.hash;
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: ITER }, key, 256);
+  const hash = `pbkdf2-sha256$${ITER}$${b64(salt)}$${hex(bits)}`;
+  pinCache = { pin, hash };
+  return hash;
+}
+
+async function deflateRaw(text) {
+  if (typeof CompressionStream === "undefined") return null;
+  const stream = new Blob([new TextEncoder().encode(text)]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+// Own texts per language: nl/en plus the extra kiosk languages; "name"/"location" = own start-screen lines.
+let LT = { nl: {}, en: {} }, langs = [], activeTab = "nl", txMoreOpen = false;
+let CAT = null;
+document.addEventListener("click", e => {
+  const hit = e.target.closest && e.target.closest(".info");
+  if (hit) { e.preventDefault(); placeTip(hit); }
+  for (const i of document.querySelectorAll(".info")) i.classList.toggle("open", i === hit && !i.classList.contains("open"));
+});
+function placeTip(i) {
+  const tip = i.querySelector(".tip"); if (!tip) return;
+  const r = i.getBoundingClientRect(), w = 340;
+  let left = r.right + 8; if (left + w > innerWidth - 8) left = Math.max(8, r.left - w - 8);
+  tip.style.left = left + "px"; tip.style.top = Math.max(8, r.top - 8) + "px";
+  tip.style.visibility = "hidden"; tip.style.display = "block"; const h = tip.offsetHeight; tip.style.display = tip.style.visibility = "";
+  if (r.top - 8 + h > innerHeight - 8) tip.style.top = Math.max(8, innerHeight - 8 - h) + "px";
+}
+document.addEventListener("mouseover", e => { const i = e.target.closest && e.target.closest(".info"); if (i) placeTip(i); });
+document.addEventListener("focusin", e => { if (e.target.classList && e.target.classList.contains("info")) placeTip(e.target); });
+document.addEventListener("scroll", () => { for (const i of document.querySelectorAll(".info.open")) i.classList.remove("open"); }, true);
+const MAX_LANGS = 6;
+const LANG_CODE = /^[a-z]{2,3}$/;
+const isExtra = code => code !== "nl" && code !== "en";
+const catLang = code => (CAT && CAT.languages && CAT.languages[code]) || null;
+const NL_NAMES = { nl: "Nederlands", en: "Engels", de: "Duits", fr: "Frans", tr: "Turks", pl: "Pools", uk: "Oekraïens", ar: "Arabisch", es: "Spaans", it: "Italiaans", pt: "Portugees" };
+const TEXT_GROUPS = [
+  ["Startscherm", "start", ["qr_button", "manual_button", "checkin_button"]],
+  ["QR-code scannen", "qr", ["qr_instruction", "qr_loading"]],
+  ["Geboortedatum", "birthday", ["birthday_title", "+day", "+month", "+year", "continue_button"]],
+  ["Geslacht", "gender", ["gender_title", "female", "nonbinary", "male"]],
+  ["Aangemeld", "done", ["checked_in_title", "check_contact", "+appt_time_with_room", "+appt_with_room", "+appt_time_room", "+appt_with_time", "+appt_room", "+appt_with", "+appt_time", "+family", "+checking_in"]],
+  ["Meldingen", "toolate", ["not_found_title", "too_late_title", "wid_title", "error_title", "go_to_desk", "next_patient", "back_button"]],
+];
+const SCREEN_OF = { not_found_title: "notfound", wid_title: "wid", error_title: "error", back_button: "error" };
+const nlOriginal = key => TX[key] ? TX[key][0] : ((CAT && CAT.extra[key]) || [key])[0];
+fetch("lang/talen.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => {
+  if (!j) return;
+  CAT = j;
+  renderLangUi();
+  pvKey = "";
+  renderPreview();
+}).catch(() => {});
+
+const layValign = () => (document.querySelector('input[name="layValign"]:checked') || {}).value || "center";
+const setValign = v => { for (const r of document.querySelectorAll('input[name="layValign"]')) r.checked = r.value === v; };
+const bgValue = () => $("bgMode").value === "custom" ? $("bgColor").value.toLowerCase() : $("bgMode").value;
+/** Relative luminance 0..1 of #rrggbb. */
+function lum(hex) {
+  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+}
+/** Background and layout controls: only for an adjusted look; background not for high contrast. */
+function syncLookUi() {
+  const style = $("style").value, themed = $("profile").value !== "geen" && style !== "uit";
+  $("layGroup").hidden = !themed;
+  $("bgGroup").hidden = !themed || style === "contrast";
+  $("bgCustom").hidden = $("bgMode").value !== "custom";
+  $("bgWarn").hidden = $("bgMode").value !== "custom" || lum($("bgColor").value) >= .35;
+  for (const b of document.querySelectorAll("#bgSwatches button")) b.setAttribute("aria-pressed", String(b.dataset.c === $("bgColor").value.toLowerCase()));
+  for (const id of ["layTile", "layLogo", "layButtons"]) $(id + "Out").textContent = $(id).value + "%";
+  $("layReset").hidden = layValign() === "center" && ["layTile", "layLogo", "layButtons"].every(id => $(id).value === "100");
+}
+for (const b of document.querySelectorAll("#bgSwatches button")) {
+  b.style.setProperty("--c", b.dataset.c);
+  b.onclick = () => { $("bgColor").value = b.dataset.c; stateDirty = true; update(); };
+}
+$("layReset").onclick = () => {
+  for (const id of ["layTile", "layLogo", "layButtons"]) $(id).value = 100;
+  setValign("center");
+  stateDirty = true;
+  update();
+};
+
+function setDefaults() {
+  $("f").reset();
+  keptPin = "";
+  keptIdle = 0;
+  LT = { nl: {}, en: {} }; langs = []; activeTab = "nl";
+  for (const [k, v] of Object.entries(DEFAULTS)) {
+    const el = $(k);
+    if (BOOLS.includes(k)) el.checked = v; else el.value = String(v);
+  }
+  for (const x of document.querySelectorAll(".g")) x.checked = true;
+  $("extra").value = "";
+  renderLangUi();
+}
+
+async function buildConfig() {
+  const c = { v: 1 };
+  const str = id => $(id).value.trim();
+  if (str("name")) c.name = str("name");
+  if (!/^https:\/\/[^\s/]+/i.test(str("url"))) throw new Error("Adres van de aanmeldpagina moet met https:// beginnen.");
+  c.url = str("url");
+  if (str("loginUser")) {
+    if (/\s/.test(str("loginUser"))) throw new Error("Microsoft-account mag geen spaties bevatten.");
+    c.loginUser = str("loginUser");
+  }
+  c.profile = $("profile").value;
+  c.orientation = $("orientation").value;
+  const pin = str("pin");
+  if (pin) {
+    if (!/^\d{4,12}$/.test(pin)) throw new Error("PIN moet 4 tot 12 cijfers zijn.");
+    c.pin = await pinHash(pin);
+  } else if (keptPin && !$("pinDrop").checked) c.pin = keptPin;
+  c.style = $("style").value;
+  c.premiumVariant = $("premiumVariant").value;
+  for (const id of BOOLS) c[id] = $(id).checked;
+  c.nightly = $("nightly").value;
+  c.idleRefreshMin = keptIdle;
+  c.welcomeNameMode = $("welcomeNameMode").value;
+  c.welcomeLocationMode = $("welcomeLocationMode").value;
+  // Apps up to v1.2.2 only know the on/off switch for the name.
+  c.welcomeName = c.welcomeNameMode !== "hide";
+  const nl = cleanTexts(LT.nl);
+  if (nl.name) c.welcomeNameText = nl.name;
+  if (nl.location) c.welcomeLocationText = nl.location;
+  delete nl.name; delete nl.location;
+  // Always written out, so emptied fields also go back to the standard text on the tablet.
+  c.texts = nl;
+  c.textsEn = cleanTexts(LT.en);
+  for (const k of NL_ONLY) delete c.textsEn[k];
+  c.languages = langs.slice();
+  const lt = {};
+  for (const code of Object.keys(LT)) if (code !== "nl" && code !== "en") { const m = cleanTexts(LT[code]); if (Object.keys(m).length) lt[code] = m; }
+  if (Object.keys(lt).length || langs.length) c.langTexts = lt;
+  const hide = [...document.querySelectorAll(".g:not(:checked)")].map(x => x.value);
+  if (hide.length >= 3) throw new Error("Geslachtsvraag: laat minstens één keuze zien.");
+  c.hideGender = hide;
+  // Always written out, so "Indeling herstellen" and "Zoals de stijl" also reset a tablet.
+  c.layout = { tile: +$("layTile").value, logo: +$("layLogo").value, buttons: +$("layButtons").value, valign: layValign() };
+  c.background = { color: bgValue(), pattern: $("bgPattern").value };
+  if (str("extra")) {
+    let extra;
+    try { extra = JSON.parse(str("extra")); } catch (e) { throw new Error("Extra JSON is ongeldig: " + e.message); }
+    if (!extra || typeof extra !== "object" || Array.isArray(extra)) throw new Error("Extra JSON moet een object {…} zijn.");
+    if ("pin" in extra && !/^pbkdf2-sha256\$/.test(String(extra.pin))) throw new Error("Zet de PIN niet in de extra JSON; gebruik het PIN-veld.");
+    Object.assign(c, extra, { v: 1 });
+  }
+  return c;
+}
+
+async function encode(config) {
+  const json = JSON.stringify(config);
+  const packed = await deflateRaw(json);
+  return packed ? PREFIX + b64url(packed) : json;
+}
+
+let current = { config: null, text: "" };
+let splitOn = false;
+/** Code 2 = siteprofile (look, layout, texts, languages); code 1 = everything else. Each only holds its own keys, so an import overwrites only those. */
+const SITE_KEYS = new Set(["style", "premiumVariant", "birthday", "practiceBrand", "welcomeNameMode", "welcomeLocationMode", "welcomeName",
+  "welcomeNameText", "welcomeLocationText", "texts", "textsEn", "languages", "langTexts", "hideGender", "layout", "background", "customCss"]);
+function splitConfig(c) {
+  const base = { v: 1 }, site = { v: 1, profile: c.profile };
+  for (const [k, v] of Object.entries(c)) if (k !== "v") (SITE_KEYS.has(k) ? site : base)[k] = v;
+  return [base, site];
+}
+let seq = 0;
+let keptPin = "";
+
+function draw(text, id = "qr") {
+  const ecc = text.length <= 1200 ? "M" : "L";
+  const qr = qrcode(0, ecc);
+  qr.addData(text, "Byte");
+  qr.make();
+  (window.qrObjs = window.qrObjs || {})[id] = qr;
+  const n = qr.getModuleCount(), quiet = 4, px = Math.max(4, Math.floor(1200 / (n + 2 * quiet)));
+  const cv = $(id);
+  cv.width = cv.height = (n + 2 * quiet) * px;
+  const g = cv.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
+  g.fillStyle = "#000";
+  for (let r = 0; r < n; r++) for (let col = 0; col < n; col++)
+    if (qr.isDark(r, col)) g.fillRect((col + quiet) * px, (r + quiet) * px, px, px);
+  return n;
+}
+
+
+let lastGood = null;
+// The form is remembered in this browser as the generated config itself (PIN only as hash, like "PIN behouden").
+const STATE_KEY = "akQrGenerator.v1";
+let stateDirty = false, stateTimer = 0;
+function saveState(config) {
+  if (!stateDirty) return;
+  clearTimeout(stateTimer);
+  stateTimer = setTimeout(() => { try { localStorage.setItem(STATE_KEY, JSON.stringify(config)); } catch (_) {} }, 400);
+}
+function forgetState() {
+  stateDirty = false;
+  clearTimeout(stateTimer);
+  try { localStorage.removeItem(STATE_KEY); } catch (_) {}
+}
+/** Links next to the address: open the check-in screen (and, for the check-in site, its own settings page) in a new tab. */
+function updateSiteLinks() {
+  let u = null;
+  try { u = new URL($("url").value.trim()); if (u.protocol !== "https:") u = null; } catch (_) {}
+  const checkin = $("profile").value !== "geen";
+  const set = (id, href) => { const a = $(id); if (href) a.href = href; else a.removeAttribute("href"); a.setAttribute("aria-disabled", href ? "false" : "true"); };
+  set("openSite", u && u.href);
+  // /Settings can't be loaded directly (401); inside the loaded site Blazor.navigateTo works, so offer a bookmarklet.
+  const bm = u && checkin ? "javascript:(()=>{if(window.Blazor&&location.origin===" + JSON.stringify(u.origin) + "){Blazor.navigateTo('/Settings')}else{alert('Open eerst het aanmeldscherm en klik dan op deze bladwijzer.')}})()" : null;
+  set("openSettings", bm);
+  $("openSite").textContent = checkin ? "Aanmeldscherm openen ↗" : "Website openen ↗";
+  $("bmBox").hidden = !checkin;
+  if (!checkin) $("bmHelp").hidden = true;
+}
+$("openSettings").addEventListener("click", e => { e.preventDefault(); $("bmHelp").hidden = false; });
+function loadState() {
+  try { const c = JSON.parse(localStorage.getItem(STATE_KEY) || "null"); return c && typeof c === "object" && !Array.isArray(c) ? c : null; }
+  catch (_) { return null; }
+}
+async function update() {
+  const my = ++seq;
+  const st = $("status");
+  $("variantBox").hidden = $("style").value !== "premium";
+  syncLookUi();
+  for (const [key, sel] of [["name", "welcomeNameMode"], ["location", "welcomeLocationMode"]]) {
+    const box = document.querySelector(`#langPanel [data-box="${key}"]`);
+    if (box) box.hidden = $(sel).value !== "custom";
+  }
+  markOwnTabs();
+  edCount();
+  $("siteSection").style.opacity = $("profile").value === "geen" ? .55 : 1;
+  updateSiteLinks();
+  $("pinKept").style.display = keptPin ? "block" : "none";
+  $("pinWarn").hidden = !!$("pin").value || !!(keptPin && !$("pinDrop").checked);
+
+  $("pin").classList.toggle("empty", !$("pinWarn").hidden);
+  if (!$("pin").disabled) $("pin").placeholder = keptPin ? "Leeg = PIN behouden" : "Leeg = tablet houdt zijn eigen PIN";
+  renderPreview();
+  let config = null;
+  try {
+    config = await buildConfig();
+    const text = await encode(config);
+    if (my !== seq) return;
+    $("cnt").textContent = `${text.length} tekens`;
+    $("cnt").classList.toggle("big", text.length > SPLIT_AT);
+    if (text.length <= SPLIT_AT) splitOn = false;
+    if (splitOn) {
+      const [c1, c2] = splitConfig(config);
+      const t1 = await encode(c1), t2 = await encode(c2);
+      if (my !== seq) return;
+      $("cnt").classList.remove("big");
+      $("cnt").textContent = `Code 1: ${t1.length} tekens · code 2: ${t2.length} tekens`;
+      if (t1.length > MAX_CHARS || t2.length > MAX_CHARS) throw new Error(`Ook na splitsen te groot (${t1.length} en ${t2.length} tekens). ` +
+        "Gebruik 'Opslaan als bestand': dat heeft geen groottebeperking.");
+      const m1 = draw(t1, "qr"), m2 = draw(t2, "qr2");
+      current = { config, text: t1, parts: [{ config: c1, text: t1 }, { config: c2, text: t2 }] };
+      saveState(config);
+      $("qrTitle").textContent = "Code 1 van 2 · basis" + (config.name ? " · " + config.name : "");
+      $("qrTitle2").textContent = "Code 2 van 2 · siteprofiel" + (config.name ? " · " + config.name : "");
+      st.className = "";
+      st.textContent = `Basis · ${Object.keys(c1).length - 1} instellingen · ${m1}×${m1} modules. Scan beide codes, in willekeurige volgorde.`;
+      $("status2").textContent = `Siteprofiel · ${Object.keys(c2).length - 1} instellingen · ${m2}×${m2} modules`;
+      $("half2").hidden = false;
+      $("splitHint").hidden = true;
+      $("preview").value = JSON.stringify(config, null, 2);
+      for (const b of ["png", "print", "json", "png2", "json2"]) $(b).disabled = false;
+      $("qr").style.opacity = $("qr2").style.opacity = 1;
+      return;
+    }
+    $("half2").hidden = true;
+    $("splitHint").hidden = text.length <= SPLIT_AT;
+    if (text.length > MAX_CHARS) throw new Error(`De instellingen zijn te groot voor één QR-code (${text.length} tekens). ` +
+      "Splits in twee codes of gebruik 'Opslaan als bestand': dat heeft geen groottebeperking.");
+    const modules = draw(text);
+    current = { config, text };
+    saveState(config);
+    $("qrTitle").textContent = config.name ? "Instel-QR-code · " + config.name : "Instel-QR-code";
+    st.className = "";
+    st.textContent = `Klaar om te scannen · ${Object.keys(config).length - 1} instellingen · ${modules}×${modules} modules`;
+    if (text.length > SPLIT_AT) st.textContent += ` · let op: ${text.length} tekens, boven ${SPLIT_AT} scant lastiger`;
+    $("preview").value = JSON.stringify(config, null, 2);
+    for (const b of ["png", "print", "json"]) $(b).disabled = false;
+    $("qr").style.opacity = 1;
+  } catch (e) {
+    if (my !== seq) return;
+    st.className = "err";
+    st.textContent = e.message;
+    // Too big for a QR code is fine for a file: keep saving possible.
+    current = { config, text: "" };
+    $("half2").hidden = true;
+    if (config) saveState(config);
+    if (config) $("preview").value = JSON.stringify(config, null, 2);
+    for (const b of ["png", "print"]) $(b).disabled = true;
+    $("json").disabled = !config;
+    $("qr").style.opacity = .25;
+  }
+}
+
+function download(name, blob) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const fileBase = () => (current.config && current.config.name ? current.config.name : "kiosk-instellingen")
+  .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "kiosk-instellingen";
+
+const partSuffix = i => current.parts ? "-deel" + i : "";
+$("png").onclick = () => $("qr").toBlob(b => download(fileBase() + partSuffix(1) + ".png", b), "image/png");
+$("png2").onclick = () => $("qr2").toBlob(b => download(fileBase() + "-deel2.png", b), "image/png");
+$("splitBtn").onclick = () => { splitOn = true; update(); };
+$("unsplit").onclick = () => { splitOn = false; update(); };
+$("print").onclick = () => window.print();
+
+// Click a QR code to show it large (easier to scan); Esc, × or a click outside closes it.
+// The large code is redrawn from the QR matrix at a whole number of device pixels per module, so no module gets blurred or uneven.
+(() => {
+  const ov = document.createElement("div");
+  ov.id = "qrZoom";
+  ov.setAttribute("role", "dialog");
+  ov.setAttribute("aria-modal", "true");
+  ov.innerHTML = '<figure><canvas></canvas><button type="button" aria-label="Sluiten">×</button></figure>';
+  document.body.appendChild(ov);
+  const zc = ov.querySelector("canvas");
+  let which = "";
+  function paint() {
+    const qr = (window.qrObjs || {})[which];
+    if (!qr) return;
+    const n = qr.getModuleCount(), quiet = 4, dpr = window.devicePixelRatio || 1;
+    const room = Math.min(innerHeight * .9, innerWidth * .92) - 28;
+    const px = Math.max(1, Math.floor(room * dpr / (n + 2 * quiet)));
+    zc.width = zc.height = (n + 2 * quiet) * px;
+    const g = zc.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, zc.width, zc.height);
+    g.fillStyle = "#000";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++)
+      if (qr.isDark(r, c)) g.fillRect((c + quiet) * px, (r + quiet) * px, px, px);
+    zc.style.width = zc.style.height = zc.width / dpr + "px";
+  }
+  const close = () => { ov.classList.remove("open"); which = ""; };
+  ov.addEventListener("click", e => { if (e.target === ov || e.target.tagName === "BUTTON") close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && ov.classList.contains("open")) close(); });
+  window.addEventListener("resize", () => { if (which) paint(); });
+  for (const id of ["qr", "qr2", "apkQr"]) {
+    const cv = $(id);
+    cv.title = "Klik om te vergroten";
+    cv.addEventListener("click", () => {
+      if ((id === "qr" && !current.text) || (id === "qr2" && !current.parts)) return;
+      which = id;
+      paint();
+      zc.setAttribute("aria-label", cv.getAttribute("aria-label") || "");
+      ov.classList.add("open");
+      ov.querySelector("button").focus();
+    });
+  }
+})();
+const saveCfg = (name, cfg) => download(name, new Blob([JSON.stringify(cfg, null, 2) + "\n"], { type: "application/octet-stream" }));
+// Een bestand heeft geen limiet: ook bij splitsen bevat "Opslaan als bestand" de volledige configuratie (code 1 = basisdeel).
+$("json").onclick = () => saveCfg(fileBase() + (current.parts ? "-deel1" : "") + ".akcfg", current.parts ? current.parts[0].config : current.config);
+$("json2").onclick = () => current.parts && saveCfg(fileBase() + "-deel2.akcfg", current.parts[1].config);
+
+// ------------------------------------------------------------------ tablet preview
+
+const SAMPLE = { name: "Praktijk Voorbeeld", loc: "Hoofdlocatie" };
+const svgUrl = s => "data:image/svg+xml," + encodeURIComponent(s);
+const FLAG_NL = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 6"><path fill="#ae1c28" d="M0 0h9v2H0z"/><path fill="#fff" d="M0 2h9v2H0z"/><path fill="#21468b" d="M0 4h9v2H0z"/></svg>');
+const FLAG_EN = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30"><path fill="#012169" d="M0 0h60v30H0z"/><path stroke="#fff" stroke-width="6" d="M0 0l60 30M60 0L0 30"/><path stroke="#c8102e" stroke-width="2" d="M0 0l60 30M60 0L0 30"/><path stroke="#fff" stroke-width="10" d="M30 0v30M0 15h60"/><path stroke="#c8102e" stroke-width="6" d="M30 0v30M0 15h60"/></svg>');
+// Stand-in for the practice logo: square, like most logos uploaded to the check-in site.
+const LOGO_DEFAULT = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect x="3" y="3" width="194" height="194" rx="34" fill="#f1f5f9" stroke="#94a3b8" stroke-width="4" stroke-dasharray="12 9"/><circle cx="100" cy="80" r="34" fill="none" stroke="#64748b" stroke-width="8"/><path d="M78 80h44M100 58v44" stroke="#64748b" stroke-width="8" stroke-linecap="round"/><text x="100" y="160" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="700" fill="#64748b" text-anchor="middle">Uw logo</text></svg>');
+const LOGO_KEY = "akQrGenerator.logo";
+let userLogo = null;
+try { const v = localStorage.getItem(LOGO_KEY); if (v && /^data:image\/(png|jpeg|webp);base64,/.test(v)) userLogo = v; } catch (_) {}
+const logoCard = () => userLogo || LOGO_DEFAULT;
+const LOGO = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80"><rect x="1" y="1" width="238" height="78" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5"/><text x="120" y="50" font-family="Segoe UI,Arial,sans-serif" font-size="26" font-weight="600" fill="#64748b" text-anchor="middle">Uw logo</text></svg>');
+const BTN = "btn [--btn-bg:theme(colors.custom.500)] [--btn-border:theme(colors.custom.600/90%)]";
+const ICONS = {
+  vrouw: '<circle cx="32" cy="24" r="14"/><path d="M32 38v20M24 50h16"/>',
+  nonbinair: '<circle cx="32" cy="32" r="13"/><path d="M32 19V5M26 9l6-5 6 5M32 45v14M25 53h14"/>',
+  man: '<circle cx="27" cy="37" r="14"/><path d="M37 27l17-17M42 9h12v12"/>',
+};
+// The site does not translate these labels; they stay Dutch on the English site too.
+const LABELS = { vrouw: "vrouw", nonbinair: "non-binair", man: "man" };
+// Site texts [nl, en]; the English ones come from the site's own translation file (same as SiteTexts.kt).
+const TX = {
+  welcome: ["Welkom bij praktijk", "Welcome to practice"],
+  qr_button: ["Ik heb een QR code", "I have a QR code"],
+  manual_button: ["Zonder QR code aanmelden", "Sign in without QR code"],
+  checkin_button: ["Aanmelden", "Check in"],
+  qr_instruction: ["Houd uw QR-code voor de camera om uzelf aan te melden.", "Hold your QR code in front of the camera to check-in"],
+  qr_loading: ["Video stream aan het laden", "Video stream aan het laden"],
+  birthday_title: ["Selecteer uw geboortedatum", "Select your date of birth"],
+  continue_button: ["Ga verder", "Continue"],
+  gender_title: ["Wat is uw geslacht?", "What is your gender"],
+  // The site does not translate the gender labels: the Dutch text shows under both flags (NL_ONLY).
+  female: ["vrouw", "vrouw"],
+  nonbinary: ["non-binair", "non-binair"],
+  male: ["man", "man"],
+  checked_in_title: ["U bent aangemeld", "You are signed in"],
+  check_contact: ["Controleer alstublieft uw contactgegevens", "Please check your contact details"],
+  not_found_title: ["Afspraak niet gevonden", "Appointment not found"],
+  too_late_title: ["U bent laat", "You are late"],
+  wid_title: ["Uw inschrijving is nog niet compleet", "Your registration is not yet complete"],
+  error_title: ["Er ging iets mis.", "Something went wrong"],
+  go_to_desk: ["Meld u zich bij de balie", "Please report to the front desk"],
+  next_patient: ["Volgende patiënt", "Next patient"],
+  back_button: ["Terug", "Back"],
+};
+const DONE_KEY = "akQrGenerator.pvDone";
+const APPT_KEYS = { "111": "appt_time_with_room", "011": "appt_with_room", "101": "appt_time_room", "110": "appt_with_time", "001": "appt_room", "010": "appt_with", "100": "appt_time" };
+const APPT_SAMPLE = ["07:45", "Jos van de Ven", "Kamer 1-A"];
+/** The appointment line the site shows for the chosen switches (Tijdstip, Behandelaar, Kamernaam); key "" = all three off (empty line). */
+function apptVariant() {
+  return APPT_KEYS[($("pvApT").checked ? "1" : "0") + ($("pvApW").checked ? "1" : "0") + ($("pvApR").checked ? "1" : "0")] || "";
+}
+function apptText(key, L) {
+  const pair = (CAT && CAT.extra && CAT.extra[key]) || (key === "appt_time_room" ? APPT : null);
+  return pair ? pair[L].replace(/\{(\d)\}/g, (_, i) => APPT_SAMPLE[+i]) : "";
+}
+const APPT = ["Uw afspraak is om 10:30 in kamer 2", "Your appointment is at 10:30 in room 2"];
+// Where the site's back arrow leads from each screen.
+const PREV = { qr: "start", birthday: "start", gender: "birthday", notfound: "start", toolate: "start", wid: "start", error: "start" };
+const BACKSPACE = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-8 h-8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9.75 14.25 12m0 0 2.25 2.25M14.25 12l2.25-2.25M14.25 12 12 14.25m-2.58 4.92-6.374-6.375a1.125 1.125 0 0 1 0-1.59L9.42 4.83c.21-.211.497-.33.795-.33H19.5a2.25 2.25 0 0 1 2.25 2.25v10.5a2.25 2.25 0 0 1-2.25 2.25h-9.284c-.298 0-.585-.119-.795-.33Z"/></svg>';
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+let pvScreen = "start", pvKey = "", pvLang = "nl";
+const bdS = { d: "", m: "", y: "", raw: "" };
+
+function pvExtra() {
+  try { const x = JSON.parse($("extra").value || "{}"); return x && typeof x === "object" && !Array.isArray(x) ? x : {}; } catch (_) { return {}; }
+}
+
+// Same rules as PageEnhancer.kt: own texts per language (matched on the original text of that
+// language), then the "oud => nieuw" replacement lists; both languages apply at the same time.
+// An extra language runs the site in Dutch and swaps every Dutch text for its translation.
+function pvTextModel() {
+  const extra = pvExtra(), exact = {}, welcome = {}, patterns = [];
+  if (isExtra(pvLang)) {
+    const put = (nl, v) => { exact[nl] = v; exact[nl.endsWith(".") ? nl.slice(0, -1) : nl + "."] = v; };
+    for (const [k, orig] of Object.entries(TX)) {
+      const v = langDefault(pvLang, k, LT[pvLang] && LT[pvLang][k]);
+      if (k === "welcome") { welcome[pvLang] = v; continue; }
+      put(orig[0], v);
+      for (const a of ((CAT && CAT.aliases) || {})[k] || []) put(a, v);
+    }
+    for (const [k, pair] of Object.entries((CAT && CAT.extra) || {})) {
+      const v = langDefault(pvLang, k, LT[pvLang] && LT[pvLang][k]);
+      if (pair[0].includes("{")) patterns.push(compilePattern(pair[0], v)); else put(pair[0], v);
+    }
+    patterns.sort((a, b) => b.len - a.len);
+    return { exact, welcome, patterns };
+  }
+  for (const lang of ["en", "nl"]) {
+    const i = lang === "en" ? 1 : 0, key = lang === "en" ? "textsEn" : "texts";
+    let named = cleanTexts(LT[lang]);
+    if (extra[key] && typeof extra[key] === "object" && !Array.isArray(extra[key])) named = extra[key];
+    for (const [k, orig] of Object.entries(TX)) {
+      const v = named[k];
+      if (typeof v !== "string" || !v.trim()) continue;
+      if (k === "welcome") welcome[lang] = v;
+      else { exact[orig[i]] = v; exact[orig[i].endsWith(".") ? orig[i].slice(0, -1) : orig[i] + "."] = v; }
+    }
+    const list = extra[lang === "en" ? "replacementsEn" : "replacements"];
+    if (typeof list === "string") for (const line of list.split(/\r?\n/)) {
+      const j = line.indexOf("=>");
+      if (j > 0 && line.slice(0, j).trim()) exact[line.slice(0, j).trim()] = line.slice(j + 2).trim();
+    }
+  }
+  return { exact, welcome, patterns };
+}
+function compilePattern(nl, target) {
+  const order = [];
+  const src = nl.split(/(\{\d\})/).map(part => {
+    const m = /^\{(\d)\}$/.exec(part);
+    if (m) { order.push(m[1]); return "(.+?)"; }
+    return part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }).join("");
+  return { re: new RegExp("^" + src + "\\.?$"), order, target, len: nl.length };
+}
+function applyPatterns(s, pats) {
+  for (const p of pats || []) {
+    const m = p.re.exec(s);
+    if (m) { let out = p.target; p.order.forEach((n, i) => { out = out.split("{" + n + "}").join(m[i + 1]); }); return out; }
+  }
+  return null;
+}
+
+function header(back) {
+  const flag = (l, img) => `<button data-sim="lang" data-lang="${l}" class="flex flex-col ${pvLang === l ? "font-bold" : "font-light opacity-50"}">` +
+    `<img class="w-16" src="${img}" alt="${l}"><span class="uppercase">${l}</span></button>`;
+  const many = langs.length + 2 > 5 ? ` style="gap:${langs.length + 2 > 6 ? "1rem" : "1.5rem"}"` : "";
+  return `<div class="w-full"><header class="h-24 p-6 lg:px-8 flex justify-between"><div class="fixed"><div class="flex gap-8"${many}>` +
+    flag("nl", FLAG_NL) + flag("en", FLAG_EN) +
+    langs.map(c => flag(c, langFlag(c)).replace(`<span class="uppercase">${c}</span>`, `<span class="uppercase">${esc(langLabel(c))}</span>`)).join("") + `</div>` +
+    (back ? `<button data-sim="back" onclick="return false"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M13.5 8.5 10 12l3.5 3.5"/></svg></button>` : "") +
+    `</div><div class="ml-auto"></div></header><div class="flex justify-center"><a><img class="h-12 sm:h-20" src="${logoCard()}" alt="logo"></a></div></div>`;
+}
+const wrap = inner => `<div class="grid sm:content-center h-[calc(100vh-224px)] overflow-hidden"><div class="px-4 sm:px-6 lg:px-8 ">${inner}</div></div>`;
+const main = inner => wrap(`<div class="grid place-items-center h-full">${inner}</div>`);
+const h2 = s => `<h2 class="font-display text-5xl tracking-tight text-gray-500 font-normal">${s}</h2>`;
+
+function screenHtml() {
+  if ($("profile").value === "geen")
+    return `<div style="display:grid;place-items:center;height:100vh;font-size:28px;color:#64748b;text-align:center;padding:40px">` +
+      `Hier staat je eigen website, schermvullend.<br><small style="font-size:20px">(${esc($("url").value.trim() || "geen adres")})</small></div>`;
+  const M = pvTextModel(), L = pvLang === "en" ? 1 : 0;
+  const T = s => esc(M.exact[s] ?? applyPatterns(s, M.patterns) ?? s);
+  const t = k => ed(k, T(TX[k][L]));
+  const nextBtn = (label, act = "next") => `<button data-sim="${act}" class="mt-6 !py-4 !text-xl text-center w-full max-w-md ${BTN}"><span>${label}</span></button>`;
+  const desk = `<p class="text-3xl text-gray-600 font-light mt-4">${t("go_to_desk")}</p>`;
+  switch (pvScreen) {
+    case "qr":
+      return header(true) + wrap(`<div class="grid grid-cols-1 sm:grid-cols-2 h-full items-center">` +
+        `<div class="flex flex-col min-h-full justify-center"><div id="loadingMessage">${t("qr_loading")}</div>` +
+        `<button class="sim-cam" data-sim="scan"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM14 14h2v2h-2z"/></svg>` +
+        `<span>Voorbeeld: tik hier om een QR-code te scannen</span></button></div>` +
+        `<div class="text-center"><h2 class="font-display text-xl sm:text-2xl tracking-tight text-gray-500 font-normal p-16" data-test-id="qr-text">${t("qr_instruction")}</h2></div></div>`);
+    case "birthday": {
+      const smart = $("birthday").checked;
+      const cls = "text-center py-2 text-4xl w-full font-bold block border-0 shadow-sm ring-1 ring-inset ring-gray-600";
+      const cells = [["day", "Dag", "dd"], ["month", "Maand", "mm"], ["year", "Jaar", "yyyy"]];
+      const lab = (l, id) => `<label${id ? ` for="${id}"` : ""} class="block font-bold leading-6 mb-1">${ed(ED_NL_KEY[l], T(l))}</label>`;
+      const ak = smart ? `<div id="ak-bd"><div class="grid grid-cols-3 gap-x-6">` +
+        cells.map(([, l]) => `<div>${lab(l)}<input readonly tabindex="-1" inputmode="none" class="${cls}"></div>`).join("") +
+        `</div><p class="ak-bd-preview"></p></div>` : "";
+      const row = `<div class="grid grid-cols-3 gap-x-6"${smart ? ' style="display:none"' : ""}>` +
+        cells.map(([id, l, ph]) => `<div>${lab(l, id)}<input readonly id="${id}" name="${id}" placeholder="${ph}" inputmode="none" class="${cls}"></div>`).join("") + `</div>`;
+      const key = k => `<button data-sim="key" data-k="${k}" class="!text-2xl !py-4 ${BTN}">${k}</button>`;
+      const pad = [[1, 2, 3], [4, 5, 6], [7, 8, 9]].map(r => `<div class="grid grid-cols-3 gap-x-6">${r.map(key).join("")}</div>`).join("") +
+        `<div class="grid grid-cols-3 gap-x-6"><div></div>${key(0)}<button data-sim="key" data-k="&lt;" aria-label="wissen" class="!text-2xl !py-4 flex items-center justify-center ${BTN}">${BACKSPACE}</button></div>`;
+      return header(true) + main(h2(t("birthday_title")) +
+        `<form class="flex justify-center max-w-md mt-8"><div class="grid gap-4">${ak}${row}<div class="grid gap-2">${pad}</div>` +
+        `<button type="submit" data-sim="continue" class="!py-4 !text-base ${BTN}" disabled>${t("continue_button")}</button></div></form>`);
+    }
+    case "gender": {
+      const hide = [...document.querySelectorAll(".g:not(:checked)")].map(x => x.value);
+      const show = Object.keys(LABELS).filter(k => !hide.includes(k));
+      const list = show.length ? show : Object.keys(LABELS);
+      const ulStyle = list.length < 3 ? ` style="grid-template-columns:repeat(${list.length},minmax(0,1fr));max-width:${list.length * 16}rem;margin-left:auto;margin-right:auto"` : "";
+      return header(true) + main(h2(t("gender_title")) +
+        `<ul role="list" class="grid grid-cols-3 gap-12 max-w-3xl w-full mt-10"${ulStyle}>` +
+        list.map(k => `<li data-ak-gender="${k}"><button data-sim="gender" class="flex flex-col items-center !py-6 w-full ${BTN}">` +
+          `<svg viewBox="0 0 64 64" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>` +
+          `<p class="capitalize text-3xl">${ed(ED_LABEL_KEY[k], T(LABELS[k]))}</p></button></li>`).join("") + `</ul>`);
+    }
+    case "done":
+      return header(false) + main(h2(t("checked_in_title")) +
+        `<ul id="contact-info" class="my-4 text-center">` +
+        `<li><p data-test-id="name-0" class="text-2xl font-semibold text-gray-600" style="font-size:1.5rem;line-height:2rem;font-weight:700!important">Mevr. J. Jansen</p>` +
+        `<p data-test-id="email-0" class="text-2xl text-gray-600" style="font-size:1.5rem;line-height:2rem">${$("pvContact").checked ? "j.jansen@voorbeeld.nl" : ""}</p>` +
+        `<p data-test-id="phone-0" class="text-2xl text-gray-600" style="font-size:1.5rem;line-height:2rem">${$("pvContact").checked ? "06 12345678" : ""}</p></li></ul>` +
+        `<div class="relative w-full"><div class="absolute inset-0 flex items-center" aria-hidden="true"><div class="w-full border-t border-gray-300"></div></div>` +
+        `<div class="relative flex justify-center"><span class="bg-gray-50 px-2 text-xl text-gray-500" data-test-id="contactinfo">${t("check_contact")}</span></div></div>` +
+        `<p class="text-center text-xl text-gray-600 font-light mt-8" data-test-id="detailed-message">${apptVariant() ? ed(apptVariant(), T(apptText(apptVariant(), L))) : ""}</p>` +
+        `<p class="text-center text-xl text-gray-600 font-light mt-2 break-all" data-test-id="message" data-ak-fixed="1" title="${esc(FIXED_MSG)}" style="font-style:italic;opacity:.55">Welkomstbericht van de locatie</p>` + nextBtn(t("next_patient")));
+    case "notfound": return header(true) + main(h2(t("not_found_title")) + desk + nextBtn(t("next_patient")));
+    case "toolate": return header(true) + main(h2(t("too_late_title")) + desk + nextBtn(t("next_patient")));
+    case "wid": return header(true) + main(h2(t("wid_title")) + desk + nextBtn(t("next_patient")));
+    case "error": return header(true) + main(h2(t("error_title")) + desk + nextBtn(t("back_button"), "back"));
+  }
+  const welcome = M.welcome[pvLang] || TX.welcome[L];
+  const dirAttr = isExtra(pvLang) ? ' dir="auto"' : "";
+  const nm = $("welcomeNameMode").value, lm = $("welcomeLocationMode").value;
+  const own = k => ((LT[pvLang] || {})[k] || "").trim() || (LT.nl[k] || "").trim();
+  const name = nm === "show" ? SAMPLE.name : nm === "custom" ? own("name") : "";
+  const loc = lm === "show" ? SAMPLE.loc : lm === "custom" ? own("location") : "";
+  const big = `!text-3xl w-96 h-[180px] ${BTN}`;
+  const buttons = $("pvQr").checked
+    ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-12 mt-10"><a data-sim="qr" data-test-id="button-qr" class="${big}">${t("qr_button")}</a>` +
+      `<a data-sim="birthday" data-test-id="button-manual" class="${big}">${t("manual_button")}</a></div>`
+    : `<div class="mt-10"><a data-sim="birthday" data-test-id="button-manual" class="${big}">${t("checkin_button")}</a></div>`;
+  return header(false) + main(`<h2 class="font-display text-5xl tracking-tight text-gray-500 font-normal"${dirAttr}><span data-hl="welcome">${ed("welcome", esc(welcome))}</span>${name ? ` <span data-hl="name">${ed("name", esc(name))}</span>` : pvEdit ? ` <span data-hl="name">${ed("name", esc(SAMPLE.name), "ak-off")}</span>` : ""}</h2>` +
+    `<p data-hl="loc" class="text-3xl text-gray-600 font-light mt-4"${loc || pvEdit ? "" : ' style="display:none"'}>${ed("location", esc(loc || SAMPLE.loc), loc ? "" : "ak-off")}</p>` + buttons);
+}
+
+// ---- editing texts right in the preview
+let pvEdit = true;
+const FIXED_MSG = "Deze tekst komt uit de instellingen van de aanmeldsite (per locatie). Wijzig hem met de bladwijzer Instellingen aanmeldscherm.";
+const ED_LABEL_KEY = { vrouw: "female", nonbinair: "nonbinary", man: "male" };
+const ED_NL_KEY = { Dag: "day", Maand: "month", Jaar: "year" };
+/** Can this text be set per language? Site texts always; the extra ones only for extra languages (the app translates those). */
+const NL_ONLY = ["female", "nonbinary", "male"];
+function edOk(k) { return !!k && !(pvLang === "en" && NL_ONLY.includes(k)) && (!!TX[k] || k === "name" || k === "location" || (isExtra(pvLang) && !!(CAT && CAT.extra[k]))); }
+function ed(k, html, cls = "") {
+  if (!edOk(k)) return html;
+  const own = ((LT[pvLang] || {})[k] || "").trim();
+  const c = [own ? "ak-own" : "", cls].filter(Boolean).join(" ");
+  return `<span data-ed="${k}"${c ? ` class="${c}"` : ""}>${html}</span>`;
+}
+
+// ---- date of birth: the same typing rules as birthday.js (smart) or the site itself (original)
+function bdYear() {
+  if (bdS.y.length === 2) { const n = parseInt(bdS.y, 10); return (n <= new Date().getFullYear() % 100 ? 2000 : 1900) + n; }
+  return bdS.y.length === 4 ? parseInt(bdS.y, 10) : 0;
+}
+function bdEval() {
+  if (!bdS.d && !bdS.m && !bdS.y) return { state: "empty" };
+  if (bdS.d.length < 2 || bdS.m.length < 2) return { state: "partial" };
+  const year = bdYear();
+  if (!year) return { state: "partial" };
+  const d = +bdS.d, m = +bdS.m, dt = new Date(year, m - 1, d);
+  if (m < 1 || m > 12 || d < 1 || dt.getFullYear() !== year || dt.getMonth() !== m - 1 || dt.getDate() !== d) return { state: "invalid" };
+  if (dt.getTime() > Date.now()) return { state: "future" };
+  return { state: "ok", date: dt, year };
+}
+const bdYearOpen = () => bdS.y === "19" || bdS.y === "20";
+function bdType(k) {
+  if (k === "<") { if (bdS.y) bdS.y = bdS.y.slice(0, -1); else if (bdS.m) bdS.m = bdS.m.slice(0, -1); else bdS.d = bdS.d.slice(0, -1); return; }
+  if (bdS.d.length < 2) {
+    if (!bdS.d && k > "3") bdS.d = "0" + k;
+    else if ((bdS.d === "3" && k > "1") || (bdS.d === "0" && k === "0")) return;
+    else bdS.d += k;
+  } else if (bdS.m.length < 2) {
+    if (!bdS.m && k > "1") bdS.m = "0" + k;
+    else if ((bdS.m === "1" && k > "2") || (bdS.m === "0" && k === "0")) return;
+    else bdS.m += k;
+  } else if (bdS.y.length < 2 || (bdS.y.length === 2 && bdYearOpen()) || bdS.y.length === 3) bdS.y += k;
+}
+function bdShow(doc) {
+  const form = doc.querySelector("form");
+  if (!form) return;
+  let ok;
+  const ak = doc.getElementById("ak-bd");
+  if (ak) {
+    const B = pvLang === "en" ? BD_EN : isExtra(pvLang) ? ((CAT && CAT.languages[pvLang] && CAT.languages[pvLang].bd) || (CAT && CAT.bdEn) || BD_EN) : BD_NL;
+    const vals = [bdS.d, bdS.m, bdS.y], active = bdS.d.length < 2 ? 0 : bdS.m.length < 2 ? 1 : 2;
+    ak.querySelectorAll("input").forEach((c, i) => {
+      c.value = vals[i]; c.placeholder = B.ph[i]; c.toggleAttribute("data-active", i === active);
+    });
+    const r = bdEval(), p = ak.querySelector(".ak-bd-preview");
+    p.dir = "auto";
+    let msg, cls = "";
+    if (r.state === "ok") {
+      msg = r.date.getDate() + " " + B.months[r.date.getMonth()] + " " + r.year;
+      if (bdYearOpen()) msg += "  " + B.more;
+      cls = "ok";
+    } else if (r.state === "invalid") { msg = B.invalid; cls = "err"; }
+    else if (r.state === "future") { msg = B.future; cls = "err"; }
+    else if (bdS.y.length === 3) msg = B.last;
+    else msg = B.example;
+    p.textContent = msg;
+    p.className = "ak-bd-preview " + cls;
+    ok = r.state === "ok";
+  } else {
+    const raw = bdS.raw, parts = [raw.slice(0, 2), raw.slice(2, 4), raw.slice(4, 8)];
+    const active = raw.length < 2 ? 0 : raw.length < 4 ? 1 : 2;
+    ["day", "month", "year"].forEach((id, i) => { const el = doc.getElementById(id); el.value = parts[i]; el.toggleAttribute("data-active", i === active); });
+    ok = raw.length === 8;
+  }
+  const sub = form.querySelector("button[type=submit]");
+  sub.disabled = !ok;
+}
+
+const BD_NL = { ph: ["dd", "mm", "jj"], more: "(of typ verder voor 19.. / 20..)", invalid: "Deze datum bestaat niet", future: "Deze datum ligt in de toekomst",
+  last: "Typ het laatste cijfer van het jaar", example: "Bijvoorbeeld 12 03 85 of 12 03 1985",
+  months: ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"] };
+const BD_EN = { ph: ["dd", "mm", "yy"], more: "(or keep typing for 19.. / 20..)", invalid: "This date does not exist", future: "This date is in the future",
+  last: "Type the last digit of the year", example: "For example 12 03 85 or 12 03 1985",
+  months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] };
+
+function pvGo(s) { if (s !== pvScreen && lsel && lsel !== "tile") lsel = null; pvScreen = s; renderPreview(); }
+function pvRestart() { bdS.d = bdS.m = bdS.y = bdS.raw = ""; pvLang = "nl"; pvGo("start"); }
+function onSimClick(e) {
+  const el = e.target.closest && e.target.closest("[data-sim]");
+  if (!el) return;
+  e.preventDefault();
+  const a = el.dataset.sim, doc = $("pv").contentDocument;
+  if (a === "lang") { pvLang = el.dataset.lang; selectTab(pvLang, false); renderPreview(); }
+  else if (a === "back") pvGo(PREV[pvScreen] || "start");
+  else if (a === "qr" || a === "birthday") pvGo(a);
+  else if (a === "scan" || a === "gender") pvGo("done");
+  else if (a === "key") {
+    const k = el.dataset.k;
+    if (doc.getElementById("ak-bd")) bdType(k);
+    else bdS.raw = k === "<" ? bdS.raw.slice(0, -1) : (bdS.raw + k).slice(0, 8);
+    bdShow(doc);
+  } else if (a === "continue") { if (!el.disabled) pvGo("gender"); }
+  else if (a === "next") { bdS.d = bdS.m = bdS.y = bdS.raw = ""; pvGo("start"); }
+}
+
+function customCss() {
+  try { const x = JSON.parse($("extra").value || "{}"); return typeof x.customCss === "string" ? x.customCss : ""; } catch (_) { return ""; }
+}
+
+function renderPreview() {
+  const doc = $("pv").contentDocument;
+  if (!doc || !doc.getElementById("app")) return;
+  const site = $("profile").value !== "geen";
+  const style = $("style").value;
+  const on = site && style !== "uit";
+  const lite = on && style === "premium" && $("premiumVariant").value === "lite";
+  // ?v= busts the browser cache (Pages keeps CSS ~10 min): bump PV_V whenever preview/*.css changes.
+  const want = ["preview/site.css", on ? "preview/base.css" : "", on ? `preview/${style}.css` : ""].map(h => h && `${h}?v=${PV_V}`);
+  ["t0", "t1", "t2"].forEach((id, i) => {
+    const l = doc.getElementById(id);
+    if (!l.akFit) { l.akFit = true; l.addEventListener("load", pvFit); }
+    if ((l.getAttribute("href") || "") !== want[i]) { if (want[i]) l.setAttribute("href", want[i]); else l.removeAttribute("href"); }
+  });
+  doc.documentElement.classList.toggle("ak-lite", lite);
+  doc.documentElement.classList.toggle("ak-edit", pvEdit && site);
+  doc.documentElement.classList.toggle("ak-nobrand", on && !$("practiceBrand").checked);
+  pvDeco(doc, on, style);
+  $("practiceBrand").closest("label").hidden = !on;
+  const cc = customCss();
+  if (doc.getElementById("cc").textContent !== cc) doc.getElementById("cc").textContent = cc;
+  const html = screenHtml();
+  if (html !== pvKey) { doc.getElementById("app").innerHTML = html; pvKey = html; }
+  if (pvScreen === "birthday") bdShow(doc);
+  pvFit();
+  flashPreview();
+  syncLookUi();
+  if (edState) edMark();
+  if (!$("pvHint").classList.contains("warn")) $("pvHint").innerHTML = site ? edHintText() : "Een gewone website wordt zonder aanpassingen getoond.";
+  document.querySelector(".pvMode").hidden = !site;
+  for (const b of document.querySelectorAll(".tabs button")) {
+    b.setAttribute("aria-pressed", String(b.dataset.tab === pvScreen));
+    const off = b.dataset.tab === "qr" && !$("pvQr").checked;
+    b.classList.toggle("off", off);
+    b.title = off ? "Staat uit: de knop QR-code is niet zichtbaar op het startscherm (zie de optie onder het voorbeeld)" : "";
+  }
+  for (const o of document.querySelectorAll(".pvOpt")) o.classList.toggle("on", site && o.dataset.for === pvScreen);
+  const at = TAB_ORDER.indexOf(pvScreen);
+  $("tabPrev").disabled = at <= 0;
+  $("tabNext").disabled = at >= TAB_ORDER.length - 1;
+  lselPlace();
+  const nm = $("name").value.trim();
+  $("pvName").hidden = !nm;
+  $("pvName").textContent = nm;
+  $("pvInfo").textContent = `${PV_DEV.name}, ${pvOrient === "portrait" ? "staand" : "liggend"} (${PV_W} × ${PV_H}) · nepgegevens · ` + langName(pvLang) +
+    (on && style === "premium" && $("premiumVariant").value === "auto" ? " · oudere tablets krijgen automatisch de lichte variant" : "");
+}
+
+const PV_V = "3";
+
+// ---- Tablet sizes for the preview. Panel px and diagonal come from the maker's spec sheets / GSMArena;
+// css = landscape CSS px = panel px / DPR. Samsung's default display scaling gives the DPR; the CSS size is
+// DERIVED, not officially published (verify on a real tablet via the admin menu > Info, then adjust one line).
+const PV_DEVICES = [
+  { id: "a11plus", name: "Galaxy Tab A11+", inch: 11, year: 2025, panel: [1920, 1200], dpr: 1.5, css: [1280, 800], src: "samsung.com; DPR 1.5 = standaardzoom" },
+  { id: "a11", name: "Galaxy Tab A11", inch: 8.7, year: 2025, panel: [1340, 800], dpr: 4 / 3, css: [1005, 600], src: "samsung.com; DPR afgeleid (179 ppi)" },
+  { id: "a9plus", name: "Galaxy Tab A9+", inch: 11, year: 2023, panel: [1920, 1200], dpr: 1.5, css: [1280, 800], src: "gsmarena.com; DPR afgeleid" },
+  { id: "a9", name: "Galaxy Tab A9", inch: 8.7, year: 2023, panel: [1340, 800], dpr: 4 / 3, css: [1005, 600], src: "gsmarena.com (800×1340, 179 ppi); DPR afgeleid" },
+  { id: "a8", name: "Galaxy Tab A8", inch: 10.5, year: 2021, panel: [1920, 1200], dpr: 1.5, css: [1280, 800], src: "gsmarena.com (224 ppi); DPR afgeleid" },
+  { id: "s6lite", name: "Galaxy Tab S6 Lite", inch: 10.4, year: 2022, panel: [2000, 1200], dpr: 1.5, css: [1333, 800], src: "gsmarena.com (224 ppi, 2022 en 2024 gelijk); DPR afgeleid" },
+  { id: "s7fe", name: "Galaxy Tab S7 FE", inch: 12.4, year: 2021, panel: [2560, 1600], dpr: 2, css: [1280, 800], src: "gsmarena.com (243 ppi); DPR afgeleid" },
+  { id: "s9fe", name: "Galaxy Tab S9 FE", inch: 10.9, year: 2023, panel: [2304, 1440], dpr: 1.8, css: [1280, 800], src: "gsmarena.com (2304×1440, 249 ppi); DPR afgeleid" },
+  { id: "s10fe", name: "Galaxy Tab S10 FE", inch: 10.9, year: 2024, panel: [2304, 1440], dpr: 1.8, css: [1280, 800], src: "samsung.com; zelfde paneel als S9 FE; DPR afgeleid" },
+];
+const PV_KEY = "akQrGenerator.pv";
+let pvDevId = PV_DEVICES[0].id, pvOrient = "landscape";
+try { const o = JSON.parse(localStorage.getItem(PV_KEY) || "{}"); if (PV_DEVICES.some(d => d.id === o.dev)) pvDevId = o.dev; if (o.orient === "portrait" || o.orient === "landscape") pvOrient = o.orient; } catch (_) {}
+let PV_DEV = PV_DEVICES[0], PV_W = 1280, PV_H = 800;
+function setPvSize() {
+  PV_DEV = PV_DEVICES.find(d => d.id === pvDevId) || PV_DEVICES[0];
+  const [a, b] = PV_DEV.css;
+  PV_W = pvOrient === "portrait" ? b : a;
+  PV_H = pvOrient === "portrait" ? a : b;
+  const pv = $("pv");
+  pv.style.width = PV_W + "px"; pv.style.height = PV_H + "px";
+  $("tabletBox").classList.toggle("portrait", pvOrient === "portrait");
+  $("pvDevice").value = pvDevId;
+  for (const x of document.querySelectorAll("#pvOrient button")) x.setAttribute("aria-pressed", String(x.dataset.o === pvOrient));
+  $("pvSizeNote").textContent = `${PV_DEV.inch}" · ${PV_DEV.panel[0]}×${PV_DEV.panel[1]} px · ${PV_W}×${PV_H} CSS px`;
+  $("pvSizeNote").title = PV_DEV.src + ". CSS-maat afgeleid, niet officieel gepubliceerd.";
+  try { localStorage.setItem(PV_KEY, JSON.stringify({ dev: pvDevId, orient: pvOrient })); } catch (_) {}
+}
+$("pvDevice").innerHTML = PV_DEVICES.map(d => `<option value="${d.id}">${d.name} (${d.inch}\u2033, ${d.year})${d.id === "a11plus" ? " · standaard" : ""}</option>`).join("");
+/** The "Schermstand" field of the config steers the preview too (auto leaves the user's own choice alone). */
+function pvOrientFromForm() {
+  const o = $("orientation").value;
+  if ((o === "portrait" || o === "landscape") && o !== pvOrient) { pvOrient = o; pvResize(); }
+}
+function pvResize() {
+  if (edState) edClose(true);
+  setPvSize();
+  pvKey = "";
+  renderPreview();
+  fitPreview();
+}
+$("pvDevice").onchange = () => { pvDevId = $("pvDevice").value; pvResize(); };
+for (const x of document.querySelectorAll("#pvOrient button")) x.onclick = () => { pvOrient = x.dataset.o; pvResize(); };
+$("orientation").addEventListener("change", pvOrientFromForm);
+setPvSize();
+/** The same classes and variables the app's page adjustment sets for layout, background and the practice logo in the card. */
+function logoUi() {
+  $("logoDel").hidden = $("logoThumb").hidden = !userLogo;
+  if (userLogo) $("logoThumb").src = userLogo;
+}
+function setUserLogo(v) {
+  userLogo = v;
+  try { if (v) localStorage.setItem(LOGO_KEY, v); else localStorage.removeItem(LOGO_KEY); } catch (_) {}
+  logoUi();
+  renderPreview();
+}
+$("logoBtn").onclick = () => $("logoFile").click();
+$("logoDel").onclick = () => setUserLogo(null);
+$("logoFile").onchange = async () => {
+  const f = $("logoFile").files[0]; $("logoFile").value = "";
+  if (!f || !/^image\/(png|jpeg|svg\+xml|webp)$/.test(f.type)) return;
+  try {
+    const url = URL.createObjectURL(f);
+    const img = new Image(); img.src = url; await img.decode();
+    let w = img.naturalWidth || 512, h = img.naturalHeight || 512;
+    const k = Math.min(1, 512 / Math.max(w, h)); w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    cv.getContext("2d").drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url);
+    setUserLogo(cv.toDataURL(f.type === "image/jpeg" ? "image/jpeg" : "image/png", 0.9));
+  } catch (_) { alert("Dit bestand kon niet als afbeelding worden gelezen."); }
+};
+logoUi();
+function pvDeco(doc, themed, style) {
+  const h = doc.documentElement;
+  for (const c of [...h.classList]) if (/^ak-(lay|va-|bgc|bgp|card-logo)/.test(c)) h.classList.remove(c);
+  for (const v of ["--ak-tile-s", "--ak-logo-s", "--ak-btn-s", "--ak-bg", "--ak-logo"]) h.style.removeProperty(v);
+  if (!themed) return;
+  if ($("practiceBrand").checked) { h.classList.add("ak-card-logo"); h.style.setProperty("--ak-logo", `url("${logoCard()}")`); }
+  const sizes = [["--ak-tile-s", "layTile"], ["--ak-logo-s", "layLogo"], ["--ak-btn-s", "layButtons"]];
+  if (sizes.some(([, id]) => $(id).value !== "100")) {
+    h.classList.add("ak-lay");
+    for (const [k, id] of sizes) h.style.setProperty(k, (+$(id).value / 100).toFixed(2));
+  }
+  if (layValign() !== "center") h.classList.add("ak-va-" + layValign());
+  if (style !== "contrast") {
+    const c = bgValue();
+    if (c === "brand") h.classList.add("ak-bgc", "ak-bgc-brand");
+    else if (c) { h.classList.add("ak-bgc"); h.style.setProperty("--ak-bg", c); }
+    if ($("bgPattern").value !== "none") h.classList.add("ak-bgp", "ak-bgp-" + $("bgPattern").value);
+  }
+}
+/** Same as the app's "Passend maken": zoom #app down until everything fits the 800 px screen height. */
+function pvFit() {
+  const doc = $("pv").contentDocument, app = doc && doc.getElementById("app");
+  if (!app) return;
+  app.style.zoom = "";
+  if (!$("fit").checked || $("profile").value === "geen") return;
+  const H = doc.defaultView.innerHeight;
+  for (let i = 0; i < 4; i++) {
+    let bottom = 0;
+    for (const e of app.querySelectorAll("*")) { const r = e.getBoundingClientRect(); if (r.height && r.bottom > bottom) bottom = r.bottom; }
+    const z = parseFloat(app.style.zoom || "1");
+    if (bottom <= H - 8) return;
+    const nz = Math.max(.5, Math.floor(z * (H - 8) / bottom * 100) / 100);
+    if (nz >= z) return;
+    app.style.zoom = String(nz);
+  }
+}
+
+// Briefly mark the preview line that the touched setting controls.
+let hlKey = "", hlTimer = 0;
+function flashPreview() {
+  const doc = $("pv").contentDocument;
+  if (!doc) return;
+  doc.querySelectorAll("[data-hl]").forEach(e => e.classList.toggle("ak-hl", e.dataset.hl === hlKey));
+}
+document.addEventListener("focusin", e => { const k = e.target.dataset && e.target.dataset.hl; if (k) { hlKey = k; clearTimeout(hlTimer); flashPreview(); } });
+document.addEventListener("input", e => { const k = e.target.dataset && e.target.dataset.hl; if (k) { hlKey = k; clearTimeout(hlTimer); hlTimer = setTimeout(() => { hlKey = ""; flashPreview(); }, 1800); } }, true);
+document.addEventListener("focusout", e => { if (e.target.dataset && e.target.dataset.hl) { clearTimeout(hlTimer); hlTimer = setTimeout(() => { hlKey = ""; flashPreview(); }, 1200); } });
+
+function fitPreview() {
+  const wide = matchMedia("(min-width:800px)").matches;
+  const frame = $("frame"), pad = 28, box = $("tabletBox");
+  const ratio = PV_W / PV_H;
+  let w = box.clientWidth - 36 - pad;
+  if (wide) {
+    // Height left for the screen: everything in the box except the frame itself, plus the aside padding.
+    const other = $("pvBar").offsetHeight + $("pvDev").offsetHeight + $("pvTabs").offsetHeight + $("pvFoot").offsetHeight + 4 * 10 + 24 + 2;
+    const free = $("aside").clientHeight - 32 - other - pad;
+    w = Math.min(w, Math.max(free, 300) * ratio);
+  }
+  w = Math.max(240, Math.floor(w));
+  const s = w / PV_W;
+  frame.style.width = (w + pad) + "px";
+  $("screen").style.width = w + "px";
+  $("screen").style.height = Math.round(PV_H * s) + "px";
+  $("pv").style.transform = `scale(${s})`;
+  if (edState) edMark();
+}
+
+const TAB_ORDER = [...document.querySelectorAll(".tabs button")].map(b => b.dataset.tab);
+function tabStep(d) {
+  const i = Math.max(0, Math.min(TAB_ORDER.length - 1, TAB_ORDER.indexOf(pvScreen) + d));
+  if (TAB_ORDER[i] !== pvScreen) { if (edState) edClose(true); pvGo(TAB_ORDER[i]); }
+  const b = document.querySelector(`.tabs button[data-tab="${pvScreen}"]`);
+  if (b) b.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => { if (edState) edClose(true); pvGo(b.dataset.tab); };
+$("tabPrev").onclick = () => tabStep(-1);
+$("tabNext").onclick = () => tabStep(1);
+document.querySelector(".tabs").addEventListener("keydown", e => {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  e.preventDefault();
+  tabStep(e.key === "ArrowLeft" ? -1 : 1);
+  const b = document.querySelector(`.tabs button[data-tab="${pvScreen}"]`);
+  if (b) b.focus();
+});
+// Arrow keys also switch screens when nothing editable has the focus.
+document.addEventListener("keydown", e => {
+  if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.altKey || e.ctrlKey || e.metaKey || edState) return;
+  const a = document.activeElement;
+  if (a && a !== document.body && (a.closest(".tabs") || /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) || a.isContentEditable || a.id === "pv")) return;
+  if ($("qrZoom") && $("qrZoom").classList.contains("open")) return;
+  e.preventDefault();
+  tabStep(e.key === "ArrowLeft" ? -1 : 1);
+});
+$("pvRestart").onclick = pvRestart;
+$("pvQr").onchange = () => { pvKey = ""; renderPreview(); };
+try { const o = JSON.parse(localStorage.getItem(DONE_KEY) || "{}"); for (const x of document.querySelectorAll(".pvDone")) if (typeof o[x.id] === "boolean") x.checked = o[x.id]; } catch (_) {}
+for (const x of document.querySelectorAll(".pvDone")) x.onchange = () => {
+  try { localStorage.setItem(DONE_KEY, JSON.stringify(Object.fromEntries([...document.querySelectorAll(".pvDone")].map(c => [c.id, c.checked])))); } catch (_) {}
+  pvKey = ""; renderPreview();
+};
+$("pvToggle").onclick = () => {
+  const closed = $("tabletBox").classList.toggle("closed");
+  $("pvToggle").textContent = closed ? "Tonen" : "Verbergen";
+};
+function pvAttach() {
+  const doc = $("pv").contentDocument;
+  if (!doc || !doc.getElementById("app") || doc.akSim) return;
+  doc.akSim = true;
+  doc.addEventListener("click", onEdClick, true);
+  doc.addEventListener("pointerdown", onEdPointer, true);
+  doc.addEventListener("click", onSimClick);
+  doc.addEventListener("submit", e => e.preventDefault());
+  doc.addEventListener("keydown", e => { if (e.key === "Escape" && edState) edClose(false); if (e.key === "Escape" && lsel) lselSet(null); });
+  lselAttach(doc);
+  pvKey = "";
+  renderPreview();
+  fitPreview();
+}
+
+// ---- inline text editor (popover next to the clicked text)
+const ED_NAV = ["qr", "birthday", "scan", "gender", "continue", "next", "back"];
+const ED_TITLES = { welcome: "Welkomsttekst", name: "Naam administratie", location: "Locatie" };
+let edState = null, hintTimer = 0;
+function pvHint(msg, warn = false) {
+  const h = $("pvHint");
+  h.innerHTML = msg;
+  h.classList.toggle("warn", warn);
+  clearTimeout(hintTimer);
+  if (warn) hintTimer = setTimeout(() => pvHint(edHintText()), 4500);
+}
+function edHintText() {
+  return pvEdit ? `Klik op een tekst om hem aan te passen (${esc(langName(pvLang))}). Klik naast de tekst op de kaart, het logo of een knop om de grootte te slepen.`
+    : "Klik door het voorbeeld zoals een patiënt.";
+}
+function setPvMode(edit) {
+  if (edState) edClose(true);
+  pvEdit = edit;
+  if (!edit) lsel = null;
+  for (const b of document.querySelectorAll(".pvMode:not(#pvOrient) button")) b.setAttribute("aria-pressed", String((b.dataset.mode === "edit") === edit));
+  pvHint(edHintText());
+  renderPreview();
+}
+for (const b of document.querySelectorAll(".pvMode:not(#pvOrient) button")) b.onclick = () => setPvMode(b.dataset.mode === "edit");
+
+function onEdClick(e) {
+  if (!pvEdit) return;
+  const t = e.target.closest ? e.target : e.target.parentElement;
+  const fixed = t && t.closest && t.closest("[data-ak-fixed]");
+  if (fixed) { e.preventDefault(); e.stopImmediatePropagation(); pvHint(FIXED_MSG, true); return; }
+  const edEl = t && t.closest("[data-ed]");
+  if (edEl) { e.preventDefault(); e.stopImmediatePropagation(); edOpen(edEl.dataset.ed); return; }
+  if (edState) edClose(true);
+  const pick = t && lpick(t, e);
+  if (pick) { e.preventDefault(); e.stopImmediatePropagation(); lselSet(pick); return; }
+  if (!(t && t.closest && t.closest("#ak-lsel"))) lselSet(null);
+  const sim = t && t.closest("[data-sim]");
+  if (sim && ED_NAV.includes(sim.dataset.sim)) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    pvHint("Je bent aan het <b>bewerken</b>: kies een ander scherm met de tabbladen boven het voorbeeld, of zet <b>Doorklikken</b> aan.", true);
+  }
+}
+
+// ---- layout: select the card, the logo or the buttons in the preview and drag the corner handle to resize
+const LSEL = { tile: ["Kaart", "layTile"], logo: ["Logo", "layLogo"], buttons: ["Knoppen", "layButtons"] };
+let lsel = null, ldrag = null;
+const pvThemed = () => $("profile").value !== "geen" && $("style").value !== "uit";
+function cardEl(doc) { return doc.querySelector('#app [class*="h-[calc(100vh-224px)]"] > div > .grid.place-items-center'); }
+function logoBox(doc) {
+  const card = cardEl(doc);
+  if (!card || !doc.documentElement.classList.contains("ak-card-logo")) return null;
+  const st = doc.defaultView.getComputedStyle(card, "::before");
+  const h = parseFloat(st.height);
+  if (st.content === "none" || st.display === "none" || !(h > 0)) return null;
+  const r = card.getBoundingClientRect(), first = card.firstElementChild;
+  const z = parseFloat(doc.getElementById("app").style.zoom || "1") * parseFloat(doc.defaultView.getComputedStyle(card).zoom || "1");
+  const top = r.top + parseFloat(doc.defaultView.getComputedStyle(card).paddingTop) * z + parseFloat(st.marginTop || 0) * z;
+  const bottom = first ? first.getBoundingClientRect().top : top + h * z;
+  const w = h * z;
+  return { left: r.left + r.width / 2 - w / 2 - 6, right: r.left + r.width / 2 + w / 2 + 6, top: top - 6, bottom: Math.max(top + 10, Math.min(bottom, top + h * z) + 6) };
+}
+function lselRect(doc, k) {
+  if (k === "logo") return logoBox(doc);
+  if (k === "buttons") {
+    const bs = [...doc.querySelectorAll('#app [data-test-id^="button-"]')].map(b => b.getBoundingClientRect());
+    if (!bs.length) return null;
+    return { left: Math.min(...bs.map(r => r.left)) - 6, right: Math.max(...bs.map(r => r.right)) + 6, top: Math.min(...bs.map(r => r.top)) - 6, bottom: Math.max(...bs.map(r => r.bottom)) + 6 };
+  }
+  const c = cardEl(doc);
+  return c ? c.getBoundingClientRect() : null;
+}
+function lpick(t, e) {
+  if (!pvThemed() || !t.closest) return null;
+  const doc = $("pv").contentDocument;
+  if (t.closest('[data-test-id^="button-"]')) return "buttons";
+  const card = cardEl(doc);
+  if (!card || !card.contains(t) || t.closest("[data-sim]")) return null;
+  const lb = logoBox(doc);
+  if (lb && e.clientY >= lb.top && e.clientY <= lb.bottom && e.clientX >= lb.left && e.clientX <= lb.right) return "logo";
+  // Only a click on the card itself (not the page around it) selects the card.
+  const r = card.getBoundingClientRect(), kids = [...card.children].map(x => x.getBoundingClientRect());
+  if (!kids.length) return "tile";
+  const top = Math.min(...kids.map(x => x.top)) - 120, bottom = Math.max(...kids.map(x => x.bottom)) + 120;
+  return e.clientY >= Math.max(r.top, top) && e.clientY <= Math.min(r.bottom, bottom) ? "tile" : null;
+}
+function lselSet(k) {
+  lsel = k;
+  if (k) pvHint(`<b>${LSEL[k][0]}</b> geselecteerd: sleep het rondje rechtsonder om groter of kleiner te maken (60–160%).${k === "buttons" ? " Klik op de tekst in een knop om die te wijzigen." : ""} Klik ernaast om te stoppen.`);
+  else if (!$("pvHint").classList.contains("warn")) pvHint(edHintText());
+  lselPlace();
+}
+function lselPlace() {
+  const doc = $("pv").contentDocument, box = doc && doc.getElementById("ak-lsel");
+  if (!box) return;
+  const r = lsel && pvEdit && pvThemed() ? lselRect(doc, lsel) : null;
+  if (!r) { box.classList.remove("on"); if (lsel && !ldrag && !(pvEdit && pvThemed())) lsel = null; return; }
+  box.classList.add("on");
+  Object.assign(box.style, { left: r.left + "px", top: r.top + "px", width: (r.right - r.left) + "px", height: (r.bottom - r.top) + "px" });
+  box.querySelector("b").textContent = `${LSEL[lsel][0]} ${$(LSEL[lsel][1]).value}%`;
+}
+function lselAttach(doc) {
+  const handle = doc.querySelector("#ak-lsel i");
+  handle.addEventListener("pointerdown", e => {
+    if (!lsel) return;
+    e.preventDefault(); e.stopPropagation();
+    const r = lselRect(doc, lsel);
+    ldrag = { k: lsel, x: e.clientX, y: e.clientY, s0: +$(LSEL[lsel][1]).value, w: r.right - r.left, h: r.bottom - r.top };
+    handle.setPointerCapture(e.pointerId);
+  });
+  handle.addEventListener("pointermove", e => {
+    if (!ldrag) return;
+    const d = ldrag, dx = e.clientX - d.x, dy = e.clientY - d.y;
+    // Centred elements grow on both sides: one pixel of drag is two pixels of width.
+    const f = d.k === "logo" ? (d.h + dy) / d.h : Math.max((d.w + 2 * dx) / d.w, (d.h + dy) / d.h);
+    const v = Math.max(60, Math.min(160, Math.round(d.s0 * f / 5) * 5));
+    const inp = $(LSEL[d.k][1]);
+    if (String(v) !== inp.value) { inp.value = v; stateDirty = true; update(); }
+  });
+  const end = () => { if (ldrag) { ldrag = null; lselPlace(); } };
+  handle.addEventListener("pointerup", end);
+  handle.addEventListener("pointercancel", end);
+  handle.addEventListener("click", e => { e.preventDefault(); e.stopImmediatePropagation(); }, true);
+}
+// A disabled button (like "Verder" before a valid date) gets no click event; open its text on pointerdown instead.
+function onEdPointer(e) {
+  if (!pvEdit) return;
+  const edEl = e.target.closest && e.target.closest("[data-ed]");
+  if (edEl && edEl.closest("button:disabled")) { e.preventDefault(); edOpen(edEl.dataset.ed); }
+}
+const edModeSel = k => k === "name" ? $("welcomeNameMode") : k === "location" ? $("welcomeLocationMode") : null;
+function edDefault(code, k) {
+  if (k === "name" || k === "location") {
+    const nl = (LT.nl[k] || "").trim();
+    return code !== "nl" && nl ? nl : k === "name" ? "Bijv. Huisartsenpraktijk De Linde" : "Bijv. Locatie Centrum";
+  }
+  return langDefault(code, k);
+}
+function edOpen(k) {
+  if (edState && edState.k === k && edState.code === pvLang) return;
+  if (edState) edClose(true);
+  const code = pvLang;
+  LT[code] = LT[code] || {};
+  const sel = edModeSel(k);
+  edState = { k, code, orig: LT[code][k] || "", mode: sel ? sel.value : "", snap: { ...LT[code] } };
+  $("edTitle").textContent = (ED_TITLES[k] || nlOriginal(k).replace(/\{0\}/g, "‹tijd›").replace(/\{1\}/g, "‹behandelaar›").replace(/\{2\}/g, "‹kamer›")) + " · " + langName(code);
+  $("edFlag").src = code === "nl" ? FLAG_NL : code === "en" ? FLAG_EN : langFlag(code);
+  $("edMode").hidden = !sel;
+  if (sel) $("edMode").value = sel.value;
+  $("edIn").value = edState.orig;
+  $("edIn").placeholder = edDefault(code, k);
+  $("edIn").dir = isExtra(code) ? "auto" : "";
+  edSyncUi();
+  edVariants();
+  $("edPop").classList.add("open");
+  edMark();
+  $("edIn").focus();
+  $("edIn").select();
+}
+function edSyncUi() {
+  const { k, code } = edState, sel = edModeSel(k);
+  const custom = !sel || sel.value === "custom";
+  $("edIn").hidden = $("edReset").hidden = !custom;
+  const def = edDefault(code, k), tpl = /\{\d\}/.test(def + nlOriginal(k));
+  $("edDef").innerHTML = sel && !custom
+    ? (sel.value === "show" ? "De tablet toont hier de naam uit de aanmeldsite (in het voorbeeld een nepnaam)." : "Deze regel blijft leeg op de tablet.")
+    : (sel ? (code === "nl" ? "Eigen tekst. " : `Leeg = zelfde als Nederlands${(LT.nl[k] || "").trim() ? "" : " (nog leeg)"}. `) : `Leeg = standaard: <b>${esc(def)}</b>`) +
+      (tpl ? "<br>Gebruik {0} voor de tijd, {1} voor de behandelaar en {2} voor de kamer." : "");
+  $("edIn").rows = Math.min(4, Math.max(1, Math.ceil(($("edIn").value || def).length / 44)));
+}
+/** The appointment line has variants (depending on what the site knows) that the preview can't all show: edit them here. */
+function edVariants() {
+  const { k, code } = edState;
+  const g = TEXT_GROUPS.find(x => x[1] === "done");
+  const keys = k.startsWith("appt_") && isExtra(code) && g ? g[2].filter(x => x.startsWith("+")).map(x => x.slice(1)).filter(x => x !== k) : [];
+  $("edVar").hidden = !keys.length;
+  $("edVarList").innerHTML = keys.map(x => `<label for="edv-${x}">${esc(nlOriginal(x).replace(/\{0\}/g, "‹tijd›").replace(/\{1\}/g, "‹behandelaar›").replace(/\{2\}/g, "‹kamer›"))}</label>` +
+    `<input id="edv-${x}" data-edv="${x}" type="text" maxlength="300" dir="auto" placeholder="${esc(langDefault(code, x))}" value="${esc(LT[code][x] || "")}">`).join("");
+}
+$("edVarList").addEventListener("input", e => {
+  const x = e.target.dataset.edv;
+  if (!x || !edState) return;
+  LT[edState.code][x] = e.target.value;
+  edApply();
+});
+$("edVarList").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); edClose(true); } });
+$("edVar").addEventListener("toggle", () => edState && edMark());
+function edApply() {
+  stateDirty = true;
+  update();
+  edMark();
+}
+function edMark() {
+  const doc = $("pv").contentDocument;
+  if (!doc) return;
+  doc.querySelectorAll(".ak-editing").forEach(x => x.classList.remove("ak-editing"));
+  if (!edState) return;
+  const el = doc.querySelector(`[data-ed="${edState.k}"]`);
+  if (el) el.classList.add("ak-editing");
+  edPlace(el);
+}
+function edPlace(el) {
+  const pop = $("edPop");
+  if (!pop.classList.contains("open")) return;
+  const fr = $("pv").getBoundingClientRect(), s = fr.width / PV_W;
+  const r = el ? el.getBoundingClientRect() : { left: PV_W / 2 - 200, right: PV_W / 2 + 200, top: PV_H * .375, bottom: PV_H * .45 };
+  const x0 = fr.left + r.left * s, x1 = fr.left + r.right * s, y0 = fr.top + r.top * s, y1 = fr.top + r.bottom * s;
+  const pw = pop.offsetWidth, ph = pop.offsetHeight, gap = 12;
+  let left = Math.max(12, Math.min(innerWidth - pw - 12, (x0 + x1) / 2 - pw / 2));
+  let top = y1 + gap;
+  if (top + ph > innerHeight - 12) top = Math.max(12, y0 - gap - ph);
+  pop.style.left = left + "px";
+  pop.style.top = top + "px";
+}
+function edClose(keep) {
+  if (!edState) return;
+  const { k, code, orig, mode } = edState;
+  if (!keep) {
+    LT[code] = { ...edState.snap };
+    const sel = edModeSel(k);
+    if (sel && sel.value !== mode) sel.value = mode;
+  } else if (!(LT[code][k] || "").trim()) delete LT[code][k];
+  edState = null;
+  $("edPop").classList.remove("open");
+  if (!keep) edApply(); else edMark();
+  renderLangPanel();
+  edCount();
+}
+function edCount() {
+  const own = Object.values(LT[activeTab] || {}).filter(v => typeof v === "string" && v.trim()).length;
+  $("edCount").textContent = own ? `${own} eigen ${own === 1 ? "tekst" : "teksten"} in het ${langName(activeTab)}; die zijn gestippeld onderstreept.` : "";
+}
+$("edIn").addEventListener("input", () => {
+  if (!edState) return;
+  LT[edState.code][edState.k] = $("edIn").value;
+  edSyncUi();
+  edApply();
+});
+$("edIn").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); edClose(true); }
+});
+$("edMode").addEventListener("change", () => {
+  if (!edState) return;
+  const sel = edModeSel(edState.k);
+  sel.value = $("edMode").value;
+  edSyncUi();
+  edApply();
+  if (sel.value === "custom") $("edIn").focus();
+});
+$("edReset").onclick = () => { if (!edState) return; $("edIn").value = ""; LT[edState.code][edState.k] = ""; edSyncUi(); edApply(); $("edIn").focus(); };
+$("edOk").onclick = () => edClose(true);
+document.addEventListener("keydown", e => { if (e.key === "Escape" && edState) { e.preventDefault(); edClose(false); } });
+document.addEventListener("pointerdown", e => { if (edState && !$("edPop").contains(e.target)) edClose(true); });
+window.addEventListener("resize", () => edState && edMark());
+$("pv").addEventListener("load", pvAttach);
+pvAttach();
+window.addEventListener("resize", fitPreview);
+new ResizeObserver(fitPreview).observe($("aside"));
+new ResizeObserver(fitPreview).observe($("pvFoot"));
+// Touching a setting shows the screen (and language) it belongs to.
+function pvFollow(e) {
+  const d = e.target.dataset || {};
+  let changed = false;
+  if (d.lang && d.lang !== pvLang) { pvLang = d.lang; changed = true; }
+  if (d.screen && d.screen !== pvScreen) { pvScreen = d.screen; changed = true; }
+  if (changed && e.type === "focusin") renderPreview();
+}
+$("f").addEventListener("input", pvFollow);
+$("f").addEventListener("focusin", pvFollow);
+$("pvOpts").addEventListener("input", pvFollow);
+
+// ------------------------------------------------------------------ texts per language
+
+function cleanTexts(o) {
+  const out = {};
+  for (const [k, v] of Object.entries(o || {})) if (typeof v === "string" && v.trim()) out[k] = v.trim();
+  return out;
+}
+function langName(code) { return NL_NAMES[code] || (catLang(code) || {}).name || code.toUpperCase(); }
+function langLabel(code) { return code === "nl" || code === "en" ? code.toUpperCase() : (catLang(code) || {}).label || code.toUpperCase(); }
+function langFlag(code) {
+  if (code === "nl") return FLAG_NL;
+  if (code === "en") return FLAG_EN;
+  const L = catLang(code);
+  if (L && L.flag) return svgUrl(L.flag);
+  return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20"><rect width="30" height="20" rx="2" fill="#475467"/><text x="15" y="14" font-size="10" font-family="sans-serif" font-weight="bold" fill="#fff" text-anchor="middle">${code.toUpperCase()}</text></svg>`);
+}
+/** Standard text in a language: own text if given, else built-in translation, else English (like the app). */
+function langDefault(code, key, own) {
+  if (own && own.trim()) return own.trim();
+  if (code === "nl" || code === "en") { const i = code === "en" ? 1 : 0; return TX[key] ? TX[key][i] : ((CAT && CAT.extra[key]) || [])[i] || ""; }
+  const L = catLang(code), bt = (L && L.texts) || {};
+  return bt[key] || (TX[key] ? TX[key][1] : ((CAT && CAT.extra[key]) || [])[1] || "");
+}
+// Which texts there are, per screen; the extra ones only matter for extra languages (the site translates them itself).
+
+function markOwnTabs() {
+  for (const b of document.querySelectorAll("#langTabs [data-ltab]"))
+    b.classList.toggle("own", Object.keys(cleanTexts(LT[b.dataset.ltab])).length > 0);
+}
+function renderLangUi() {
+  const tabs = $("langTabs");
+  if (!tabs) return;
+  if (activeTab !== "nl" && activeTab !== "en" && !langs.includes(activeTab)) activeTab = "nl";
+  tabs.innerHTML = ["nl", "en", ...langs].map(c =>
+    `<button type="button" role="tab" data-ltab="${c}" aria-selected="${c === activeTab}" title="${esc(langName(c))}"><img src="${langFlag(c)}" alt="">${esc(langLabel(c))}</button>`).join("") +
+    (langs.length < MAX_LANGS ? `<button type="button" class="add" id="langPlus" title="Taal toevoegen" aria-expanded="${!$("langAdd").hidden}">+</button>` : "");
+  markOwnTabs();
+  renderLangAdd();
+  renderLangPanel();
+}
+function renderLangAdd() {
+  const box = $("langAdd");
+  if (langs.length >= MAX_LANGS) { box.hidden = true; return; }
+  const avail = Object.keys((CAT && CAT.languages) || {}).filter(c => !langs.includes(c));
+  box.innerHTML = `<div class="opts">` + avail.map(c => `<button type="button" class="secondary" data-addlang="${c}"><img src="${langFlag(c)}" alt="">${esc(langName(c))}</button>`).join("") +
+    `</div><div class="own">Andere taal: <input id="langCode" type="text" maxlength="3" placeholder="code" aria-label="Taalcode, bijvoorbeeld es"><button type="button" class="secondary" id="langCodeGo">Toevoegen</button>` +
+    `<span>Zonder ingebouwde vertaling: vul de teksten zelf in.</span></div>`;
+}
+function renderLangPanel() {
+  const code = activeTab, own = LT[code] || {}, extra = isExtra(code);
+  const field = (key, label, screen, hl, ph) =>
+    `<label for="tx-${key}">${label}</label><input id="tx-${key}" type="text" maxlength="300" data-tx="${key}" data-lang="${code}" data-screen="${screen}"` +
+    (hl ? ` data-hl="${hl}"` : "") + ` placeholder="${esc(ph)}" value="${esc(own[key] || "")}"${extra ? ' dir="auto"' : ""}>`;
+  const nlName = (LT.nl.name || "").trim(), nlLoc = (LT.nl.location || "").trim();
+  const tip = x => `<span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">${x}</span></span>`;
+  const note = !extra ? "" : " " + tip(catLang(code) ? `${esc(langName(code))} heeft een ingebouwde vertaling. De website zelf blijft Nederlands; de kiosk vertaalt alle teksten.`
+    : "Voor deze taal is er geen ingebouwde vertaling: lege velden tonen de Engelse tekst.");
+  let h = `<label class="first" for="tx-welcome">Welkomsttekst${note}</label><input id="tx-welcome" type="text" maxlength="300" data-tx="welcome" data-lang="${code}" data-screen="start" data-hl="welcome"` +
+    ` placeholder="${esc(langDefault(code, "welcome"))}" value="${esc(own.welcome || "")}"${extra ? ' dir="auto"' : ""}>`;
+  h += `<div data-slot="modes"></div>`;
+  h += `<div data-box="name"${$("welcomeNameMode").value !== "custom" ? " hidden" : ""}>` +
+    field("name", "Eigen tekst naam", "start", "name", code === "nl" ? "Bijv. Huisartsenpraktijk De Linde" : nlName || "Zelfde als Nederlands") + `</div>`;
+  h += `<div data-box="location"${$("welcomeLocationMode").value !== "custom" ? " hidden" : ""}>` +
+    field("location", "Eigen tekst locatie", "start", "loc", code === "nl" ? "Bijv. Locatie Centrum" : nlLoc || "Zelfde als Nederlands") + `</div>`;
+  let n = 0, more = "";
+  for (const [title, screen, keys] of TEXT_GROUPS) {
+    const list = keys.filter(k => extra || !k.startsWith("+")).map(k => k.replace("+", ""));
+    if (!list.length) continue;
+    more += `<p class="scr">${title}</p>`;
+    for (const k of list) {
+      if ((own[k] || "").trim()) n++;
+      const orig = nlOriginal(k), tpl = orig.includes("{");
+      more += field(k, esc(orig.replace(/\{0\}/g, "‹tijd›").replace(/\{1\}/g, "‹behandelaar›").replace(/\{2\}/g, "‹kamer›")) +
+        (tpl ? " " + tip("Gebruik {0} voor de tijd, {1} voor de behandelaar en {2} voor de kamer.") : ""), SCREEN_OF[k] || screen, "", langDefault(code, k));
+    }
+  }
+  h += `<details class="sub" id="txMore"${txMoreOpen ? " open" : ""}><summary>Alle teksten op de schermen${n ? ` (${n} aangepast)` : ""}</summary>${more}</details>`;
+  if (extra) h += `<button type="button" class="rm" data-rmlang="${code}">${esc(langName(code))} verwijderen</button>`;
+  const modes = $("nameModes");
+  $("langPanel").innerHTML = h;
+  if (modes) $("langPanel").querySelector("[data-slot=modes]").appendChild(modes);
+}
+function selectTab(code, follow = true) {
+  if (code === activeTab) return;
+  activeTab = code;
+  renderLangUi();
+  if (follow) { pvLang = code; renderPreview(); }
+}
+function addLang(code) {
+  code = String(code || "").trim().toLowerCase();
+  if (!LANG_CODE.test(code) || !isExtra(code)) return false;
+  if (!langs.includes(code)) { if (langs.length >= MAX_LANGS) return false; langs.push(code); }
+  LT[code] = LT[code] || {};
+  $("langAdd").hidden = true;
+  stateDirty = true;
+  activeTab = "";
+  selectTab(code);
+  update();
+  return true;
+}
+$("langTabs").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.id === "langPlus") { $("langAdd").hidden = !$("langAdd").hidden; b.setAttribute("aria-expanded", String(!$("langAdd").hidden)); return; }
+  if (b.dataset.ltab) selectTab(b.dataset.ltab);
+});
+$("langAdd").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.addlang) addLang(b.dataset.addlang);
+  else if (b.id === "langCodeGo" && !addLang($("langCode").value)) $("langCode").focus();
+});
+$("langAdd").addEventListener("keydown", e => { if (e.target.id === "langCode" && e.key === "Enter") { e.preventDefault(); $("langCodeGo").click(); } });
+$("langPanel").addEventListener("input", e => {
+  const k = e.target.dataset && e.target.dataset.tx;
+  if (!k) return;
+  (LT[activeTab] = LT[activeTab] || {})[k] = e.target.value;
+});
+$("langPanel").addEventListener("toggle", e => { if (e.target.id === "txMore") txMoreOpen = e.target.open; }, true);
+$("langPanel").addEventListener("click", e => {
+  const b = e.target.closest("[data-rmlang]");
+  if (!b) return;
+  const code = b.dataset.rmlang;
+  langs = langs.filter(c => c !== code);
+  delete LT[code];
+  stateDirty = true;
+  if (pvLang === code) pvLang = "nl";
+  activeTab = "nl";
+  renderLangUi();
+  update();
+});
+$("welcomeNameMode").addEventListener("change", () => renderLangPanel());
+$("welcomeLocationMode").addEventListener("change", () => renderLangPanel());
+
+// ------------------------------------------------------------------ import (QR image, webcam, text, file, URL)
+
+const unb64url = s => {
+  s = s.replace(/\s+/g, "").replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  return Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
+};
+
+// Small raw-DEFLATE decoder (RFC 1951) for browsers without DecompressionStream.
+function inflateRawJs(src) {
+  let pos = 0, bitBuf = 0, bitCnt = 0;
+  const out = [];
+  const bits = n => {
+    while (bitCnt < n) {
+      if (pos >= src.length) throw new Error("onverwacht einde");
+      bitBuf |= src[pos++] << bitCnt; bitCnt += 8;
+    }
+    const v = bitBuf & ((1 << n) - 1);
+    bitBuf >>>= n; bitCnt -= n;
+    return v;
+  };
+  const build = lengths => {
+    const count = new Uint16Array(16), offs = new Uint16Array(16), symbol = new Uint16Array(lengths.length);
+    for (const l of lengths) count[l]++;
+    count[0] = 0;
+    for (let i = 1; i < 16; i++) offs[i] = offs[i - 1] + count[i - 1];
+    lengths.forEach((l, i) => { if (l) symbol[offs[l]++] = i; });
+    return { count, symbol };
+  };
+  const decode = h => {
+    let code = 0, first = 0, index = 0;
+    for (let len = 1; len < 16; len++) {
+      code |= bits(1);
+      const c = h.count[len];
+      if (code - first < c) return h.symbol[index + code - first];
+      index += c; first = (first + c) << 1; code <<= 1;
+    }
+    throw new Error("ongeldige code");
+  };
+  const LB = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+  const LE = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  const DB = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+  const DE = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  const ORDER = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+  let last;
+  do {
+    last = bits(1);
+    const type = bits(2);
+    if (type === 0) {
+      bitBuf = 0; bitCnt = 0;
+      const len = src[pos] | (src[pos + 1] << 8);
+      pos += 4;
+      if (pos + len > src.length) throw new Error("onverwacht einde");
+      for (let i = 0; i < len; i++) out.push(src[pos++]);
+      continue;
+    }
+    let lit, dist;
+    if (type === 1) {
+      const l = [];
+      for (let i = 0; i < 288; i++) l.push(i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8);
+      lit = build(l); dist = build(new Array(30).fill(5));
+    } else if (type === 2) {
+      const hlit = bits(5) + 257, hdist = bits(5) + 1, hclen = bits(4) + 4;
+      const cl = new Array(19).fill(0);
+      for (let i = 0; i < hclen; i++) cl[ORDER[i]] = bits(3);
+      const clh = build(cl), lens = [];
+      while (lens.length < hlit + hdist) {
+        const s = decode(clh);
+        if (s < 16) { lens.push(s); continue; }
+        let rep, val = 0;
+        if (s === 16) { if (!lens.length) throw new Error("ongeldige lengtes"); val = lens[lens.length - 1]; rep = 3 + bits(2); }
+        else if (s === 17) rep = 3 + bits(3);
+        else rep = 11 + bits(7);
+        while (rep--) lens.push(val);
+      }
+      lit = build(lens.slice(0, hlit)); dist = build(lens.slice(hlit, hlit + hdist));
+    } else throw new Error("ongeldig bloktype");
+    for (;;) {
+      const s = decode(lit);
+      if (s < 256) out.push(s);
+      else if (s === 256) break;
+      else {
+        const k = s - 257;
+        if (k >= LB.length) throw new Error("ongeldige lengte");
+        const len = LB[k] + bits(LE[k]);
+        const d = decode(dist);
+        const off = DB[d] + bits(DE[d]);
+        if (off > out.length) throw new Error("ongeldige afstand");
+        for (let i = 0; i < len; i++) out.push(out[out.length - off]);
+      }
+      if (out.length > 1 << 20) throw new Error("te groot");
+    }
+  } while (!last);
+  return new Uint8Array(out);
+}
+
+async function inflateRaw(bytes) {
+  if (typeof DecompressionStream !== "undefined") {
+    try {
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    } catch (_) { /* fall back below */ }
+  }
+  return inflateRawJs(bytes);
+}
+
+/** AK1 text, JSON or "<scheme>://setup?c=…" → settings object (same rules as the app). */
+async function parseConfigText(raw) {
+  let t = String(raw).replace(/^\uFEFF/, "").trim();
+  const link = /^[a-z][a-z0-9+.-]*:\/\/setup\/?\?(.*)$/is.exec(t);
+  if (link) {
+    const c = new URLSearchParams(link[1]).get("c");
+    if (!c) throw new Error("Deze setup-link bevat geen instellingen.");
+    t = c.trim();
+  }
+  let json;
+  if (/^AK1:/i.test(t)) {
+    try { json = new TextDecoder().decode(await inflateRaw(unb64url(t.slice(4)))); }
+    catch (e) { throw new Error("De AK1-code is beschadigd of onvolledig (" + e.message + ")."); }
+  } else if (t.startsWith("{")) json = t;
+  else if (/^https?:\/\//i.test(t)) throw new Error("Dit is een gewoon webadres, geen instel-QR-code. In de app zet zo'n QR-code alleen het startadres.");
+  else throw new Error("Dit is geen instel-QR-code of instellingenbestand.");
+  let c;
+  try { c = JSON.parse(json); } catch (e) { throw new Error("De instellingen zijn geen geldige JSON: " + e.message); }
+  if (!c || typeof c !== "object" || Array.isArray(c)) throw new Error("De instellingen moeten een JSON-object {…} zijn.");
+  return c;
+}
+
+function setSelect(id, v) {
+  const s = $(id);
+  if (![...s.options].some(o => o.value === v)) return false;
+  s.value = v;
+  return true;
+}
+
+/** Fills the form: imported values win, everything else gets the default; unknown keys go to the extra JSON. */
+function fillForm(c) {
+  setDefaults();
+  const rest = { ...c };
+  delete rest.v;
+  const take = (k, ok) => { if (k in rest && ok(rest[k])) { const v = rest[k]; delete rest[k]; return v; } return undefined; };
+  const isStr = v => typeof v === "string";
+  const https = v => isStr(v) && /^https:\/\/[^\s/]+/i.test(v);
+
+  let v;
+  if ((v = take("name", v => isStr(v) && v.length <= 60)) !== undefined) $("name").value = v;
+  if ((v = take("url", https)) !== undefined) $("url").value = v;
+  if ((v = take("loginUser", v => isStr(v) && v.length <= 256 && !/\s/.test(v.trim()))) !== undefined) $("loginUser").value = v.trim();
+  if (rest.profile === "aanmeldfunctie") rest.profile = "blazor-aanmelden"; // old id
+  if ("profile" in rest && setSelect("profile", String(rest.profile))) delete rest.profile;
+  if ("orientation" in rest && setSelect("orientation", String(rest.orientation))) { delete rest.orientation; pvOrientFromForm(); }
+  if ((v = take("pin", v => isStr(v) && /^pbkdf2-sha256\$\d+\$[A-Za-z0-9+/=]+\$[0-9a-f]{64}$/i.test(v))) !== undefined) keptPin = v;
+  for (const id of BOOLS) if ((v = take(id, v => typeof v === "boolean")) !== undefined) $(id).checked = v;
+  if ((v = take("nightly", v => isStr(v) && (v === "" || /^([01]?\d|2[0-3]):[0-5]\d$/.test(v)))) !== undefined) {
+    if (v.length === 4) v = "0" + v;
+    if (!setSelect("nightly", v)) {
+      $("nightly").insertAdjacentHTML("beforeend", `<option value="${v}">Elke nacht om ${v}</option>`);
+      $("nightly").value = v;
+    }
+  }
+  if ((v = take("idleRefreshMin", v => Number.isInteger(v) && v >= 0 && v <= 1440)) !== undefined) keptIdle = v;
+  for (const id of ["style", "premiumVariant", "welcomeNameMode", "welcomeLocationMode"])
+    if (id in rest && setSelect(id, String(rest[id]))) delete rest[id];
+  // Legacy name switch: only a fallback for the mode; it is regenerated from the mode.
+  if (typeof rest.welcomeName === "boolean") {
+    if (!("welcomeNameMode" in c)) $("welcomeNameMode").value = rest.welcomeName ? "show" : "hide";
+    delete rest.welcomeName;
+  }
+  const plainObj = v => v && typeof v === "object" && !Array.isArray(v) && Object.values(v).every(isStr);
+  if ((v = take("texts", plainObj)) !== undefined) LT.nl = { ...v };
+  if ((v = take("textsEn", plainObj)) !== undefined) LT.en = { ...v };
+  if ((v = take("welcomeNameText", v => isStr(v) && v.length <= 200)) !== undefined) LT.nl.name = v;
+  if ((v = take("welcomeLocationText", v => isStr(v) && v.length <= 200)) !== undefined) LT.nl.location = v;
+  if ((v = take("languages", v => Array.isArray(v) && v.every(x => isStr(x) && LANG_CODE.test(x) && x !== "nl" && x !== "en") && new Set(v).size === v.length && v.length <= MAX_LANGS)) !== undefined)
+    langs = v.slice();
+  if ((v = take("langTexts", v => v && typeof v === "object" && !Array.isArray(v) && Object.entries(v).every(([k, o]) => LANG_CODE.test(k) && k !== "nl" && k !== "en" && plainObj(o)))) !== undefined)
+    for (const [k, o] of Object.entries(v)) LT[k] = { ...o };
+  renderLangUi();
+  const genders = ["vrouw", "nonbinair", "man"];
+  if ((v = take("hideGender", v => Array.isArray(v) && v.length < 3 && v.every(x => genders.includes(x)))) !== undefined)
+    for (const x of document.querySelectorAll(".g")) x.checked = !v.includes(x.value);
+  const lay = rest.layout;
+  if (lay && typeof lay === "object" && !Array.isArray(lay)) {
+    const pct = x => Number.isInteger(x) && x >= 60 && x <= 160;
+    for (const [k, id] of [["tile", "layTile"], ["logo", "layLogo"], ["buttons", "layButtons"]]) if (pct(lay[k])) $(id).value = lay[k];
+    if (["top", "center", "bottom"].includes(lay.valign)) setValign(lay.valign);
+    delete rest.layout;
+  }
+  const bg = rest.background;
+  if (bg && typeof bg === "object" && !Array.isArray(bg)) {
+    if (bg.color === "" || bg.color === "brand") $("bgMode").value = bg.color;
+    else if (isStr(bg.color) && /^#[0-9a-f]{6}$/i.test(bg.color)) { $("bgMode").value = "custom"; $("bgColor").value = bg.color.toLowerCase(); }
+    if (isStr(bg.pattern)) setSelect("bgPattern", bg.pattern);
+    delete rest.background;
+  }
+  const extra = Object.keys(rest).length ? JSON.stringify(rest, null, 2) : "";
+  $("extra").value = extra;
+  if (extra) { $("advFold").open = true; $("extra").closest("details").open = true; }
+  pvScreen = "start";
+  update();
+  return { total: Object.keys(c).filter(k => k !== "v").length, extra: Object.keys(rest).length };
+}
+
+function importStatus(msg, ok) {
+  const s = $("importStatus");
+  s.className = ok ? "ok" : "err";
+  s.textContent = msg;
+}
+
+async function importText(text, source) {
+  try {
+    const c = await parseConfigText(text);
+    if (typeof c.v === "number" && c.v > 1) importStatus(`Let op: schemaversie ${c.v} is nieuwer dan deze generator.`, false);
+    const r = fillForm(c);
+    stateDirty = true;
+    importStatus(`Ingelezen uit ${source}: ${r.total} instelling(en)` +
+      (keptPin ? ", PIN behouden" : "") +
+      (r.extra ? `, waarvan ${r.extra} onder 'Geavanceerd'` : "") + ". Pas aan en maak een nieuwe QR-code of een nieuw bestand.", true);
+    return true;
+  } catch (e) {
+    importStatus(`${source}: ${e.message}`, false);
+    return false;
+  }
+}
+
+const qrBytesToText = code => {
+  try {
+    if (code.binaryData && code.binaryData.length) return new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(code.binaryData));
+  } catch (_) { /* fall back to jsQR's own string */ }
+  return code.data;
+};
+
+function scanCanvas(source, w, h, maxSide, invert) {
+  const s = Math.min(1, maxSide / Math.max(w, h));
+  const cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(h * s));
+  const cv = scanCanvas.cv || (scanCanvas.cv = document.createElement("canvas"));
+  cv.width = cw; cv.height = ch;
+  const g = cv.getContext("2d", { willReadFrequently: true });
+  g.imageSmoothingEnabled = true;
+  g.drawImage(source, 0, 0, cw, ch);
+  const img = g.getImageData(0, 0, cw, ch);
+  return jsQR(img.data, cw, ch, { inversionAttempts: invert });
+}
+
+async function loadImage(blob) {
+  if (typeof createImageBitmap === "function") {
+    try { return await createImageBitmap(blob); } catch (_) { /* fall back to <img> */ }
+  }
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return img;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+async function importImage(blob, source) {
+  importStatus("QR-code zoeken in de afbeelding…", true);
+  let img;
+  try { img = await loadImage(blob); } catch (_) { importStatus(`${source}: kan de afbeelding niet openen.`, false); return; }
+  const w = img.width, h = img.height;
+  // Photos of a screen work best at different sizes; try a few.
+  for (const max of [1200, 1800, 800, 2600, 500]) {
+    const code = scanCanvas(img, w, h, max, "attemptBoth");
+    if (code && code.data !== undefined) { await importText(qrBytesToText(code), source); return; }
+    await new Promise(r => setTimeout(r));
+  }
+  importStatus(`${source}: geen QR-code gevonden. Gebruik een scherpere foto of screenshot, recht van voren en met de hele code in beeld.`, false);
+}
+
+async function importFile(file) {
+  if (!file) return;
+  const isImage = /^image\//.test(file.type) || /\.(png|jpe?g|gif|webp|bmp)$/i.test(file.name);
+  if (isImage) return importImage(file, file.name);
+  if (file.size > 1024 * 1024) return importStatus(`${file.name}: bestand is te groot voor een instellingenbestand.`, false);
+  return importText(await file.text(), file.name);
+}
+
+$("pickFile").onclick = () => $("fileIn").click();
+$("fileIn").onchange = e => { importFile(e.target.files[0]); e.target.value = ""; };
+const drop = $("drop");
+drop.onclick = () => $("fileIn").click();
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); importFile(e.dataTransfer.files[0]); };
+document.addEventListener("paste", e => {
+  const item = [...(e.clipboardData ? e.clipboardData.items : [])].find(i => i.kind === "file");
+  if (item) { e.preventDefault(); importFile(item.getAsFile()); }
+});
+$("pasteGo").onclick = () => {
+  const t = $("pasteIn").value.trim();
+  if (/^https:\/\//i.test(t)) return importStatus("Een adres kan hier niet worden ingelezen: download het bestand en open het via 'Bestand openen…'.", false);
+  importText(t, "geplakte tekst");
+};
+$("clearForm").onclick = () => {
+  forgetState();
+  setDefaults();
+  importStatus("Standaardwaarden hersteld.", true);
+  update();
+};
+
+let camStream = null, camTimer = 0;
+async function camStart() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+    return importStatus("Webcam is niet beschikbaar in deze browser (of de pagina is niet via https geopend).", false);
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 } }, audio: false });
+  } catch (e) {
+    return importStatus("Geen toegang tot de webcam: " + e.message, false);
+  }
+  const v = $("video");
+  v.srcObject = camStream;
+  await v.play().catch(() => {});
+  $("cam").style.display = "block";
+  importStatus("Houd de QR-code voor de webcam…", true);
+  let lastBad = "";
+  const tick = async () => {
+    if (!camStream) return;
+    if (v.videoWidth) {
+      const code = scanCanvas(v, v.videoWidth, v.videoHeight, 800, "dontInvert");
+      if (code && code.data !== undefined) {
+        const text = qrBytesToText(code);
+        if (text !== lastBad) {
+          if (await importText(text, "webcam")) { camStop(); return; }
+          lastBad = text;
+        }
+      }
+    }
+    camTimer = setTimeout(tick, 200);
+  };
+  tick();
+}
+function camStop() {
+  clearTimeout(camTimer);
+  if (camStream) camStream.getTracks().forEach(t => t.stop());
+  camStream = null;
+  $("video").srcObject = null;
+  $("cam").style.display = "none";
+}
+$("camStart").onclick = camStart;
+$("camStop").onclick = () => { camStop(); importStatus("", true); };
+
+const markDirty = () => { stateDirty = true; };
+$("f").addEventListener("input", markDirty, true);
+$("f").addEventListener("change", markDirty, true);
+$("f").addEventListener("input", update);
+$("f").addEventListener("change", update);
+for (const t of ["input", "change"]) $("pvOpts").addEventListener(t, e => { if (e.target.id !== "pvQr" && !e.target.classList.contains("pvDone")) { markDirty(); update(); } });
+if (!window.isSecureContext || !crypto.subtle) $("pin").disabled = true, $("pin").placeholder = "PIN kan alleen via https worden ingesteld";
+const saved = loadState();
+if (saved) fillForm(saved); else setDefaults();
+update();
+fitPreview();
+</script>
+</body>
+</html>
