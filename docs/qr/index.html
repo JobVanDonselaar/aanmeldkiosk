@@ -345,6 +345,64 @@
     #qrTitle2 { font-size:20px; margin-top:8px; }
     #qrTitle { font-size:20px; margin-top:8px; }
   }
+
+  /* ---------- Compact instellingenpaneel ---------- */
+  #f section { padding:12px 14px; margin-bottom:8px; }
+  #f .stepHead { margin:12px 2px 6px; }
+  #f .row.pair { gap:8px 10px; }
+  #f .row.pair + .row.pair, #f #siteLinks, #f .brandRow { margin-top:8px; }
+  .fl { position:relative; min-width:0; }
+  .fl > input, .fl > select { padding:17px 30px 5px 11px; height:46px; }
+  .fl > select { padding-right:26px; }
+  .fl > label { position:absolute; left:12px; top:13px; margin:0; max-width:calc(100% - 44px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    font-size:14px; font-weight:400; color:var(--muted); pointer-events:none; transition:top .12s, font-size .12s, color .12s; }
+  .fl > label small { font-size:inherit; color:inherit; }
+  .fl > input::placeholder { color:transparent; }
+  .fl > input:focus::placeholder { color:#9aa7b3; }
+  .fl > input:focus + label, .fl > input:not(:placeholder-shown) + label, .fl.sel > label { top:4px; font-size:11px; font-weight:600; color:var(--brand-ink); }
+  .fl > input:not(:focus):not(:placeholder-shown) + label { color:var(--muted); }
+  .fl > .info { position:absolute; right:8px; top:14px; background:#fff; }
+  .fl.sel > .info { right:26px; }
+  .fl > .pinWarn { position:absolute; right:32px; top:15px; margin:0; font-size:11.5px; }
+  .fl > input[type=password] { padding-right:96px; }
+  .fl > input[type=password]:not(:placeholder-shown) ~ .pinWarn { display:none; }
+  #siteLinks .fl { margin-bottom:6px; }
+  #siteLinks .links { flex-wrap:wrap; margin-top:0; gap:4px 4px; }
+  #siteLinks .links .btnLink { padding:6px 10px; font-size:13px; }
+  .bmBox { display:contents; margin:0; }
+  .bmBox[hidden] { display:none; }
+  .bmHint { flex-basis:100%; margin:2px 0 0; font-size:12px; }
+  #bmHelp { display:none !important; }
+  .pinRow { align-items:center; margin-top:8px; }
+  #pinKept { margin:0; }
+  #pinSection { padding:0; }
+  #siteSection .group { border-top:1px solid var(--line); margin-top:10px; padding-top:10px; }
+  #siteSection .group > .row.pair { margin:0; }
+  #siteSection .row.gap { margin-top:8px; }
+  .brandRow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:space-between; }
+  .brandRow .sw { margin:0; flex:1 1 auto; font-size:13.5px; }
+  .brandRow .logoPick { margin:0; flex:none; }
+  .logoPick .row2 { flex-wrap:nowrap; }
+  .logoPick { display:flex; align-items:center; gap:6px; }
+  .logoPick button { padding:5px 10px; }
+  .grpHead, .langRow { display:flex; align-items:center; gap:8px; }
+  .grpHead .lbl, .langRow .lbl { margin:0; }
+  .grpHead .linkBtn { margin-left:auto; padding:2px 8px; }
+  .layGrid { display:grid; grid-template-columns:1fr 1fr; gap:2px 18px; margin-top:4px; }
+  .layGrid .sl { grid-template-columns:52px minmax(0,1fr) 36px; margin-top:4px; gap:6px; }
+  .layGrid .sl.pos { grid-template-columns:1fr; }
+  .layGrid .seg label { padding:4px 9px; }
+  .langRow .langtabs { margin:0; flex:1; padding:3px; gap:4px; }
+  .langtabs button { padding:4px 9px 4px 7px; }
+  .edTip { margin:6px 0 0; }
+  #langPanel .rm { margin-top:4px; }
+  .swgrid2 { display:grid !important; grid-template-columns:1fr 1fr; gap:0 14px; margin-bottom:8px; }
+  .swgrid2 .sw { margin:6px 0 0; font-size:13.5px; }
+  #advFold .row.pair { gap:8px 10px; }
+  details.fold > summary h2 { font-size:15px; }
+  details.fold[open] > summary { margin-bottom:6px; padding-bottom:8px; }
+  details.fold > summary::after { width:24px; height:24px; }
+  #importFold #drop { padding:8px 12px; }
 </style>
 </head>
 <body>
@@ -375,70 +433,46 @@
 
   <div class="stepHead" id="step2"><div class="hh"><i>2</i><div><h3>Instellingen</h3><small>Het voorbeeld rechts loopt direct mee</small></div></div></div>
 
-  <section>
-    <h2>Tablet</h2>
-    <div class="row pair">
-      <div><label for="name">Naam tablet <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Alleen voor beheer: staat in Beheermenu › Info, niet op het scherm. Handig als je meerdere tablets hebt, bijv. Wachtkamer 1.</span></span></label>
-        <input id="name" type="text" maxlength="60" placeholder="Bijv. Wachtkamer 1"></div>
-      <div><label for="loginUser">Microsoft-account <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De tablet vult deze gebruikersnaam in bij de Microsoft-aanmelding. Wachtwoord en Authenticator blijven handwerk.</span></span></label>
-        <input id="loginUser" type="email" autocomplete="off" spellcheck="false" maxlength="256" placeholder="naam@organisatie.nl"></div>
-    </div>
-  </section>
-
-  <section id="siteLinks">
-    <label for="url">Aanmeldscherm <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Het adres dat de tablet opent. Laat dit staan voor de aanmeldfunctie; vul een ander adres in voor een andere dienst.</span></span></label>
-    <input id="url" type="url" placeholder="https://">
-    <div class="links">
-      <a id="openSite" class="btnLink" target="_blank" rel="noopener">Aanmeldscherm openen ↗</a>
-      <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Opent het echte aanmeldscherm in een nieuw tabblad. Log in met het Microsoft-account van de praktijk; zo controleer je of inloggen werkt en het aanmeldscherm goed staat, voordat je de tablet instelt.</span></span>
-    </div>
-    <div id="bmBox" class="bmBox">
-      <a id="openSettings" class="btnLink bmLink" draggable="true" title="Sleep naar de bladwijzerbalk">⭐ Instellingen aanmeldscherm</a>
-      <span class="info" tabindex="0" aria-label="Uitleg" id="openSettingsInfo">i<span class="tip" role="tooltip">De instellingen van de aanmeldsite zelf (logo, kleur, welkomstbericht, tijdvak en QR-aanmelding) zijn niet rechtstreeks vanaf deze pagina te openen: de site laat dat alleen toe vanuit het aanmeldscherm zelf. Daarom is dit een <b>bladwijzer</b>: sleep hem naar de bladwijzerbalk, open het aanmeldscherm, log in en klik op de bladwijzer. Hij opent dan de instellingen binnen die site. Die gelden voor alle tablets van de praktijk en gaan niet mee in deze QR-code.</span></span>
-      <ol class="hint bmSteps"><li>Sleep de knop naar de bladwijzerbalk.</li><li>Open het aanmeldscherm en log in.</li><li>Klik op de bladwijzer.</li></ol>
-      <p id="bmHelp" class="note" hidden>Een bladwijzer werkt alleen vanuit het aanmeldscherm. Sleep hem naar de bladwijzerbalk, open het aanmeldscherm, log in en klik dan op de bladwijzer.</p>
-    </div>
-  </section>
-
-  <section id="pinSection">
-    <div class="pinHead"><label for="pin">Beheer-PIN <span class="sub">4–12 cijfers</span></label>
-      <span class="info" tabindex="0" aria-label="Uitleg over de PIN">i<span class="tip" role="tooltip">
-        Met deze PIN open je het beheermenu op de tablet. Er is geen standaard-PIN.<br><br>
-        <b>Leeg gelaten?</b> Een nieuwe tablet vraagt dan tijdens het instellen zelf om een PIN; een tablet die al is ingesteld houdt zijn eigen PIN.<br><br>
-        <b>PIN behouden</b> verschijnt als de ingelezen of onthouden instellingen al een PIN bevatten: die gaat ongewijzigd mee, tenzij je een nieuwe invult of "niet meenemen" aanvinkt.<br><br>
-        De PIN gaat mee: de tablet krijgt deze PIN. In de QR-code staat hij versleuteld, dus niet leesbaar voor een gewone QR-lezer. Hang de QR-code toch niet zichtbaar op in de wachtkamer.</span></span>
-      <span id="pinWarn" class="pinWarn">Geen PIN</span></div>
-    <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="Leeg = tablet houdt zijn eigen PIN">
-    <div id="pinKept">PIN behouden · <label><input type="checkbox" id="pinDrop"> niet meenemen</label></div>
-  </section>
-
   <section id="siteSection">
-    <h2>Weergave <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Wat patiënten op de tablet zien. Het voorbeeld rechts loopt direct mee.</span></span></h2>
     <div class="row pair">
-      <div><label for="style">Stijl <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Premium</b> is aanbevolen. <b>Origineel</b> toont de website zoals hij is, zonder aanpassingen aan de vormgeving.</span></span></label>
-        <select id="style" data-screen="start">
+      <div class="fl"><input id="name" type="text" maxlength="60" placeholder="Bijv. Wachtkamer 1"><label for="name">Naam tablet</label><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Alleen voor beheer: staat in Beheermenu › Info, niet op het scherm. Handig als je meerdere tablets hebt, bijv. Wachtkamer 1.</span></span></div>
+      <div class="fl"><input id="loginUser" type="email" autocomplete="off" spellcheck="false" maxlength="256" placeholder="naam@organisatie.nl"><label for="loginUser">Microsoft-account</label><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De tablet vult deze gebruikersnaam in bij de Microsoft-aanmelding. Wachtwoord en Authenticator blijven handwerk.</span></span></div>
+    </div>
+    <div id="siteLinks">
+      <div class="fl"><input id="url" type="url" placeholder="https://"><label for="url">Aanmeldscherm</label><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Het adres dat de tablet opent. Laat dit staan voor de aanmeldfunctie; vul een ander adres in voor een andere dienst.</span></span></div>
+      <div class="links">
+        <a id="openSite" class="btnLink" target="_blank" rel="noopener">Aanmeldscherm openen ↗</a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Opent het echte aanmeldscherm in een nieuw tabblad. Log in met het Microsoft-account van de praktijk om te controleren of inloggen werkt.</span></span>
+        <span id="bmBox" class="bmBox"><a id="openSettings" class="btnLink bmLink" draggable="true" title="Sleep naar de bladwijzerbalk">⭐ Instellingen aanmeldscherm</a><span id="openSettingsInfo" class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De instellingen van de aanmeldsite zelf (logo, kleur, welkomstbericht, tijdvak en QR-aanmelding) zijn niet rechtstreeks vanaf deze pagina te openen. Daarom is dit een <b>bladwijzer</b>: sleep hem naar de bladwijzerbalk, open het aanmeldscherm, log in en klik op de bladwijzer. Die instellingen gelden voor alle tablets van de praktijk en gaan niet mee in de QR-code.</span></span>
+        <span class="hint bmHint">Sleep ⭐ naar de bladwijzerbalk, open het aanmeldscherm, log in en klik erop.</span>
+        <p id="bmHelp" class="note" hidden></p></span>
+      </div>
+    </div>
+    <div class="row pair pinRow" id="pinSection">
+      <div class="fl"><input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="Leeg = tablet houdt zijn eigen PIN"><label for="pin">Beheer-PIN</label><span id="pinWarn" class="pinWarn">Geen PIN</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Met deze PIN open je het beheermenu op de tablet. Er is geen standaard-PIN.<br><br><b>Leeg gelaten?</b> Een nieuwe tablet vraagt dan zelf om een PIN; een ingestelde tablet houdt zijn eigen PIN.<br><br><b>PIN behouden</b> verschijnt als de ingelezen instellingen al een PIN bevatten: die gaat mee, tenzij je een nieuwe invult of "niet meenemen" aanvinkt.<br><br>De PIN gaat versleuteld mee in de QR-code. Hang de QR-code toch niet zichtbaar op in de wachtkamer.</span></span></div>
+      <div id="pinKept">PIN behouden · <label><input type="checkbox" id="pinDrop"> niet meenemen</label></div>
+    </div>
+
+    <div class="row pair gap">
+      <div class="fl sel"><select id="style" data-screen="start">
           <option value="premium">Premium (aanbevolen)</option><option value="modern">Modern</option>
           <option value="compact">Compact</option><option value="contrast">Hoog contrast</option><option value="uit">Origineel (website)</option>
-        </select></div>
-      <div id="variantBox"><label for="premiumVariant">Variant <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Automatisch</b>: de lichte variant op oudere, tragere tablets, anders de volledige. Of kies vast volledig of licht.</span></span></label>
-        <select id="premiumVariant" data-screen="start"><option value="auto">Automatisch</option>
-          <option value="full">Altijd volledig</option><option value="lite">Altijd licht</option></select></div>
+        </select><label for="style">Stijl</label><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Premium</b> is aanbevolen. <b>Origineel</b> toont de website zoals hij is, zonder aanpassingen aan de vormgeving.</span></span></div>
+      <div class="fl sel" id="variantBox"><select id="premiumVariant" data-screen="start"><option value="auto">Automatisch</option>
+          <option value="full">Altijd volledig</option><option value="lite">Altijd licht</option></select><label for="premiumVariant">Variant</label><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Automatisch</b>: de lichte variant op oudere, tragere tablets, anders de volledige.</span></span></div>
     </div>
-    <label class="sw"><input type="checkbox" id="practiceBrand" data-bool checked data-screen="start">
-      <span>Logo en kleur van de praktijk volgen <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De tablet toont het logo en de accentkleur die in de instellingen van de aanmeldsite zelf staan (op de tablet: Beheermenu › Site-instellingen openen). Die gelden voor alle tablets van de praktijk en gaan niet mee in deze QR-code. Uit: standaard blauw, zonder logo. Het voorbeeld toont een neplogo, of het logo dat je hieronder kiest.</span></span></span></label>
-    <div class="logoPick" id="logoPick">
-      <div class="row2"><button type="button" id="logoBtn">Logo voor voorbeeld kiezen…</button><button type="button" id="logoDel" hidden>Verwijderen</button><img id="logoThumb" alt="" hidden><input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden></div>
-      <p class="hint">Alleen voor het voorbeeld, blijft in deze browser. Het echte logo zet je op de aanmeldsite via Instellingen aanmeldscherm.</p>
+    <div class="brandRow">
+      <label class="sw"><input type="checkbox" id="practiceBrand" data-bool checked data-screen="start">
+        <span>Logo en kleur van de praktijk volgen <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De tablet toont het logo en de accentkleur uit de instellingen van de aanmeldsite zelf (op de tablet: Beheermenu › Site-instellingen openen). Die gelden voor alle tablets van de praktijk en gaan niet mee in de QR-code. Uit: standaard blauw, zonder logo.</span></span></span></label>
+      <div class="logoPick" id="logoPick" title="Alleen voor het voorbeeld, blijft in deze browser. Het echte logo zet je op de aanmeldsite via Instellingen aanmeldscherm.">
+        <button type="button" id="logoBtn">Voorbeeldlogo…</button><button type="button" id="logoDel" hidden>✕</button><img id="logoThumb" alt="" hidden><input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
+      </div>
     </div>
 
     <div class="group" id="bgGroup">
-      <span class="lbl">Achtergrond <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De achtergrond achter de kaart. <b>Zoals de stijl</b> houdt de achtergrond van de gekozen stijl. <b>Praktijkkleur</b> gebruikt een zachte tint van de accentkleur uit de aanmeldsite. Een patroon ligt er heel licht overheen. Niet bij Hoog contrast en Origineel.</span></span></span>
       <div class="row pair">
-        <div><label for="bgMode">Kleur</label>
-          <select id="bgMode" data-screen="start"><option value="">Zoals de stijl</option><option value="brand">Praktijkkleur (zacht)</option><option value="custom">Eigen kleur</option></select></div>
-        <div><label for="bgPattern">Patroon</label>
-          <select id="bgPattern" data-screen="start"><option value="none">Geen</option><option value="dots">Stippen</option><option value="grid">Raster</option>
-            <option value="stripes">Strepen</option><option value="waves">Golven</option><option value="shapes">Vormen</option><option value="glow">Zachte gloed</option></select></div>
+        <div class="fl sel"><select id="bgMode" data-screen="start"><option value="">Zoals de stijl</option><option value="brand">Praktijkkleur (zacht)</option><option value="custom">Eigen kleur</option></select><label for="bgMode">Achtergrond</label><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De achtergrond achter de kaart. <b>Zoals de stijl</b> houdt de achtergrond van de gekozen stijl. <b>Praktijkkleur</b> gebruikt een zachte tint van de accentkleur uit de aanmeldsite. Niet bij Hoog contrast en Origineel.</span></span></div>
+        <div class="fl sel"><select id="bgPattern" data-screen="start"><option value="none">Geen</option><option value="dots">Stippen</option><option value="grid">Raster</option>
+            <option value="stripes">Strepen</option><option value="waves">Golven</option><option value="shapes">Vormen</option><option value="glow">Zachte gloed</option></select><label for="bgPattern">Patroon</label></div>
       </div>
       <div id="bgCustom" class="bgCustom">
         <input type="color" id="bgColor" value="#eef4f9" data-screen="start" aria-label="Eigen achtergrondkleur">
@@ -449,26 +483,27 @@
           <button type="button" data-c="#1d3b53" title="Nachtblauw"></button>
         </div>
       </div>
-      <p class="hint warnTxt" id="bgWarn" hidden>Donkere achtergrond: de kaart blijft licht, maar controleer of de vlaggen en de terugknop goed zichtbaar blijven.</p>
+      <p class="hint warnTxt" id="bgWarn" hidden>Donkere achtergrond: controleer of de vlaggen en de terugknop zichtbaar blijven.</p>
     </div>
 
     <div class="group" id="layGroup">
-      <span class="lbl">Indeling <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Maak onderdelen groter of kleiner (60–160%) en kies waar de kaart staat. Of klik in het voorbeeld (Bewerken) naast de tekst op de kaart, het logo of een knop en sleep aan het hoekje. De kiosk schaalt mee met elk scherm, liggend en staand.</span></span></span>
-      <div class="sl"><label for="layTile">Kaart</label><input type="range" id="layTile" min="60" max="160" step="5" value="100" data-screen="start"><output id="layTileOut" for="layTile">100%</output></div>
-      <div class="sl"><label for="layLogo">Logo</label><input type="range" id="layLogo" min="60" max="160" step="5" value="100" data-screen="start"><output id="layLogoOut" for="layLogo">100%</output></div>
-      <div class="sl"><label for="layButtons">Knoppen</label><input type="range" id="layButtons" min="60" max="160" step="5" value="100" data-screen="start"><output id="layButtonsOut" for="layButtons">100%</output></div>
-      <div class="sl pos"><label>Positie</label>
-        <div class="seg" role="radiogroup" aria-label="Positie op het scherm">
-          <label><input type="radio" name="layValign" value="top" data-screen="start">Boven</label><label><input type="radio" name="layValign" value="center" checked data-screen="start">Midden</label><label><input type="radio" name="layValign" value="bottom" data-screen="start">Onder</label>
-        </div>
+      <div class="grpHead"><span class="lbl">Indeling <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Maak onderdelen groter of kleiner (60–160%) en kies waar de kaart staat. Of klik in het voorbeeld (Bewerken) naast de tekst op de kaart, het logo of een knop en sleep aan het hoekje.</span></span></span>
         <button type="button" id="layReset" class="linkBtn">Herstellen</button></div>
+      <div class="layGrid">
+        <div class="sl"><label for="layTile">Kaart</label><input type="range" id="layTile" min="60" max="160" step="5" value="100" data-screen="start"><output id="layTileOut" for="layTile">100%</output></div>
+        <div class="sl"><label for="layLogo">Logo</label><input type="range" id="layLogo" min="60" max="160" step="5" value="100" data-screen="start"><output id="layLogoOut" for="layLogo">100%</output></div>
+        <div class="sl"><label for="layButtons">Knoppen</label><input type="range" id="layButtons" min="60" max="160" step="5" value="100" data-screen="start"><output id="layButtonsOut" for="layButtons">100%</output></div>
+        <div class="sl pos"><div class="seg" role="radiogroup" aria-label="Positie op het scherm">
+          <label><input type="radio" name="layValign" value="top" data-screen="start">Boven</label><label><input type="radio" name="layValign" value="center" checked data-screen="start">Midden</label><label><input type="radio" name="layValign" value="bottom" data-screen="start">Onder</label>
+        </div></div>
+      </div>
     </div>
 
     <div class="group" id="textsGroup">
-      <span class="lbl">Talen <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Alle teksten pas je aan in het voorbeeld rechts: klik op een tekst en typ. Kies hier of met de vlag in het voorbeeld welke taal je bewerkt. Leeg = de standaardtekst van die taal. Met <b>+</b> zet je extra taalvlaggen op de tablet; de kiosk vertaalt dan alle schermen zelf.</span></span></span>
-      <div class="langtabs" id="langTabs" role="tablist" aria-label="Taal"></div>
+      <div class="langRow"><span class="lbl">Talen <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Alle teksten pas je aan in het voorbeeld: klik op een tekst en typ. Kies hier of met de vlag in het voorbeeld welke taal je bewerkt. Leeg = de standaardtekst van die taal. Met <b>+</b> zet je extra taalvlaggen op de tablet; de kiosk vertaalt dan alle schermen zelf.</span></span></span>
+        <div class="langtabs" id="langTabs" role="tablist" aria-label="Taal"></div></div>
       <div id="langAdd" hidden></div>
-      <p class="edTip">✎ Teksten pas je aan door in het voorbeeld op de tekst te klikken. <span id="edCount"></span></p>
+      <p class="hint edTip">✎ Klik in het voorbeeld op een tekst om hem aan te passen. <span id="edCount"></span></p>
       <div id="langPanel"></div>
       <div hidden>
       <div id="nameModes"><div class="modes">
@@ -481,9 +516,9 @@
   </section>
 
   <section>
-    <details class="fold" id="advFold" open>
+    <details class="fold" id="advFold">
       <summary><div><h2>Geavanceerd <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Goed ingesteld zoals het staat. Alleen aanpassen als je weet waarvoor.</span></span></h2></div></summary>
-      <div class="swlist">
+      <div class="swlist swgrid2">
         <label class="sw"><input type="checkbox" id="lockTask" data-bool>
           <span>Scherm vastzetten <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Patiënten kunnen de app niet verlaten. Zet dit aan als de tablet klaar is voor de wachtkamer.</span></span></span></label>
         <label class="sw"><input type="checkbox" id="camera" data-bool checked>
@@ -496,15 +531,12 @@
           <span>Extra robuuste werking <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Vangt bekende problemen van de aanmeldpagina op, zoals bij het wisselen van taal, zodat het aanmeldscherm altijd blijft werken.</span></span></span></label>
       </div>
       <div class="row pair">
-        <div><label for="profile">Soort website <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Aanmeldfunctie</b>: alle aanpassingen voor de aanmeldpagina. <b>Gewone website</b>: de kiosk toont de site zonder aanpassingen.</span></span></label>
-          <select id="profile">
+        <div class="fl sel"><select id="profile">
             <option value="blazor-aanmelden">Aanmeldfunctie</option>
             <option value="geen">Gewone website</option>
-          </select></div>
-        <div><label for="orientation">Schermstand <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Automatisch</b>: de tablet draait mee. <b>Liggend</b> of <b>Staand</b>: de app blijft in die stand, ook als de tablet gedraaid wordt. Het voorbeeld rechts volgt de keuze.</span></span></label>
-          <select id="orientation"><option value="auto">Automatisch</option><option value="landscape">Liggend</option><option value="portrait">Staand</option></select></div>
-        <div><label for="nightly">Nachtelijk onderhoud <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Wist 's nachts tijdelijke bestanden en laadt de pagina opnieuw, tegen de bekende storing. Inloggen blijft bewaard. Dit is geen controle op updates.</span></span></label>
-          <select id="nightly"><option value="">Uit</option></select></div>
+          </select><label for="profile">Soort website</label><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Aanmeldfunctie</b>: alle aanpassingen voor de aanmeldpagina. <b>Gewone website</b>: de kiosk toont de site zonder aanpassingen.</span></span></div>
+        <div class="fl sel"><select id="orientation"><option value="auto">Automatisch</option><option value="landscape">Liggend</option><option value="portrait">Staand</option></select><label for="orientation">Schermstand</label><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Automatisch</b>: de tablet draait mee. <b>Liggend</b> of <b>Staand</b>: de app blijft in die stand, ook als de tablet gedraaid wordt. Het voorbeeld rechts volgt de keuze.</span></span></div>
+        <div class="fl sel"><select id="nightly"><option value="">Uit</option></select><label for="nightly">Nachtelijk onderhoud</label><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Wist 's nachts tijdelijke bestanden en laadt de pagina opnieuw, tegen de bekende storing. Inloggen blijft bewaard. Dit is geen controle op updates.</span></span></div>
       </div>
       <details class="sub">
         <summary>Extra instellingen als JSON <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Wordt samengevoegd met het formulier. Bijv. <code>{"customCss":"body{font-size:18px}","reloadAttempts":2}</code></span></span></summary>
