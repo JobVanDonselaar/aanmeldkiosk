@@ -171,7 +171,7 @@ class SetupActivity : AppCompatActivity() {
     }
     private fun save() {
         if (!authorized) { askPin(); return }
-        val url = urlField.text.toString().trim()
+        val url = KioskPrefs.normalizeUrl(urlField.text.toString())
         if (!KioskPrefs.isValidUrl(url)) {
             toast("Vul een geldig adres in dat met https:// begint"); return
         }

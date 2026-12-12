@@ -59,7 +59,7 @@ Tik onder *Assets* op **`Aanmeldkiosk-…apk`**.
 
 Bij de eerste start opent een wizard met twee wegen:
 
-- **Een adres intikken.** Typ bovenaan het adres van de website (https://…) en tik op *Volgende*.
+- **Een adres intikken.** Typ bovenaan het adres van de website en tik op *Volgende*. `https://` hoeft u niet te typen; de app vult het zelf aan.
   Je doorloopt dan een korte wizard met vijf vragen; de kiosk toont daarna die website
   zonder siteprofiel.
 - **Een instel-QR-code scannen.** Tik op **Scan instel-QR-code**, controleer wat er verandert en

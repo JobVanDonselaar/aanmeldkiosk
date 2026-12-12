@@ -294,7 +294,7 @@ class WizardActivity : AppCompatActivity() {
         )
         val card = Ui.card(this)
         card.addView(Ui.section(this, "Welk adres toont de kiosk?"))
-        card.addView(Ui.body(this, "Typ het volledige adres van de website (https://…).", 15f, Ui.TEXT))
+        card.addView(Ui.body(this, "Typ het adres van de website; https:// hoeft u niet te typen.", 15f, Ui.TEXT))
         urlField = Ui.input(this, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI, customUrl, "https://")
         card.addView(urlField, LinearLayout.LayoutParams(MATCH, WRAP))
         content.addView(card, Ui.cardParams(this))
@@ -339,7 +339,7 @@ class WizardActivity : AppCompatActivity() {
         return true
     }
 
-    private fun readUrl() { urlField?.let { customUrl = it.text.toString().trim() } }
+    private fun readUrl() { urlField?.let { customUrl = KioskPrefs.normalizeUrl(it.text.toString()) } }
 
     private fun lockStep() {
         heading("Kioskvergrendeling")

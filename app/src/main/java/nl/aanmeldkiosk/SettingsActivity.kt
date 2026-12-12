@@ -147,7 +147,7 @@ class SettingsActivity : AppCompatActivity() {
             if (!Regex("^([01]?\\d|2[0-3]):[0-5]\\d$").matches(time)) {
                 openTech(); toast("Tijdstip moet UU:MM zijn"); return@button
             }
-            val newUrl = url.text.toString().trim()
+            val newUrl = KioskPrefs.normalizeUrl(url.text.toString())
             if (!KioskPrefs.isValidUrl(newUrl)) {
                 openTech(); toast("Vul een geldig adres in dat met https:// begint"); return@button
             }

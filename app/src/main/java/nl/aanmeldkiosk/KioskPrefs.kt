@@ -438,6 +438,12 @@ class KioskPrefs(context: Context) {
         /** Empty (off) or a single word such as name@organisatie.nl; never contains a password. */
         fun isValidLoginUser(s: String): Boolean = s.length <= 256 && s.none { it.isWhitespace() || it.isISOControl() }
 
+        /** Typed input: trims and adds "https://" when no scheme was typed (http:// stays, and is rejected). */
+        fun normalizeUrl(s: String): String {
+            val t = s.trim()
+            return if (t.isEmpty() || t.contains("://")) t else "https://$t"
+        }
+
         fun isValidUrl(url: String): Boolean {
             val uri = try {
                 android.net.Uri.parse(url.trim())
