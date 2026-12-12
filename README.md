@@ -522,7 +522,7 @@ overige instellingen blijven).
 
 ### Een tablet inrichten met een QR-code
 
-Maak met de **[QR-generator](https://jobvandonselaar.github.io/aanmeldkiosk/qr/)** een instel-QR-code.
+Maak met de **[QR-generator](https://qr.vandonselaar.nl/)** een instel-QR-code.
 Alles gebeurt in je eigen browser: er wordt niets verstuurd of opgeslagen.
 
 <p align="center"><img src="docs/img/qr-generator.png" width="85%" alt="De QR-generator: het tabletvoorbeeld groot in beeld, eronder een paneel met instellingen en het dock"></p>
