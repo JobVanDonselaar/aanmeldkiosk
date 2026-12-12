@@ -525,19 +525,21 @@ overige instellingen blijven).
 Maak met de **[QR-generator](https://jobvandonselaar.github.io/aanmeldkiosk/qr/)** een instel-QR-code.
 Alles gebeurt in je eigen browser: er wordt niets verstuurd of opgeslagen.
 
-<p align="center"><img src="docs/img/qr-generator.png" width="85%" alt="De QR-generator: links de instellingen, rechts het tabletvoorbeeld en de QR-code"></p>
+<p align="center"><img src="docs/img/qr-generator.png" width="85%" alt="De QR-generator: het tabletvoorbeeld groot in beeld, eronder een paneel met instellingen en het dock"></p>
 
-**Zo ziet de generator eruit.** Links staan de stappen onder elkaar, rechts een groot
-**tabletvoorbeeld** dat meteen meeverandert; tik op de **(i)** bij *Voorbeeld* voor een korte
-uitleg. Bij het scrollen schuift alleen de linkerkolom.
+**Zo ziet de generator eruit.** Het **tabletvoorbeeld** staat groot in het midden en verandert
+meteen mee. Onderin staat een **dock** met vijf onderdelen: **Koppeling**, **Stijl**,
+**Indeling**, **Teksten** en **Tablet**. Een klik opent het paneel van dat onderdeel boven het
+dock; nog een klik (of **Esc**) sluit het. De tablet schuift mee omhoog, zodat je hem altijd
+ziet. Beweeg over een **(i)** voor een korte uitleg.
 
-1. **App installeren** (bovenaan) – een QR-code naar de app, drie korte stappen en de
-   downloadknop. Scan hem met de camera van de tablet, sta *onbekende apps* toe en tik op
-   *Installeren*.
-2. **Instellingen** – alles wat de tablet meekrijgt (zie hieronder).
-3. **Instellingen overzetten** (onderaan) – de instel-QR-code met **Download PNG**,
-   **Afdrukken / PDF** en **Opslaan als bestand**. Scan hem in de app met *Scan instel-QR-code*.
-   Bij afdrukken komt alleen deze instel-QR-code op papier.
+- **QR-code** (rechts in het dock) – toont de actuele code in het klein met het aantal tekens.
+  Een klik opent de lade met de instel-QR-code, **PNG**, **Afdrukken** en **Bestand**. Scan hem
+  in de app met *Scan instel-QR-code*. Bij afdrukken komt alleen de instel-QR-code op papier.
+- **App op een nieuwe tablet** (knop rechtsboven) – een QR-code naar de app, drie korte stappen
+  en de downloadknop. Scan hem met de camera van de tablet, sta *onbekende apps* toe en tik op
+  *Installeren*.
+- **Inlezen** (knop rechtsboven, zie hieronder).
 
 Is de code te groot (meer dan 1400 tekens), dan scant hij lastig. De generator toont de
 **tekenteller** en biedt dan **In twee codes splitsen**: een basiscode (adres, login, PIN,
@@ -550,97 +552,99 @@ Klik op een QR-code om hem groot te tonen. De vergrote code wordt scherp opgebou
 schermpixels per blokje, met een witte rand eromheen, zodat ook een volle code goed scant.
 Sluiten kan met **Esc**, met een klik ernaast of met **×**.
 
-**Tablet en stand.** Boven het voorbeeld kies je de tablet (standaard **Galaxy Tab A11+**, plus
-acht vergelijkbare Samsung-modellen; de CSS-maat volgt uit het scherm) en de schakelaar
-**Liggend / Staand**. Het voorbeeld toont dan die maat, bijvoorbeeld *800 × 1280* staand. Staat
+**Tablet en stand.** Rechtsboven kies je de tablet (standaard **Galaxy Tab A11+**, plus
+acht vergelijkbare Samsung-modellen; de CSS-maat volgt uit het scherm) en met de twee tabletjes
+**liggend of staand**. Het voorbeeld toont dan die maat, bijvoorbeeld *800 × 1280* staand. Staat
 *Schermstand* op Staand, dan begint het voorbeeld staand. De maten zijn afgeleid; de echte maat
 van jouw tablet staat in Beheermenu › **Info**.
 
-**Schermen kiezen.** Boven het voorbeeld staan tabs voor elk scherm, in de volgorde van de
+**Schermen kiezen.** Bovenaan staan tabs voor elk scherm, in de volgorde van de
 aanmelding: **Startscherm**, **QR-code**, **Geboortedatum**, **Geslacht**, **Aangemeld**,
-**Niet gevonden**, **Te laat**, **Niet compleet** en **Foutpagina**. Met **‹ ›** of de
-pijltjestoetsen ga je naar het vorige of volgende scherm. Een scherm dat de patiënt niet te zien
-krijgt (zoals *QR-code* zonder QR-knop), staat lichter. Tik je links op een instelling, dan springt
-het voorbeeld vanzelf naar het scherm waar die instelling over gaat.
+**Niet gevonden**, **Te laat**, **Niet compleet** en **Foutpagina**. Met de pijltjestoetsen ga
+je naar het vorige of volgende scherm. Een scherm dat de patiënt niet te zien krijgt (zoals
+*QR-code* zonder QR-knop), staat lichter. Tik je op een instelling, dan springt het voorbeeld
+vanzelf naar het scherm waar die instelling over gaat.
 
-**Onder het voorbeeld** staan de keuzes die bij het getoonde scherm horen, met een korte uitleg:
+**Boven het voorbeeld** staan de keuzes die bij het getoonde scherm horen, als vinkjes:
 
 - *Startscherm*: **Knop "Ik heb een QR code" tonen** (alleen voor het voorbeeld; de knop zelf
   zet je aan in de instellingen van de aanmeldsite);
 - *Aangemeld*: **Tijdstip afspraak**, **Behandelaar naam**, **Kamernaam** en **Contactgegevens
   patiënt** (standaard aan) – bootsen de instellingen *Bericht* van de aanmeldsite na; alleen
   voor het voorbeeld, ze gaan niet mee in de QR-code (de echte instelling staat achter de
-  bladwijzer *Instellingen aanmeldscherm*);
+  bladwijzer *★ Instellingen aanmeldsite*);
 - *Geboortedatum*: **Makkelijke geboortedatum-invoer** (standaard aan) – de datum in één keer
   intikken, met controle op fouten;
 - *Geslacht*: **Vrouw**, **Non-binair** en **Man** – welke keuzes de tablet toont (minstens één).
 
-**Het voorbeeld** staat rechts. Klik op een tekst om hem direct aan te passen (zie
+**In het voorbeeld** klik je op een tekst om hem direct aan te passen (zie
 [Teksten en talen](#teksten-en-talen-in-de-generator)). Klik naast de tekst op de **kaart**,
 het **logo** of een **knop** om die te selecteren en sleep aan het hoekje om hem groter of
 kleiner te maken (zie *Indeling* hieronder). Knoppen die naar een ander scherm gaan, doen
 niets; kies het scherm met de tabs. Met de NL/EN-vlag kies je de taal die je bewerkt;
-**↺ Opnieuw beginnen** brengt je terug naar het startscherm. Met de twee tabletjes kies je
-liggend of staand.
+**↺** rechtsboven brengt je terug naar het startscherm.
 
-De instellingen staan in deze blokken. Tik of beweeg op een **(i)** voor een korte uitleg.
+De panelen in het dock:
 
-- **Tablet** – **Naam tablet** (bijvoorbeeld *Wachtkamer 1*; alleen voor beheer, je ziet hem in
-  Beheermenu > Info) en **Microsoft-account** (bijv. naam@organisatie.nl): de kiosk vult dat in
-  op de inlogpagina (zie [Eenmalig inloggen](#4-eenmalig-inloggen-op-de-aanmeldpagina)); het
-  wachtwoord nooit.
-- **Aanmeldscherm** – het adres dat de tablet opent (vooraf ingevuld; vul een ander adres in
-  voor een andere dienst). Ernaast:
+- **Koppeling** (staat open bij de eerste keer):
+  - **Naam tablet** (bijvoorbeeld *Wachtkamer 1*; alleen voor beheer, je ziet hem in
+    Beheermenu > Info);
+  - **Microsoft-account** (bijv. naam@organisatie.nl): de kiosk vult dat in op de inlogpagina
+    (zie [Eenmalig inloggen](#4-eenmalig-inloggen-op-de-aanmeldpagina)); het wachtwoord nooit;
+  - **Aanmeldscherm** – het adres dat de tablet opent. Staat het standaardadres erin, dan zie je
+    **✓ Standaard aanmeldfunctie**; klik erop om een ander adres in te vullen voor een andere dienst;
+  - **Beheer-PIN** (*4–12 cijfers*) – de PIN waarmee je het beheermenu op de tablet opent. Er
+    is **geen standaard-PIN**. Laat je het veld leeg, dan staat er *geen PIN*: een nieuwe tablet
+    vraagt dan tijdens het instellen zelf om een PIN en start de kiosk pas daarna. Een tablet die
+    al is ingesteld, houdt zijn eigen PIN;
   - **Aanmeldscherm openen ↗** – opent het echte aanmeldscherm in een nieuw tabblad. Log in met
     het Microsoft-account van de praktijk en controleer of inloggen en het aanmeldscherm werken;
-  - **⭐ Instellingen aanmeldscherm** – een **bladwijzer** voor de instellingen van de
+  - **★ Instellingen aanmeldsite** – een **bladwijzer** voor de instellingen van de
     aanmeldsite zelf (logo, kleur, welkomstbericht, tijdvak, QR-aanmelding). Sleep hem naar de
     bladwijzerbalk, open het aanmeldscherm en log in, en klik dan op de bladwijzer. Het
     adres `/Settings` direct openen werkt niet.
 
   Beide knoppen werken in een nieuw tabblad: in de generator zelf inbedden kan niet, omdat de
   Microsoft-aanmelding niet binnen een andere pagina werkt.
-- **Logo voor voorbeeld kiezen…** – toont een eigen logo in het voorbeeld. Het blijft in je
-  browser en gaat **niet** mee in de QR-code. Het echte logo zet je in de instellingen van de
-  aanmeldsite: op de tablet via Beheermenu › **Site-instellingen openen**, of met de bladwijzer.
-- **Beheer-PIN** (*4–12 cijfers*) – de PIN waarmee je het beheermenu op de tablet opent. Er is
-  **geen standaard-PIN**. Laat je het veld leeg, dan krijgt het een oranje rand met *Geen PIN*:
-  een nieuwe tablet vraagt dan tijdens het instellen zelf om een PIN en start de kiosk pas
-  daarna. Een tablet die al is ingesteld, houdt zijn eigen PIN.
-- **Weergave** – wat patiënten zien:
-  - **Stijl** (standaard *Premium*) en **Variant** (standaard *Automatisch*: de lichte variant op
-    oudere, tragere tablets);
-  - **Voorbeeldlogo kiezen…** – alleen voor het voorbeeld; de tablet toont altijd het logo en de
-    accentkleur uit de instellingen van de aanmeldsite. Die gaan zelf niet mee in de QR-code; je
-    wijzigt ze in de site;
-  - **Achtergrond** – **Kleur**: *Zoals de stijl*, *Praktijkkleur (zacht)* of *Eigen kleur*
-    (met kleurkiezer en een paar rustige voorbeeldkleuren), en **Patroon**: *Geen*, *Stippen*,
-    *Raster*, *Strepen*, *Golven*, *Vormen* of *Zachte gloed*. De patronen zijn heel licht, zodat de
-    tekst goed leesbaar blijft. Bij *Hoog contrast* en *Origineel* blijft de achtergrond zoals hij is;
-  - **Indeling** – maak de **Kaart**, het **Logo** en de **Knoppen** groter of kleiner
-    (60–160%) en kies de **Positie** van de kaart: *Boven*, *Midden* of *Onder*. Dit kan ook
-    door in het voorbeeld te slepen. Met **Herstellen** zet je alles terug. De kiosk schaalt mee
-    met elk scherm, liggend en staand. Bij de stijl *Origineel* doet de indeling niets;
-  - **Talen** – kies welke taal je in het voorbeeld bewerkt en voeg met **+** extra taalvlaggen
-    toe. De teksten zelf pas je aan in het voorbeeld (zie
-    [hieronder](#teksten-en-talen-in-de-generator)).
-- **Geavanceerd** (staat open) – staat goed zoals het is:
-  - **Schermstand** – *Automatisch* (standaard), *Liggend* of *Staand*; het voorbeeld volgt;
-  - schakelaars onder elkaar: **Scherm vastzetten** (standaard **uit** – zet het aan als de
-    tablet klaar is voor de wachtkamer), **Camera toestaan** (standaard **aan**, nodig voor de
-    QR-code van de patiënt), **Controleren op updates**, **Passend maken** en
-    **Extra robuuste werking** (alle drie aan);
-- **Bestaande instellingen inlezen** (dichtgeklapt) – om een QR-code of bestand van een andere
-  tablet aan te passen, ook met de **webcam**. Hier staat ook **Standaardwaarden herstellen**
-  (zie [Instellingen later aanpassen](#instellingen-later-aanpassen)).
+- **Stijl** – wat patiënten zien, elke keuze met één klik:
+  - **Stijl**: tegels voor *Premium* (standaard), *Modern*, *Compact*, *Contrast* en
+    *Origineel*. Bij Premium kies je de **Variant**: *Auto* (standaard: de lichte variant op
+    oudere, tragere tablets), *Volledig* of *Licht*;
+  - **Logo** (**+**) – een voorbeeldlogo, alleen voor het voorbeeld. Het blijft in je browser en
+    gaat **niet** mee in de QR-code. Het echte logo en de accentkleur zet je in de instellingen
+    van de aanmeldsite: op de tablet via Beheermenu › **Site-instellingen openen**, of met de
+    bladwijzer;
+  - **Achtergrond** – een rij rondjes: **A** (zoals de stijl), **praktijkkleur** (een zachte tint
+    van de accentkleur uit de aanmeldsite), zeven rustige kleuren en een **kleurkiezer**;
+  - **Patroon** – *Geen*, *Stippen*, *Raster*, *Strepen*, *Golven*, *Vormen* of *Zachte gloed*.
+    De patronen zijn heel licht, zodat de tekst goed leesbaar blijft. Bij *Contrast* en
+    *Origineel* blijft de achtergrond zoals hij is.
+- **Indeling** – maak de **Kaart**, het **Logo** en de **Knoppen** groter of kleiner
+  (60–160%) en kies de **Positie** van de kaart: *Boven*, *Midden* of *Onder*. Dit kan ook
+  door in het voorbeeld te slepen. Met **Herstellen** zet je alles terug. De kiosk schaalt mee
+  met elk scherm, liggend en staand. Bij de stijl *Origineel* is er geen indeling.
+- **Teksten** – kies welke taal je in het voorbeeld bewerkt en voeg met **+** extra taalvlaggen
+  toe. De teksten zelf pas je aan in het voorbeeld (zie
+  [hieronder](#teksten-en-talen-in-de-generator)).
+- **Tablet** – vijf tegels die je met één klik aan- of uitzet: **Scherm vastzetten**
+  (standaard **uit** – zet het aan als de tablet klaar is voor de wachtkamer), **Camera
+  toestaan** (standaard **aan**, nodig voor de QR-code van de patiënt), **Updates melden**,
+  **Passend maken** en **Extra robuust** (alle drie aan). Daaronder de **Schermstand**:
+  *Automatisch* (standaard), *Liggend* of *Staand*; het voorbeeld volgt.
+
+**Inlezen** (knop met de pijl rechtsboven) – om een QR-code of bestand van een andere tablet aan
+te passen: **Bestand**, **Webcam** of **Plakken** (AK1-tekst, JSON of setup-link). Je kunt een
+QR-afbeelding of bestand ook **overal op de pagina laten vallen**, of plakken met Ctrl+V. Hier
+staat ook **Standaard**: alles terug naar de standaardwaarden (zie
+[Instellingen later aanpassen](#instellingen-later-aanpassen)).
 
 **De generator onthoudt je instellingen** in deze browser, tot je de browsergegevens wist. De
 PIN staat daarin alleen versleuteld: na herladen zie je *PIN behouden*. Met
-**Standaardwaarden herstellen** begin je opnieuw.
+**Standaard** (bij *Inlezen*) begin je opnieuw.
 
 In de QR-code en het bestand komen **alle** instellingen, ook de standaardwaarden. Een tablet
 die je ermee inricht, staat dus precies zoals op het scherm van de generator.
-Bewaar de code als **PNG**, druk hem af of maak er een **PDF** van (*Afdrukken / PDF*). Scan
+Bewaar de code als **PNG**, druk hem af of maak er een **PDF** van (*Afdrukken*). Scan
 hem daarna op de tablet:
 
 - bij de eerste start: **Scan instel-QR-code** op het welkomstscherm van de wizard;
@@ -695,7 +699,7 @@ paar dingen om te weten:
 Het oude veld *Welkomsttekst (Engels)* bestaat niet meer; het staat nu onder de tab **EN**.
 Oude QR-codes en bestanden worden nog gewoon goed ingelezen. Met veel talen en teksten kan de
 QR-code te groot worden. De generator meldt dat dan: splits hem in twee codes, of kies
-**Opslaan als bestand**: een bestand heeft geen groottebeperking.
+**Bestand** in de QR-lade: een bestand heeft geen groottebeperking.
 
 **Tablet kopiëren.** Staat één tablet goed? Kies daar Beheermenu > **Exporteer als QR** en
 scan die code op de volgende tablet. Zo heeft die in één keer dezelfde instellingen.
@@ -706,7 +710,7 @@ Naast een QR-code kun je de instellingen ook als bestand bewaren: een `.akcfg`-b
 is gewone, leesbare tekst (JSON). Een QR-code kan maar een beperkte hoeveelheid tekst bevatten,
 maar in een bestand past alles, ook lange eigen teksten en eigen CSS.
 
-- In de generator: **Opslaan als bestand**.
+- In de generator: **Bestand** in de QR-lade (klik op *QR-code* in het dock).
 - Op de tablet, in het beheermenu: **Instellingen importeren uit bestand** en
   **Instellingen exporteren naar bestand**. De tablet opent dan de gewone Android-bestandskiezer,
   zodat je bijvoorbeeld een USB-stick, de map Downloads of een clouddrive kunt kiezen. Zolang
@@ -714,11 +718,10 @@ maar in een bestand past alles, ook lange eigen teksten en eigen CSS.
 
 ### Instellingen later aanpassen
 
-De generator kan ook **bestaande instellingen inlezen**. Klap daarvoor onderaan het blok
-*Bestaande instellingen inlezen* open: sleep er een QR-afbeelding of bestand naartoe, plak een
-afbeelding met Ctrl+V, kies **Bestand openen…** (PNG, JPG, `.akcfg` of `.json`), houd de
-QR-code voor de **webcam** (**Webcam gebruiken**), of plak de tekst van een QR-code. Met
-**Standaardwaarden herstellen** begin je weer helemaal opnieuw.
+De generator kan ook **bestaande instellingen inlezen**. Sleep een QR-afbeelding of bestand
+ergens op de pagina, of plak een afbeelding met Ctrl+V. Of klik rechtsboven op **Inlezen** (de
+pijl) en kies **Bestand** (PNG, JPG, `.akcfg` of `.json`), houd de QR-code voor de **Webcam**,
+of **Plakken** voor de tekst van een QR-code. Met **Standaard** begin je weer helemaal opnieuw.
 
 Zit er al een PIN in de ingelezen instellingen, dan zie je *PIN behouden (ingesteld)*: die
 gaat ongewijzigd mee. Wil je een andere PIN, vul dan gewoon een nieuwe in. Met het vinkje
@@ -726,9 +729,9 @@ gaat ongewijzigd mee. Wil je een andere PIN, vul dan gewoon een nieuwe in. Met h
 
 Zo pas je de instellingen vanaf een Windows-pc aan:
 
-1. Kies in de generator **Opslaan als bestand** en bewaar het bestand op je pc.
+1. Kies in de generator **Bestand** in de QR-lade en bewaar het bestand op je pc.
 2. Wil je later iets veranderen, open dan de generator en lees het bestand in met
-   **Bestand openen…** (of sleep het erop).
+   **Inlezen › Bestand** (of sleep het erop).
 3. Pas aan wat je wilt.
 4. Maak een nieuwe QR-code om te scannen, of sla het bestand opnieuw op en kies op de tablet
    Beheermenu > **Instellingen importeren uit bestand**.
