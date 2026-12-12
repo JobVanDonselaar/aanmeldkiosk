@@ -189,6 +189,19 @@ Handmatig bouwen (verhoog eerst `versionCode` en `versionName` in `app\build.gra
 ```
 Uitvoer: één APK, `app\build\outputs\apk\release\app-release.apk`.
 
+**Gedeelde bestanden met de generator.** Het paginascript (`docs/qr/kiosk/enhancer.js`), de
+datuminvoer (`birthday.js`), de stijlen (`theme/*.css`) en de vertalingen (`docs/qr/lang/talen.json`)
+staan in `docs/qr` en komen via `sourceSets.assets.srcDir` in de APK. `PageEnhancer.kt` vult in
+`enhancer.js` de instellingen (`__CFG__`) en de datuminvoer in. De **kioskweergave** van de
+generator (`docs/qr/live.js`) doet hetzelfde in de browser: `buildPageScript` is de tegenhanger
+van `PageEnhancer.build`, `Languages.pageData` en `DeviceCaps.look` (Premium *Auto* = volledig).
+Verander je daar iets, pas dan beide kanten aan. Werking: *Echt bekijken* opent de site in een
+tabblad (`window.open`, dus met `window.opener`). De bladwijzer stuurt `live-hello` naar de
+generator, krijgt de loader terug en legt over de site een frame van dezelfde site op de
+CSS-maat van de tablet. In elk nieuw document van dat frame voert hij het script uit; bij een
+wijziging herlaadt het frame. Berichten worden alleen aangenomen van de opener met de juiste
+origin. Het tabletvoorbeeld van de generator gebruikt dezelfde `kiosk/theme/*.css`.
+
 Achter een bedrijfsproxy met TLS-inspectie: zet vóór het bouwen
 `$env:JAVA_TOOL_OPTIONS="-Djavax.net.ssl.trustStoreType=Windows-ROOT"`.
 

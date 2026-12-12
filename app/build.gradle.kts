@@ -20,8 +20,8 @@ android {
         applicationId = "nl.aanmeldkiosk.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 31
-        versionName = "1.4.6"
+        versionCode = 32
+        versionName = "1.4.7"
     }
 
     // One general app: no built-in address or site profile; configured by a setup QR code.
@@ -41,6 +41,8 @@ android {
 
     // Built-in translations (docs/qr/lang/talen.json) are shared with the QR generator: one source.
     sourceSets["main"].assets.srcDir("../docs/qr/lang")
+    // Page script, birthday helper and themes (docs/qr/kiosk) too: the generator's live view runs the same files.
+    sourceSets["main"].assets.srcDir("../docs/qr/kiosk")
 
     signingConfigs {
         if (keystoreProps.getProperty("storeFile") != null) {

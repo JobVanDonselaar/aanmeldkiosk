@@ -604,9 +604,28 @@ De panelen in het dock:
   - **★ Instellingen aanmeldsite** – een **bladwijzer** voor de instellingen van de
     aanmeldsite zelf (logo, kleur, welkomstbericht, tijdvak, QR-aanmelding). Sleep hem naar de
     bladwijzerbalk, open het aanmeldscherm en log in, en klik dan op de bladwijzer. Het
-    adres `/Settings` direct openen werkt niet.
+    adres `/Settings` direct openen werkt niet;
+  - **Echt bekijken ↗** en de bladwijzer **★ Kioskweergave** – de **echte site precies zoals de
+    tablet hem toont**, met de instellingen uit de generator. Zo hoef je niet eerst op de tablet
+    te kijken. Zo werkt het:
+    1. Sleep **★ Kioskweergave** eenmalig naar de bladwijzerbalk.
+    2. Klik op **Echt bekijken ↗** (of onder het voorbeeld op *Op de echte site bekijken ↗*) en
+       log in op het nieuwe tabblad.
+    3. Klik daar op de bladwijzer.
 
-  Beide knoppen werken in een nieuw tabblad: in de generator zelf inbedden kan niet, omdat de
+    Het tabblad toont de site dan op de maat van de gekozen tablet (liggend of staand), met
+    hetzelfde script en dezelfde stijl als de app. Wat je in de generator verandert, zie je daar
+    na een seconde, op het scherm waar je was. Er gaat niets naar de tablet: dat blijft via de
+    QR-code. Laat de generator open: de bladwijzer haalt de instellingen daar vandaan. Verschillen
+    met de tablet: het lettertype van Windows, en de schermen van de app zelf (beheermenu,
+    storingsmelding) zitten er niet in. Vraagt de site opnieuw om in te loggen, log dan in op dat
+    tabblad en klik weer op de bladwijzer.
+
+    > **Let op:** dit is een tweede aanmelding met het praktijkaccount. Probeer eerst één keer of
+    > de tablet daarbij aangemeld blijft. Kom je op een scherm om een licentie te kiezen, sluit
+    > het tabblad dan en kies niets.
+
+  Deze knoppen werken in een nieuw tabblad: in de generator zelf inbedden kan niet, omdat de
   Microsoft-aanmelding niet binnen een andere pagina werkt.
 - **Stijl** – wat patiënten zien, elke keuze met één klik:
   - **Stijl**: tegels voor *Premium* (standaard), *Modern*, *Compact*, *Contrast* en

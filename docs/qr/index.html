@@ -124,6 +124,11 @@
   .ghost[aria-disabled=true] { opacity:.4; pointer-events:none; }
   .bmBox { display:inline-flex; align-items:center; gap:4px; }
   .bmLink { cursor:grab; }
+  #liveStatus[data-kind=ok] { background:#ecfdf5; color:#065f46; }
+  #liveStatus[data-kind=err] { background:#fef2f2; color:#991b1b; }
+  #pvFoot { gap:14px; align-items:flex-start; }
+  #pvLive { flex:none; border:0; background:none; padding:2px 6px; border-radius:7px; font:inherit; font-size:12.5px; font-weight:600; color:#334155; cursor:pointer; white-space:nowrap; }
+  #pvLive:hover { background:rgba(15,23,42,.06); color:var(--ink); }
   .note { font-size:12.5px; color:#334155; background:var(--soft); padding:6px 10px; border-radius:9px; margin-left:6px; }
 
   /* Stijl */
@@ -431,7 +436,7 @@
 #ak-lsel i{position:absolute;right:-13px;bottom:-13px;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #0f172a;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:nwse-resize;pointer-events:auto}
 #ak-lsel i::after{content:"";position:absolute;inset:5px;border-right:2px solid #0f172a;border-bottom:2px solid #0f172a;border-radius:0 0 3px 0}</style></head><body><div id="app"></div><div id="ak-lsel"><b></b><i></i></div></body></html>'></iframe></div></div>
     </div>
-    <div id="pvFoot"><p id="pvHint">Klik op een tekst in het voorbeeld om hem aan te passen.</p><span id="pvInfo" class="sr">Standaard tablet, liggend (1280 × 800) · nepgegevens</span></div>
+    <div id="pvFoot"><p id="pvHint">Klik op een tekst in het voorbeeld om hem aan te passen.</p><button type="button" id="pvLive" title="De echte site met deze instellingen, op de maat van deze tablet">Op de echte site bekijken ↗</button><span id="pvInfo" class="sr">Standaard tablet, liggend (1280 × 800) · nepgegevens</span></div>
   </div>
 </aside>
 
@@ -454,6 +459,8 @@
       <a id="openSite" class="ghost" target="_blank" title="Opent het echte aanmeldscherm in een nieuw tabblad" rel="noopener">Aanmeldscherm openen ↗</a>
       <span id="bmBox" class="bmBox"><a id="openSettings" class="ghost bmLink" draggable="true" title="Sleep naar de bladwijzerbalk">★ Instellingen aanmeldsite</a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Sleep deze knop naar de bladwijzerbalk. Open daarna het aanmeldscherm en klik op de bladwijzer: je komt bij de instellingen van de aanmeldsite (logo, kleur, velden, QR-aanmelding).</span></span>
         <span id="bmHelp" class="note" hidden>Sleep de knop naar de bladwijzerbalk, open het aanmeldscherm en klik dan op de bladwijzer.</span></span>
+      <span class="bmBox" id="liveBox"><button type="button" id="liveOpen" class="ghost" title="Opent de echte site in een nieuw tabblad">Echt bekijken ↗</button><a id="openLive" class="ghost bmLink" draggable="true" title="Sleep naar de bladwijzerbalk">★ Kioskweergave</a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Zie de echte site precies zoals de tablet hem toont, met deze instellingen.<br><br>1. Sleep <b>★ Kioskweergave</b> eenmalig naar de bladwijzerbalk.<br>2. Klik op <b>Echt bekijken</b> en log in op het nieuwe tabblad.<br>3. Klik daar op de bladwijzer.<br><br>De site draait dan met hetzelfde script en dezelfde stijl als de app, op de maat van de gekozen tablet. Wat je hier verandert, zie je daar meteen. Er gaat niets naar de tablet.</span></span>
+        <span id="liveStatus" class="note" hidden></span></span>
     </div>
   </section>
 
@@ -675,6 +682,7 @@
 
 <script src="qrcode.js"></script>
 <script src="jsQR.js"></script>
+<script src="live.js?v=1"></script>
 <script>
 // TIJDELIJK: APK-download (zie blok bovenaan). Haalt de echte downloadlinks van de nieuwste release op;
 // lukt dat niet, dan blijven de knoppen en de QR-code naar de releasepagina wijzen.
@@ -973,6 +981,10 @@ function updateSiteLinks() {
   if (!checkin) $("bmHelp").hidden = true;
 }
 $("openSettings").addEventListener("click", e => { e.preventDefault(); $("bmHelp").hidden = false; });
+// Live view (live.js): the real site with this page's settings, in a tab of its own.
+$("openLive").addEventListener("click", e => { e.preventDefault(); $("liveStatus").hidden = false; $("liveStatus").dataset.kind = ""; $("liveStatus").textContent = "Sleep deze knop naar de bladwijzerbalk; klik er pas op in het tabblad van de site."; });
+$("liveOpen").onclick = () => akLive.open();
+$("pvLive").onclick = () => { if (openPanel !== "koppeling") showPanel("koppeling"); akLive.open(); };
 function loadState() {
   try { const c = JSON.parse(localStorage.getItem(STATE_KEY) || "null"); return c && typeof c === "object" && !Array.isArray(c) ? c : null; }
   catch (_) { return null; }
@@ -1000,6 +1012,7 @@ async function update() {
   let config = null;
   try {
     config = await buildConfig();
+    akLive.update(config);
     const text = await encode(config);
     if (my !== seq) return;
     $("cnt").textContent = `${text.length} tekens`;
@@ -1449,8 +1462,8 @@ function renderPreview() {
   const style = $("style").value;
   const on = site && style !== "uit";
   const lite = on && style === "premium" && $("premiumVariant").value === "lite";
-  // ?v= busts the browser cache (Pages keeps CSS ~10 min): bump PV_V whenever preview/*.css changes.
-  const want = ["preview/site.css", on ? "preview/base.css" : "", on ? `preview/${style}.css` : ""].map(h => h && `${h}?v=${PV_V}`);
+  // ?v= busts the browser cache (Pages keeps CSS ~10 min): bump PV_V whenever preview/site.css or kiosk/theme/*.css changes.
+  const want = ["preview/site.css", on ? "kiosk/theme/base.css" : "", on ? `kiosk/theme/${style}.css` : ""].map(h => h && `${h}?v=${PV_V}`);
   ["t0", "t1", "t2"].forEach((id, i) => {
     const l = doc.getElementById(id);
     if (!l.akFit) { l.akFit = true; l.addEventListener("load", pvFit); }
@@ -1489,7 +1502,7 @@ function renderPreview() {
     (on && style === "premium" && $("premiumVariant").value === "auto" ? " · oudere tablets krijgen automatisch de lichte variant" : "");
 }
 
-const PV_V = "3";
+const PV_V = "4";
 
 // ---- Tablet sizes for the preview. Panel px and diagonal come from the maker's spec sheets / GSMArena;
 // css = landscape CSS px = panel px / DPR. Samsung's default display scaling gives the DPR; the CSS size is
@@ -1531,6 +1544,7 @@ function pvOrientFromForm() {
   if ((o === "portrait" || o === "landscape") && o !== pvOrient) { pvOrient = o; pvResize(); }
 }
 function pvResize() {
+  akLive.update();
   if (edState) edClose(true);
   setPvSize();
   pvKey = "";
