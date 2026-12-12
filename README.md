@@ -594,8 +594,7 @@ De instellingen staan in deze blokken. Tik of beweeg op een **(i)** voor een kor
   - **⭐ Instellingen aanmeldscherm** – een **bladwijzer** voor de instellingen van de
     aanmeldsite zelf (logo, kleur, welkomstbericht, tijdvak, QR-aanmelding). Sleep hem naar de
     bladwijzerbalk, open het aanmeldscherm en log in, en klik dan op de bladwijzer. Het
-    adres `/Settings` direct openen werkt niet. Bij *Soort website: Gewone website* staat hier
-    alleen **Website openen ↗**.
+    adres `/Settings` direct openen werkt niet.
 
   Beide knoppen werken in een nieuw tabblad: in de generator zelf inbedden kan niet, omdat de
   Microsoft-aanmelding niet binnen een andere pagina werkt.
@@ -629,8 +628,6 @@ De instellingen staan in deze blokken. Tik of beweeg op een **(i)** voor een kor
     tablet klaar is voor de wachtkamer), **Camera toestaan** (standaard **aan**, nodig voor de
     QR-code van de patiënt), **Automatisch bijwerken**, **Passend maken** en
     **Extra robuuste werking** (alle drie aan);
-  - **Soort website**: *Aanmeldfunctie* (zet het [siteprofiel](#siteprofiel) aan) of *Gewone
-    website*;
   - **Nachtelijk onderhoud** om 03:00 – wist 's nachts tijdelijke bestanden en laadt het
     startscherm opnieuw; dit is geen zoektocht naar updates;
   - **Extra instellingen als JSON** voor gevorderden.
