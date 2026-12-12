@@ -353,7 +353,7 @@
   #f .row.pair { gap:8px 10px; }
   #f .row.pair + .row.pair, #f #siteLinks, #f .brandRow { margin-top:8px; }
   .fl { position:relative; min-width:0; }
-  .fl > input, .fl > select { padding:17px 30px 5px 11px; height:46px; }
+  .fl > input, .fl > select { padding:17px 30px 5px 11px; height:46px; font-size:14.5px; line-height:1.3; border-radius:10px; }
   .fl > select { padding-right:26px; }
   .fl > label { position:absolute; left:12px; top:13px; margin:0; max-width:calc(100% - 44px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     font-size:14px; font-weight:400; color:var(--muted); pointer-events:none; transition:top .12s, font-size .12s, color .12s; }
@@ -364,6 +364,7 @@
   .fl > input:not(:focus):not(:placeholder-shown) + label { color:var(--muted); }
   .fl > .info { position:absolute; right:8px; top:14px; background:#fff; }
   .fl.sel > .info { right:26px; }
+  #f #pin.empty { border-color:var(--line-2); }
   .fl > .pinWarn { position:absolute; right:32px; top:15px; margin:0; font-size:11.5px; }
   .fl > input[type=password] { padding-right:96px; }
   .fl > input[type=password]:not(:placeholder-shown) ~ .pinWarn { display:none; }
@@ -443,8 +444,7 @@
       <div class="fl"><input id="url" type="url" placeholder="https://"><label for="url">Aanmeldscherm</label><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Het adres dat de tablet opent. Laat dit staan voor de aanmeldfunctie; vul een ander adres in voor een andere dienst.</span></span></div>
       <div class="links">
         <a id="openSite" class="btnLink" target="_blank" rel="noopener">Aanmeldscherm openen ↗</a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Opent het echte aanmeldscherm in een nieuw tabblad. Log in met het Microsoft-account van de praktijk om te controleren of inloggen werkt.</span></span>
-        <span id="bmBox" class="bmBox"><a id="openSettings" class="btnLink bmLink" draggable="true" title="Sleep naar de bladwijzerbalk">⭐ Instellingen aanmeldscherm</a><span id="openSettingsInfo" class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De instellingen van de aanmeldsite zelf (logo, kleur, welkomstbericht, tijdvak en QR-aanmelding) zijn niet rechtstreeks vanaf deze pagina te openen. Daarom is dit een <b>bladwijzer</b>: sleep hem naar de bladwijzerbalk, open het aanmeldscherm, log in en klik op de bladwijzer. Die instellingen gelden voor alle tablets van de praktijk en gaan niet mee in de QR-code.</span></span>
-        <span class="hint bmHint">Sleep ⭐ naar de bladwijzerbalk, open het aanmeldscherm, log in en klik erop.</span>
+        <span id="bmBox" class="bmBox"><a id="openSettings" class="btnLink bmLink" draggable="true" title="Sleep naar de bladwijzerbalk">⭐ Instellingen aanmeldscherm</a>
         <p id="bmHelp" class="note" hidden></p></span>
       </div>
     </div>
