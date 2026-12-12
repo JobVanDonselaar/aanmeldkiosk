@@ -610,8 +610,8 @@ De panelen in het dock:
   - **Stijl**: tegels voor *Premium* (standaard), *Modern*, *Compact*, *Contrast* en
     *Origineel*. Bij Premium kies je de **Variant**: *Auto* (standaard: de lichte variant op
     oudere, tragere tablets), *Volledig* of *Licht*;
-  - **Logo** (**+**) – een voorbeeldlogo, alleen voor het voorbeeld. Het blijft in je browser en
-    gaat **niet** mee in de QR-code. Het echte logo en de accentkleur zet je in de instellingen
+  - **Logo** (**+**) – een voorbeeldlogo, alleen voor het voorbeeld. Het blijft in je browser (tot
+    je op **×** of **Standaard** drukt) en gaat **niet** mee in de QR-code. Het echte logo en de accentkleur zet je in de instellingen
     van de aanmeldsite: op de tablet via Beheermenu › **Site-instellingen openen**, of met de
     bladwijzer;
   - **Achtergrond** – een rij rondjes: **A** (zoals de stijl), **praktijkkleur** (een zachte tint
@@ -635,12 +635,13 @@ De panelen in het dock:
 **Inlezen** (knop met de pijl rechtsboven) – om een QR-code of bestand van een andere tablet aan
 te passen: **Bestand**, **Webcam** of **Plakken** (AK1-tekst, JSON of setup-link). Je kunt een
 QR-afbeelding of bestand ook **overal op de pagina laten vallen**, of plakken met Ctrl+V. Hier
-staat ook **Standaard**: alles terug naar de standaardwaarden (zie
+staat ook **Standaard**: alles terug naar de standaardwaarden, ook het voorbeeldlogo (zie
 [Instellingen later aanpassen](#instellingen-later-aanpassen)).
 
 **De generator onthoudt je instellingen** in deze browser, tot je de browsergegevens wist. De
 PIN staat daarin alleen versleuteld: na herladen zie je *PIN behouden*. Met
-**Standaard** (bij *Inlezen*) begin je opnieuw.
+**Standaard** (bij *Inlezen*) begin je opnieuw; ook het voorbeeldlogo verdwijnt dan. De knop **↺**
+rechtsboven zet alleen het voorbeeld terug naar het startscherm.
 
 In de QR-code en het bestand komen **alle** instellingen, ook de standaardwaarden. Een tablet
 die je ermee inricht, staat dus precies zoals op het scherm van de generator.
