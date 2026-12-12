@@ -1660,8 +1660,10 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * "Automatisch bijwerken" (setting, default on): background update check at a quiet moment
-     * (nobody touched the screen for [KioskPrefs.updateIdleMin] minutes), once after start and
-     * then every 6 hours. It never shows anything to patients: a found update is offered as soon
+     * (nobody touched the screen for [KioskPrefs.updateIdleMin] minutes), once after start.
+     * Preferably in the night window ([NIGHT_FROM_HOUR]..[NIGHT_TO_HOUR]) when the tablet is on;
+     * a tablet that was off at night is checked during the day instead, every 6 hours at most
+     * (a few times a day). It never shows anything to patients: a found update is offered as soon
      * as an admin unlocks the admin menu, or installed silently right away when the app is device
      * owner (sideload build).
      */
@@ -1671,9 +1673,21 @@ class MainActivity : AppCompatActivity() {
         val now = System.currentTimeMillis()
         if (now < adminUnlockedUntil) return
         if (now - lastTouchAt < prefs.updateIdleMin * 60_000L) return
-        if (updateCheckedThisRun && now - prefs.updateLastCheck < UPDATE_INTERVAL_MS) return
+        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        val inNight = hour in NIGHT_FROM_HOUR until NIGHT_TO_HOUR
+        if (updateCheckedThisRun) {
+            if (inNight) {
+                // One check per night is enough.
+                if (now - prefs.updateLastNightCheck < NIGHT_CHECK_GAP_MS) return
+            } else {
+                // Daytime: only when the last night check was missed (tablet off), a few times a day.
+                if (now - prefs.updateLastNightCheck < DAY_SKIP_AFTER_NIGHT_MS) return
+                if (now - prefs.updateLastCheck < UPDATE_INTERVAL_MS) return
+            }
+        }
         updateCheckedThisRun = true
         prefs.updateLastCheck = now
+        if (inNight) prefs.updateLastNightCheck = now
         updateBusy = true
         Thread {
             val result = Updater.check(url)
@@ -2048,6 +2062,10 @@ var v=localStorage.getItem(k);n+=k.length+v.length;if(n>262144)return null;o[k]=
         private const val SITE_ADMIN_IDLE_MS = 5 * 60_000L
         private const val MAX_LOAD_RETRIES = 6
         private const val UPDATE_INTERVAL_MS = 6 * 3_600_000L
+        private const val NIGHT_FROM_HOUR = 1
+        private const val NIGHT_TO_HOUR = 5
+        private const val NIGHT_CHECK_GAP_MS = 12 * 3_600_000L
+        private const val DAY_SKIP_AFTER_NIGHT_MS = 24 * 3_600_000L
 
         /**
          * Common framework error overlays. Blazor WebAssembly/Server error bar and the Blazor

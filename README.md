@@ -339,8 +339,9 @@ Dit blok staat standaard dicht. De standaardwaarden zijn voor bijna elke praktij
     vanaf een andere pagina) of het startscherm te laten verversen. Laat het op 0 voor gewoon gebruik.
     Tablets die nog op de oude standaard van 45 stonden, gaan bij de update naar 1.2.4 eenmalig
     naar 0.
-- **Updates** – met *Automatisch bijwerken* aan zoekt de kiosk op rustige momenten naar een
-  nieuwe versie. Is er een update, dan wordt die aangeboden zodra een beheerder de PIN invoert.
+- **Updates** – met *Automatisch bijwerken* aan (standaard) zoekt de kiosk op rustige momenten
+  naar een nieuwe versie: bij voorkeur 's nachts (tussen 01:00 en 05:00) als de tablet aanstaat,
+  anders een paar keer per dag. Is er een update, dan wordt die aangeboden zodra een beheerder de PIN invoert.
   Patiënten merken er niets van.
 
 ---

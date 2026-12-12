@@ -188,6 +188,11 @@ class KioskPrefs(context: Context) {
         get() = sp.getLong("updateLastCheck", 0L)
         set(v) = sp.edit().putLong("updateLastCheck", v).apply()
 
+    /** Time of the last update check that ran in the night window (see MainActivity.maybeAutoUpdate). */
+    var updateLastNightCheck: Long
+        get() = sp.getLong("updateLastNightCheck", 0L)
+        set(v) = sp.edit().putLong("updateLastNightCheck", v).apply()
+
     /** Newer version found by the background check; shown only in the admin menu. */
     var updateAvailable: String
         get() = sp.getString("updateAvailable", "") ?: ""
