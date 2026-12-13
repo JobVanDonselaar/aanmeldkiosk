@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aanmeldkiosk eenvoudig instellen</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --ink:#0f172a; --ink-2:#1e293b; --muted:#64748b; --line:#e6e8ec; --line-2:#cbd5e1; --soft:#f1f5f9; --warn:#b45309; --ease:cubic-bezier(.2,.8,.2,1); }
+  * { box-sizing:border-box; }
+  html, body { margin:0; }
+  body { font:14px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased;
+    background:radial-gradient(1200px 700px at 50% 30%,#fff 0,#eef0f3 55%,#e3e6ea 100%) fixed; min-height:100vh; }
+  button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; padding:0; }
+  input, select { font:inherit; color:inherit; }
+  svg { display:block; flex:none; }
+  :focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+  a { color:inherit; }
+
+  header { max-width:1180px; margin:0 auto; padding:22px 28px 0; display:flex; align-items:center; gap:12px; }
+  .mark { width:30px; height:30px; border-radius:9px; background:var(--ink); color:#fff; display:grid; place-items:center; }
+  header h1 { margin:0; font-size:15px; font-weight:650; letter-spacing:-.01em; }
+  header .full { margin-left:auto; font-size:13px; color:var(--muted); text-decoration:none; padding:7px 13px; border-radius:999px; background:rgba(255,255,255,.72); box-shadow:0 0 0 1px var(--line); }
+  header .full:hover { color:var(--ink); }
+
+  main { max-width:1180px; margin:0 auto; padding:22px 28px 40px; display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:22px; align-items:start; }
+  .intro { grid-column:1 / -1; margin:6px 0 2px; }
+  .intro h2 { margin:0 0 6px; font-size:26px; letter-spacing:-.02em; }
+  .intro p { margin:0; color:#475569; max-width:760px; }
+
+  .card { background:rgba(255,255,255,.9); border-radius:22px; padding:22px 24px; box-shadow:0 0 0 1px var(--line),0 18px 40px -28px rgba(15,23,42,.35); }
+  .card + .card { margin-top:22px; }
+  .card h3 { margin:0 0 14px; font-size:16px; display:flex; align-items:center; gap:10px; }
+  .card h3 i { font-style:normal; width:24px; height:24px; border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center; font-size:12.5px; }
+  .card p, .card li { color:#334155; }
+  .card ol { margin:0; padding-left:20px; }
+  .card li + li { margin-top:5px; }
+  .note { margin:14px 0 0; padding:11px 14px; border-radius:12px; background:var(--soft); font-size:13px; color:#475569; }
+
+  .apkRow { display:flex; gap:20px; align-items:center; }
+  #apkQr { width:132px; height:132px; flex:none; border-radius:12px; box-shadow:0 0 0 1px var(--line); image-rendering:pixelated; }
+  #apkMain { display:inline-flex; margin-top:14px; height:40px; padding:0 18px; align-items:center; border-radius:12px; background:var(--ink); color:#fff; font-weight:600; text-decoration:none; }
+  #apkMain:hover { background:var(--ink-2); }
+
+  label.fld { display:block; font-weight:600; font-size:13px; margin-bottom:6px; }
+  #url { width:100%; height:42px; padding:0 13px; border-radius:12px; border:0; box-shadow:inset 0 0 0 1px var(--line-2); background:#fff; }
+  #url:focus { outline:none; box-shadow:inset 0 0 0 2px var(--ink); }
+  #urlErr { margin:6px 0 0; color:#b91c1c; font-size:13px; }
+  .hint { margin:6px 0 0; font-size:12.5px; color:var(--muted); }
+
+  .tgs { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin-top:18px; }
+  .tg { position:relative; display:flex; flex-direction:column; gap:8px; padding:14px; margin:0; border-radius:16px; background:#fff; box-shadow:inset 0 0 0 1px var(--line); cursor:pointer; transition:.15s; }
+  .tg:hover { box-shadow:inset 0 0 0 1px var(--line-2),0 8px 18px -12px rgba(15,23,42,.35); }
+  .tg svg { color:#94a3b8; transition:color .15s; }
+  .tg b { font-weight:600; font-size:13.5px; }
+  .tg small { color:var(--muted); font-size:12.5px; line-height:1.4; }
+  .tg input { appearance:none; position:absolute; right:14px; top:14px; margin:0; width:32px; height:19px; border-radius:10px; background:#e2e8f0; cursor:pointer; transition:background .18s; }
+  .tg input::after { content:""; position:absolute; left:2.5px; top:2.5px; width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:left .18s var(--ease); }
+  .tg input:checked { background:var(--ink); }
+  .tg input:checked::after { left:15.5px; }
+  .tg:has(input:checked) { background:#f8fafc; }
+  .tg:has(input:checked) svg { color:var(--ink); }
+  .tg:has(input:focus-visible) { outline:2px solid var(--ink); outline-offset:2px; }
+
+  .row { display:flex; align-items:center; gap:14px; margin-top:16px; flex-wrap:wrap; }
+  .row .lbl { font-size:11.5px; font-weight:650; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .seg { display:inline-flex; padding:3px; border-radius:11px; background:#eef1f4; gap:2px; }
+  .seg label { display:flex; align-items:center; margin:0; padding:6px 13px; border-radius:8px; font-size:13px; font-weight:500; color:#475569; cursor:pointer; position:relative; }
+  .seg input { position:absolute; opacity:0; pointer-events:none; }
+  .seg label:has(input:checked) { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(15,23,42,.15); }
+  .seg label:has(input:focus-visible) { outline:2px solid var(--ink); }
+
+  aside { position:sticky; top:22px; }
+  aside .card { text-align:center; }
+  aside h3 { justify-content:center; }
+  #qr { width:100%; max-width:300px; height:auto; aspect-ratio:1; border-radius:14px; box-shadow:0 0 0 1px var(--line); image-rendering:pixelated; background:#fff; }
+  #qrInfo { margin:8px 0 0; font-size:12.5px; color:var(--muted); }
+  aside ol { text-align:left; margin-top:16px; }
+  .btns { display:flex; gap:8px; justify-content:center; margin-top:14px; }
+  .btns button { height:36px; padding:0 14px; border-radius:10px; font-size:13px; font-weight:600; background:#fff; box-shadow:inset 0 0 0 1px var(--line-2); }
+  .btns button:hover { box-shadow:inset 0 0 0 1px var(--ink); }
+  .more { margin-top:16px; font-size:13px; color:var(--muted); }
+
+  @media (max-width:900px) { main { grid-template-columns:1fr; } aside { position:static; } }
+  @media print {
+    body { background:#fff; }
+    header, .intro, main > section, .btns, .more { display:none !important; }
+    main { display:block; padding:0; }
+    aside .card { box-shadow:none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg></span>
+  <h1>Aanmeldkiosk eenvoudig instellen</h1>
+  <a class="full" href="./">Uitgebreide generator (logo, kleuren, teksten) →</a>
+</header>
+
+<main>
+  <div class="intro">
+    <h2>Tablet in drie stappen klaar</h2>
+    <p>De app toont de aanmeldsite van de praktijk zoals hij is, zonder eigen vormgeving, op een tablet die patiënten niet kunnen verlaten.
+      De app zorgt dat de site op een tablet beter werkt: passend op het scherm, met de camera voor QR-codes en met een vangnet voor bekende problemen.</p>
+  </div>
+
+  <section>
+    <div class="card">
+      <h3><i>1</i>App installeren</h3>
+      <div class="apkRow">
+        <canvas id="apkQr" width="132" height="132" aria-label="QR-code met de downloadlink van de app"></canvas>
+        <div>
+          <ol>
+            <li>Scan deze code met de tablet, of open de downloadlink op de tablet.</li>
+            <li>Sta <b>onbekende apps</b> toe als Android daarom vraagt en tik op <b>Installeren</b>.</li>
+            <li>Waarschuwt <b>Play Protect</b>? Kies <b>Meer details</b> &gt; <b>Toch installeren</b>.</li>
+          </ol>
+          <a id="apkMain" href="https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest">Aanmeldkiosk downloaden</a>
+        </div>
+      </div>
+      <p class="note">De app staat (nog) niet in de Play Store; hij komt rechtstreeks van de downloadpagina. Daarom vraagt Android om toestemming en kan Play Protect waarschuwen.
+        De app vraagt alleen internet, camera en starten na opstarten, en slaat geen wachtwoorden op.</p>
+    </div>
+
+    <div class="card">
+      <h3><i>2</i>Instellingen kiezen</h3>
+      <label class="fld" for="url">Adres van de aanmeldpagina</label>
+      <input id="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" value="https://aanmeldfunctie.exquise.nl/">
+      <p id="urlErr" hidden>Het adres moet met https:// beginnen.</p>
+      <p class="hint">Het adres dat de praktijk nu op de tablet gebruikt. Meestal hoeft dit niet te veranderen.</p>
+
+      <div class="tgs">
+        <label class="tg"><input type="checkbox" id="lockTask"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <b>Scherm vastzetten</b><small>Patiënten kunnen de app niet verlaten. Zet aan als de tablet klaar is voor de wachtkamer.</small></label>
+        <label class="tg"><input type="checkbox" id="camera" checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          <b>Camera toestaan</b><small>Voor het scannen van de QR-code uit de afspraakbevestiging.</small></label>
+        <label class="tg"><input type="checkbox" id="autoUpdate" checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg>
+          <b>Updates melden</b><small>Een klein icoon als er een nieuwe versie is. Bijwerken doet de praktijk zelf, na de PIN.</small></label>
+        <label class="tg"><input type="checkbox" id="fit" checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          <b>Passend maken</b><small>Verkleint de pagina als die niet past, zodat patiënten niet hoeven te scrollen.</small></label>
+        <label class="tg"><input type="checkbox" id="cultureGuard" checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>
+          <b>Extra robuust</b><small>Vangt bekende problemen van de aanmeldpagina op, zoals bij het wisselen van taal.</small></label>
+      </div>
+
+      <div class="row">
+        <span class="lbl">Schermstand</span>
+        <div class="seg" role="radiogroup" aria-label="Schermstand">
+          <label><input type="radio" name="orientation" value="auto" checked>Automatisch</label>
+          <label><input type="radio" name="orientation" value="landscape">Liggend</label>
+          <label><input type="radio" name="orientation" value="portrait">Staand</label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="card">
+      <h3><i>3</i>Instel-QR-code scannen</h3>
+      <canvas id="qr" width="300" height="300" aria-label="Instel-QR-code"></canvas>
+      <p id="qrInfo"></p>
+      <div class="btns">
+        <button type="button" id="bPng">Opslaan als PNG</button>
+        <button type="button" id="bPrint">Afdrukken</button>
+      </div>
+      <ol>
+        <li>Open de app op de tablet en kies <b>Scan instel-QR-code</b>.</li>
+        <li>Houd de tablet voor deze code en bevestig.</li>
+        <li>Kies een <b>beheer-PIN</b> (4 tot 12 cijfers) en schrijf hem op.</li>
+        <li>Log eenmalig in met het praktijkaccount en kies licentie, administratie en locatie.</li>
+      </ol>
+      <p class="more">Logo, kleuren, eigen teksten of extra talen? Gebruik de <a href="./">uitgebreide generator</a>.</p>
+    </div>
+  </aside>
+</main>
+
+<script src="qrcode.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+
+/** Draws a QR code for text on a canvas (black on white, quiet zone of 4). */
+function drawQr(canvas, text, size) {
+  const qr = qrcode(0, text.length <= 1200 ? "M" : "L");
+  qr.addData(text, "Byte");
+  qr.make();
+  const n = qr.getModuleCount(), quiet = 4, px = Math.max(2, Math.floor(size / (n + 2 * quiet)));
+  canvas.width = canvas.height = (n + 2 * quiet) * px;
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, canvas.width, canvas.height);
+  g.fillStyle = "#000";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++)
+    if (qr.isDark(r, c)) g.fillRect((c + quiet) * px, (r + quiet) * px, px, px);
+  return n;
+}
+
+// App download: the newest release's APK; without network the link stays on the release page.
+// TIJDELIJK: vervangen door een Play Store-link zodra de app daar staat (net als in de generator).
+drawQr($("apkQr"), $("apkMain").href, 300);
+fetch("https://api.github.com/repos/JobVanDonselaar/aanmeldkiosk/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+  .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(rel => {
+    const apk = (rel.assets || []).find(a => /^Aanmeldkiosk.*\.apk$/i.test(a.name));
+    if (!apk) return;
+    $("apkMain").href = apk.browser_download_url;
+    $("apkMain").textContent = `Aanmeldkiosk ${String(rel.tag_name || "").replace(/^v/i, "")} downloaden`;
+    drawQr($("apkQr"), apk.browser_download_url, 300);
+  })
+  .catch(() => {});
+
+// Setup QR: same format as the generator (AK1: + base64url(raw deflate(JSON))). Only these keys,
+// so an import on a configured tablet changes nothing else. No PIN: the app asks for one after the scan.
+const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function encode(config) {
+  const json = JSON.stringify(config);
+  if (typeof CompressionStream === "undefined") return json;
+  const stream = new Blob([new TextEncoder().encode(json)]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+  return "AK1:" + b64url(new Uint8Array(await new Response(stream).arrayBuffer()));
+}
+function buildConfig() {
+  const url = $("url").value.trim();
+  if (!/^https:\/\/[^\s/]+/i.test(url)) return null;
+  return {
+    v: 1, url, profile: "blazor-aanmelden", style: "uit",
+    orientation: document.querySelector('input[name="orientation"]:checked').value,
+    lockTask: $("lockTask").checked, camera: $("camera").checked, autoUpdate: $("autoUpdate").checked,
+    fit: $("fit").checked, cultureGuard: $("cultureGuard").checked,
+  };
+}
+let seq = 0;
+async function update() {
+  const my = ++seq, config = buildConfig();
+  $("urlErr").hidden = !!config;
+  $("qr").style.opacity = config ? "" : ".25";
+  if (!config) return;
+  const text = await encode(config);
+  if (my !== seq) return;
+  drawQr($("qr"), text, 1200);
+  $("qrInfo").textContent = `${text.length} tekens · zonder PIN, die kies je op de tablet`;
+  window.setupText = text;
+}
+document.addEventListener("input", update);
+document.addEventListener("change", update);
+$("bPng").onclick = () => {
+  const a = document.createElement("a");
+  a.download = "instel-qr-eenvoudig.png";
+  a.href = $("qr").toDataURL("image/png");
+  a.click();
+};
+$("bPrint").onclick = () => print();
+update();
+</script>
+</body>
+</html>

@@ -89,6 +89,8 @@ html.ak-card-logo #app [class*="h-[calc(100vh-224px)]"] > div > .grid.place-item
 }
 
 #app [data-test-id="button-qr"], #app [data-test-id="button-manual"] { text-align: center; line-height: 1.2 !important; }
+/* Startscherm: de knoppen (w-96) zijn smaller dan hun kolom; midden in de kolom, anders staat het paar links van het midden */
+#app .grid-cols-1.sm\:grid-cols-2.gap-12:has([data-test-id="button-qr"], [data-test-id="button-manual"]) { justify-items: center; }
 h2.font-display { text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
 
 /* Telefoon / smalle schermen */

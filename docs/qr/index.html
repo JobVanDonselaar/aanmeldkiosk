@@ -56,8 +56,8 @@
 
   /* ---------- Podium ---------- */
   #aside { position:fixed; left:0; right:0; top:var(--top); bottom:var(--dockH); transition:bottom .32s var(--ease); z-index:1; }
-  #tabletBox { height:100%; display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
-  #pvOpts { display:flex; justify-content:center; min-height:34px; padding:0 20px; }
+  #tabletBox { height:100%; display:grid; grid-template-rows:minmax(0,1fr) auto auto; padding-top:14px; }
+  #pvOpts { display:flex; justify-content:center; min-height:34px; padding:16px 20px 0; }
   .pvOpt { display:none; align-items:center; gap:6px; flex-wrap:wrap; justify-content:center; }
   .pvOpt.on { display:flex; }
   .pvOpt .lbl { font-size:11.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin-right:4px; display:flex; gap:6px; align-items:center; }
@@ -310,6 +310,8 @@
   #apk li + li { margin-top:4px; }
   #apkMain { display:flex; justify-content:center; margin-top:14px; height:42px; align-items:center; border-radius:12px; background:var(--ink); color:#fff; font-weight:600; text-decoration:none; }
   #apkMain:hover { background:var(--ink-2); }
+  #apkSimple { display:block; margin-top:10px; text-align:center; font-size:12.5px; color:var(--muted); text-decoration:none; }
+  #apkSimple:hover { color:var(--ink); text-decoration:underline; }
   .dropall { position:fixed; inset:0; z-index:150; background:rgba(15,23,42,.55); backdrop-filter:blur(6px); display:grid; place-items:center; color:#fff; font-size:22px; font-weight:600;
     opacity:0; pointer-events:none; transition:opacity .15s; }
   .dropall.on { opacity:1; pointer-events:auto; }
@@ -405,22 +407,6 @@
 
 <aside id="aside">
   <div id="tabletBox">
-    <div id="pvOpts">
-      <div class="pvOpt" data-for="start">
-        <label class="chip"><input type="checkbox" id="pvQr"><span>Knop “Ik heb een QR-code”</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Alleen voor het voorbeeld: de knop verschijnt als QR-aanmelding in de instellingen van de aanmeldsite aanstaat.</span></span></label></div>
-      <div class="pvOpt" data-for="done">
-        <label class="chip"><input type="checkbox" id="pvApT" class="pvDone" checked><span>Tijdstip</span></label>
-        <label class="chip"><input type="checkbox" id="pvApW" class="pvDone" checked><span>Behandelaar</span></label>
-        <label class="chip"><input type="checkbox" id="pvApR" class="pvDone" checked><span>Kamer</span></label>
-        <label class="chip"><input type="checkbox" id="pvContact" class="pvDone" checked><span>Contactgegevens</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Alleen voor het voorbeeld, deze opties gaan niet mee in de QR-code. De echte instelling staat in de instellingen van de aanmeldsite (★ Instellingen aanmeldsite bij Koppeling).</span></span></label></div>
-      <div class="pvOpt" data-for="birthday">
-        <label class="chip"><input type="checkbox" id="birthday" form="f" data-bool checked data-screen="birthday"><span>Makkelijke datuminvoer</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Patiënten tikken de datum in één keer in (dd mm jjjj), met controle op fouten. Uit: de drie losse vakjes van de site. Gaat mee in de QR-code.</span></span></label></div>
-      <div class="pvOpt" data-for="gender">
-        <label class="chip"><input type="checkbox" class="g" form="f" value="nonbinair" checked data-screen="gender"><span>Non-binair tonen</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Vrouw en Man staan altijd aan. Uit: de knop Non-binair verdwijnt van de tablet; zet dit vinkje weer aan om hem terug te krijgen. Gaat mee in de QR-code.</span></span></label>
-        <!-- Only shown when an imported QR code hides Vrouw or Man (older generator), so that can be undone. -->
-        <label class="chip gOld" hidden><input type="checkbox" class="g" form="f" value="vrouw" checked data-screen="gender"><span>Vrouw tonen</span></label>
-        <label class="chip gOld" hidden><input type="checkbox" class="g" form="f" value="man" checked data-screen="gender"><span>Man tonen</span></label></div>
-    </div>
     <div id="pvStage">
       <div id="frame"><div id="screen"><iframe id="pv" title="Klikbaar voorbeeld van het tabletscherm"
       srcdoc='<!doctype html><html><head><meta charset="utf-8"><link id="t0" rel="stylesheet"><link id="t1" rel="stylesheet"><link id="t2" rel="stylesheet"><style id="cc"></style><style>.ak-nobrand #app img[alt=logo]{display:none}
@@ -440,6 +426,23 @@
 #ak-lsel b{position:absolute;left:-2px;top:-30px;background:#0f172a;color:#fff;font:600 14px/1 system-ui,sans-serif;padding:7px 10px;border-radius:8px 8px 8px 0;white-space:nowrap}
 #ak-lsel i{position:absolute;right:-13px;bottom:-13px;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #0f172a;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:nwse-resize;pointer-events:auto}
 #ak-lsel i::after{content:"";position:absolute;inset:5px;border-right:2px solid #0f172a;border-bottom:2px solid #0f172a;border-radius:0 0 3px 0}</style></head><body><div id="app"></div><div id="ak-lsel"><b></b><i></i></div></body></html>'></iframe></div></div>
+    </div>
+    <div id="pvOpts">
+      <div class="pvOpt" data-for="start">
+        <label class="chip"><input type="checkbox" id="pvQr"><span>Knop “Ik heb een QR-code”</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Alleen voor het voorbeeld: de knop verschijnt als QR-aanmelding in de instellingen van de aanmeldsite aanstaat.</span></span></label></div>
+      <div class="pvOpt" data-for="done">
+        <span class="lbl">Zoals in de aanmeldsite<span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Deze vinkjes zijn de instellingen van de aanmeldsite zelf (<i>Bericht</i>, per locatie). Zet ze hier gelijk aan wat daar staat, dan klopt het voorbeeld. Ze gaan niet mee in de QR-code; aanpassen doe je in de aanmeldsite (★ Instellingen aanmeldsite bij Koppeling).</span></span></span>
+        <label class="chip"><input type="checkbox" id="pvApT" class="pvDone" checked><span>Tijdstip</span></label>
+        <label class="chip"><input type="checkbox" id="pvApW" class="pvDone" checked><span>Behandelaar</span></label>
+        <label class="chip"><input type="checkbox" id="pvApR" class="pvDone" checked><span>Kamer</span></label>
+        <label class="chip"><input type="checkbox" id="pvContact" class="pvDone" checked><span>Contactgegevens</span></label></div>
+      <div class="pvOpt" data-for="birthday">
+        <label class="chip"><input type="checkbox" id="birthday" form="f" data-bool checked data-screen="birthday"><span>Makkelijke datuminvoer</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Patiënten tikken de datum in één keer in (dd mm jjjj), met controle op fouten. Uit: de drie losse vakjes van de site. Gaat mee in de QR-code.</span></span></label></div>
+      <div class="pvOpt" data-for="gender">
+        <label class="chip"><input type="checkbox" class="g" form="f" value="nonbinair" checked data-screen="gender"><span>Non-binair tonen</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Vrouw en Man staan altijd aan. Uit: de knop Non-binair verdwijnt van de tablet; zet dit vinkje weer aan om hem terug te krijgen. Gaat mee in de QR-code.</span></span></label>
+        <!-- Only shown when an imported QR code hides Vrouw or Man (older generator), so that can be undone. -->
+        <label class="chip gOld" hidden><input type="checkbox" class="g" form="f" value="vrouw" checked data-screen="gender"><span>Vrouw tonen</span></label>
+        <label class="chip gOld" hidden><input type="checkbox" class="g" form="f" value="man" checked data-screen="gender"><span>Man tonen</span></label></div>
     </div>
     <div id="pvFoot"><p id="pvHint">Klik op een tekst in het voorbeeld om hem aan te passen.</p><span id="pvInd" title="Het voorbeeld bootst de aanmeldsite na: lettertypen, afstanden en details kunnen afwijken. Het echte resultaat zie je met Op de echte site bekijken.">Voorbeeld is een indicatie ·</span><button type="button" id="pvLive" title="De echte site met deze instellingen, op de maat van deze tablet">Op de echte site bekijken ↗</button><span id="pvInfo" class="sr">Standaard tablet, liggend (1280 × 800) · nepgegevens</span></div>
   </div>
@@ -668,6 +671,7 @@
         </ol></div>
       </div>
       <a id="apkMain" href="https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest">Aanmeldkiosk downloaden</a>
+      <a id="apkSimple" href="eenvoudig.html">Liever eenvoudig: alleen de app en het adres →</a>
     </section>
   </div>
   <!-- /TIJDELIJK -->
@@ -1522,7 +1526,7 @@ function renderPreview() {
     (on && style === "premium" && $("premiumVariant").value === "auto" ? " · oudere tablets krijgen automatisch de lichte variant" : "");
 }
 
-const PV_V = "4";
+const PV_V = "5";
 
 // ---- Tablet sizes for the preview. Panel px and diagonal come from the maker's spec sheets / GSMArena;
 // css = landscape CSS px = panel px / DPR. Samsung's default display scaling gives the DPR; the CSS size is

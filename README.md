@@ -525,6 +525,13 @@ overige instellingen blijven).
 Maak met de **[QR-generator](https://qr.vandonselaar.nl/)** een instel-QR-code.
 Alles gebeurt in je eigen browser: er wordt niets verstuurd of opgeslagen.
 
+**Snel starten zonder eigen vormgeving?** Gebruik de **[eenvoudige pagina](https://jobvandonselaar.github.io/aanmeldkiosk/qr/eenvoudig.html)**.
+Daar staan alleen de download van de app (met uitleg), het adres van de aanmeldpagina, de
+tabletinstellingen (*Scherm vastzetten*, *Camera toestaan*, *Updates melden*, *Passend maken*,
+*Extra robuust*, schermstand) en de instel-QR-code. De tablet toont dan de aanmeldsite zoals hij
+is (stijl *Origineel*); de PIN kies je op de tablet na het scannen. Logo, kleuren en teksten
+pas je later aan met de volledige generator.
+
 <p align="center"><img src="docs/img/qr-generator.png" width="85%" alt="De QR-generator: het tabletvoorbeeld groot in beeld, eronder een paneel met instellingen en het dock"></p>
 
 **Zo ziet de generator eruit.** Het **tabletvoorbeeld** staat groot in het midden en verandert
@@ -567,14 +574,15 @@ je naar het vorige of volgende scherm. Een scherm dat de patiënt niet te zien k
 *QR-code* zonder QR-knop), staat lichter. Tik je op een instelling, dan springt het voorbeeld
 vanzelf naar het scherm waar die instelling over gaat.
 
-**Boven het voorbeeld** staan de keuzes die bij het getoonde scherm horen, als vinkjes:
+**Direct onder het voorbeeld** staan de keuzes die bij het getoonde scherm horen, als vinkjes:
 
 - *Startscherm*: **Knop "Ik heb een QR code" tonen** (alleen voor het voorbeeld; de knop zelf
   zet je aan in de instellingen van de aanmeldsite);
 - *Aangemeld*: **Tijdstip afspraak**, **Behandelaar naam**, **Kamernaam** en **Contactgegevens
-  patiënt** (standaard aan) – bootsen de instellingen *Bericht* van de aanmeldsite na; alleen
-  voor het voorbeeld, ze gaan niet mee in de QR-code (de echte instelling staat achter de
-  bladwijzer *★ Instellingen aanmeldsite*);
+  patiënt** (standaard aan), onder het label *Zoals in de aanmeldsite*. Dit zijn de instellingen
+  *Bericht* van de aanmeldsite zelf: zet ze gelijk aan wat daar staat, dan klopt het voorbeeld.
+  Ze gaan niet mee in de QR-code (aanpassen doe je in de aanmeldsite, via de bladwijzer
+  *★ Instellingen aanmeldsite*);
 - *Geboortedatum*: **Makkelijke geboortedatum-invoer** (standaard aan) – de datum in één keer
   intikken, met controle op fouten;
 - *Geslacht*: **Non-binair tonen** (standaard aan). Vrouw en Man staan altijd aan. Zet je het
