@@ -178,7 +178,9 @@ De app kijkt standaard op
 (aan te passen in *Instellingen > Update-adres* of via MDM `update_url`; leeg = updates uit).
 
 De app zoekt alleen als er minstens 15 minuten niemand het scherm heeft aangeraakt. Een gevonden
-update wordt aangeboden zodra een beheerder de PIN invoert.
+update toont bovenin een kleine melding (*↑ Update beschikbaar*); een tik daarop vraagt de PIN en
+biedt daarna alleen de update aan (v1.5.6). Het beheermenu opent dus niet meer vanzelf met een
+update-vraag.
 
 Sinds 1.5.3 installeert de app de update zelf met de ingebouwde installer (bronmap
 `app/src/sideload`): eigen download naar de cache, controle van SHA-256, pakketnaam, hoger

@@ -313,9 +313,10 @@ Dit blok staat standaard dicht. De standaardwaarden zijn voor bijna elke praktij
     naar 0.
 - **Updates** – met *Controleren op updates* aan (standaard) zoekt de kiosk op rustige momenten
   naar een nieuwe versie: bij voorkeur 's nachts (tussen 01:00 en 05:00) als de tablet aanstaat,
-  anders een paar keer per dag. Is er een update, dan verschijnt er een klein pijltje bovenin het
-  scherm. De kiosk werkt zichzelf nooit bij: dat doe je in het beheermenu, na de PIN
-  (*Zoeken naar update* of *Bijwerken naar …*). Automatisch bijwerken komt pas terug met de Play Store.
+  anders een paar keer per dag. Is er een update, dan verschijnt er bovenin het scherm een
+  kleine melding **↑ Update beschikbaar**. Een medewerker tikt erop, voert de PIN in en kiest
+  *Bijwerken*. De kiosk werkt zichzelf nooit bij. In het beheermenu kan het ook (*Zoeken naar update*
+  of *Bijwerken naar …*). Automatisch bijwerken komt pas terug met de Play Store.
 
 ---
 ## Kom je er niet uit?

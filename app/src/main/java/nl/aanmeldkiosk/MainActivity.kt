@@ -150,7 +150,7 @@ class MainActivity : AppCompatActivity() {
             maybeAutoOriginal()
             maybeIdleRefresh()
             maybeAutoUpdate()
-            updateBadge.visibility = if (prefs.updateAvailable.isNotEmpty()) View.VISIBLE else View.GONE
+            refreshUpdateBadge()
             maybeFetchConfig()
             handler.postDelayed(this, TICK_MS)
         }
@@ -191,6 +191,7 @@ class MainActivity : AppCompatActivity() {
         clearStaleUpdateFlag()
         removeLegacyLoginData()
         buildLayout()
+        refreshUpdateBadge()
         if (!prefs.isConfigured) {
             if (prefs.hasPin) showScanScreen() else openWizard()
             return
@@ -374,19 +375,22 @@ class MainActivity : AppCompatActivity() {
         // Top centre: the site uses the top corners, our admin gesture the bottom-left corner.
         root.addView(siteBackBar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
             Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(12) })
-        // Tiny "update available" icon, top centre. Not clickable: updating is for the admin (PIN).
+        // Small "update available" notice, top centre. A tap asks for the PIN, then offers the update.
         updateBadge = TextView(this).apply {
-            text = "↑"
-            textSize = 11f
+            text = "↑  Update beschikbaar"
+            textSize = 12f
             gravity = Gravity.CENTER
             setTextColor(android.graphics.Color.WHITE)
             background = Ui.rounded(this@MainActivity, Ui.BRAND_DARK, 20)
-            alpha = 0.75f
-            contentDescription = "Update beschikbaar"
+            setPadding(dp(14), dp(6), dp(14), dp(6))
+            alpha = 0.85f
+            elevation = dp(4).toFloat()
+            contentDescription = "Update beschikbaar, tik om bij te werken"
             visibility = View.GONE
+            setOnClickListener { askPinForUpdate() }
         }
-        root.addView(updateBadge, FrameLayout.LayoutParams(dp(18), dp(18),
-            Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(3) })
+        root.addView(updateBadge, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = dp(4) })
         setContentView(root)
         applyKeyboardInsets()
     }
@@ -1101,6 +1105,7 @@ class MainActivity : AppCompatActivity() {
         val show = isSiteAdminPage(url)
         siteBackBar.visibility = if (show) View.VISIBLE else View.GONE
         if (show) siteBackBar.bringToFront()
+        refreshUpdateBadge()
     }
 
     private fun backToStart(reason: String) {
@@ -1207,11 +1212,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showPinDialog() {
-        Ui.askPin(this, "Beheer", null, onSuccess = {
-            // "Controleren op updates": a waiting update is offered first, to the admin only.
-            showAdminMenu()
-            if (prefs.autoUpdate && prefs.updateAvailable.isNotEmpty()) updateNow()
-        })
+        Ui.askPin(this, "Beheer", null, onSuccess = { showAdminMenu() })
+    }
+
+    /** The update notice: staff tap it, enter the PIN and get the update offer (nothing else). */
+    private fun askPinForUpdate() {
+        val v = prefs.updateAvailable
+        Ui.askPin(this, "Update", if (v.isNotEmpty()) "Versie $v installeren (nu ${BuildConfig.VERSION_NAME})" else null,
+            onSuccess = { updateNow() })
+    }
+
+    /** Shows the update notice when an update waits, unless another top-centre bar is in view. */
+    private fun refreshUpdateBadge() {
+        if (!::updateBadge.isInitialized) return
+        val show = prefs.autoUpdate && prefs.updateAvailable.isNotEmpty() &&
+            siteBackBar.visibility != View.VISIBLE && previewBar.visibility != View.VISIBLE
+        updateBadge.visibility = if (show) View.VISIBLE else View.GONE
     }
 
     private class MenuItem(val label: String, val detail: String? = null, val danger: Boolean = false, val action: () -> Unit)
@@ -1708,10 +1724,9 @@ class MainActivity : AppCompatActivity() {
      * (nobody touched the screen for [KioskPrefs.updateIdleMin] minutes), once after start.
      * Preferably in the night window ([NIGHT_FROM_HOUR]..[NIGHT_TO_HOUR]) when the tablet is on;
      * a tablet that was off at night is checked during the day instead, every 6 hours at most
-     * (a few times a day). It only checks, it never installs: a found update shows a tiny icon at the
-     * top of the screen, and is offered as soon
-     * as an admin unlocks the admin menu, or installed silently right away when the app is device
-     * owner (sideload build).
+     * (a few times a day). It only checks, it never installs: a found update shows a small notice at the
+     * top of the screen; staff tap it, enter the PIN and get the update offer. "Bijwerken naar …" in
+     * the admin menu does the same.
      */
     private fun maybeAutoUpdate() {
         val url = prefs.updateUrl
@@ -1750,7 +1765,7 @@ class MainActivity : AppCompatActivity() {
                         prefs.updateAvailableCode = result.info.versionCode
                         // Never installs by itself: updating is up to the practice, after the admin PIN.
                         // (Automatic updating can come back with the Play Store build.)
-                        updateBadge.visibility = View.VISIBLE
+                        refreshUpdateBadge()
                     }
                     is Updater.Check.Failed -> log.add("Updatecontrole mislukt: ${result.reason}")
                     else -> Unit
@@ -1786,6 +1801,7 @@ class MainActivity : AppCompatActivity() {
                     is Updater.Check.UpToDate, is Updater.Check.Disabled -> {
                         prefs.updateAvailable = ""
                         prefs.updateAvailableCode = 0
+                        refreshUpdateBadge()
                         message("Geen update", "Versie ${BuildConfig.VERSION_NAME} is de nieuwste.")
                     }
                     is Updater.Check.Failed -> message("Updatecontrole mislukt", result.reason)
