@@ -577,7 +577,10 @@ vanzelf naar het scherm waar die instelling over gaat.
   bladwijzer *★ Instellingen aanmeldsite*);
 - *Geboortedatum*: **Makkelijke geboortedatum-invoer** (standaard aan) – de datum in één keer
   intikken, met controle op fouten;
-- *Geslacht*: **Vrouw**, **Non-binair** en **Man** – welke keuzes de tablet toont (minstens één).
+- *Geslacht*: **Non-binair tonen** (standaard aan). Vrouw en Man staan altijd aan. Zet je het
+  vinkje uit, dan verdwijnt de knop *Non-binair* van de tablet; in het voorbeeld staat dan
+  *Non-binair verborgen – aanzetten*, waarmee je hem terugzet. Verbergt een oudere QR-code Vrouw of
+  Man, dan verschijnt daarvoor ook een vinkje, zodat je dat kunt terugdraaien.
 
 **In het voorbeeld** klik je op een tekst om hem direct aan te passen (zie
 [Teksten en talen](#teksten-en-talen-in-de-generator)). Klik naast de tekst op de **kaart**,
@@ -585,6 +588,10 @@ het **logo** of een **knop** om die te selecteren en sleep aan het hoekje om hem
 kleiner te maken (zie *Indeling* hieronder). Knoppen die naar een ander scherm gaan, doen
 niets; kies het scherm met de tabs. Met de NL/EN-vlag kies je de taal die je bewerkt;
 **↺** rechtsboven brengt je terug naar het startscherm.
+
+Het voorbeeld bootst de aanmeldsite na en is **een indicatie**: lettertypen, afstanden en
+details kunnen afwijken. Het echte resultaat zie je met **Op de echte site bekijken ↗** onder
+het voorbeeld.
 
 De panelen in het dock:
 

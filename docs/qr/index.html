@@ -68,6 +68,7 @@
   .chip input:checked { background:var(--ink); border-color:var(--ink); }
   .chip input:checked::after { content:""; width:7px; height:4px; border:2px solid #fff; border-top:0; border-right:0; transform:rotate(-45deg) translate(1px,-1px); }
   .chip:has(input:checked) { color:var(--ink); }
+  .chip[hidden] { display:none; }
   #pvStage { display:grid; place-items:center; min-height:0; position:relative; }
   #frame { position:relative; background:#111318; padding:14px; border-radius:30px; box-shadow:0 40px 80px -30px rgba(15,23,42,.45),inset 0 0 0 1px rgba(255,255,255,.06); }
   #frame::after { content:""; position:absolute; left:8%; right:8%; bottom:-34px; height:30px; background:radial-gradient(closest-side,rgba(15,23,42,.2),transparent); filter:blur(6px); z-index:-1; }
@@ -127,6 +128,7 @@
   #liveStatus[data-kind=ok] { background:#ecfdf5; color:#065f46; }
   #liveStatus[data-kind=err] { background:#fef2f2; color:#991b1b; }
   #pvFoot { gap:14px; align-items:flex-start; }
+  #pvInd { flex:none; padding-top:2px; margin-right:-10px; font-size:12.5px; color:var(--muted); white-space:nowrap; cursor:help; }
   #pvLive { flex:none; border:0; background:none; padding:2px 6px; border-radius:7px; font:inherit; font-size:12.5px; font-weight:600; color:#334155; cursor:pointer; white-space:nowrap; }
   #pvLive:hover { background:rgba(15,23,42,.06); color:var(--ink); }
   .note { font-size:12.5px; color:#334155; background:var(--soft); padding:6px 10px; border-radius:9px; margin-left:6px; }
@@ -414,10 +416,10 @@
       <div class="pvOpt" data-for="birthday">
         <label class="chip"><input type="checkbox" id="birthday" form="f" data-bool checked data-screen="birthday"><span>Makkelijke datuminvoer</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Patiënten tikken de datum in één keer in (dd mm jjjj), met controle op fouten. Uit: de drie losse vakjes van de site. Gaat mee in de QR-code.</span></span></label></div>
       <div class="pvOpt" data-for="gender">
-        <span class="lbl">Keuzes <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Minstens één; de rest verdwijnt van de tablet. Gaat mee in de QR-code.</span></span></span>
-        <label class="chip"><input type="checkbox" class="g" form="f" value="vrouw" checked data-screen="gender"><span>Vrouw</span></label>
-        <label class="chip"><input type="checkbox" class="g" form="f" value="nonbinair" checked data-screen="gender"><span>Non-binair</span></label>
-        <label class="chip"><input type="checkbox" class="g" form="f" value="man" checked data-screen="gender"><span>Man</span></label></div>
+        <label class="chip"><input type="checkbox" class="g" form="f" value="nonbinair" checked data-screen="gender"><span>Non-binair tonen</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Vrouw en Man staan altijd aan. Uit: de knop Non-binair verdwijnt van de tablet; zet dit vinkje weer aan om hem terug te krijgen. Gaat mee in de QR-code.</span></span></label>
+        <!-- Only shown when an imported QR code hides Vrouw or Man (older generator), so that can be undone. -->
+        <label class="chip gOld" hidden><input type="checkbox" class="g" form="f" value="vrouw" checked data-screen="gender"><span>Vrouw tonen</span></label>
+        <label class="chip gOld" hidden><input type="checkbox" class="g" form="f" value="man" checked data-screen="gender"><span>Man tonen</span></label></div>
     </div>
     <div id="pvStage">
       <div id="frame"><div id="screen"><iframe id="pv" title="Klikbaar voorbeeld van het tabletscherm"
@@ -428,6 +430,9 @@
 .ak-edit .ak-own{text-decoration:underline dotted rgba(15,23,42,.6);text-decoration-thickness:2px;text-underline-offset:6px}
 .ak-edit [data-ed].ak-editing{outline:3px solid #0f172a;outline-offset:5px;background-color:rgba(15,23,42,.07)}
 .ak-edit .ak-off{opacity:.3;text-decoration:line-through}
+.ak-ghosts{display:flex;justify-content:center;gap:20px;margin-top:36px}
+.ak-ghost{all:unset;cursor:pointer;padding:16px 34px;border:3px dashed rgba(15,23,42,.4);border-radius:18px;background:rgba(255,255,255,.6);color:#334155;font:600 26px/1.3 system-ui,sans-serif}
+.ak-ghost:hover{border-color:#0f172a;color:#0f172a;background:#fff}
 .ak-edit [data-sim]:not([data-sim=lang]):not([data-sim=key]){cursor:default}
 .ak-edit [data-test-id^=button-]{cursor:pointer}
 #ak-lsel{position:fixed;z-index:50;pointer-events:none;border:2px solid #0f172a;border-radius:14px;box-shadow:0 0 0 4000px rgba(15,23,42,.06);display:none}
@@ -436,7 +441,7 @@
 #ak-lsel i{position:absolute;right:-13px;bottom:-13px;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #0f172a;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:nwse-resize;pointer-events:auto}
 #ak-lsel i::after{content:"";position:absolute;inset:5px;border-right:2px solid #0f172a;border-bottom:2px solid #0f172a;border-radius:0 0 3px 0}</style></head><body><div id="app"></div><div id="ak-lsel"><b></b><i></i></div></body></html>'></iframe></div></div>
     </div>
-    <div id="pvFoot"><p id="pvHint">Klik op een tekst in het voorbeeld om hem aan te passen.</p><button type="button" id="pvLive" title="De echte site met deze instellingen, op de maat van deze tablet">Op de echte site bekijken ↗</button><span id="pvInfo" class="sr">Standaard tablet, liggend (1280 × 800) · nepgegevens</span></div>
+    <div id="pvFoot"><p id="pvHint">Klik op een tekst in het voorbeeld om hem aan te passen.</p><span id="pvInd" title="Het voorbeeld bootst de aanmeldsite na: lettertypen, afstanden en details kunnen afwijken. Het echte resultaat zie je met Op de echte site bekijken.">Voorbeeld is een indicatie ·</span><button type="button" id="pvLive" title="De echte site met deze instellingen, op de maat van deze tablet">Op de echte site bekijken ↗</button><span id="pvInfo" class="sr">Standaard tablet, liggend (1280 × 800) · nepgegevens</span></div>
   </div>
 </aside>
 
@@ -856,6 +861,7 @@ function setDefaults() {
     if (BOOLS.includes(k)) el.checked = v; else el.value = String(v);
   }
   for (const x of document.querySelectorAll(".g")) x.checked = true;
+  syncGenderChips();
   $("extra").value = "";
   renderLangUi();
 }
@@ -1154,6 +1160,17 @@ const ICONS = {
   man: '<circle cx="27" cy="37" r="14"/><path d="M37 27l17-17M42 9h12v12"/>',
 };
 // The site does not translate these labels; they stay Dutch on the English site too.
+const GENDER_NAMES = { vrouw: "Vrouw", nonbinair: "Non-binair", man: "Man" };
+// Vrouw and Man are always on; their chips only appear when an imported QR code hides them.
+function syncGenderChips() {
+  for (const x of document.querySelectorAll(".gOld .g")) x.closest(".gOld").hidden = x.checked;
+}
+function showGender(k) {
+  const x = document.querySelector(`.g[value="${k}"]`);
+  if (!x || x.checked) return;
+  x.checked = true;
+  x.dispatchEvent(new Event("change", { bubbles: true }));
+}
 const LABELS = { vrouw: "vrouw", nonbinair: "non-binair", man: "man" };
 // Site texts [nl, en]; the English ones come from the site's own translation file (same as SiteTexts.kt).
 const TX = {
@@ -1314,7 +1331,10 @@ function screenHtml() {
         `<ul role="list" class="grid grid-cols-3 gap-12 max-w-3xl w-full mt-10"${ulStyle}>` +
         list.map(k => `<li data-ak-gender="${k}"><button data-sim="gender" class="flex flex-col items-center !py-6 w-full ${BTN}">` +
           `<svg viewBox="0 0 64 64" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>` +
-          `<p class="capitalize text-3xl">${ed(ED_LABEL_KEY[k], T(LABELS[k]))}</p></button></li>`).join("") + `</ul>`);
+          `<p class="capitalize text-3xl">${ed(ED_LABEL_KEY[k], T(LABELS[k]))}</p></button></li>`).join("") + `</ul>` +
+        // Edit mode only: a hidden choice stays findable in the preview itself.
+        (pvEdit && hide.length ? `<div class="ak-ghosts">` + hide.map(k => `<button type="button" class="ak-ghost" data-ak-show="${k}" title="Weer tonen op de tablet">` +
+          `${GENDER_NAMES[k]} verborgen – aanzetten</button>`).join("") + `</div>` : ""));
     }
     case "done":
       return header(false) + main(h2(t("checked_in_title")) +
@@ -1734,6 +1754,8 @@ function onEdClick(e) {
   const t = e.target.closest ? e.target : e.target.parentElement;
   const fixed = t && t.closest && t.closest("[data-ak-fixed]");
   if (fixed) { e.preventDefault(); e.stopImmediatePropagation(); pvHint(FIXED_MSG, true); return; }
+  const ghost = t && t.closest && t.closest("[data-ak-show]");
+  if (ghost) { e.preventDefault(); e.stopImmediatePropagation(); showGender(ghost.dataset.akShow); return; }
   const edEl = t && t.closest("[data-ed]");
   if (edEl) { e.preventDefault(); e.stopImmediatePropagation(); edOpen(edEl.dataset.ed); return; }
   if (edState) edClose(true);
@@ -2289,6 +2311,7 @@ function fillForm(c) {
   const genders = ["vrouw", "nonbinair", "man"];
   if ((v = take("hideGender", v => Array.isArray(v) && v.length < 3 && v.every(x => genders.includes(x)))) !== undefined)
     for (const x of document.querySelectorAll(".g")) x.checked = !v.includes(x.value);
+  syncGenderChips();
   const lay = rest.layout;
   if (lay && typeof lay === "object" && !Array.isArray(lay)) {
     const pct = x => Number.isInteger(x) && x >= 60 && x <= 160;
