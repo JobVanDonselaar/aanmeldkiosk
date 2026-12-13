@@ -10,3 +10,4 @@ signing/
 *.iml
 dist/
 local.secrets.properties
+.kotlin/
