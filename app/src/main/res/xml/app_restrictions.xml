@@ -112,7 +112,7 @@
         android:title="@string/mc_practice_brand" />
     <restriction
         android:key="enhanced_look"
-        android:defaultValue="true"
+        android:defaultValue="false"
         android:restrictionType="bool"
         android:title="@string/mc_enhanced_look" />
     <restriction

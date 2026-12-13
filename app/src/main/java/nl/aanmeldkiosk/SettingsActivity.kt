@@ -41,33 +41,14 @@ class SettingsActivity : AppCompatActivity() {
             setTypeface(null, android.graphics.Typeface.BOLD)
             setPadding(0, dp(8), 0, 0)
         }.also { page.addView(it) }
-        card("Uiterlijk", siteOnly = true)
-        val enhanced = switch("Verbeterde weergave", prefs.enhancedLook,
-            "Mooiere knoppen en een rustige lay-out op telefoon en tablet. Zet uit als de website er vreemd uitziet na een wijziging van de website.")
-        label("Stijl")
-        val style = choice(listOf("Premium (aanbevolen)", "Modern", "Hoog contrast", "Compact"),
-            KioskPrefs.THEME_STYLES.indexOf(prefs.themeStyle))
-        label("Effecten bij Premium")
-        val variant = choice(listOf("Automatisch (aanbevolen)", "Altijd met effecten", "Zonder effecten (licht)"),
-            KioskPrefs.PREMIUM_VARIANTS.indexOf(prefs.premiumVariant))
-        hint(PREMIUM_EXPLANATION)
-        if (!DeviceCaps.premiumSupported(this)) hint("Premium vereist een nieuwere Android System WebView (${DeviceCaps.MIN_PREMIUM_WEBVIEW}+) – werk deze bij via de Play Store (beheermenu > Info > WebView bijwerken). Tot die tijd toont de kiosk bij Automatisch de stijl Modern.")
-        hint("Deze tablet: " + DeviceCaps.summary(this, prefs).replace("\n", " · "))
+        card("Vormgeving", siteOnly = true)
+        label("Nu: " + when {
+            !prefs.enhancedLook -> "de site zoals hij is (Origineel)"
+            else -> DeviceCaps.styleLabel(DeviceCaps.look(this, prefs))
+        })
+        hint(LOOK_EXPLANATION)
         val fitToScreen = switch("Scherm passend maken (niet scrollen)", prefs.fitToScreen,
             "Past een scherm van de website niet in de hoogte (bijvoorbeeld op een 720p-tablet), dan wordt het iets verkleind zodat de patiënt niet hoeft te scrollen. Werkt bij elke stijl. Doet niets als alles al past.")
-        val practiceBrand = switch("Logo en kleur van de praktijk volgen", prefs.practiceBrand,
-            "Gebruikt het logo en de accentkleur die in de instellingen van de website zelf staan (Beheermenu › Site-instellingen openen). Uit = standaard blauw zonder logo.")
-
-        card("Teksten", siteOnly = true)
-        val texts = TextsEditor().also { it.build() }
-
-        card("Geboortedatum", siteOnly = true)
-        val smartBirthday = switch("Makkelijke geboortedatum-invoer (dd mm jj)", prefs.smartBirthday, BIRTHDAY_EXPLANATION)
-
-        card("Geslachtsvraag", siteOnly = true)
-        hint(GENDER_EXPLANATION)
-        val hiddenNow = prefs.hiddenGenders
-        val genderSwitches = KioskPrefs.GENDERS.mapValues { (key, label) -> switch("\u201C$label\u201D tonen", key !in hiddenNow) }
 
         card("Noodknop", siteOnly = true)
         val originalSite = switch("Originele site tonen (alle aanpassingen uit)", prefs.originalSite, ORIGINAL_EXPLANATION)
@@ -90,7 +71,7 @@ class SettingsActivity : AppCompatActivity() {
         // ---- 3. Technical settings, collapsed by default
         val tech = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE }
         openTech = expander("Technische instellingen",
-            "Website-adres, Microsoft-account, soort website, extra robuuste werking, eigen CSS, automatisch herstel, onderhoud, updates en online instellingen. Meestal hoeft hier niets te veranderen.", tech)
+            "Website-adres, Microsoft-account, soort website, extra robuuste werking, automatisch herstel, onderhoud, updates en online instellingen. Meestal hoeft hier niets te veranderen.", tech)
         page.addView(tech, wide())
         host = tech
 
@@ -101,7 +82,7 @@ class SettingsActivity : AppCompatActivity() {
         hint("De tablet vult deze gebruikersnaam in bij de Microsoft-aanmelding. Wachtwoord en Authenticator blijven handwerk.")
         if (prefs.siteAdjustments) {
             label("Siteprofiel: actief")
-            hint("De aanpassingen voor deze website (stijl, teksten, taalkeuze, geboortedatum, geslachtsvraag) zijn ingesteld via een instel-QR-code. Uitzetten maakt er een gewone kioskbrowser van; alleen eigen CSS en de algemene onderdelen blijven.")
+            hint("De aanpassingen voor deze website (stijl, teksten, taalkeuze, geboortedatum, geslachtsvraag) zijn ingesteld via een instel-QR-code. Uitzetten maakt er een gewone kioskbrowser van; alleen de algemene onderdelen blijven.")
             card.addView(Ui.button(this, "Uitzetten", primary = false) {
                 prefs.siteProfile = KioskPrefs.PROFILE_NONE
                 toast("Siteprofiel uitgezet")
@@ -111,7 +92,6 @@ class SettingsActivity : AppCompatActivity() {
         val cgFrom = card.childCount
         val cultureGuard = switch("Extra robuuste werking", prefs.cultureGuard, CULTURE_EXPLANATION)
         markSite(cgFrom)
-        val customCss = text("Eigen CSS (voor gevorderden, optioneel)", prefs.customCss, InputType.TYPE_CLASS_TEXT, multiLine = true)
 
         card("Automatisch herstel bij foutmelding")
         val reloads = number("Stap 1: aantal keer gewoon herladen", prefs.reloadAttempts)
@@ -168,14 +148,7 @@ class SettingsActivity : AppCompatActivity() {
             if (newConfigUrl.isNotEmpty() && !KioskPrefs.isValidUrl(newConfigUrl)) {
                 openTech(); toast("Adres van instellingenbestand moet leeg zijn of met https:// beginnen"); return@button
             }
-            if (genderSwitches.values.none { it.isChecked }) {
-                toast("Laat minstens één geslacht zichtbaar"); return@button
-            }
-            prefs.smartBirthday = smartBirthday.isChecked
-            texts.saveWelcome()
             prefs.fitToScreen = fitToScreen.isChecked
-            prefs.practiceBrand = practiceBrand.isChecked
-            prefs.hiddenGenders = genderSwitches.filterValues { !it.isChecked }.keys
             prefs.url = newUrl
             prefs.loginUser = newLoginUser
             if (!keepHash && newPin != prefs.pin) prefs.pin = newPin
@@ -184,12 +157,6 @@ class SettingsActivity : AppCompatActivity() {
             prefs.lockTask = lockTask.isChecked
             prefs.autoGrantCamera = camera.isChecked
             prefs.orientation = KioskPrefs.ORIENTATIONS[screenOrient.selectedItemPosition.coerceIn(0, KioskPrefs.ORIENTATIONS.size - 1)]
-            prefs.enhancedLook = enhanced.isChecked
-            prefs.themeStyle = KioskPrefs.THEME_STYLES[style.selectedItemPosition.coerceIn(0, KioskPrefs.THEME_STYLES.size - 1)]
-            val newVariant = KioskPrefs.PREMIUM_VARIANTS[variant.selectedItemPosition.coerceIn(0, KioskPrefs.PREMIUM_VARIANTS.size - 1)]
-            if (newVariant != prefs.premiumVariant) { prefs.premiumVariant = newVariant; prefs.premiumAutoLite = false }
-            prefs.customCss = customCss.text.toString()
-            texts.save()
             prefs.originalSite = originalSite.isChecked
             prefs.cultureGuard = cultureGuard.isChecked
             prefs.reloadAttempts = reloads.intValue(1)
@@ -225,150 +192,6 @@ class SettingsActivity : AppCompatActivity() {
                     ViewGroup.LayoutParams.WRAP_CONTENT))
             })
         })
-    }
-
-    /**
-     * "Teksten op de website" with an NL | EN switch: the same fields show the Dutch or the English
-     * texts, with the site's original as placeholder. A small note shows when the other language
-     * has been changed too. Both languages are kept in memory and saved together.
-     */
-    private inner class TextsEditor {
-        private val named = mutableMapOf("nl" to prefs.namedTexts.toMutableMap(), "en" to prefs.namedTextsEn.toMutableMap())
-        private val lists = mutableMapOf("nl" to prefs.textReplacements, "en" to prefs.textReplacementsEn)
-        private var lang = if (prefs.textsLang == "en") "en" else "nl"
-        private val fields = linkedMapOf<String, EditText>()
-        private val labels = mutableMapOf<String, TextView>()
-        private val marks = mutableMapOf<String, TextView>()
-        private lateinit var list: EditText
-        private lateinit var listMark: TextView
-        private lateinit var segNl: TextView
-        private lateinit var segEn: TextView
-        private lateinit var nameMode: Spinner
-        private lateinit var nameText: EditText
-        private lateinit var locMode: Spinner
-        private lateinit var locText: EditText
-        private val ctx get() = this@SettingsActivity
-
-        fun build() {
-            hint("Laat een veld leeg om de tekst van de website te houden. Kies hieronder de taal; patiënten " +
-                "wisselen op de pagina met de vlaggetjes NL/EN en zien dan de tekst van die taal.")
-            val seg = LinearLayout(ctx).apply {
-                orientation = LinearLayout.HORIZONTAL
-                background = Ui.rounded(ctx, android.graphics.Color.WHITE, 14, Ui.LINE)
-                setPadding(dp(4), dp(4), dp(4), dp(4))
-            }
-            fun segment(label: String, code: String) = TextView(ctx).apply {
-                text = label
-                textSize = 16f
-                gravity = Gravity.CENTER
-                minHeight = dp(48)
-                setOnClickListener { switchTo(code) }
-            }.also { seg.addView(it, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)) }
-            segNl = segment("\uD83C\uDDF3\uD83C\uDDF1  Nederlands", "nl")
-            segEn = segment("\uD83C\uDDEC\uD83C\uDDE7  English", "en")
-            card.addView(seg, wide().apply { topMargin = dp(8) })
-
-            var lastScreen = ""
-            SiteTexts.ENTRIES.forEach { e ->
-                if (e.screen != lastScreen) {
-                    lastScreen = e.screen
-                    card.addView(Ui.body(ctx, e.screen, 15f, Ui.TEXT).apply { setTypeface(null, android.graphics.Typeface.BOLD); setPadding(0, dp(16), 0, 0) })
-                }
-                labels[e.key] = Ui.body(ctx, "", 15f, Ui.TEXT).apply { setPadding(0, dp(12), 0, dp(6)) }.also { card.addView(it) }
-                fields[e.key] = Ui.input(ctx, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES)
-                    .also { card.addView(it, wide()) }
-                marks[e.key] = mark().also { card.addView(it) }
-                if (e.key == "welcome") {
-                    welcomePart("Naam van de administratie (achter de welkomsttekst)", prefs.siteWelcomeName,
-                        prefs.welcomeNameMode, prefs.welcomeNameText).let { nameMode = it.first; nameText = it.second }
-                    welcomePart("Locatieregel (onder de welkomsttekst)", prefs.siteWelcomeLocation,
-                        prefs.welcomeLocationMode, prefs.welcomeLocationText).let { locMode = it.first; locText = it.second }
-                }
-            }
-            label("Overige teksten: één per regel als  oud => nieuw")
-            list = Ui.input(ctx, InputType.TYPE_CLASS_TEXT, multiLine = true).also { card.addView(it, wide()) }
-            listMark = mark().also { card.addView(it) }
-            show()
-        }
-
-        /** Name or location on the start screen: as the site shows it, left out, or an own text (both languages). */
-        private fun welcomePart(title: String, seen: String, mode: String, own: String): Pair<Spinner, EditText> {
-            card.addView(Ui.body(ctx, title, 15f, Ui.TEXT).apply { setPadding(0, dp(16), 0, dp(2)) })
-            hint(if (seen.isNotBlank()) "Nu op de website: \u201C$seen\u201D" else
-                "Wat de website hier toont, verschijnt na het eerste bezoek aan het startscherm.")
-            val spinner = choice(listOf("Tonen zoals de website het geeft", "Weglaten", "Eigen tekst"),
-                KioskPrefs.WELCOME_MODES.indexOf(mode).coerceAtLeast(0))
-            val field = Ui.input(ctx, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS, own,
-                seen.ifBlank { "Eigen tekst" }).also { card.addView(it, wide().apply { topMargin = dp(6) }) }
-            val note = Ui.body(ctx, "Geldt voor Nederlands en Engels.", 13f, Ui.HINT).also { card.addView(it) }
-            fun sync() { val v = if (spinner.selectedItemPosition == 2) View.VISIBLE else View.GONE; field.visibility = v; note.visibility = v }
-            spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(p: android.widget.AdapterView<*>?, v: View?, pos: Int, id: Long) = sync()
-                override fun onNothingSelected(p: android.widget.AdapterView<*>?) {}
-            }
-            sync()
-            return spinner to field
-        }
-
-        fun saveWelcome() {
-            prefs.welcomeNameMode = KioskPrefs.WELCOME_MODES[nameMode.selectedItemPosition.coerceIn(0, 2)]
-            prefs.welcomeNameText = nameText.text.toString()
-            prefs.welcomeLocationMode = KioskPrefs.WELCOME_MODES[locMode.selectedItemPosition.coerceIn(0, 2)]
-            prefs.welcomeLocationText = locText.text.toString()
-        }
-
-        private fun mark() = Ui.body(ctx, "", 12f, Ui.BRAND_DARK).apply { setPadding(0, dp(2), 0, 0) }
-
-        private fun collect() {
-            fields.forEach { (k, f) -> named.getValue(lang)[k] = f.text.toString().trim() }
-            lists[lang] = list.text.toString()
-        }
-
-        private fun switchTo(code: String) {
-            if (code == lang) return
-            collect()
-            lang = code
-            prefs.textsLang = code
-            show()
-        }
-
-        private fun show() {
-            val other = if (lang == "en") "nl" else "en"
-            val otherName = if (other == "en") "Engels" else "Nederlands"
-            SiteTexts.ENTRIES.forEach { e ->
-                val orig = SiteTexts.original(e, lang)
-                labels.getValue(e.key).text = if (e.prefix) "\u201C$orig …\u201D (begin van de zin)" else "\u201C$orig\u201D"
-                val shared = e.nlOnly && lang == "en"
-                fields.getValue(e.key).apply {
-                    setText(named.getValue(lang)[e.key] ?: "")
-                    isEnabled = !shared
-                    hint = if (shared) "Zelfde als Nederlands" else orig
-                }
-                val changed = !named.getValue(other)[e.key].isNullOrBlank()
-                marks.getValue(e.key).apply {
-                    text = if (changed) "● ook aangepast in het $otherName" else ""
-                    visibility = if (changed) View.VISIBLE else View.GONE
-                }
-            }
-            list.setText(lists.getValue(lang))
-            list.hint = if (lang == "en") "Back => Previous" else "Terug => Vorige"
-            val listChanged = lists.getValue(other).isNotBlank()
-            listMark.text = if (listChanged) "● ook regels in het $otherName" else ""
-            listMark.visibility = if (listChanged) View.VISIBLE else View.GONE
-            for ((v, on) in listOf(segNl to (lang == "nl"), segEn to (lang == "en"))) {
-                v.background = if (on) Ui.rounded(ctx, Ui.BRAND_DARK, 11) else null
-                v.setTextColor(if (on) android.graphics.Color.WHITE else Ui.TEXT)
-                v.setTypeface(null, if (on) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
-            }
-        }
-
-        fun save() {
-            collect()
-            prefs.namedTexts = named.getValue("nl")
-            prefs.namedTextsEn = named.getValue("en")
-            prefs.textReplacements = lists.getValue("nl")
-            prefs.textReplacementsEn = lists.getValue("en")
-        }
     }
 
     private fun dp(v: Int) = Ui.dp(this, v)
@@ -483,12 +306,11 @@ class SettingsActivity : AppCompatActivity() {
         const val CONFIG_URL_EXPLANATION =
             "Optioneel. De kiosk haalt dit bestand (JSON of de AK1-tekst uit de QR-generator) periodiek op en past " +
                 "wijzigingen toe op een rustig moment. Zo beheer je meerdere tablets vanaf één plek. Alleen https."
-        const val PREMIUM_EXPLANATION =
-            "Automatisch: de kiosk kiest zelf wat deze tablet aankan. Is de Android System WebView ouder dan versie 105, " +
-                "dan toont hij Modern. Draait de tablet Android 10 of ouder, heeft hij 4 of minder processorkernen, " +
-                "weinig geheugen (minder dan ongeveer 2 GB) of meet hij een trage " +
-                "weergave, dan gebruikt hij Premium licht: dezelfde look zonder glaseffect en animaties. " +
-                "Kies je zelf Altijd volledig of Altijd licht, dan gaat die keuze voor."
+        const val LOOK_EXPLANATION =
+            "De vormgeving van de pagina (stijl, logo en kleur, teksten, talen, geboortedatum-invoer en " +
+                "geslachtsvraag) stel je niet in de app in, maar met een instel-QR-code uit de generator: " +
+                "beheermenu > Instellingen importeren (QR). Zonder zo'n code toont de kiosk de site zoals hij is " +
+                "en zorgt hij alleen dat die op de tablet blijft werken."
         const val ORIGINAL_EXPLANATION =
             "Noodknop voor als de website verandert en de aanpassingen van de kiosk niet meer goed passen. " +
                 "Aan: de site draait 100% origineel (geen weergave, teksten, slimme geboortedatum, geslachtsfilter of " +
@@ -499,20 +321,5 @@ class SettingsActivity : AppCompatActivity() {
             "Vangt bekende problemen van de pagina op, zoals bij het wisselen van taal, zodat het aanmeldscherm " +
                 "altijd blijft werken. Dit verandert niets aan het uiterlijk en blijft daarom ook aan bij " +
                 "\u2018Originele site tonen\u2019. Laat dit aan."
-        /** Shared with the wizard: what hiding a gender option does, and the risk. */
-        const val GENDER_EXPLANATION =
-            "Bij aanmelden zonder QR-code vraagt de website na de geboortedatum het geslacht. Hier kies je welke " +
-                "knoppen patiënten zien; standaard alle drie.\n\n" +
-                "Let op: de website zoekt de afspraak op met geboortedatum én geslacht. Een patiënt van wie het " +
-                "geslacht in het dossier een verborgen keuze is, kan zich dan niet aanmelden (\u2018Afspraak niet " +
-                "gevonden\u2019) en moet zich bij de balie melden. Verberg een keuze dus alleen als die in jullie " +
-                "dossiers niet voorkomt. Aanmelden met QR-code werkt altijd. Minstens één keuze blijft zichtbaar."
-
-        const val BIRTHDAY_EXPLANATION =
-            "Patiënten typen hun geboortedatum als dd mm jj (Engels: dd mm yy), bijvoorbeeld 12 03 85. " +
-                "Een jaar van twee cijfers tot en met het huidige jaar (in 2026 is dat 26) wordt 20.., daarboven 19.. " +
-                "(85 = 1985, 11 = 2011). Dit schuift elk jaar vanzelf mee. Wie met 19 of 20 begint, mag ook " +
-                "het hele jaar typen (1985). Onder de velden staat de datum voluit, zodat de patiënt die kan " +
-                "controleren. Zet uit om weer de invoer van de website zelf (dd mm jjjj) te gebruiken."
     }
 }

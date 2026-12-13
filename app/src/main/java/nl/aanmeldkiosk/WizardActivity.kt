@@ -49,9 +49,7 @@ class WizardActivity : AppCompatActivity() {
     private var asHome = true
     private var autoUpdate = true
     private var orientation = "auto"
-    private var style = "premium"
     private var autoCamera = true
-    private var hiddenGenders = mutableSetOf<String>()
 
     private var step = 0
     private lateinit var content: LinearLayout
@@ -63,14 +61,15 @@ class WizardActivity : AppCompatActivity() {
     private lateinit var nextBtn: TextView
     private var urlField: EditText? = null
 
-    private enum class Step { WELCOME, PIN, BOOT, LOCK, SCREEN, UPDATES, LOOK, CAMERA, GENDER, SUMMARY }
-    private var profile = KioskPrefs.PROFILE_NONE
     /**
-     * Short wizard for a typed address (no profile): PIN, home screen, lock, orientation, camera, summary.
-     * Update, look and gender steps only apply to the check-in site profile (set via QR).
+     * Only kiosk functions: the look of the site (style, texts, gender question) is never asked here.
+     * It comes from a setup QR code of the generator; without one the site is shown as it is.
      */
+    private enum class Step { WELCOME, PIN, BOOT, LOCK, SCREEN, UPDATES, CAMERA, SUMMARY }
+    private var profile = KioskPrefs.PROFILE_NONE
+    /** Short wizard for a typed address (no profile): no update step. */
     private val steps: List<Step>
-        get() = Step.entries.filter { profile == KioskPrefs.PROFILE_SITE || (it != Step.UPDATES && it != Step.LOOK && it != Step.GENDER) }
+        get() = Step.entries.filter { profile == KioskPrefs.PROFILE_SITE || it != Step.UPDATES }
 
     /** Set while a follow-up scan ("Nog een code scannen") is open; runs when it is cancelled. */
     private var pendingFinish: (() -> Unit)? = null
@@ -110,9 +109,7 @@ class WizardActivity : AppCompatActivity() {
         orientation = prefs.orientation
         KioskPrefs.applyOrientation(this, orientation)
         autoUpdate = prefs.autoUpdate
-        style = if (prefs.enhancedLook) prefs.themeStyle else STYLE_OFF
         autoCamera = prefs.autoGrantCamera
-        hiddenGenders = prefs.hiddenGenders.toMutableSet()
     }
 
     private fun scanSetupQr() {
@@ -142,9 +139,7 @@ class WizardActivity : AppCompatActivity() {
             lockTask = prefs.lockTask
             asHome = prefs.homeByAdmin
             autoUpdate = prefs.autoUpdate
-            style = if (prefs.enhancedLook) prefs.themeStyle else STYLE_OFF
             autoCamera = prefs.autoGrantCamera
-            hiddenGenders = prefs.hiddenGenders.toMutableSet()
         } else {
             autoCamera = false // typed-address flow: camera off unless chosen
         }
@@ -251,9 +246,7 @@ class WizardActivity : AppCompatActivity() {
             Step.SCREEN -> screenStep()
             Step.BOOT -> bootStep()
             Step.UPDATES -> updatesStep()
-            Step.LOOK -> lookStep()
             Step.CAMERA -> cameraStep()
-            Step.GENDER -> genderStep()
             Step.SUMMARY -> summary()
         }
         scroll.scrollTo(0, 0)
@@ -422,17 +415,6 @@ class WizardActivity : AppCompatActivity() {
         choice("Uit", "Alleen handmatig via beheermenu > 'Zoek naar updates'.", selected = !autoUpdate) { autoUpdate = false; render() }
     }
 
-    private fun lookStep() {
-        heading("Weergave")
-        text("De kiosk kan de pagina mooier en beter aan te tikken maken op telefoon en tablet. De werking van de pagina verandert niet.")
-        choice("Premium", "Rustige zorgstijl met zwevende kaart, tegels en een succes-animatie. Op oudere tablets past de kiosk hem vanzelf aan.", recommended = true, selected = style == "premium", preview = "premium") { style = "premium"; render() }
-        choice("Modern", "Zachte achtergrond, kaartvlak, grote ronde knoppen.", selected = style == "modern", preview = "modern") { style = "modern"; render() }
-        choice("Hoog contrast", "Donkere tekst, extra grote knoppen. Goed voor slechtzienden.", selected = style == "contrast", preview = "contrast") { style = "contrast"; render() }
-        choice("Compact", "Bijna origineel, met nette ronde knoppen.", selected = style == "compact", preview = "compact") { style = "compact"; render() }
-        choice("Origineel", "De pagina precies zoals de website hem toont.", selected = style == STYLE_OFF, preview = STYLE_OFF) { style = STYLE_OFF; render() }
-        tip("Later te wijzigen in Instellingen > Weergave. Daar kun je ook teksten op de pagina aanpassen.")
-    }
-
     private fun cameraStep() {
         heading("Camera voor QR-codes")
         text(if (profile == KioskPrefs.PROFILE_SITE) "Bezoekers kunnen hun QR-code voor de camera houden. De camera wordt alleen gebruikt door de pagina." else "Gebruikt de website de camera (bijvoorbeeld om QR-codes te scannen), dan krijgt alleen die website toegang zonder steeds te vragen.")
@@ -445,37 +427,6 @@ class WizardActivity : AppCompatActivity() {
         }
     }
 
-    private fun genderStep() {
-        heading("Geslachtsvraag")
-        text("Optioneel. Standaard ziet de patiënt alle drie de keuzes; dat raden we aan.")
-        choice("Alle keuzes tonen", "Vrouw, Non-binair en Man.", recommended = true, selected = hiddenGenders.isEmpty()) {
-            hiddenGenders.clear(); render()
-        }
-        choice("Keuzes beperken", "Niet aanbevolen: zie de uitleg hieronder.", selected = hiddenGenders.isNotEmpty()) {
-            if (hiddenGenders.isEmpty()) hiddenGenders.add("nonbinair"); render()
-        }
-        if (hiddenGenders.isNotEmpty()) {
-            val card = Ui.card(this)
-            card.addView(Ui.section(this, "Zichtbare keuzes"))
-            KioskPrefs.GENDERS.forEach { (key, label) ->
-                card.addView(androidx.appcompat.widget.SwitchCompat(this).apply {
-                    text = label
-                    textSize = 16f
-                    setTextColor(Ui.TEXT)
-                    minHeight = dp(48)
-                    isChecked = key !in hiddenGenders
-                    setOnCheckedChangeListener { v, on ->
-                        if (on) hiddenGenders.remove(key)
-                        else if (hiddenGenders.size + 1 >= KioskPrefs.GENDERS.size) { v.isChecked = true; toast("Minstens één keuze blijft zichtbaar") }
-                        else hiddenGenders.add(key)
-                    }
-                }, LinearLayout.LayoutParams(MATCH, WRAP))
-            }
-            content.addView(card, Ui.cardParams(this))
-        }
-        tip(SettingsActivity.GENDER_EXPLANATION)
-    }
-
     private fun summary() {
         heading("Klaar om te starten")
         text("Controleer de keuzes. Tik op een regel om die stap te wijzigen.")
@@ -486,9 +437,7 @@ class WizardActivity : AppCompatActivity() {
             Step.SCREEN to ("Schermstand" to KioskPrefs.orientationLabel(orientation)),
             Step.BOOT to ("Na herstart" to when { isOwner -> "Start vanzelf"; asHome -> "Als startscherm (start vanzelf)"; else -> "Handmatig openen" }),
             (Step.UPDATES to ("Controleren op updates" to if (autoUpdate) "Aan" else "Uit")).takeIf { Step.UPDATES in steps },
-            (Step.LOOK to ("Weergave" to styleName(style))).takeIf { Step.LOOK in steps },
             Step.CAMERA to ("Camera" to if (autoCamera) "Toestaan" else "Niet gebruiken"),
-            (Step.GENDER to ("Geslachtsvraag" to KioskPrefs.GENDERS.filterKeys { it !in hiddenGenders }.values.joinToString(" / "))).takeIf { Step.GENDER in steps },
         )
         val card = Ui.card(this).apply { setPadding(0, dp(4), 0, dp(4)) }
         rows.forEachIndexed { i, (target, row) ->
@@ -525,10 +474,7 @@ class WizardActivity : AppCompatActivity() {
         prefs.lockTask = lockTask || isOwner
         prefs.orientation = orientation
         prefs.autoUpdate = autoUpdate
-        prefs.enhancedLook = style != STYLE_OFF
-        if (style != STYLE_OFF) prefs.themeStyle = style
         prefs.autoGrantCamera = autoCamera
-        prefs.hiddenGenders = hiddenGenders
         if (!isOwner) {
             if (asHome && !prefs.homeByAdmin) {
                 pendingHomeSetup = true
@@ -539,7 +485,7 @@ class WizardActivity : AppCompatActivity() {
         }
         RecoveryLog(this).add(
             (if (rerun) "Installatiewizard opnieuw doorlopen" else "Kiosk ingesteld met installatiewizard") +
-                " (startadres ${Uri.parse(url).host}, weergave ${styleName(style)})"
+                " (startadres ${Uri.parse(url).host})"
         )
         openKiosk()
     }
@@ -589,7 +535,6 @@ class WizardActivity : AppCompatActivity() {
         detail: String,
         recommended: Boolean = false,
         selected: Boolean,
-        preview: String? = null,
         onClick: () -> Unit,
     ) {
         val row = LinearLayout(this).apply {
@@ -622,52 +567,7 @@ class WizardActivity : AppCompatActivity() {
         texts.addView(Ui.body(this@WizardActivity, title, 17f, Ui.TEXT).apply { typeface = Typeface.DEFAULT_BOLD })
         texts.addView(Ui.body(this, detail, 14f).apply { setPadding(0, dp(3), 0, 0) })
         row.addView(texts, LinearLayout.LayoutParams(0, WRAP, 1f))
-        if (preview != null) row.addView(stylePreview(preview), LinearLayout.LayoutParams(dp(60), dp(92)).apply { marginStart = dp(12) })
         content.addView(row, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = dp(12) })
-    }
-
-    /** Small drawn impression of a theme style (no screenshots of the site in the app). */
-    private fun stylePreview(kind: String): View {
-        val (bgTop, btn, radius, cardBg) = when (kind) {
-            "modern" -> Quad(Color.parseColor("#E2F3FE"), Ui.BRAND, 8, Color.WHITE)
-            "contrast" -> Quad(Color.WHITE, Ui.BRAND_DARK, 6, Color.WHITE)
-            "compact" -> Quad(Color.WHITE, Ui.BRAND, 5, Color.TRANSPARENT)
-            "premium" -> Quad(Color.parseColor("#D6EEFB"), Ui.BRAND, 10, Color.parseColor("#F5FAFD"))
-            else -> Quad(Color.WHITE, Ui.BRAND, 1, Color.TRANSPARENT)
-        }
-        val frame = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(6), dp(8), dp(6), dp(8))
-            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(bgTop, Color.WHITE)).apply {
-                cornerRadius = dp(8).toFloat(); setStroke(dp(1), Ui.LINE)
-            }
-        }
-        val inner = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(4), dp(6), dp(4), dp(6))
-            if (cardBg != Color.TRANSPARENT) background = Ui.rounded(this@WizardActivity, cardBg, 6)
-            if (kind == "modern") elevation = dp(2).toFloat()
-            if (kind == "premium") elevation = dp(4).toFloat()
-        }
-        inner.addView(View(this).apply { background = Ui.rounded(this@WizardActivity, if (kind == "contrast") Ui.TEXT else Color.parseColor("#9CA3AF"), 2) },
-            LinearLayout.LayoutParams(MATCH, dp(if (kind == "contrast") 5 else 4)).apply { setMargins(dp(4), 0, dp(4), dp(8)) })
-        repeat(2) { i ->
-            inner.addView(View(this).apply {
-                background = GradientDrawable().apply {
-                    cornerRadius = dp(radius).toFloat()
-                    if (kind == "contrast" && i == 1) { setColor(Color.WHITE); setStroke(dp(2), Ui.TEXT) } else setColor(btn)
-                }
-            }, LinearLayout.LayoutParams(MATCH, dp(if (kind == "contrast") 16 else if (kind == "compact") 11 else 14)).apply { topMargin = dp(5) })
-        }
-        frame.addView(inner, LinearLayout.LayoutParams(MATCH, WRAP))
-        return frame
-    }
-
-    private data class Quad(val a: Int, val b: Int, val c: Int, val d: Int)
-
-    private fun styleName(s: String) = when (s) {
-        "modern" -> "Modern"; "contrast" -> "Hoog contrast"; "compact" -> "Compact"; "premium" -> "Premium"; else -> "Origineel"
     }
 
     private fun simpleWatcher(onChange: () -> Unit) = object : android.text.TextWatcher {
@@ -682,7 +582,6 @@ class WizardActivity : AppCompatActivity() {
     companion object {
         private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
-        private const val STYLE_OFF = "off"
 
         /** In-process grant from the admin menu (after PIN) to re-run the wizard. */
         @Volatile var grantUntil = 0L

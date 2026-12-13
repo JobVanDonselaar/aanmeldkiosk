@@ -90,6 +90,14 @@ ook Play Protect-meldingen (privé-app) en kan updates stil uitrollen.
 
 Zonder `start_url` toont een tablet met PIN *Scan de instel-QR-code*; zonder PIN start de wizard.
 
+**Vormgeving (v1.5.0).** De app zelf stelt geen vormgeving meer in: de wizard en *Instellingen*
+hebben geen stijl, teksten, geboortedatum-invoer of geslachtsvraag meer. Dat komt alleen uit een
+instel-QR-code, een `.akcfg`-bestand, het online instellingenbestand of MDM. `enhancedLook` staat
+standaard **uit** (de site zoals hij is); ook de MDM-standaard van `enhanced_look` is nu `false`.
+Een tablet die al ingesteld was en de oude standaard (aan) gebruikte, krijgt bij de eerste start
+van 1.5.0 eenmalig `enhancedLook = true` weggeschreven (sleutel `lookDefaultMigrated`), zodat de
+stijl blijft. Via MDM: zet bij `theme_style` ook `enhanced_look` aan.
+
 In een instel-QR-code of `.akcfg`-bestand heten de startschermkeuzes `welcomeNameMode` en
 `welcomeLocationMode` (`show`/`hide`/`custom`) met `welcomeNameText` en `welcomeLocationText`.
 Het oude `welcomeName` (true/false, uit v1.2.2) wordt nog steeds begrepen. De gebruikersnaam voor de inlogpagina heet daar `loginUser`.

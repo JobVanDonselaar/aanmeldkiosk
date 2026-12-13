@@ -86,7 +86,8 @@ Elke stap legt kort uit wat hij doet en markeert de aanbevolen keuze met **Aanbe
 
 Het scherm blijft altijd aan zolang de kiosk draait; dat is geen keuze. Controleren op updates
 staat aan. Komt de configuratie uit een instel-QR-code met het [siteprofiel](#siteprofiel), dan
-komen daar de stappen *Updates*, *Weergave* en *Geslachtsvraag* bij.
+komt daar de stap *Updates* bij. De wizard vraagt niets over de vormgeving: zonder instel-QR-code
+toont de kiosk de aanmeldsite zoals hij is (zie [Wat de kiosk aanpast](#wat-de-kiosk-aanpast-aan-de-aanmeldpagina)).
 
 ### 4. Eenmalig inloggen op de aanmeldpagina
 
@@ -183,7 +184,7 @@ de pagina laadt, een foutmelding toont of vastzit.
 | **Site gewijzigd – aanpassingen tijdelijk uit** | Staat onder *Let op* als de kiosk zelf is overgeschakeld op de originele site, met de reden en het tijdstip (zie [Kom je er niet uit?](#kom-je-er-niet-uit)). |
 | **Aanpassingen opnieuw proberen** | Zet de aanpassingen meteen weer aan. Werkt de site er nog steeds niet mee, dan gaan ze vanzelf weer uit. |
 | **Zoek naar updates / Nu bijwerken** | Toont *Update beschikbaar* als er een nieuwe versie is. Tik op **Downloaden**; de update opent in de browser (zie [Hoe installeer ik een update?](#hoe-installeer-ik-een-update)). |
-| **Instellingen** | Uiterlijk, teksten, geboortedatum, geslachtsvraag; technisch: herstel, updates. Zie [Instellingen](#instellingen). |
+| **Instellingen** | Tablet, passend maken, noodknop; technisch: herstel, updates. Vormgeving alleen via de instel-QR-code. Zie [Instellingen](#instellingen). |
 | **Installatiewizard opnieuw** | Doorloop de wizard nog een keer. |
 | **Instellingen importeren (QR)** | Scan een instel-QR-code van de generator of van een andere tablet. |
 | **Exporteer als QR** | Toont de instellingen van deze tablet als QR-code, om de volgende tablet hetzelfde in te richten. |
@@ -215,94 +216,52 @@ Beheermenu > **Instellingen**. Vergeet niet onderaan op **Opslaan** te tikken.
 
 De instellingen bestaan uit twee delen:
 
-1. **Wat de kiosk aanpast aan de aanmeldpagina** – bovenaan, met de kaarten *Uiterlijk*,
-   *Teksten*, *Geboortedatum*, *Geslachtsvraag* en *Noodknop*. Hier pas je de dingen aan die
-   patiënten zien. Deze kaarten staan er alleen als het [siteprofiel](#siteprofiel) aan staat.
+1. **Wat de kiosk aanpast aan de aanmeldpagina** – bovenaan, met de kaarten *Vormgeving* en
+   *Noodknop*. Deze kaarten staan er alleen als het [siteprofiel](#siteprofiel) aan staat.
    Daaronder staat de kaart *Tablet*, die er altijd is.
 2. **Technische instellingen** – een blok dat standaard dicht staat. Tik erop om het te openen.
    Meestal hoeft hier niets te veranderen.
 
-<p align="center"><img src="docs/img/instellingen.png" width="70%" alt="Instellingen: uiterlijk, teksten, geslachtsvraag en het dichtgeklapte blok Technische instellingen"></p>
-
 ### Wat de kiosk aanpast aan de aanmeldpagina
 
-**Logo en kleur van de praktijk volgen** (altijd aan). De tablet toont het logo en de
-accentkleur die in de instellingen van de aanmeldsite zelf staan, ook op het eigen laad- en
-storingsscherm van de kiosk. Het logo staat groot bovenin de welkomsttegel, boven de begroeting
-en de knoppen. Logo
-en kleur wijzig je in de site zelf: Beheermenu › **Site-instellingen openen**. Het logo en de kleur
-zelf gaan niet mee in de instel-QR-code; alleen dit vinkje gaat mee. Bij de stijl *Origineel* zie je dit vinkje niet.
-Het startscherm centreert logo en welkomst automatisch. Upload een groot, scherp logo (bij
-voorkeur vierkant, minimaal 500 px) via de site-instellingen.
+**Vormgeving alleen via de instel-QR-code.** Sinds versie 1.5.0 stel je de vormgeving niet meer
+in de app in: niet in de wizard en niet bij Instellingen. Het gaat om de stijl, logo en kleur,
+teksten, extra talen, de geboortedatum-invoer en de geslachtsvraag. Je kiest dit in de
+[QR-generator](#een-tablet-inrichten-met-een-qr-code) en scant de code op de tablet
+(beheermenu > **Instellingen importeren (QR)**). Zonder zo'n code toont de kiosk de aanmeldsite
+**zoals hij is** en zorgt hij alleen dat die op de tablet blijft werken. De kaart *Vormgeving*
+laat zien welke stijl actief is.
 
-**Uiterlijk.** Met *Verbeterde weergave* aan krijgt de aanmeldpagina grotere knoppen
-en een rustige lay-out. Kies bij **Stijl**:
+Tablets die al een stijl hadden, houden die na de update.
+
+De stijlen in de generator:
 
 - **Premium** (aanbevolen) – een luxe, rustige uitstraling.
 - **Modern** – licht en vriendelijk.
 - **Hoog contrast** – extra duidelijk, voor slechtziende patiënten.
 - **Compact** – meer op één scherm, handig op kleine tablets.
+- **Origineel** – de site zoals hij is.
 
-Bij **Effecten bij Premium** staat standaard *Automatisch (aanbevolen)*: de kiosk kijkt dan zelf
-wat de tablet aankan.
+Bij Premium kiest de kiosk zelf wat de tablet aankan.
 
 - Is de **Android System WebView** ouder dan versie 105, dan kiest de kiosk vanzelf **Modern**.
 - Op een eenvoudigere tablet krijg je Premium **zonder effecten (licht)**: dezelfde stijl, maar
-  zonder vervaging en animaties, zodat alles soepel blijft lopen. Dat gebeurt als de tablet:
-  - weinig geheugen heeft (minder dan ongeveer 2 GB);
-  - Android 10 of ouder heeft;
-  - 4 of minder processorkernen heeft;
-  - of als de kiosk merkt dat het scherm traag tekent.
+  zonder vervaging en animaties. Dat gebeurt bij minder dan ongeveer 2 GB geheugen, Android 10
+  of ouder, 4 of minder processorkernen, of als de kiosk merkt dat het scherm traag tekent.
 
-Kies je zelf **Altijd met effecten** of **Zonder effecten (licht)**, dan gebruikt de kiosk altijd
-jouw keuze. Welke stijl op dit moment actief is, zie je in het beheermenu onder **Info**.
+Welke stijl op dit moment actief is, zie je in het beheermenu onder **Info**.
+
+**Logo en kleur van de praktijk** komen uit de instellingen van de aanmeldsite zelf
+(Beheermenu › **Site-instellingen openen**). Upload een groot, scherp logo (bij voorkeur vierkant,
+minimaal 500 px).
 
 **Scherm passend maken (niet scrollen)** staat standaard aan. Past een scherm van de
 aanmeldpagina net niet op de tablet, bijvoorbeeld op een kleinere tablet, dan maakt de kiosk
 het iets kleiner. Zo hoeft de patiënt niet te scrollen. Dit werkt bij elke stijl en doet niets
 als alles al past.
 
-**Teksten.** Pas de teksten aan die patiënten zien, zoals de welkomsttekst of
-*"Meld u zich bij de balie"*. Met de schakelaar **Nederlands | English** bovenaan wissel je
-tussen de Nederlandse en Engelse teksten. In elk veld zie je de oorspronkelijke tekst als
-voorbeeld; laat je een veld leeg, dan blijft die staan. Een klein bolletje laat zien of de
-andere taal ook is aangepast. Wisselt een patiënt met de vlaggetjes van taal, dan verschijnen
-direct de juiste teksten. Onder *Overige teksten* kun je per taal losse regels als
-`oud => nieuw` toevoegen.
-
 Op het scherm *Aangemeld* staat onder de afspraakregel het welkomstbericht van de locatie. Dat komt uit de
 instellingen van de aanmeldsite (per locatie), is niet aanpasbaar in de generator en wordt niet vertaald.
-De naam, het e-mailadres en het telefoonnummer van de patiënt blijven eveneens ongewijzigd.
-
-Onder de welkomsttekst staan nog twee keuzes voor het startscherm:
-
-- **Naam van de administratie (achter de welkomsttekst)**
-- **Locatieregel (onder de welkomsttekst)**
-
-Bij allebei kies je uit:
-
-- **Tonen zoals de website het geeft** (standaard) – er verandert niets.
-- **Weglaten** – de patiënt ziet dit deel niet.
-- **Eigen tekst** – vul je eigen naam of locatie in. Die tekst geldt voor Nederlands én Engels.
-  Laat je het veld leeg, dan werkt het als *Weglaten*.
-
-Onder elke keuze staat *Nu op de website: "…"*, zodat je ziet wat de aanmeldpagina daar nu
-toont. Dat wordt ingevuld zodra het startscherm één keer is getoond.
-
-Kwam je van versie 1.2.2 en had je een eigen welkomsttekst? Dan blijft de naam van de
-administratie verborgen, net als eerst. In de QR-generator kies je dit door in het voorbeeld
-op de naam of de locatie te klikken.
-
-**Extra talen** (Duits, Frans en meer) stel je niet op de tablet zelf in, maar via een
-instel-QR-code, een instellingenbestand of MDM (zie [Teksten en talen](#teksten-en-talen-in-de-generator)).
-
-**Geboortedatum.** *Makkelijke geboortedatum-invoer (dd mm jj)* staat standaard aan (zie
-[Aanmelden met geboortedatum](#dagelijks-gebruik)).
-
-**Geslachtsvraag.** Kies welke keuzes patiënten zien. Je kunt bijvoorbeeld
-*Non-binair* verbergen. Er blijft altijd minimaal één keuze over. Let op: kiest een patiënt
-daardoor een ander geslacht dan in het dossier staat, dan wordt de afspraak mogelijk niet
-gevonden en meldt hij zich bij de balie. Aanmelden met QR-code werkt altijd.
 
 **Noodknop.** **Originele site tonen (alle aanpassingen uit)** zet in één keer alle
 aanpassingen uit, zonder je instellingen te verliezen (zie
@@ -325,7 +284,7 @@ Dit blok staat standaard dicht. De standaardwaarden zijn voor bijna elke praktij
   *Microsoft-account* (zie [Eenmalig inloggen](#4-eenmalig-inloggen-op-de-aanmeldpagina)), de
   regel *Siteprofiel: actief* met de knop **Uitzetten** (zie [Siteprofiel](#siteprofiel); die
   regel staat er alleen als het profiel aan staat), *Extra robuuste
-    werking* (alleen met siteprofiel) en *Eigen CSS*. *Extra robuuste werking* staat standaard aan, ook als de originele
+    werking* (alleen met siteprofiel). Eigen CSS gaat alleen nog via een instel-QR-code, instellingenbestand of MDM. *Extra robuuste werking* staat standaard aan, ook als de originele
     site wordt getoond. Dit verandert niets aan het uiterlijk: het vangt bekende problemen van de
     aanmeldpagina op, zoals bij het wisselen van taal, zodat het aanmeldscherm blijft werken. Laat het aan.
 - **Automatisch herstel bij foutmelding** – hoe vaak de kiosk eerst gewoon herlaadt, daarna

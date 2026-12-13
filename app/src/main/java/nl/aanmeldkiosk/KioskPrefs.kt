@@ -8,6 +8,17 @@ class KioskPrefs(context: Context) {
     private val sp: SharedPreferences =
         context.applicationContext.getSharedPreferences("kiosk", Context.MODE_PRIVATE)
 
+    init {
+        // v1.5.0: without a setup QR code the kiosk shows the site unchanged ([enhancedLook] defaults
+        // to off). Tablets set up before that may rely on the old default (on): write it out once so
+        // they keep their look after the update. A fresh install is not configured yet and skips this.
+        if (!sp.getBoolean("lookDefaultMigrated", false)) {
+            val e = sp.edit().putBoolean("lookDefaultMigrated", true)
+            if (!sp.contains("enhancedLook") && isValidUrl(sp.getString("url", "") ?: "")) e.putBoolean("enhancedLook", true)
+            e.apply()
+        }
+    }
+
     /** Start URL; can be changed via the admin menu, a setup QR/link or managed config. */
     var url: String
         get() = sp.getString("url", "") ?: ""
@@ -220,9 +231,12 @@ class KioskPrefs(context: Context) {
         get() = sp.getLong("lastRecoveryAt", 0L)
         set(v) = sp.edit().putLong("lastRecoveryAt", v).apply()
 
-    /** "Verbeterde weergave": inject the kiosk theme CSS into the site. */
+    /**
+     * "Verbeterde weergave": inject the kiosk theme CSS into the site. Off by default (the site as it
+     * is); only switched on by a setup QR code, settings file or managed config, not in the app.
+     */
     var enhancedLook: Boolean
-        get() = sp.getBoolean("enhancedLook", true)
+        get() = sp.getBoolean("enhancedLook", false)
         set(v) = sp.edit().putBoolean("enhancedLook", v).apply()
 
     /** Theme variant: one of [THEME_STYLES]. */
