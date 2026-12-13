@@ -166,37 +166,45 @@ Er zijn twee manieren om bij het beheer te komen.
 Lukt tikken niet goed? **Houd de hoek linksonder 3 seconden ingedrukt.** Dat werkt ook terwijl
 de pagina laadt, een foutmelding toont of vastzit.
 
-<p align="center"><img src="docs/img/beheermenu.png" width="70%" alt="Beheermenu van de kiosk"></p>
+Het menu toont alleen wat je vaak nodig hebt:
+
+| Onderdeel | Wat doet het? |
+|---|---|
+| **Kiosk verlaten** | Naar het gewone Android-startscherm. Terug: tik op het app-icoon (zie [Kom je er niet uit?](#kom-je-er-niet-uit)). |
+| **Instel-QR-code scannen** | Laadt instellingen van een instel-QR-code (eenvoudige pagina, generator of andere tablet). |
+| **Menu van de aanmeldsite** *(alleen met siteprofiel)* | Opent het beheerscherm van de aanmeldsite: locatie, licentie of praktijk opnieuw kiezen, uitloggen. |
+| **Zoeken naar update** / **Bijwerken naar …** | Zoekt een nieuwe versie, of installeert die als hij al gevonden is (zie [Hoe installeer ik een update?](#hoe-installeer-ik-een-update)). |
+| **Meer opties** | Alle andere onderdelen, zie hieronder. |
+
+Merkt de kiosk dat de aanmeldsite veranderd is, dan staat bovenaan ook **Let op**:
+*Site lijkt gewijzigd* (tik om de originele site te bekijken, of *Melding wissen*) of
+*Aanpassingen staan tijdelijk uit* met *Aanpassingen opnieuw proberen* (zie
+[Kom je er niet uit?](#kom-je-er-niet-uit)).
+
+**Meer opties**
 
 | Onderdeel | Wat doet het? |
 |---|---|
 | **Pagina herladen** | Laadt de huidige pagina opnieuw. |
-| **Site-beheer openen** *(alleen met siteprofiel)* | Opent het beheerscherm van de aanmeldpagina (licentie of locatie opnieuw instellen, uitloggen). |
-| **Site-instellingen openen** *(alleen met siteprofiel)* | Opent de instellingen van de aanmeldpagina zelf: logo, accentkleur, tijdvak en bericht. **Let op:** wat je hier wijzigt, geldt voor **alle tablets van de praktijk**. |
-| **Terug naar aanmeldscherm** *(alleen met siteprofiel)* | Laadt het startscherm van de aanmeldpagina opnieuw. Op een beheerpagina van de site staat bovenaan ook de knop **← Terug naar aanmeldscherm**, en de Terug-knop van Android werkt ook. Na 5 minuten zonder aanraking gaat de tablet vanzelf terug. |
-| **Cache wissen en herladen** | Grondiger opnieuw laden. Inlog en locatiekeuze blijven bewaard. |
-| **Sitegegevens wissen** | Wist de gegevens van de aanmeldpagina; de Microsoft-inlog blijft bewaard. |
-| **Volledige reset** | Wist alles, ook de Microsoft-inlog. Daarna opnieuw inloggen met Authenticator. |
-| **Herstel-logboek bekijken** | Laat zien wanneer de kiosk iets heeft hersteld. |
-| **Info** | Gegevens van de tablet: versie van de app, Android, WebView, geheugen en aantal kernen, de schermgrootte (px en dp), de paginagrootte (CSS px en dpr), hoeveel procent *Passend maken* verkleint, en de stijl die nu actief is (met de reden). Ook het siteprofiel, de schermstand en de naam van de ingeladen instellingen. Verder *Siteversie: … (gewijzigd op …)*: een nieuwe versie van de aanmeldsite zet op zichzelf niets uit. Daaronder staat, met siteprofiel, het blok **Instellingen aanmeldpagina (alleen lezen)**: het tijdvak vóór en na de afspraak, de WID-controle, of aanmelden met QR-code aan staat, hoeveel seconden de patiëntgegevens in beeld blijven, wat het bericht toont en het welkomstbericht van deze locatie. Lukt het ophalen niet, dan zie je de waarden die de tablet als laatste heeft bewaard. Wijzigen doe je via **Site-instellingen openen**. Is de WebView te oud voor Premium, dan staat hier de knop **WebView bijwerken**. |
-| **Originele site tonen (alle aanpassingen uit)** *(alleen met siteprofiel)* | Noodknop als de aanmeldpagina er ineens vreemd uitziet (zie [Kom je er niet uit?](#kom-je-er-niet-uit)). Staat hij aan, dan heet deze regel **Aanpassingen weer aan**. |
-| **Even origineel bekijken** | Toont tijdelijk de originele site om te vergelijken. Bovenaan in het midden verschijnt het knopje *Origineel · Terug naar aangepast*; na 10 minuten zonder aanraking gaat de kiosk vanzelf terug. |
-| **Site lijkt gewijzigd – overweeg originele weergave** | Verschijnt alleen als de kiosk merkt dat de aanmeldpagina anders in elkaar zit dan verwacht. Tik erop om de originele site even te bekijken, of kies *Melding wissen*. |
-| **Site gewijzigd – aanpassingen tijdelijk uit** | Staat onder *Let op* als de kiosk zelf is overgeschakeld op de originele site, met de reden en het tijdstip (zie [Kom je er niet uit?](#kom-je-er-niet-uit)). |
-| **Aanpassingen opnieuw proberen** | Zet de aanpassingen meteen weer aan. Werkt de site er nog steeds niet mee, dan gaan ze vanzelf weer uit. |
-| **Zoek naar updates / Nu bijwerken** | Toont *Update beschikbaar* als er een nieuwe versie is. Tik op **Downloaden**; de app installeert de update zelf (zie [Hoe installeer ik een update?](#hoe-installeer-ik-een-update)). |
+| **Cache wissen** | Grondiger opnieuw laden. Login en locatie blijven bewaard. |
+| **Sitegegevens wissen** | Wist de gegevens van de aanmeldsite; de Microsoft-login blijft bewaard. |
+| **Alles wissen** | Wist alles, ook de Microsoft-login. Daarna opnieuw inloggen met Authenticator. |
+| **Logboek** | Laat zien wanneer de kiosk zelf iets heeft hersteld. |
+| **Instellingen van de aanmeldsite** *(alleen met siteprofiel)* | Logo, accentkleur, tijdvak en bericht van de aanmeldsite. **Let op:** dit geldt voor **alle tablets van de praktijk**. |
+| **Terug naar aanmeldscherm** | Alleen zichtbaar op een beheerpagina van de site. Gaat ook vanzelf na 5 minuten zonder aanraking, en met de Terug-knop van Android. |
+| **Originele site tonen** *(alleen met siteprofiel)* | Noodknop: alle aanpassingen uit tot je **Aanpassingen weer aan** kiest. |
+| **Even origineel bekijken** | Toont 10 minuten de originele site om te vergelijken, met bovenaan het knopje *Origineel · Terug naar aangepast*. |
 | **Instellingen** | Tablet, passend maken, noodknop; technisch: herstel, updates. Vormgeving alleen via de instel-QR-code. Zie [Instellingen](#instellingen). |
-| **Installatiewizard opnieuw** | Doorloop de wizard nog een keer. |
-| **Instellingen importeren (QR)** | Scan een instel-QR-code van de generator of van een andere tablet. |
-| **Exporteer als QR** | Toont de instellingen van deze tablet als QR-code, om de volgende tablet hetzelfde in te richten. |
-| **Instellingen importeren uit bestand** | Open een `.akcfg`-instellingenbestand (van de generator of een andere tablet) via de Android-bestandskiezer. |
-| **Instellingen exporteren naar bestand** | Sla alle instellingen op als `.akcfg`-bestand, ook eigen CSS en teksten. |
-| **Kiosk verlaten** | Terug naar het gewone Android-startscherm (zie [Kom je er niet uit?](#kom-je-er-niet-uit)). |
+| **Wizard opnieuw doorlopen** | Alle keuzes nog een keer, stap voor stap. |
+| **Startadres wijzigen** | Ander adres voor de aanmeldsite intypen of scannen. |
+| **QR-code van deze tablet tonen** | Om de volgende tablet hetzelfde in te stellen. |
+| **Instellingen opslaan als bestand** / **laden uit bestand** | Een `.akcfg`-bestand (van de generator of een andere tablet), via de Android-bestandskiezer. |
+| **Android-instellingen** | Opent de instellingen van Android; de kiosk staat 10 minuten uit. |
+| **Kiosk als startscherm** / **Gewoon startscherm terugzetten** | Kiosk start vanzelf na een herstart en na de Home-knop, of juist niet meer. |
+| **Info** | Gegevens van de tablet: versie van de app, Android, WebView, geheugen en aantal kernen, de schermgrootte (px en dp), de paginagrootte (CSS px en dpr), hoeveel procent *Passend maken* verkleint, en de stijl die nu actief is (met de reden). Ook het siteprofiel, de schermstand en de naam van de ingeladen instellingen. Verder *Siteversie: … (gewijzigd op …)*: een nieuwe versie van de aanmeldsite zet op zichzelf niets uit. Daaronder staat, met siteprofiel, het blok **Instellingen aanmeldpagina (alleen lezen)**: het tijdvak vóór en na de afspraak, de WID-controle, of aanmelden met QR-code aan staat, hoeveel seconden de patiëntgegevens in beeld blijven, wat het bericht toont en het welkomstbericht van deze locatie. Lukt het ophalen niet, dan zie je de waarden die de tablet als laatste heeft bewaard. Is de WebView te oud voor Premium, dan staat hier de knop **WebView bijwerken**. |
 
-De onderdelen voor de aanmeldsite (*Site-beheer openen*, *Site-instellingen openen*, *Terug naar
-aanmeldscherm*, de noodknoppen en het blok in Info) zie je alleen als het
-[siteprofiel](#siteprofiel) aan staat. De kiosk bekijkt die site-instellingen alleen; hij slaat
-zelf nooit iets op via de site.
+De onderdelen voor de aanmeldsite zie je alleen als het [siteprofiel](#siteprofiel) aan staat. De
+kiosk bekijkt die site-instellingen alleen; hij slaat zelf nooit iets op via de site.
 
 ### Het verborgen menu van de aanmeldpagina
 
@@ -213,7 +221,7 @@ kiosk en opent dan het beheermenu hierboven.
 
 ## Instellingen
 
-Beheermenu > **Instellingen**. Vergeet niet onderaan op **Opslaan** te tikken.
+Beheermenu > Meer opties > **Instellingen**. Vergeet niet onderaan op **Opslaan** te tikken.
 
 De instellingen bestaan uit twee delen:
 
@@ -229,7 +237,7 @@ De instellingen bestaan uit twee delen:
 in de app in: niet in de wizard en niet bij Instellingen. Het gaat om de stijl, logo en kleur,
 teksten, extra talen, de geboortedatum-invoer en de geslachtsvraag. Je kiest dit in de
 [QR-generator](#een-tablet-inrichten-met-een-qr-code) en scant de code op de tablet
-(beheermenu > **Instellingen importeren (QR)**). Zonder zo'n code toont de kiosk de aanmeldsite
+(beheermenu > **Instel-QR-code scannen**). Zonder zo'n code toont de kiosk de aanmeldsite
 **zoals hij is** en zorgt hij alleen dat die op de tablet blijft werken. De kaart *Vormgeving*
 laat zien welke stijl actief is.
 
@@ -253,7 +261,7 @@ Bij Premium kiest de kiosk zelf wat de tablet aankan.
 Welke stijl op dit moment actief is, zie je in het beheermenu onder **Info**.
 
 **Logo en kleur van de praktijk** komen uit de instellingen van de aanmeldsite zelf
-(Beheermenu › **Site-instellingen openen**). Upload een groot, scherp logo (bij voorkeur vierkant,
+(Beheermenu › Meer opties › **Instellingen van de aanmeldsite**). Upload een groot, scherp logo (bij voorkeur vierkant,
 minimaal 500 px).
 
 **Scherm passend maken (niet scrollen)** staat standaard aan. Past een scherm van de
@@ -264,7 +272,7 @@ als alles al past.
 Op het scherm *Aangemeld* staat onder de afspraakregel het welkomstbericht van de locatie. Dat komt uit de
 instellingen van de aanmeldsite (per locatie), is niet aanpasbaar in de generator en wordt niet vertaald.
 
-**Noodknop.** **Originele site tonen (alle aanpassingen uit)** zet in één keer alle
+**Noodknop.** **Originele site tonen** zet in één keer alle
 aanpassingen uit, zonder je instellingen te verliezen (zie
 [Kom je er niet uit?](#kom-je-er-niet-uit)). Ziet de pagina er na een wijziging aan de
 aanmeldsite vreemd uit? Kijk dan eerst met *Even origineel bekijken* in het beheermenu.
@@ -303,7 +311,7 @@ Dit blok staat standaard dicht. De standaardwaarden zijn voor bijna elke praktij
   naar een nieuwe versie: bij voorkeur 's nachts (tussen 01:00 en 05:00) als de tablet aanstaat,
   anders een paar keer per dag. Is er een update, dan verschijnt er een klein pijltje bovenin het
   scherm. De kiosk werkt zichzelf nooit bij: dat doe je in het beheermenu, na de PIN
-  (*Zoek naar updates / Nu bijwerken*). Automatisch bijwerken komt pas terug met de Play Store.
+  (*Zoeken naar update* of *Bijwerken naar …*). Automatisch bijwerken komt pas terug met de Play Store.
 
 ---
 ## Kom je er niet uit?
@@ -322,7 +330,7 @@ herladen en toont hij dit scherm. Een teller laat zien wanneer hij het vanzelf o
 
 **2. De aanmeldpagina ziet er ineens raar uit** (knoppen verschoven, teksten dubbel, iets werkt
 niet meer). Waarschijnlijk is de aanmeldsite zelf veranderd. Kies
-**Originele site tonen (alle aanpassingen uit)** – in het beheermenu, bovenaan de instellingen
+**Originele site tonen** – in het beheermenu, bovenaan de instellingen
 of via **Beheer** op het storingsscherm. De kiosk toont de site dan precies zoals hij is: de
 stijl, aangepaste teksten, de slimme geboortedatum-invoer, het verbergen van geslachtskeuzes
 en de knop *Kiosk-instellingen* staan uit. Het vastzetten, het automatisch herstel en de
@@ -340,7 +348,7 @@ Hij doet dat zorgvuldig:
 - en pas als de tablet **30 seconden niet is aangeraakt**, zodat een patiënt nooit midden in
   het aanmelden zit.
 
-In het beheermenu staat dan onder **Let op** de melding *Site gewijzigd – aanpassingen
+In het beheermenu staat dan onder **Let op** de melding *Aanpassingen staan
 tijdelijk uit*, met de reden en het tijdstip. De kiosk probeert de aanpassingen vanzelf
 opnieuw bij een herstart en tijdens het nachtelijk onderhoud. Wil je niet wachten, kies dan
 Beheermenu > **Aanpassingen opnieuw proberen**. Werkt de site er nog steeds niet mee, dan gaan
@@ -376,19 +384,19 @@ Nee. De kiosk houdt zichzelf fit en bewaart daarbij de inlog en de gekozen locat
 
 **De site ziet er ineens raar uit.**
 Dan is de aanmeldsite waarschijnlijk veranderd. Kies in het beheermenu
-**Originele site tonen (alle aanpassingen uit)**. Alles wat de kiosk aan het uiterlijk
+**Originele site tonen**. Alles wat de kiosk aan het uiterlijk
 verandert gaat dan uit; vastzetten en automatisch herstel blijven werken. Met één tik zet je
 het later weer aan – je instellingen blijven bewaard.
 
 Vaak heeft de kiosk dit al zelf gedaan: dan zie je in het beheermenu onder **Let op**
-*Site gewijzigd – aanpassingen tijdelijk uit*. Je hoeft dan niets te doen; de kiosk probeert de
+*Aanpassingen staan tijdelijk uit*. Je hoeft dan niets te doen; de kiosk probeert de
 aanpassingen opnieuw bij een herstart en 's nachts, of direct via **Aanpassingen opnieuw proberen**.
 
 **Ik zie niet de Premium-stijl.**
 Dan is een onderdeel van de tablet, **Android System WebView**, waarschijnlijk te oud. De
 kiosk gebruikt dan vanzelf *Modern*, zodat alles goed blijft werken. Zo los je het op:
 
-1. Beheermenu > **Info** > **WebView bijwerken**. De Play Store opent op de juiste pagina;
+1. Beheermenu > Meer opties > **Info** > **WebView bijwerken**. De Play Store opent op de juiste pagina;
    de kiosk is 10 minuten ontgrendeld.
 2. Tik **Bijwerken**.
 3. Ga terug naar de kiosk (tik op het **Aanmeldkiosk**-icoon). Hij gebruikt nu Premium.
@@ -399,7 +407,7 @@ In het beheermenu onder **Info** zie je de WebView-versie en de stijl die nu act
 waarom de kiosk deze stijl koos.
 
 **Moet ik vaak opnieuw inloggen met Authenticator?**
-Normaal niet. Alleen na een *Volledige reset*, of als het beleid van je IT-afdeling de inlog na
+Normaal niet. Alleen na *Alles wissen*, of als het beleid van je IT-afdeling de inlog na
 een tijd laat verlopen.
 
 **De QR-scanner doet niets.**
@@ -413,7 +421,7 @@ instel-QR-code; PIN, inlog en overige instellingen blijven bewaard. Zie ook
 [Bijwerken naar 1.4.0](#bijwerken-naar-140).
 
 **Hoe installeer ik een update?**
-Beheermenu > *Zoek naar updates / Nu bijwerken* > **Downloaden**. Vanaf 1.5.3 downloadt de app de
+Beheermenu > *Bijwerken naar …* (of *Zoeken naar update*) > **Downloaden**. Vanaf 1.5.3 downloadt de app de
 update zelf. De eerste keer vraagt Android om *Toestaan van deze bron*: zet dat aan en ga terug.
 Kies daarna **Bijwerken**. Instellingen, PIN en inlog blijven bewaard. Lukt het zelf installeren
 niet, kies dan **Via browser** (zoals bij oudere versies): open het gedownloade bestand en kies
@@ -533,7 +541,7 @@ Sluiten kan met **Esc**, met een klik ernaast of met **×**.
 acht vergelijkbare Samsung-modellen; de CSS-maat volgt uit het scherm) en met de twee tabletjes
 **liggend of staand**. Het voorbeeld toont dan die maat, bijvoorbeeld *800 × 1280* staand. Staat
 *Schermstand* op Staand, dan begint het voorbeeld staand. De maten zijn afgeleid; de echte maat
-van jouw tablet staat in Beheermenu › **Info**.
+van jouw tablet staat in Beheermenu › Meer opties › **Info**.
 
 **Schermen kiezen.** Bovenaan staan tabs voor elk scherm, in de volgorde van de
 aanmelding: **Startscherm**, **QR-code**, **Geboortedatum**, **Geslacht**, **Aangemeld**,
@@ -616,7 +624,7 @@ De panelen in het dock:
     oudere, tragere tablets), *Volledig* of *Licht*;
   - **Logo** (**+**) – een voorbeeldlogo, alleen voor het voorbeeld. Het blijft in je browser (tot
     je op **×** of **Standaard** drukt) en gaat **niet** mee in de QR-code. Het echte logo en de accentkleur zet je in de instellingen
-    van de aanmeldsite: op de tablet via Beheermenu › **Site-instellingen openen**, of met de
+    van de aanmeldsite: op de tablet via Beheermenu › Meer opties › **Instellingen van de aanmeldsite**, of met de
     bladwijzer;
   - **Achtergrond** – een rij rondjes: **A** (zoals de stijl), **praktijkkleur** (een zachte tint
     van de accentkleur uit de aanmeldsite), zeven rustige kleuren en een **kleurkiezer**;
@@ -657,7 +665,7 @@ Bewaar de code als **PNG**, druk hem af of maak er een **PDF** van (*Afdrukken*)
 hem daarna op de tablet:
 
 - bij de eerste start: **Scan instel-QR-code** op het welkomstscherm van de wizard;
-- later: Beheermenu > **Instellingen importeren (QR)**.
+- later: Beheermenu > **Instel-QR-code scannen**.
 
 De kiosk laat eerst zien wat er verandert en vraagt om bevestiging.
 
@@ -710,7 +718,7 @@ Oude QR-codes en bestanden worden nog gewoon goed ingelezen. Met veel talen en t
 QR-code te groot worden. De generator meldt dat dan: splits hem in twee codes, of kies
 **Bestand** in de QR-lade: een bestand heeft geen groottebeperking.
 
-**Tablet kopiëren.** Staat één tablet goed? Kies daar Beheermenu > **Exporteer als QR** en
+**Tablet kopiëren.** Staat één tablet goed? Kies daar Beheermenu > Meer opties > **QR-code van deze tablet tonen** en
 scan die code op de volgende tablet. Zo heeft die in één keer dezelfde instellingen.
 
 ### Het instellingenbestand (.akcfg)
@@ -720,7 +728,7 @@ is gewone, leesbare tekst (JSON). Een QR-code kan maar een beperkte hoeveelheid 
 maar in een bestand past alles, ook lange eigen teksten en eigen CSS.
 
 - In de generator: **Bestand** in de QR-lade (klik op *QR-code* in het dock).
-- Op de tablet, in het beheermenu: **Instellingen importeren uit bestand** en
+- Op de tablet, in het beheermenu: **Instellingen laden uit bestand** en
   **Instellingen exporteren naar bestand**. De tablet opent dan de gewone Android-bestandskiezer,
   zodat je bijvoorbeeld een USB-stick, de map Downloads of een clouddrive kunt kiezen. Zolang
   die open is, staat de kioskvergrendeling even uit; daarna gaat hij vanzelf weer aan.
@@ -743,7 +751,7 @@ Zo pas je de instellingen vanaf een Windows-pc aan:
    **Inlezen › Bestand** (of sleep het erop).
 3. Pas aan wat je wilt.
 4. Maak een nieuwe QR-code om te scannen, of sla het bestand opnieuw op en kies op de tablet
-   Beheermenu > **Instellingen importeren uit bestand**.
+   Beheermenu > Meer opties > **Instellingen laden uit bestand**.
 
 ---
 

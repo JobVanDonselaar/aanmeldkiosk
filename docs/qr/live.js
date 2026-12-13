@@ -29,12 +29,12 @@
     if (files) return files;
     const get = (p, json) => fetch(KIOSK + p.replace(/^lang\//, "../lang/"), { cache: "no-cache" })
       .then(r => { if (!r.ok) throw new Error(p + ": " + r.status); return json ? r.json() : r.text(); });
-    files = Promise.all([get("enhancer.js"), get("birthday.js"), get("theme/base.css"), get("theme/standard-brand.css"),
+    files = Promise.all([get("enhancer.js"), get("birthday.js"), get("theme/base.css"), get("theme/standard-brand.css"), get("theme/fit.css"),
       ...THEMES.map(t => get(`theme/${t}.css`)), get("lang/talen.json", true)])
-      .then(([enhancer, birthday, base, brand, ...rest]) => {
+      .then(([enhancer, birthday, base, brand, fit, ...rest]) => {
         const talen = rest.pop(), theme = {};
         THEMES.forEach((t, i) => { theme[t] = rest[i]; });
-        return { enhancer, birthday, base, brand, theme, talen };
+        return { enhancer, birthday, base, brand, fit, theme, talen };
       });
     files.catch(() => { files = null; });
     return files;
@@ -134,6 +134,7 @@
     const practice = bool(c.practiceBrand, true), themed = site && enhanced;
     let css = "";
     if (themed) css += f.base + "\n" + f.theme[style] + "\n";
+    else if (site && bool(c.fit, true)) css += f.fit + "\n";
     if (themed && !practice) css += f.brand + "\n";
     if (str(c.customCss).trim()) css += str(c.customCss) + "\n";
 

@@ -1488,7 +1488,8 @@ function renderPreview() {
   const on = site && style !== "uit";
   const lite = on && style === "premium" && $("premiumVariant").value === "lite";
   // ?v= busts the browser cache (Pages keeps CSS ~10 min): bump PV_V whenever preview/site.css or kiosk/theme/*.css changes.
-  const want = ["preview/site.css", on ? "kiosk/theme/base.css" : "", on ? `kiosk/theme/${style}.css` : ""].map(h => h && `${h}?v=${PV_V}`);
+  const fitOnly = site && !on && $("fit").checked;
+  const want = ["preview/site.css", on ? "kiosk/theme/base.css" : fitOnly ? "kiosk/theme/fit.css" : "", on ? `kiosk/theme/${style}.css` : ""].map(h => h && `${h}?v=${PV_V}`);
   ["t0", "t1", "t2"].forEach((id, i) => {
     const l = doc.getElementById(id);
     if (!l.akFit) { l.akFit = true; l.addEventListener("load", pvFit); }
@@ -1527,7 +1528,7 @@ function renderPreview() {
     (on && style === "premium" && $("premiumVariant").value === "auto" ? " · oudere tablets krijgen automatisch de lichte variant" : "");
 }
 
-const PV_V = "5";
+const PV_V = "6";
 
 // ---- Tablet sizes for the preview. Panel px and diagonal come from the maker's spec sheets / GSMArena;
 // css = landscape CSS px = panel px / DPR. Samsung's default display scaling gives the DPR; the CSS size is

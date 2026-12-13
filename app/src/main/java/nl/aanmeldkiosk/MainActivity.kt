@@ -1216,93 +1216,100 @@ class MainActivity : AppCompatActivity() {
 
     private class MenuItem(val label: String, val detail: String? = null, val danger: Boolean = false, val action: () -> Unit)
 
+    /** Admin menu (behind the PIN): only the everyday tasks; the rest is under "Meer opties". */
     private fun showAdminMenu() {
         val sections = mutableListOf<Pair<String, List<MenuItem>>>()
-        val warning = prefs.siteWarning
-        if (prefs.autoOriginalSince > 0 && !prefs.originalSite) {
-            sections += "Let op" to listOf(
-                MenuItem("Site gewijzigd – aanpassingen tijdelijk uit", "Sinds ${shortTime(prefs.autoOriginalSince)}: $warning. Nieuwe poging bij herstart en nachtonderhoud") {
-                    showLog()
-                },
-                MenuItem("Aanpassingen opnieuw proberen", "Werkt de site nog niet met de aanpassingen, dan gaan ze vanzelf weer uit") {
-                    retryAdjustments("beheermenu", reload = true)
-                },
-            )
-        } else if (warning.isNotEmpty() && !prefs.originalSite) {
-            sections += "Let op" to listOf(
-                MenuItem("Site lijkt gewijzigd – overweeg originele weergave", "Gemeld: $warning. Tik om de originele site even te bekijken") {
-                    startOriginalPreview()
-                },
-                MenuItem("Melding wissen") { prefs.siteWarning = ""; siteStrikes.clear() },
-            )
+        warningItems()?.let { sections += "Let op" to it }
+        val main = mutableListOf(
+            MenuItem("Kiosk verlaten", "Naar Android. Terug: tik op het app-icoon") { leaveToAndroidHome() },
+            MenuItem("Instel-QR-code scannen", "Instellingen laden van een QR-code") { scanConfig() },
+        )
+        if (prefs.siteAdjustments) main += MenuItem("Menu van de aanmeldsite", "Locatie, licentie of praktijk opnieuw kiezen") {
+            openSitePage("/Maintenance/Info")
         }
-        sections += "Weergave" to listOf(
-            if (prefs.originalSite) MenuItem("Aanpassingen weer aan", "Nu staat de originele site aan (noodknop)") { setOriginalSite(false) }
-            else MenuItem("Originele site tonen (alle aanpassingen uit)", "Noodknop: de site draait zonder aanpassingen; instellingen blijven bewaard", danger = true) {
-                setOriginalSite(true)
+        val waiting = prefs.updateAvailable
+        main += if (waiting.isNotEmpty()) MenuItem("Bijwerken naar $waiting", "Nu versie ${BuildConfig.VERSION_NAME}") { updateNow() }
+        else MenuItem("Zoeken naar update", "Nu versie ${BuildConfig.VERSION_NAME}") { updateNow() }
+        main += MenuItem("Meer opties") { showMoreMenu() }
+        sections += "" to main
+        showMenu("Beheer", sections)
+    }
+
+    /** Warnings about the site (adjustments switched off, or site seems changed); null when all is well. */
+    private fun warningItems(): List<MenuItem>? {
+        val warning = prefs.siteWarning
+        return if (prefs.autoOriginalSince > 0 && !prefs.originalSite) listOf(
+            MenuItem("Aanpassingen staan tijdelijk uit", "Site gewijzigd sinds ${shortTime(prefs.autoOriginalSince)}: $warning") { showLog() },
+            MenuItem("Aanpassingen opnieuw proberen", "Gaan vanzelf weer uit als de site nog niet werkt") {
+                retryAdjustments("beheermenu", reload = true)
             },
-            if (previewOriginal) MenuItem("Terug naar aangepaste weergave") { endOriginalPreview("beheermenu") }
-            else MenuItem("Even origineel bekijken", "Om te vergelijken; na 10 min zonder aanraking vanzelf terug") { startOriginalPreview() },
-        ).let { if (prefs.originalSite) it.take(1) else it }
+        ) else if (warning.isNotEmpty() && !prefs.originalSite) listOf(
+            MenuItem("Site lijkt gewijzigd", "$warning. Tik om de originele site te bekijken") { startOriginalPreview() },
+            MenuItem("Melding wissen") { prefs.siteWarning = ""; siteStrikes.clear() },
+        ) else null
+    }
+
+    private fun showMoreMenu() {
+        val sections = mutableListOf<Pair<String, List<MenuItem>>>()
         sections += "Pagina" to listOf(
             MenuItem("Pagina herladen") { performRecovery(Recovery.RELOAD, "beheer") },
-            MenuItem("Cache wissen en herladen", "Login en locatiekeuze blijven behouden") {
+            MenuItem("Cache wissen", "Login en locatie blijven") {
                 recoveryPending = true
                 showOverlay("Cache wordt gewist…")
                 performRecovery(Recovery.SOFT_CLEAN, "beheer")
             },
-            MenuItem("Sitegegevens wissen", "Microsoft-login blijft behouden") {
+            MenuItem("Sitegegevens wissen", "Microsoft-login blijft") {
                 recoveryPending = true
                 showOverlay("Sitegegevens worden gewist…")
                 performRecovery(Recovery.SITE_RESET, "beheer")
             },
-            MenuItem("Volledige reset", "Ook Microsoft-login wissen: opnieuw inloggen nodig", danger = true) { confirmFullWipe() },
-            MenuItem("Herstel-logboek bekijken") { showLog() },
+            MenuItem("Alles wissen", "Ook de Microsoft-login: daarna opnieuw inloggen", danger = true) { confirmFullWipe() },
+            MenuItem("Logboek", "Wat de kiosk zelf heeft hersteld") { showLog() },
         )
-        if (prefs.siteAdjustments) sections += "Website" to listOf(
-            MenuItem("Site-beheer openen", "Menu van de pagina: licentie/locatie opnieuw instellen, uitloggen") { openSitePage("/Maintenance/Info") },
-            MenuItem("Site-instellingen openen", "Logo, kleur, tijdvak en bericht van de pagina. Wijzigingen gelden voor alle tablets van de praktijk") { openSitePage("/Settings") },
-            MenuItem("Terug naar aanmeldscherm",
-                if (isSiteAdminPage(webView?.url)) "Nu open: een beheerpagina van de site. Gaat ook vanzelf na ${SITE_ADMIN_IDLE_MS / 60_000} min zonder aanraking"
-                else "Startscherm van de pagina opnieuw laden") { backToStart("beheermenu") },
-        )
-        val waiting = prefs.updateAvailable
-        sections += "Updates" to listOf(
-            MenuItem(
-                "Zoek naar updates / Nu bijwerken",
-                if (waiting.isNotEmpty()) "Update beschikbaar: $waiting" else "Huidige versie ${BuildConfig.VERSION_NAME}",
-            ) { updateNow() },
-        )
-        val kiosk = mutableListOf(
-            MenuItem("Kiosk verlaten", "Naar het gewone Android-startscherm. Terug: tik op het app-icoon ${getString(R.string.app_name)}") { leaveToAndroidHome() },
-            MenuItem("Instellingen", "Uiterlijk, teksten, geboortedatum, geslachtsvraag; technisch: herstel, updates") { startActivity(Intent(this, SettingsActivity::class.java)) },
-            MenuItem("Installatiewizard opnieuw", "Alle keuzes stap voor stap, met aanbevelingen") { openWizard(rerun = true) },
-            MenuItem("Startadres wijzigen / QR scannen") { openSetup(authorized = true) },
-            MenuItem("Instellingen importeren (QR)", "Scan een instel-QR-code van de generator of van een andere tablet") { scanConfig() },
-            MenuItem("Exporteer als QR", "Toon de instellingen van deze tablet als QR-code, om de volgende tablet in te richten") { showExportQr() },
-            MenuItem("Instellingen importeren uit bestand", "Open een .akcfg-instellingenbestand (van de QR-generator of een andere tablet)") { importConfigFile() },
-            MenuItem("Instellingen exporteren naar bestand", "Sla alle instellingen op als .akcfg-bestand, ook eigen CSS en teksten") { exportConfigFile() },
-            MenuItem("Android-instellingen openen", "Kioskmodus 10 minuten uit") {
-                leaveKiosk(Intent(Settings.ACTION_SETTINGS), releaseHome = true)
-            },
-        )
-        if (DeviceOwner.isDeviceOwner(this)) {
-            kiosk += MenuItem("Device owner verwijderen", "Voor de-installatie", danger = true) { confirmRemoveDeviceOwner() }
-        } else if (prefs.homeByAdmin) {
-            kiosk += MenuItem("Terug naar origineel startscherm") { restoreOriginalHome() }
-        } else {
-            kiosk += MenuItem("Als startscherm instellen", "Kiosk start dan ook na herstart vanzelf") { becomeHome() }
+        if (prefs.siteAdjustments) {
+            val site = mutableListOf(
+                MenuItem("Instellingen van de aanmeldsite", "Logo, kleur, tijdvak, bericht. Geldt voor alle tablets") { openSitePage("/Settings") },
+            )
+            if (isSiteAdminPage(webView?.url)) site += MenuItem("Terug naar aanmeldscherm", "Gaat ook vanzelf na ${SITE_ADMIN_IDLE_MS / 60_000} min") {
+                backToStart("beheermenu")
+            }
+            site += if (prefs.originalSite) MenuItem("Aanpassingen weer aan", "Nu: originele site (noodknop)") { setOriginalSite(false) }
+            else MenuItem("Originele site tonen", "Noodknop: alle aanpassingen uit tot je ze weer aanzet", danger = true) { setOriginalSite(true) }
+            if (!prefs.originalSite) site += if (previewOriginal) MenuItem("Terug naar aangepaste weergave") { endOriginalPreview("beheermenu") }
+            else MenuItem("Even origineel bekijken", "10 minuten, daarna vanzelf terug") { startOriginalPreview() }
+            sections += "Aanmeldsite" to site
         }
-        kiosk += MenuItem("Info", "Versie ${BuildConfig.VERSION_NAME} · WebView ${DeviceCaps.webViewVersion(this).substringBefore('.').ifEmpty { "?" }} · stijl ${activeStyleLabel()}") { showInfo() }
-        sections += "Kiosk" to kiosk
+        sections += "Instellingen" to listOf(
+            MenuItem("Instellingen", "Tablet, herstel, updates") { startActivity(Intent(this, SettingsActivity::class.java)) },
+            MenuItem("Wizard opnieuw doorlopen") { openWizard(rerun = true) },
+            MenuItem("Startadres wijzigen") { openSetup(authorized = true) },
+            MenuItem("QR-code van deze tablet tonen", "Om een volgende tablet hetzelfde in te stellen") { showExportQr() },
+            MenuItem("Instellingen opslaan als bestand") { exportConfigFile() },
+            MenuItem("Instellingen laden uit bestand") { importConfigFile() },
+        )
+        val android = mutableListOf(
+            MenuItem("Android-instellingen", "Kiosk 10 minuten uit") { leaveKiosk(Intent(Settings.ACTION_SETTINGS), releaseHome = true) },
+        )
+        when {
+            DeviceOwner.isDeviceOwner(this) ->
+                android += MenuItem("Device owner verwijderen", "Nodig om de app te verwijderen", danger = true) { confirmRemoveDeviceOwner() }
+            prefs.homeByAdmin -> android += MenuItem("Gewoon startscherm terugzetten", "Kiosk start dan niet meer vanzelf") { restoreOriginalHome() }
+            else -> android += MenuItem("Kiosk als startscherm", "Start vanzelf na herstart en na de Home-knop") { becomeHome() }
+        }
+        android += MenuItem("Info", "Versie ${BuildConfig.VERSION_NAME} · WebView ${DeviceCaps.webViewVersion(this).substringBefore('.').ifEmpty { "?" }} · stijl ${activeStyleLabel()}") { showInfo() }
+        sections += "Android" to android
+        showMenu("Meer opties", sections)
+    }
 
+    private fun showMenu(title: String, sections: List<Pair<String, List<MenuItem>>>) {
         val list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(4), dp(16), dp(8))
         }
         lateinit var dialog: AlertDialog
-        sections.forEach { (title, items) ->
-            list.addView(Ui.section(this, title).apply { setPadding(dp(4), dp(14), 0, dp(6)) })
+        sections.forEach { (head, items) ->
+            if (head.isNotEmpty()) list.addView(Ui.section(this, head).apply { setPadding(dp(4), dp(14), 0, dp(6)) })
+            else list.addView(View(this), LinearLayout.LayoutParams(MATCH, dp(10)))
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 background = Ui.rounded(this@MainActivity, android.graphics.Color.WHITE, 14, Ui.LINE)
@@ -1315,7 +1322,7 @@ class MainActivity : AppCompatActivity() {
             list.addView(card, LinearLayout.LayoutParams(MATCH, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         dialog = AlertDialog.Builder(this)
-            .setTitle("Beheer – ${getString(R.string.app_name)} ${BuildConfig.VERSION_NAME}")
+            .setTitle(title)
             .setView(ScrollView(this).apply { addView(list) })
             .setNegativeButton("Sluiten", null)
             .create()

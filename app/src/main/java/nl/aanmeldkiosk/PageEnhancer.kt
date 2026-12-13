@@ -20,6 +20,9 @@ object PageEnhancer {
         if (site && prefs.enhancedLook) {
             css.append(asset(ctx, "theme/base.css")).append('\n')
             css.append(asset(ctx, "theme/${look.style}.css")).append('\n')
+        } else if (site && prefs.fitToScreen) {
+            // Original look: only release the fixed-height main area, so "Passend maken" can measure and shrink.
+            css.append(asset(ctx, "theme/fit.css")).append('\n')
         }
         val premium = site && prefs.enhancedLook && look.style == "premium"
         // Theme on + "praktijk volgen" off: the kiosk's own blue palette wins over the site's inline colours.

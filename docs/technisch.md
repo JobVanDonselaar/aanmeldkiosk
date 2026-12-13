@@ -45,7 +45,7 @@ verwijderd.
 - Android toont bij het vastzetten zelf een korte melding; die is niet te onderdrukken.
 - Losmaken kan door *Terug* en *Recente apps* tegelijk ingedrukt te houden.
 - Android 10+ start een app na het opstarten alleen zelf als die device owner is, of als de
-  kiosk als **startscherm** is ingesteld (wizard of beheermenu > *Als startscherm instellen*;
+  kiosk als **startscherm** is ingesteld (wizard of beheermenu > Meer opties > *Kiosk als startscherm*;
   terugzetten met *Terug naar origineel startscherm*). Op Android 9 en ouder start de app altijd
   vanzelf.
 
@@ -104,6 +104,13 @@ standaard **uit** (de site zoals hij is); ook de MDM-standaard van `enhanced_loo
 Een tablet die al ingesteld was en de oude standaard (aan) gebruikte, krijgt bij de eerste start
 van 1.5.0 eenmalig `enhancedLook = true` weggeschreven (sleutel `lookDefaultMigrated`), zodat de
 stijl blijft. Via MDM: zet bij `theme_style` ook `enhanced_look` aan.
+
+**Passend maken zonder stijl (v1.5.5).** De site geeft het hoofdvlak een vaste hoogte
+(`h-[calc(100vh-224px)]`) met `overflow: hidden`. Zonder stijl viel wat niet paste daardoor weg en zag
+de kiosk niets om te verkleinen. Staat *Passend maken* aan en de stijl op *Origineel*, dan laadt de app
+alleen `kiosk/theme/fit.css`: het hoofdvlak mag dan meegroeien en de kiosk verkleint de pagina tot hij
+past. Met een stijl doet `base.css` dit al. De generator (voorbeeld en *Echt kijken*) gebruikt
+hetzelfde bestand.
 
 In een instel-QR-code of `.akcfg`-bestand heten de startschermkeuzes `welcomeNameMode` en
 `welcomeLocationMode` (`show`/`hide`/`custom`) met `welcomeNameText` en `welcomeLocationText`.

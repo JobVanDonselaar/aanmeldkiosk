@@ -1,0 +1,10 @@
+/* Aanmeldkiosk - "Passend maken" zonder stijl (Origineel).
+   De site geeft het hoofdvlak een vaste hoogte (100vh - 224px) met overflow: hidden: wat niet past,
+   valt weg en de kiosk ziet niets om te verkleinen. Hier mag het vlak meegroeien (het blijft minstens
+   even hoog als bij de site), zodat de kiosk de hele pagina kan meten en passend verkleinen.
+   Met een stijl doet base.css dit al. */
+#app [class*="h-[calc(100vh-224px)]"] {
+  height: auto !important;
+  min-height: calc(100vh - 224px);
+  overflow: visible !important;
+}
