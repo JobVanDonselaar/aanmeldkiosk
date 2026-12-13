@@ -71,6 +71,9 @@ class WizardActivity : AppCompatActivity() {
     private val steps: List<Step>
         get() = Step.entries.filter { profile == KioskPrefs.PROFILE_SITE || it != Step.UPDATES }
 
+    /** After a setup QR code the choices are made: only a missing PIN is asked, then the summary. */
+    private var fromQr = false
+
     /** Set while a follow-up scan ("Nog een code scannen") is open; runs when it is cancelled. */
     private var pendingFinish: (() -> Unit)? = null
 
@@ -90,6 +93,7 @@ class WizardActivity : AppCompatActivity() {
     private fun importConfig(text: String) {
         val finish = {
             loadChoices()
+            fromQr = true
             pin = ""; pinRepeat = ""
             toast("Instellingen geïmporteerd")
             step = steps.indexOf(if (KioskPrefs.isValidUrl(prefs.url) && prefs.hasPin) Step.SUMMARY else if (prefs.hasPin) Step.WELCOME else Step.PIN)
@@ -254,7 +258,10 @@ class WizardActivity : AppCompatActivity() {
 
     private fun next() {
         when (steps[step]) {
-            Step.PIN -> if (!validatePin()) return
+            Step.PIN -> {
+                if (!validatePin()) return
+                if (fromQr && KioskPrefs.isValidUrl(customUrl)) { step = steps.indexOf(Step.SUMMARY); render(); return }
+            }
             Step.WELCOME -> {
                 readUrl()
                 if (customUrl.isEmpty()) { toast("Vul een adres in, of scan een instel-QR-code"); return }
@@ -270,7 +277,10 @@ class WizardActivity : AppCompatActivity() {
     /** Skip keeps the current (recommended) choice; a half-typed PIN is discarded on re-run. */
     private fun skip() {
         when (steps[step]) {
-            Step.PIN -> { pin = ""; pinRepeat = "" }
+            Step.PIN -> {
+                pin = ""; pinRepeat = ""
+                if (fromQr && KioskPrefs.isValidUrl(customUrl)) { step = steps.indexOf(Step.SUMMARY); render(); return }
+            }
             else -> {}
         }
         step++

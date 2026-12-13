@@ -43,9 +43,12 @@
   #apkMain:hover { background:var(--ink-2); }
 
   label.fld { display:block; font-weight:600; font-size:13px; margin-bottom:6px; }
-  #url { width:100%; height:42px; padding:0 13px; border-radius:12px; border:0; box-shadow:inset 0 0 0 1px var(--line-2); background:#fff; }
-  #url:focus { outline:none; box-shadow:inset 0 0 0 2px var(--ink); }
-  #urlErr { margin:6px 0 0; color:#b91c1c; font-size:13px; }
+  #url, .txt { width:100%; height:42px; padding:0 13px; border-radius:12px; border:0; box-shadow:inset 0 0 0 1px var(--line-2); background:#fff; }
+  #url:focus, .txt:focus { outline:none; box-shadow:inset 0 0 0 2px var(--ink); }
+  #urlErr, .err { margin:6px 0 0; color:#b91c1c; font-size:13px; }
+  .opt { font-weight:400; color:var(--muted); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+  @media (max-width:600px) { .two { grid-template-columns:1fr; } }
   .hint { margin:6px 0 0; font-size:12.5px; color:var(--muted); }
 
   .tgs { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin-top:18px; }
@@ -129,6 +132,21 @@
       <p id="urlErr" hidden>Het adres moet met https:// beginnen.</p>
       <p class="hint">Het adres dat de praktijk nu op de tablet gebruikt. Meestal hoeft dit niet te veranderen.</p>
 
+      <div class="two">
+        <div>
+          <label class="fld" for="loginUser">Microsoft-account <span class="opt">(optioneel)</span></label>
+          <input id="loginUser" class="txt" type="email" autocomplete="off" spellcheck="false" maxlength="256" placeholder="naam@organisatie.nl">
+          <p id="userErr" class="err" hidden>Het Microsoft-account mag geen spaties bevatten.</p>
+          <p class="hint">De tablet vult deze gebruikersnaam in bij de Microsoft-aanmelding. Wachtwoord en Authenticator blijven handwerk.</p>
+        </div>
+        <div>
+          <label class="fld" for="pin">Beheer-PIN <span class="opt">(optioneel)</span></label>
+          <input id="pin" class="txt" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" placeholder="4 tot 12 cijfers">
+          <p id="pinErr" class="err" hidden>De PIN moet 4 tot 12 cijfers zijn.</p>
+          <p class="hint">Leeg = je kiest de PIN op de tablet. Ingevuld gaat hij versleuteld mee: hang de code dan niet op in de wachtkamer.</p>
+        </div>
+      </div>
+
       <div class="tgs">
         <label class="tg"><input type="checkbox" id="lockTask"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
           <b>Scherm vastzetten</b><small>Patiënten kunnen de app niet verlaten. Zet aan als de tablet klaar is voor de wachtkamer.</small></label>
@@ -165,7 +183,7 @@
       <ol>
         <li>Open de app op de tablet en kies <b>Scan instel-QR-code</b>.</li>
         <li>Houd de tablet voor deze code en bevestig.</li>
-        <li>Kies een <b>beheer-PIN</b> (4 tot 12 cijfers) en schrijf hem op.</li>
+        <li>Kies een <b>beheer-PIN</b> als je die hier niet hebt ingevuld. De overige keuzes komen uit de code; je ziet ze nog één keer ter controle.</li>
         <li>Log eenmalig in met het praktijkaccount en kies licentie, administratie en locatie.</li>
       </ol>
       <p class="more">Logo, kleuren, eigen teksten of extra talen? Gebruik de <a href="./">uitgebreide generator</a>.</p>
@@ -216,11 +234,27 @@ async function encode(config) {
   const stream = new Blob([new TextEncoder().encode(json)]).stream().pipeThrough(new CompressionStream("deflate-raw"));
   return "AK1:" + b64url(new Uint8Array(await new Response(stream).arrayBuffer()));
 }
-function buildConfig() {
-  const url = $("url").value.trim();
-  if (!/^https:\/\/[^\s/]+/i.test(url)) return null;
+// PIN as PBKDF2 hash, the same format as the generator (the app checks it without knowing the PIN).
+const ITER = 20000;
+let pinCache = { pin: "", hash: "" };
+async function pinHash(pin) {
+  if (pinCache.pin === pin) return pinCache.hash;
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt, iterations: ITER }, key, 256);
+  const hex = [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, "0")).join("");
+  pinCache = { pin, hash: "pbkdf2-sha256$" + ITER + "$" + btoa(String.fromCharCode(...salt)) + "$" + hex };
+  return pinCache.hash;
+}
+async function buildConfig() {
+  const url = $("url").value.trim(), user = $("loginUser").value.trim(), pin = $("pin").value.trim();
+  const urlOk = /^https:\/\/[^\s/]+/i.test(url), userOk = !/\s/.test(user), pinOk = !pin || /^\d{4,12}$/.test(pin);
+  $("urlErr").hidden = urlOk;
+  $("userErr").hidden = userOk;
+  $("pinErr").hidden = pinOk;
+  if (!urlOk || !userOk || !pinOk) return null;
   return {
-    v: 1, url, profile: "blazor-aanmelden", style: "uit",
+    v: 1, url, ...(user ? { loginUser: user } : {}), ...(pin ? { pin: await pinHash(pin) } : {}), profile: "blazor-aanmelden", style: "uit",
     orientation: document.querySelector('input[name="orientation"]:checked').value,
     lockTask: $("lockTask").checked, camera: $("camera").checked, autoUpdate: $("autoUpdate").checked,
     fit: $("fit").checked, cultureGuard: $("cultureGuard").checked,
@@ -228,14 +262,14 @@ function buildConfig() {
 }
 let seq = 0;
 async function update() {
-  const my = ++seq, config = buildConfig();
-  $("urlErr").hidden = !!config;
+  const my = ++seq, config = await buildConfig();
+  if (my !== seq) return;
   $("qr").style.opacity = config ? "" : ".25";
   if (!config) return;
   const text = await encode(config);
   if (my !== seq) return;
   drawQr($("qr"), text, 1200);
-  $("qrInfo").textContent = `${text.length} tekens · zonder PIN, die kies je op de tablet`;
+  $("qrInfo").textContent = `${text.length} tekens · ` + (config.pin ? "met PIN (versleuteld)" : "zonder PIN, die kies je op de tablet");
   window.setupText = text;
 }
 document.addEventListener("input", update);

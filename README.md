@@ -86,7 +86,8 @@ Elke stap legt kort uit wat hij doet en markeert de aanbevolen keuze met **Aanbe
 
 Het scherm blijft altijd aan zolang de kiosk draait; dat is geen keuze. Controleren op updates
 staat aan. Komt de configuratie uit een instel-QR-code met het [siteprofiel](#siteprofiel), dan
-komt daar de stap *Updates* bij. De wizard vraagt niets over de vormgeving: zonder instel-QR-code
+komt daar de stap *Updates* bij. Na het scannen van een instel-QR-code slaat de wizard de keuzes
+over: hij vraagt alleen een ontbrekende PIN en toont dan de samenvatting. De wizard vraagt niets over de vormgeving: zonder instel-QR-code
 toont de kiosk de aanmeldsite zoals hij is (zie [Wat de kiosk aanpast](#wat-de-kiosk-aanpast-aan-de-aanmeldpagina)).
 
 ### 4. Eenmalig inloggen op de aanmeldpagina
@@ -485,11 +486,18 @@ Maak met de **[QR-generator](https://qr.vandonselaar.nl/)** een instel-QR-code.
 Alles gebeurt in je eigen browser: er wordt niets verstuurd of opgeslagen.
 
 **Snel starten zonder eigen vormgeving?** Gebruik de **[eenvoudige pagina](https://jobvandonselaar.github.io/aanmeldkiosk/qr/eenvoudig.html)**.
-Daar staan alleen de download van de app (met uitleg), het adres van de aanmeldpagina, de
-tabletinstellingen (*Scherm vastzetten*, *Camera toestaan*, *Updates melden*, *Passend maken*,
-*Extra robuust*, schermstand) en de instel-QR-code. De tablet toont dan de aanmeldsite zoals hij
-is (stijl *Origineel*); de PIN kies je op de tablet na het scannen. Logo, kleuren en teksten
-pas je later aan met de volledige generator.
+Daar staan alleen:
+
+- de download van de app (met uitleg);
+- het adres van de aanmeldpagina;
+- het *Microsoft-account* en de *Beheer-PIN* (allebei optioneel; de PIN gaat versleuteld mee);
+- de tabletinstellingen (*Scherm vastzetten*, *Camera toestaan*, *Updates melden*, *Passend maken*,
+  *Extra robuust*, schermstand);
+- de instel-QR-code.
+
+De tablet toont dan de aanmeldsite zoals hij is (stijl *Origineel*). Na het scannen stelt de
+wizard geen vragen meer. Alleen als er geen PIN in de code zat, vraagt hij die. Daarna zie je
+de samenvatting ter controle. Logo, kleuren en teksten pas je later aan met de volledige generator.
 
 <p align="center"><img src="docs/img/qr-generator.png" width="85%" alt="De QR-generator: het tabletvoorbeeld groot in beeld, eronder een paneel met instellingen en het dock"></p>
 
