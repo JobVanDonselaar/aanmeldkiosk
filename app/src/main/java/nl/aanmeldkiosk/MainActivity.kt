@@ -1999,30 +1999,14 @@ var v=localStorage.getItem(k);n+=k.length+v.length;if(n>262144)return null;o[k]=
         }
     }
 
-    private fun homeSettingsIntent(): Intent {
-        val home = Intent(Settings.ACTION_HOME_SETTINGS)
-        if (home.resolveActivity(packageManager) != null) return home
-        val defaults = Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
-        if (defaults.resolveActivity(packageManager) != null) return defaults
-        // Last resort: the HOME intent itself makes Android show its chooser.
-        return Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
+    private fun homeSettingsIntent(): Intent = HomeScreen.settingsIntent(this)
 
     /** Admin (behind PIN): enable the HOME alias and let the admin pick Aanmeldkiosk as home. */
     private fun becomeHome() {
-        prefs.homeByAdmin = true
-        DeviceOwner.setHomeAlias(this, true)
         log.add("${getString(R.string.app_name)} aangeboden als startscherm (beheer)")
         adminUnlockedUntil = System.currentTimeMillis() + 10 * 60_000L
         KioskPolicy.exitLockTask(this)
-        try {
-            startActivity(homeSettingsIntent())
-        } catch (_: Exception) {
-            try {
-                startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME))
-            } catch (_: Exception) {}
-        }
+        HomeScreen.offer(this)
     }
 
     /** Admin (behind PIN): disable the HOME alias (Android drops the preference) and leave. */

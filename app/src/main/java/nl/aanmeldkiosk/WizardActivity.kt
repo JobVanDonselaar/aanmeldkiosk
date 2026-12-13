@@ -1,6 +1,7 @@
 package nl.aanmeldkiosk
 
 import android.Manifest
+import androidx.appcompat.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -152,6 +153,7 @@ class WizardActivity : AppCompatActivity() {
         buildFrame()
         render()
         handoffConfig?.let { handoffConfig = null; importConfig(it) }
+        if (savedInstanceState == null) offerHomeOnFirstStart()
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when {
@@ -161,6 +163,23 @@ class WizardActivity : AppCompatActivity() {
                 }
             }
         })
+    }
+
+    /**
+     * Right after the first install: ask once to make the kiosk the home screen, so it starts by
+     * itself after a restart. Android's own screen does the actual choice. The wizard's "Na herstart"
+     * step (or a QR code with home=false) can still undo it.
+     */
+    private fun offerHomeOnFirstStart() {
+        if (rerun || isOwner || prefs.homeByAdmin || prefs.homeOffered) return
+        prefs.homeOffered = true
+        AlertDialog.Builder(this)
+            .setTitle("Kiosk als startscherm?")
+            .setMessage("Dan start de kiosk vanzelf na een herstart of stroomstoring.\n\n" +
+                "Kies in het volgende scherm ${getString(R.string.app_name)} en tik daarna op Terug.")
+            .setPositiveButton("Instellen") { _, _ -> asHome = true; HomeScreen.offer(this) }
+            .setNegativeButton("Niet nu", null)
+            .show()
     }
 
     // ------------------------------------------------------------------ frame

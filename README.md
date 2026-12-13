@@ -57,7 +57,11 @@ Tik onder *Assets* op **`Aanmeldkiosk-…apk`**.
 
 ### 3. Doorloop de installatiewizard
 
-Bij de eerste start opent een wizard met twee wegen:
+Bij de eerste start vraagt de app eerst: **Kiosk als startscherm?** Tik *Instellen*, kies in het
+scherm van Android **Aanmeldkiosk** en tik op Terug. Dan start de kiosk vanzelf na een herstart of
+stroomstoring. Tik je *Niet nu*, dan kun je het later nog kiezen in de wizard of in het beheermenu.
+
+Daarna opent een wizard met twee wegen:
 
 - **Een adres intikken.** Typ bovenaan het adres van de website en tik op *Volgende*. `https://` hoeft u niet te typen; de app vult het zelf aan.
   Je doorloopt dan een korte wizard met vijf vragen; de kiosk toont daarna die website
@@ -171,7 +175,7 @@ Het menu toont alleen wat je vaak nodig hebt:
 | Onderdeel | Wat doet het? |
 |---|---|
 | **Kiosk verlaten** | Naar het gewone Android-startscherm. Terug: tik op het app-icoon (zie [Kom je er niet uit?](#kom-je-er-niet-uit)). |
-| **Instel-QR-code scannen** | Laadt instellingen van een instel-QR-code (eenvoudige pagina, generator of andere tablet). |
+| **Instel-QR-code scannen** | Laadt instellingen van een instel-QR-code (eenvoudige pagina, generator of andere tablet). De camera volgt de stand van het scherm. |
 | **Menu van de aanmeldsite** *(alleen met siteprofiel)* | Opent het beheerscherm van de aanmeldsite: locatie, licentie of praktijk opnieuw kiezen, uitloggen. |
 | **Zoeken naar update** / **Bijwerken naar …** | Zoekt een nieuwe versie, of installeert die als hij al gevonden is (zie [Hoe installeer ik een update?](#hoe-installeer-ik-een-update)). |
 | **Meer opties** | Alle andere onderdelen, zie hieronder. |

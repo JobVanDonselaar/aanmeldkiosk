@@ -229,6 +229,11 @@ class KioskPrefs(context: Context) {
         get() = if (sp.contains("homeWanted")) sp.getBoolean("homeWanted", true) else null
         set(v) = sp.edit().apply { if (v == null) remove("homeWanted") else putBoolean("homeWanted", v) }.apply()
 
+    /** The first-start question "Kiosk als startscherm?" has been shown (once per install). */
+    var homeOffered: Boolean
+        get() = sp.getBoolean("homeOffered", false)
+        set(v) = sp.edit().putBoolean("homeOffered", v).apply()
+
     var homeByAdmin: Boolean
         get() = sp.getBoolean("homeByAdmin", false)
         set(v) = sp.edit().putBoolean("homeByAdmin", v).apply()

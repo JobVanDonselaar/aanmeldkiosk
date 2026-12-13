@@ -14,7 +14,6 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import com.journeyapps.barcodescanner.ScanContract
-import com.journeyapps.barcodescanner.ScanOptions
 
 /**
  * First-run / reconfiguration screen. First run only asks for the admin PIN (the start URL has a
@@ -138,12 +137,7 @@ class SetupActivity : AppCompatActivity() {
         urlCard.addView(urlField, wide)
         urlCard.addView(Ui.gap(this, 10))
         urlCard.addView(Ui.button(this, "Instel-QR-code scannen", primary = false) {
-            scanner.launch(
-                ScanOptions()
-                    .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-                    .setPrompt("Richt de camera op de instel-QR-code")
-                    .setBeepEnabled(false)
-            )
+            scanner.launch(ConfigQr.scanOptions())
         }, wide)
 
         val pinCard = Ui.card(this)
