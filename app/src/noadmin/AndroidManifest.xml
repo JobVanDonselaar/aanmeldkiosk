@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Play Protect test (-PdeviceAdmin=false): no device-admin receiver, so no device owner. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <receiver
+            android:name=".KioskDeviceAdminReceiver"
+            tools:node="remove" />
+    </application>
+</manifest>

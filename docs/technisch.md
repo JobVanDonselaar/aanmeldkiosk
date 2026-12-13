@@ -152,6 +152,12 @@ wachtwoorden of automatisch inloggen (alleen een ingestelde gebruikersnaam wordt
 downloaden of installeren van apps, en de code is niet versluierd. De app vraagt alleen:
 internet, netwerkstatus, camera en starten na opstarten.
 
+**Test sinds 1.5.3 (variant A).** De gepubliceerde APK heeft weer de ingebouwde installer
+(`REQUEST_INSTALL_PACKAGES`), maar géén apparaatbeheerder (`KioskDeviceAdminReceiver`). Bij 1.3.5
+zaten beide erin en blokkeerde Play Protect de app. De test moet uitwijzen of Play Protect de
+installer zonder apparaatbeheerder wel toelaat. Gevolg: device owner (hieronder) kan alleen met een
+eigen build met `-PdeviceAdmin=true`.
+
 - **Waarschuwing met *Meer details*:** kies *Meer details > Toch installeren*.
 - **Geblokkeerd zonder installatie-optie:** zet tijdelijk *Play Store > profielicoon > Play
   Protect > tandwiel > Apps scannen met Play Protect* uit, installeer en zet het daarna weer aan.
@@ -165,16 +171,16 @@ De app kijkt standaard op
 (aan te passen in *Instellingen > Update-adres* of via MDM `update_url`; leeg = updates uit).
 
 De app zoekt alleen als er minstens 15 minuten niemand het scherm heeft aangeraakt. Een gevonden
-update wordt aangeboden zodra een beheerder de PIN invoert. Bij **Downloaden** verlaat de kiosk
-10 minuten de kioskmodus en opent de APK-link in de browser; Android installeert de update.
+update wordt aangeboden zodra een beheerder de PIN invoert.
 
-Er is ook een ingebouwde installer (bronmap `app/src/sideload`): eigen download naar de cache,
-controle van SHA-256, pakketnaam, hoger versienummer en dezelfde sleutel, installatie via de
-PackageInstaller, stil als device owner. Die zit **niet** in de gepubliceerde APK's: met het recht
-`REQUEST_INSTALL_PACKAGES` in een app van buiten de Play Store blokkeert Play Protect de installatie
-(gezien bij 1.3.5). Ook een overdracht aan het systeem via `ACTION_VIEW`/FileProvider heeft dat recht
-nodig. Bouwen met installer kan alleen bewust met `-PinAppInstall=true`, bijvoorbeeld voor beheerde
-tablets waar Play Protect via MDM is geregeld.
+Sinds 1.5.3 installeert de app de update zelf met de ingebouwde installer (bronmap
+`app/src/sideload`): eigen download naar de cache, controle van SHA-256, pakketnaam, hoger
+versienummer en dezelfde sleutel, installatie via de PackageInstaller. Android vraagt de eerste keer
+om *Toestaan van deze bron* en daarna bij elke update om te bevestigen. Lukt het niet, dan biedt de
+app **Via browser** aan: de kiosk verlaat 10 minuten de kioskmodus en opent de APK-link.
+
+Bouwen zonder installer (alleen browser, zoals 1.3.6 tot 1.5.2): `-PinAppInstall=false`. Bij 1.3.5
+blokkeerde Play Protect de installer in combinatie met de apparaatbeheerder; zie *Google Play Protect*.
 
 **Update publiceren (pc met deze map):**
 ```

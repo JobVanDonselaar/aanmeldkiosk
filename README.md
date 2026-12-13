@@ -184,7 +184,7 @@ de pagina laadt, een foutmelding toont of vastzit.
 | **Site lijkt gewijzigd – overweeg originele weergave** | Verschijnt alleen als de kiosk merkt dat de aanmeldpagina anders in elkaar zit dan verwacht. Tik erop om de originele site even te bekijken, of kies *Melding wissen*. |
 | **Site gewijzigd – aanpassingen tijdelijk uit** | Staat onder *Let op* als de kiosk zelf is overgeschakeld op de originele site, met de reden en het tijdstip (zie [Kom je er niet uit?](#kom-je-er-niet-uit)). |
 | **Aanpassingen opnieuw proberen** | Zet de aanpassingen meteen weer aan. Werkt de site er nog steeds niet mee, dan gaan ze vanzelf weer uit. |
-| **Zoek naar updates / Nu bijwerken** | Toont *Update beschikbaar* als er een nieuwe versie is. Tik op **Downloaden**; de update opent in de browser (zie [Hoe installeer ik een update?](#hoe-installeer-ik-een-update)). |
+| **Zoek naar updates / Nu bijwerken** | Toont *Update beschikbaar* als er een nieuwe versie is. Tik op **Downloaden**; de app installeert de update zelf (zie [Hoe installeer ik een update?](#hoe-installeer-ik-een-update)). |
 | **Instellingen** | Tablet, passend maken, noodknop; technisch: herstel, updates. Vormgeving alleen via de instel-QR-code. Zie [Instellingen](#instellingen). |
 | **Installatiewizard opnieuw** | Doorloop de wizard nog een keer. |
 | **Instellingen importeren (QR)** | Scan een instel-QR-code van de generator of van een andere tablet. |
@@ -413,10 +413,11 @@ instel-QR-code; PIN, inlog en overige instellingen blijven bewaard. Zie ook
 [Bijwerken naar 1.4.0](#bijwerken-naar-140).
 
 **Hoe installeer ik een update?**
-Beheermenu > *Zoek naar updates / Nu bijwerken* > **Downloaden**. De kiosk gaat 10 minuten uit de
-kioskmodus en de download opent in de browser. Open het gedownloade bestand en kies **Bijwerken** en
-daarna **Openen**. Instellingen, PIN en inlog blijven bewaard. Waarschuwt Play Protect, kies dan
-*Meer details* > **Toch installeren**.
+Beheermenu > *Zoek naar updates / Nu bijwerken* > **Downloaden**. Vanaf 1.5.3 downloadt de app de
+update zelf. De eerste keer vraagt Android om *Toestaan van deze bron*: zet dat aan en ga terug.
+Kies daarna **Bijwerken**. Instellingen, PIN en inlog blijven bewaard. Lukt het zelf installeren
+niet, kies dan **Via browser** (zoals bij oudere versies): open het gedownloade bestand en kies
+**Bijwerken**. Waarschuwt Play Protect, kies dan *Meer details* > **Toch installeren**.
 
 **Play Protect blokkeert de app (versie 1.3.5)?**
 Versie 1.3.5 kon updates zelf installeren. Play Protect ziet dat bij een app van buiten de Play Store

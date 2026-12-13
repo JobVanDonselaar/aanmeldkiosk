@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Play Protect test (-PinAppInstall=true -PdeviceAdmin=false): the sideload manifest
+    (src/sideload) without the device-admin receiver. Keep the sideload part in step with it.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <application>
+        <receiver
+            android:name=".InstallResultReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".KioskDeviceAdminReceiver"
+            tools:node="remove" />
+    </application>
+</manifest>

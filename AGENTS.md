@@ -8,8 +8,10 @@ Antwoord in het Nederlands, kort en zakelijk. De handleiding staat in `README.md
 - **Merkregel:** de namen van de aanmeldsite-leverancier en het moederbedrijf komen niet voor in
   docs, releasenotes of de app. Uitzondering: de generator vult de URL van de
   aanmeldfunctie vooraf in.
-- **De in-app installer blijft uit** voor sideload-builds (alleen aan met `-PinAppInstall=true`).
-  Play Protect blokkeerde v1.3.5 vanwege `REQUEST_INSTALL_PACKAGES`.
+- **In-app installer (Play Protect-test, variant A):** sinds 1.5.3 standaard aan, zonder
+  apparaatbeheerder (`-PinAppInstall=false` / `-PdeviceAdmin=true` voor de oude opzet). Play Protect
+  blokkeerde v1.3.5 (installer mét apparaatbeheerder). Blokkeert Play Protect variant A ook, dan
+  de installer weer uitzetten. Er zijn nog geen productietablets.
 - **Echte aanmeldsite:** nooit op *Uitloggen* of *Opnieuw instellen* drukken, `/Licence/Select` niet
   bezoeken, site-instellingen alleen lezen (een POST overschrijft het hele object).
 - **Geen adb** op tablets van de praktijk.

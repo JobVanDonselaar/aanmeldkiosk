@@ -27,16 +27,33 @@ android {
     // One general app: no built-in address or site profile; configured by a setup QR code.
     defaultConfig.resValue("string", "app_name", "Aanmeldkiosk")
 
-    // In-app updates (download + PackageInstaller + REQUEST_INSTALL_PACKAGES) live in src/sideload and
-    // are opt-in (-PinAppInstall=true): Play Protect blocks sideloaded APKs that can install apps, so
-    // the published APKs leave them out and update through the browser.
-    val inAppInstall = (findProperty("inAppInstall") as String?)?.toBoolean() ?: false
+    // In-app updates (download + PackageInstaller + REQUEST_INSTALL_PACKAGES) live in src/sideload.
+    // On by default since 1.5.3 (Play Protect test, variant A: installer without device admin).
+    // -PinAppInstall=false builds the old browser-update APK.
+    val inAppInstall = (findProperty("inAppInstall") as String?)?.toBoolean() ?: true
     defaultConfig.buildConfigField("boolean", "IN_APP_INSTALL", "$inAppInstall")
-    if (inAppInstall) {
-        sourceSets["main"].java.srcDir("src/sideload/java")
-        // Merged into the main manifest as a build-type manifest (a main srcFile would replace it).
-        sourceSets["release"].manifest.srcFile("src/sideload/AndroidManifest.xml")
-        sourceSets["debug"].manifest.srcFile("src/sideload/AndroidManifest.xml")
+    if (inAppInstall) sourceSets["main"].java.srcDir("src/sideload/java")
+
+    // Play Protect test (variant A): without the device-admin receiver the app cannot become device
+    // owner, in the hope that Play Protect then accepts the installer. -PdeviceAdmin=true puts it back.
+    val deviceAdmin = (findProperty("deviceAdmin") as String?)?.toBoolean() ?: false
+    // Build-type manifest, merged into the main manifest (a main srcFile would replace it).
+    val extraManifest = when {
+        inAppInstall && !deviceAdmin -> "src/sideload-noadmin/AndroidManifest.xml"
+        inAppInstall -> "src/sideload/AndroidManifest.xml"
+        !deviceAdmin -> "src/noadmin/AndroidManifest.xml"
+        else -> null
+    }
+    if (extraManifest != null) {
+        sourceSets["release"].manifest.srcFile(extraManifest)
+        sourceSets["debug"].manifest.srcFile(extraManifest)
+    }
+
+    // Test builds only (-PtestVersion=N): versionCode 9000+N and name "<versie>-testN". Higher than
+    // any real release, so a test tablet must uninstall the app before it can get real updates again.
+    (findProperty("testVersion") as String?)?.toInt()?.let { n ->
+        defaultConfig.versionCode = 9000 + n
+        defaultConfig.versionName = "${defaultConfig.versionName}-test$n"
     }
 
     // Built-in translations (docs/qr/lang/talen.json) are shared with the QR generator: one source.
