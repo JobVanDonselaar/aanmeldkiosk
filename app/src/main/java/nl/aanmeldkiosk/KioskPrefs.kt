@@ -219,6 +219,16 @@ class KioskPrefs(context: Context) {
         set(v) = sp.edit().putInt("recoveryStep", v).apply()
 
     /** Without device owner: admin chose (behind the PIN) to use the kiosk as home screen. */
+    /**
+     * "Als startscherm instellen" from a setup QR code or settings file (key `home`), not yet carried
+     * out: the wizard takes it as its choice, an admin import in the kiosk offers Android's home
+     * chooser right away. Consumed (set to null) once acted on, so a later import without `home`
+     * changes nothing. Null = no wish.
+     */
+    var homeWanted: Boolean?
+        get() = if (sp.contains("homeWanted")) sp.getBoolean("homeWanted", true) else null
+        set(v) = sp.edit().apply { if (v == null) remove("homeWanted") else putBoolean("homeWanted", v) }.apply()
+
     var homeByAdmin: Boolean
         get() = sp.getBoolean("homeByAdmin", false)
         set(v) = sp.edit().putBoolean("homeByAdmin", v).apply()

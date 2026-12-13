@@ -1348,8 +1348,28 @@ class MainActivity : AppCompatActivity() {
         val changed = importedChanges
         importedChanges = false
         Toast.makeText(this, if (!changed) "Geen wijzigingen" else "Instellingen geïmporteerd", Toast.LENGTH_LONG).show()
-        if (scanScreen != null) { if (prefs.isConfigured) recreate() }
-        else if (changed) applyConfigChange("instellingen geïmporteerd")
+        if (scanScreen != null) {
+            if (prefs.isConfigured) { if (homeWish()) WizardActivity.pendingHomeSetup = true; recreate() }
+        } else if (changed) {
+            applyConfigChange("instellingen geïmporteerd")
+            if (homeWish()) becomeHome()
+        }
+    }
+
+    /**
+     * Carries out a "home" wish from an imported code or file: releasing the home screen happens
+     * right away, becoming it returns true so the caller can show Android's chooser. Consumes the wish.
+     */
+    private fun homeWish(): Boolean {
+        val want = prefs.homeWanted ?: return false
+        prefs.homeWanted = null
+        if (DeviceOwner.isDeviceOwner(this)) return false
+        if (!want && prefs.homeByAdmin) {
+            prefs.homeByAdmin = false
+            DeviceOwner.setHomeAlias(this, false)
+            log.add("Startscherm teruggezet naar het originele startscherm (instellingen geïmporteerd)")
+        }
+        return want && !prefs.homeByAdmin
     }
 
     private fun scanConfig() {
@@ -1397,7 +1417,10 @@ class MainActivity : AppCompatActivity() {
         ConfigQr.confirmImport(this, prefs, text, "bestand") { r ->
             if (r.ok) {
                 Toast.makeText(this, if (r.changes.isEmpty()) "Geen wijzigingen" else "Instellingen geïmporteerd", Toast.LENGTH_LONG).show()
-                if (r.changes.isNotEmpty()) applyConfigChange("instellingen geïmporteerd uit bestand")
+                if (r.changes.isNotEmpty()) {
+                    applyConfigChange("instellingen geïmporteerd uit bestand")
+                    if (homeWish()) becomeHome()
+                }
             }
         }
     }

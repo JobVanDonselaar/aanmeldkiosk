@@ -150,6 +150,8 @@
       <div class="tgs">
         <label class="tg"><input type="checkbox" id="lockTask"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
           <b>Scherm vastzetten</b><small>Patiënten kunnen de app niet verlaten. Zet aan als de tablet klaar is voor de wachtkamer.</small></label>
+        <label class="tg"><input type="checkbox" id="home" checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>
+          <b>Als startscherm</b><small>Start vanzelf na een herstart of stroomstoring en komt terug na de Home-knop. Android vraagt één keer om dit te bevestigen.</small></label>
         <label class="tg"><input type="checkbox" id="camera" checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
           <b>Camera toestaan</b><small>Voor het scannen van de QR-code uit de afspraakbevestiging.</small></label>
         <label class="tg"><input type="checkbox" id="autoUpdate" checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg>
@@ -256,7 +258,7 @@ async function buildConfig() {
   return {
     v: 1, url, ...(user ? { loginUser: user } : {}), ...(pin ? { pin: await pinHash(pin) } : {}), profile: "blazor-aanmelden", style: "uit",
     orientation: document.querySelector('input[name="orientation"]:checked').value,
-    lockTask: $("lockTask").checked, camera: $("camera").checked, autoUpdate: $("autoUpdate").checked,
+    lockTask: $("lockTask").checked, home: $("home").checked, camera: $("camera").checked, autoUpdate: $("autoUpdate").checked,
     fit: $("fit").checked, cultureGuard: $("cultureGuard").checked,
   };
 }

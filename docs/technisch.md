@@ -90,6 +90,13 @@ ook Play Protect-meldingen (privé-app) en kan updates stil uitrollen.
 
 Zonder `start_url` toont een tablet met PIN *Scan de instel-QR-code*; zonder PIN start de wizard.
 
+**Startscherm via QR-code (v1.5.2).** De sleutel `home` (true/false) in een instel-QR-code of
+`.akcfg`-bestand zet *Als startscherm instellen*. Android vraagt daarvoor altijd zelf een
+bevestiging op de tablet. Daarom wordt `home` genegeerd in het online instellingenbestand. In de
+wizard wordt het de keuze bij *Na herstart*. Bij een import via het beheermenu opent de kiosk
+direct de startschermkeuze van Android (true) of geeft hij het startscherm terug (false). Als
+device owner is de kiosk altijd het startscherm en doet `home` niets.
+
 **Vormgeving (v1.5.0).** De app zelf stelt geen vormgeving meer in: de wizard en *Instellingen*
 hebben geen stijl, teksten, geboortedatum-invoer of geslachtsvraag meer. Dat komt alleen uit een
 instel-QR-code, een `.akcfg`-bestand, het online instellingenbestand of MDM. `enhancedLook` staat

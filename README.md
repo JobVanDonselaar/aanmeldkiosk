@@ -491,8 +491,8 @@ Daar staan alleen:
 - de download van de app (met uitleg);
 - het adres van de aanmeldpagina;
 - het *Microsoft-account* en de *Beheer-PIN* (allebei optioneel; de PIN gaat versleuteld mee);
-- de tabletinstellingen (*Scherm vastzetten*, *Camera toestaan*, *Updates melden*, *Passend maken*,
-  *Extra robuust*, schermstand);
+- de tabletinstellingen (*Scherm vastzetten*, *Als startscherm*, *Camera toestaan*, *Updates melden*,
+  *Passend maken*, *Extra robuust*, schermstand);
 - de instel-QR-code.
 
 De tablet toont dan de aanmeldsite zoals hij is (stijl *Origineel*). Na het scannen stelt de
@@ -629,11 +629,15 @@ De panelen in het dock:
 - **Teksten** – kies welke taal je in het voorbeeld bewerkt en voeg met **+** extra taalvlaggen
   toe. De teksten zelf pas je aan in het voorbeeld (zie
   [hieronder](#teksten-en-talen-in-de-generator)).
-- **Tablet** – vijf tegels die je met één klik aan- of uitzet: **Scherm vastzetten**
-  (standaard **uit** – zet het aan als de tablet klaar is voor de wachtkamer), **Camera
-  toestaan** (standaard **aan**, nodig voor de QR-code van de patiënt), **Updates melden**,
-  **Passend maken** en **Extra robuust** (alle drie aan). Daaronder de **Schermstand**:
-  *Automatisch* (standaard), *Liggend* of *Staand*; het voorbeeld volgt.
+- **Tablet** – zes tegels die je met één klik aan- of uitzet:
+  - **Scherm vastzetten** (standaard **uit**; zet het aan als de tablet klaar is voor de wachtkamer);
+  - **Als startscherm** (standaard **aan**): de kiosk start vanzelf na een herstart en komt terug
+    na de Home-knop. Android vraagt na het scannen één keer om Aanmeldkiosk als startscherm te
+    kiezen. Uit = het gewone startscherm van Android komt terug;
+  - **Camera toestaan** (standaard **aan**, nodig voor de QR-code van de patiënt);
+  - **Updates melden**, **Passend maken** en **Extra robuust** (alle drie aan).
+
+  Daaronder de **Schermstand**: *Automatisch* (standaard), *Liggend* of *Staand*; het voorbeeld volgt.
 
 **Inlezen** (knop met de pijl rechtsboven) – om een QR-code of bestand van een andere tablet aan
 te passen: **Bestand**, **Webcam** of **Plakken** (AK1-tekst, JSON of setup-link). Je kunt een

@@ -114,6 +114,7 @@ class WizardActivity : AppCompatActivity() {
         KioskPrefs.applyOrientation(this, orientation)
         autoUpdate = prefs.autoUpdate
         autoCamera = prefs.autoGrantCamera
+        prefs.homeWanted?.let { asHome = it }
     }
 
     private fun scanSetupQr() {
@@ -485,6 +486,7 @@ class WizardActivity : AppCompatActivity() {
         prefs.orientation = orientation
         prefs.autoUpdate = autoUpdate
         prefs.autoGrantCamera = autoCamera
+        prefs.homeWanted = null
         if (!isOwner) {
             if (asHome && !prefs.homeByAdmin) {
                 pendingHomeSetup = true

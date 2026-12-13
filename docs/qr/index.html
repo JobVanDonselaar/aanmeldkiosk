@@ -219,7 +219,7 @@
   #langPanel .rm:hover { text-decoration:underline; }
 
   /* Tablet */
-  .toggles { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+  .toggles { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; }
   .tg { position:relative; display:flex; flex-direction:column; gap:12px; padding:14px; margin:0; border-radius:16px; background:#fff; box-shadow:inset 0 0 0 1px var(--line); cursor:pointer; transition:.15s; }
   .tg:hover { box-shadow:inset 0 0 0 1px var(--line-2),0 8px 18px -12px rgba(15,23,42,.35); }
   .tg svg { color:#94a3b8; transition:color .15s; }
@@ -559,6 +559,7 @@
   <section class="panel" data-panel="tablet" aria-label="Tablet" id="advFold">
     <div class="toggles">
       <label class="tg"><input type="checkbox" id="lockTask" data-bool><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>Scherm vastzetten <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Patiënten kunnen de app niet verlaten. Zet dit aan als de tablet klaar is voor de wachtkamer.</span></span></b></label>
+      <label class="tg"><input type="checkbox" id="home" data-bool checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><b>Als startscherm <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De kiosk start vanzelf na een herstart of stroomstoring en komt terug na de Home-knop. Android vraagt na het scannen één keer om Aanmeldkiosk als startscherm te kiezen.</span></span></b></label>
       <label class="tg"><input type="checkbox" id="camera" data-bool checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Camera toestaan <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Geeft de website automatisch toegang tot de camera. Nodig voor aanmelden met de QR-code van de patiënt.</span></span></b></label>
       <label class="tg"><input type="checkbox" id="autoUpdate" data-bool checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg><b>Updates melden <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De app zoekt 's nachts of op rustige momenten naar nieuwe versies en toont dan een klein icoon. Bijwerken doet de praktijk zelf, na de PIN.</span></span></b></label>
       <label class="tg"><input type="checkbox" id="fit" data-bool checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><b>Passend maken <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Verkleint de pagina op kleine schermen als die niet past, zodat patiënten niet hoeven te scrollen.</span></span></b></label>
@@ -738,7 +739,7 @@ const DEFAULTS = {
   url: "https://aanmeldfunctie.exquise.nl/", profile: "blazor-aanmelden", orientation: "auto",
   style: "premium", premiumVariant: "auto", practiceBrand: true, birthday: true,
   welcomeNameMode: "show", welcomeLocationMode: "show",
-  lockTask: false, camera: true,
+  lockTask: false, home: true, camera: true,
   autoUpdate: true, nightly: "03:00", fit: true, cultureGuard: true,
 };
 // No field: refreshing on inactivity is off (the nightly maintenance covers it); an imported value is kept as is.

@@ -24,6 +24,7 @@ import javax.crypto.spec.SecretKeySpec
  *  profile           "blazor-aanmelden" (old id "aanmeldfunctie" also accepted) | "geen"
  *  pin               PIN as "pbkdf2-sha256$<iterations>$<salt base64>$<hash hex>", never plain digits
  *  lockTask, camera, autoUpdate, fit, birthday, cultureGuard, original, autoFullWipe   booleans
+ *  home              boolean: "Als startscherm instellen" (Android asks the admin to confirm; ignored online)
  *  style             "premium" | "modern" | "contrast" | "compact" | "uit"
  *  premiumVariant    "auto" | "full" | "lite"
  *  orientation       "auto" (follow the tablet) | "landscape" | "portrait"
@@ -125,6 +126,7 @@ object KioskConfig {
         }
         j.put("orientation", prefs.orientation)
         j.put("lockTask", prefs.lockTask)
+        j.put("home", prefs.homeByAdmin)
         j.put("camera", prefs.autoGrantCamera)
         j.put("autoUpdate", prefs.autoUpdate)
         j.put("updateUrl", prefs.updateUrl)
@@ -286,6 +288,13 @@ object KioskConfig {
                 if (s !in KioskPrefs.BG_PATTERNS) return err("Onbekend achtergrondpatroon")
                 if (s != prefs.bgPattern) ops += "achtergrondpatroon" to { prefs.bgPattern = s!! }
             }
+        }
+
+        // Home screen needs Android's own confirmation on the tablet, so only from an import someone
+        // is standing next to (QR code, file, wizard), never from the online settings file.
+        if (json.has("home") && source != "online") {
+            val b = json.opt("home") as? Boolean ?: return err("home moet true of false zijn")
+            if (b != prefs.homeByAdmin || prefs.homeWanted != null) ops += (if (b) "als startscherm" else "niet als startscherm") to { prefs.homeWanted = b }
         }
 
         val bools = listOf<Triple<String, () -> Boolean, (Boolean) -> Unit>>(
