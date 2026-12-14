@@ -8,3 +8,6 @@
   min-height: calc(100vh - 224px);
   overflow: visible !important;
 }
+
+/* Koppen (bijv. "Selecteer uw geboortedatum") midden boven het formulier, niet links uitgelijnd. */
+h2.font-display { text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
