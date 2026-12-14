@@ -644,7 +644,7 @@ De panelen in het dock:
   toe. De teksten zelf pas je aan in het voorbeeld (zie
   [hieronder](#teksten-en-talen-in-de-generator)).
 - **Tablet** – zes tegels die je met één klik aan- of uitzet:
-  - **Scherm vastzetten** (standaard **uit**; zet het aan als de tablet klaar is voor de wachtkamer);
+  - **Scherm vastzetten** (standaard **aan**; zet het uit om te testen);
   - **Als startscherm** (standaard **aan**): de kiosk start vanzelf na een herstart en komt terug
     na de Home-knop. Android vraagt na het scannen één keer om Aanmeldkiosk als startscherm te
     kiezen. Uit = het gewone startscherm van Android komt terug;
