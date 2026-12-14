@@ -747,7 +747,7 @@ function startServiceWorker() {
 
   async function checkUpdate(manual) {
     const cfg = await loadCfg(), url = cfg.updateUrl;
-    if (!url) return { ok: false, error: "geen update-adres" };
+    if (!url) return { ok: true, disabled: true, current: VERSION, latest: "", url: "", newer: false };   // store regelt updates
     try {
       const r = await fetch(url, { cache: "no-store", credentials: "omit" });
       if (!r.ok) throw new Error("HTTP " + r.status);
@@ -996,8 +996,9 @@ function startServiceWorker() {
     if (!v.ok) return { ok: false, error: v.error };
     await chrome.storage.local.set({ pendingImport: { doc, source: "generator", at: now() } });
     await log("Instellingen ontvangen van de generator (wacht op PIN)");
-    let id = (await isLocked()) ? await getKioskTabId() : null;
-    if (id == null && sender.tab) id = sender.tab.id;
+    // Vergrendeld: in de kiosktab (andere tabs zijn dicht). Anders (testpc, gewone Chrome): in een nieuw tabblad,
+    // zodat de generator open blijft.
+    const id = (await isLocked()) ? await getKioskTabId() : null;
     if (id != null) await chrome.tabs.update(id, { url: BEHEER + "#import", active: true });
     else await chrome.tabs.create({ url: BEHEER + "#import" });
     return { ok: true, pending: true };

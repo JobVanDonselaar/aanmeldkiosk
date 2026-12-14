@@ -1,6 +1,6 @@
 # Plan: Aanmeldkiosk als Chrome-extensie (Windows-tablet, bijv. Surface)
 
-Status: S0 (basis) staat; S1–S3 volgen (§6). Doel: dezelfde functies als de APK, maar dan als Manifest V3-extensie
+Status: S0–S3 staan; S4 (integratie, E2E, zip) is gedaan (§6). Doel: dezelfde functies als de APK, maar dan als Manifest V3-extensie
 in Chrome op een Windows-tablet. Instellingen doe je in de browser zelf (beheerpagina van de
 extensie, met PIN). Merkregel en de regels voor de echte aanmeldsite uit `AGENTS.md` gelden ook hier.
 
@@ -150,9 +150,9 @@ Chrome op Windows installeert extensies van buiten de Web Store **alleen geforce
 | B. Eigen `.crx` + update-XML op GitHub Pages | automatisch via Chrome | alleen bij domein/Entra/MDM/CBCM |
 | C. Uitgepakt laden (ontwikkelaarsmodus) | handmatig | alleen voor testen; Chrome toont waarschuwingen |
 
-De extensie kijkt daarnaast zelf (zoals de app: na 15 min zonder aanraking, ’s nachts) naar
-`…/releases/latest/download/chrome-version.json` en toont alleen *↑ Update beschikbaar* in beheer.
-Bij weg A is dat vooral een controle of de store-update al binnen is; bij C toont hij de downloadlink.
+**Besloten (S4):** geen eigen updatecontrole. Bij weg A werkt de store zelf bij, en de GitHub-release *latest* is die van de APK
+(dus `…/latest/download/chrome-version.json` zou nooit kloppen). `updateUrl` is standaard leeg; alleen voor een uitgepakte
+testopstelling kan een eigen `{version, url, notes}`-bestand worden ingevuld (dan toont beheer *↑ Update beschikbaar*).
 
 **Testen zonder adb:** op deze pc in Chrome *Uitgepakte extensie laden*, tegen een lokale testpagina
 (`chrome-extensie/test/site.html`, nagebouwde foutbalk, ‘verbinding mislukt’, licentiesleutels in

@@ -46,6 +46,15 @@ require("../lib/log.js");
   // export
   const ex = await config.exportDoc();
   assert(ex.v === 1 && ex.pin === h && ex.url === "https://praktijk.example/");
+  // beleid (storage.managed): alle schemasleutels, met validatie per sleutel
+  const mm = config.mapManagedDetail({ start_url: "https://beleid.example/", admin_pin: h, config_name: "Balie", login_user: "a@b.nl", site_profile: "geen",
+    config_url: "https://x.example/c", error_selector: ".fout", camera: false, nightly: "", idleRefreshMin: 5, style: "contrast", fit: false, bogus: 1 });
+  assert.strictEqual(mm.patch.url, "https://beleid.example/"); assert.strictEqual(mm.patch.pin, h); assert.strictEqual(mm.patch.name, "Balie");
+  assert.strictEqual(mm.patch.loginUser, "a@b.nl"); assert.strictEqual(mm.patch.configUrl, "https://x.example/c"); assert.strictEqual(mm.patch.errorSelector, ".fout");
+  assert.strictEqual(mm.patch.camera, false); assert.strictEqual(mm.patch.nightly, ""); assert.strictEqual(mm.patch.idleRefreshMin, 5); assert.strictEqual(mm.patch.style, "contrast");
+  assert(!("bogus" in mm.patch) && mm.rejected.length === 0);
+  const bad = config.mapManagedDetail({ start_url: "http://evil.example", admin_pin: "1234", idleRefreshMin: 99999, style: "x", camera: false });
+  assert.deepStrictEqual(Object.keys(bad.patch), ["camera"]); assert.strictEqual(bad.rejected.length, 4);
   // log
   for (let i = 0; i < 350; i++) await log.add("regel " + i);
   const lines = (await log.read()).split("\n");

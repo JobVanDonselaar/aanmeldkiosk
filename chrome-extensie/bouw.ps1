@@ -55,17 +55,55 @@ foreach ($f in @('sw.js', 'schema.json', 'content\kiosk.js', 'content\loginuser.
 Write-Host "gen\ gevuld (versie $versie)"
 if ($ZonderZip) { return }
 
-# 6. zip met alleen wat Chrome nodig heeft
+# 6. zip met alleen wat Chrome nodig heeft (geen tests, geen documentatie, geen "key": de Web Store geeft zelf een id)
 $uit = Join-Path $root 'dist\chrome'
 $map = Join-Path $uit "aanmeldkiosk-$versie"
 if (Test-Path $map) { Remove-Item $map -Recurse -Force }
 New-Item -ItemType Directory -Path $map -Force | Out-Null
-foreach ($i in @('manifest.json', 'sw.js', 'schema.json', 'lib', 'content', 'pages', 'gen', 'icons')) {
+foreach ($i in @('sw.js', 'schema.json', 'content', 'pages', 'gen', 'icons')) {
   $p = Join-Path $ext $i
   if (Test-Path $p) { Copy-Item $p (Join-Path $map $i) -Recurse }
 }
+New-Item -ItemType Directory -Path (Join-Path $map 'lib') | Out-Null
+Get-ChildItem (Join-Path $ext 'lib') -Filter *.js | Copy-Item -Destination (Join-Path $map 'lib')
+$mf = Lees (Join-Path $ext 'manifest.json')
+$mf = [regex]::Replace($mf, '(?m)^\s*"key"\s*:\s*"[^"]*",?\r?\n', '')
+# Store-versie: geen localhost/127.0.0.1 (alleen voor testen) in host_permissions, externally_connectable en content-script-matches.
+$mo = $mf | ConvertFrom-Json
+$lokaal = { param($x) $x -notmatch '^https?://(localhost|127\.0\.0\.1)(:\d+)?/' }
+$mo.host_permissions = @($mo.host_permissions | Where-Object { & $lokaal $_ })
+$mo.externally_connectable.matches = @($mo.externally_connectable.matches | Where-Object { & $lokaal $_ })
+foreach ($c in $mo.content_scripts) { $c.matches = @($c.matches | Where-Object { & $lokaal $_ }) }
+$mf = ($mo | ConvertTo-Json -Depth 10)
+if ($mf -match '"key"') { throw 'key staat nog in de manifest van de zip' }
+if ($mf -match 'localhost|127\.0\.0\.1') { throw 'localhost staat nog in de manifest van de zip' }
+Schrijf (Join-Path $map 'manifest.json') $mf
 $zip = Join-Path $uit "aanmeldkiosk-$versie.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path (Join-Path $map '*') -DestinationPath $zip
+# Zelf zippen met '/' in de paden (Compress-Archive in Windows PowerShell 5.1 schrijft '\', dat de Web Store afkeurt).
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+$za = [IO.Compression.ZipFile]::Open($zip, 'Create')
+try {
+  $basis = (Resolve-Path $map).Path.TrimEnd('\') + '\'
+  foreach ($f in (Get-ChildItem $map -Recurse -File | Sort-Object FullName)) {
+    $naam = $f.FullName.Substring($basis.Length).Replace('\', '/')
+    $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($za, $f.FullName, $naam, [IO.Compression.CompressionLevel]::Optimal)
+  }
+} finally { $za.Dispose() }
+
+# 7. controle van de zip
+$za = [IO.Compression.ZipFile]::OpenRead($zip)
+try {
+  $namen = @($za.Entries | ForEach-Object { $_.FullName })
+  if ($namen -notcontains 'manifest.json') { throw 'manifest.json staat niet in de root van de zip' }
+  $fout = @($namen | Where-Object { $_ -match '\\' -or $_ -match '^(test|sw|tools)/' -or $_ -match '\.(md|test\.js|ps1)$' })
+  if ($fout.Count) { throw ('onverwachte bestanden in de zip: ' + ($fout -join ', ')) }
+  $m = $manifest
+  $zm = [IO.StreamReader]::new(($za.GetEntry('manifest.json')).Open()).ReadToEnd()
+  if ($zm -match 'localhost|127\.0\.0\.1|"key"') { throw 'manifest in de zip bevat localhost of key' }
+  $verplicht = @('sw.js', 'schema.json', 'gen/page.js', 'gen/pagecfg.js', 'gen/files.json', 'gen/jsQR.js', 'gen/loginfill.js', 'pages/beheer.html', 'pages/storing.html') + @($m.icons.PSObject.Properties.Value)
+  foreach ($v in $verplicht) { if ($namen -notcontains $v) { throw "ontbreekt in de zip: $v" } }
+  Write-Host ("zip: {0} bestanden, {1:N0} bytes, sha256 {2}" -f $namen.Count, (Get-Item $zip).Length, (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower())
+} finally { $za.Dispose() }
 Write-Host "Klaar: $zip"
 Write-Host "Testen: chrome://extensions > Ontwikkelaarsmodus > Uitgepakte extensie laden > $ext"

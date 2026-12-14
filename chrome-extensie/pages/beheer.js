@@ -302,6 +302,7 @@
     const m = $("upd-msg"); m.hidden = false; m.textContent = "Controleren…";
     const r = await act("checkUpdate");
     if (!r.ok) m.textContent = "Controleren lukt niet: " + (r.error || "onbekende fout");
+    else if (r.disabled) m.textContent = "Updates komen automatisch binnen via de Chrome Web Store (nu versie " + (r.current || "?") + ").";
     else m.textContent = r.newer ? "Nieuwe versie " + r.latest + " beschikbaar (nu " + r.current + ")." + (r.url ? " " + r.url : "") : "U heeft de nieuwste versie (" + (r.current || "?") + ").";
   }
 

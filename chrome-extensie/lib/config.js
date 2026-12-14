@@ -29,7 +29,8 @@
     "continue_button", "gender_title", "female", "nonbinary", "male", "checked_in_title", "check_contact", "not_found_title",
     "too_late_title", "wid_title", "error_title", "go_to_desk", "next_patient", "back_button"];
   const LANG_CODE = /^[a-z]{2,3}$/;
-  const UPDATE_URL = "https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest/download/chrome-version.json";
+  // Standaard geen eigen updatecontrole: de Chrome Web Store werkt de extensie zelf bij. Alleen invullen voor een uitgepakte test-opstelling.
+  const UPDATE_URL = "";
 
   /** Standaardwaarden (de app: KioskPrefs). Elke sleutel van het schema staat hier. */
   const DEFAULTS = Object.freeze({
@@ -178,12 +179,26 @@
     }
     return base;
   }
-  /** storage.managed gebruikt de sleutelnamen van de app (start_url, admin_pin, …); zie schema.json. */
-  function mapManaged(m) {
-    const out = {}, alias = { start_url: "url", admin_pin: "pin", config_name: "name", login_user: "loginUser", site_profile: "profile", config_url: "configUrl", error_selector: "errorSelector" };
-    for (const k of Object.keys(m || {})) out[alias[k] || k] = m[k];
-    return out;
+  /** Sleutelnamen van storage.managed (schema.json) naar de interne namen; wat gelijk is blijft gelijk. */
+  const MANAGED_ALIAS = Object.freeze({ start_url: "url", admin_pin: "pin", config_name: "name", login_user: "loginUser", site_profile: "profile", config_url: "configUrl", error_selector: "errorSelector" });
+  /**
+   * Beleid (storage.managed) omzetten naar een patch: elke sleutel apart door validate() (dus dezelfde regels als
+   * een import); een ongeldige waarde wordt overgeslagen (de rest van het beleid blijft gelden). Onbekende sleutels
+   * en een lege url/pin/profiel (= niet gezet) tellen niet mee. mapManaged geeft alleen de patch, mapManagedDetail ook { rejected:[{key,error}] }.
+   */
+  function mapManagedDetail(m) {
+    const patch = {}, rejected = [];
+    for (const k of Object.keys(m || {})) {
+      const key = MANAGED_ALIAS[k] || k, val = m[k];
+      if (!Object.prototype.hasOwnProperty.call(DEFAULTS, key) || key === "v") continue;
+      if (val === null || val === undefined || (val === "" && ["url", "pin", "profile"].includes(key))) continue;
+      const r = validate({ v: VERSION, [key]: val }, "beleid");
+      if (r.ok && Object.prototype.hasOwnProperty.call(r.patch, key)) patch[key] = r.patch[key];
+      else rejected.push({ key: k, error: r.error || "niet toegestaan" });
+    }
+    return { patch, rejected };
   }
+  function mapManaged(m) { return mapManagedDetail(m).patch; }
 
   // ---------------------------------------------------------------- validatie
   /**
@@ -387,7 +402,7 @@
 
   AK.config = {
     VERSION, PREFIX, MAX_QR_CHARS, DEFAULTS, IGNORED, THEME_STYLES, SITE_KEYS, UPDATE_URL,
-    decode, encode, looksLikeConfig, validate, apply, load, loadLocal, exportDoc, needsPin,
+    decode, encode, looksLikeConfig, validate, apply, load, mapManaged, mapManagedDetail, loadLocal, exportDoc, needsPin,
     isValidUrl, originOf, normalizeUrl, isValidPin, store,
   };
   AK.pin = { PIN_ITERATIONS, hash: hashPin, verify: verifyPin, isValidHash: isValidPinHash, isValidPin, check: checkPin, lockedSeconds, message: pinMessage };

@@ -266,7 +266,18 @@ Berichtencontract: `chrome-extensie/lib/berichten.md`.
   start de host Verkenner en schrijft `verkenner.txt`, waarna de watchdog na afloop afmeldt), `restartChrome`,
   `restartTablet` (`shutdown /r /t 5`). De Web Store-id wijkt af van het testid; zet hem dan in `-ExtensionId`.
 - **Distributie.** Alleen Chrome Web Store ‘niet vermeld’ + forcelist werkt op Home (eigen `.crx` niet; uitgepakt
-  laden alleen om te testen). De extensie toont zelf een updatemelding via `chrome-version.json`.
+  laden alleen om te testen). Updates komen via de store; de extensie heeft **geen eigen updatecontrole** (`updateUrl` is
+  standaard leeg, *Controleren* in beheer meldt dan dat de store bijwerkt). Een `chrome-version.json` is dus niet nodig en
+  `publiceer-update.ps1` maakt er geen (de GitHub-release *latest* is bovendien die van de APK). Wie toch een uitgepakte
+  testopstelling wil laten controleren, vult `updateUrl` in met een eigen `{version, url, notes}`-bestand.
+- **Bouwen en testen.** `chrome-extensie\bouw.ps1` vult `gen\` en maakt `dist\chrome\aanmeldkiosk-<versie>.zip` (alleen
+  manifest zonder `key`, `sw.js`, `schema.json`, `lib\*.js`, `content`, `pages`, `gen`, `icons`; paden met `/`; controle op
+  testbestanden). Iconen: `node chrome-extensie/tools/maak-iconen.js`. Controles: `node chrome-extensie/test/config.test.js`,
+  `gen.test.js`, `chrome-extensie/sw/sw.test.js`; E2E met Chromium van Playwright (uitgepakt, verse profielmap, lokale
+  testsite via `test\serve.ps1`): `node chrome-extensie/test/e2e-integratie.js` (eerste start/PIN, tik-gebaar, generator-import,
+  herstelladder, storingsscherm, idle-reset), `node chrome-extensie/sw/e2e-cdp.js` (service worker) en
+  `node chrome-extensie/test/e2e-generator.js` (generator 1920×1080, QR → decoderen). `SHOTS=<map>` bewaart schermafbeeldingen.
+  Beleid (`storage.managed`) wordt per sleutel gevalideerd (`AK.config.mapManaged`); een ongeldige waarde wordt overgeslagen.
 - **Generator-koppeling.** `docs/qr/index.html`: *Toepassen in deze browser* stuurt `ping` en daarna
   `applyConfig` met `chrome.runtime.sendMessage(<id>, …)` (`externally_connectable`: GitHub Pages, `qr.vandonselaar.nl`,
   localhost). De extensie vraagt zelf om de PIN. De generator leest bij laden `#ak=<AK1>` (*Openen in generator*).

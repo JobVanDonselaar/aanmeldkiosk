@@ -1,7 +1,7 @@
 // E2E-test service worker (S1): Chromium van Playwright laadt de extensie uitgepakt (--load-extension werkt
 // niet meer in gewone Chrome) met een los profiel, aangestuurd via CDP. Alleen tegen de lokale testsite.
 // Vooraf: chrome-extensie\bouw.ps1 en chrome-extensie\test\serve.ps1 (poort 8099).
-// Draaien: node chrome-extensie/sw/e2e-cdp.js   (HB=0 slaat de hartslagtest van ±2 min over)
+// Draaien: node chrome-extensie/sw/e2e-cdp.js   
 const { spawn } = require("child_process");
 const path = require("path");
 const fs = require("fs");
@@ -146,19 +146,22 @@ const logText = () => sw("AK.log.read()");
     check("generator → applyConfig met onzin geweigerd", bad && bad.ok === false, JSON.stringify(bad));
     const good = await page(`new Promise(r => chrome.runtime.sendMessage(${JSON.stringify(ID)}, {t:'applyConfig', config:{v:1, name:'Testkiosk'}}, x => r(x)))`);
     check("generator → applyConfig: pending + beheer#import", good && good.pending === true, JSON.stringify(good));
-    await waitFor(async () => (await url() || "").includes("beheer.html#import"), 5000);
-    check("beheer#import geopend in de tab", (await url() || "").includes("beheer.html#import"), await url());
+    // niet vergrendeld (gewone Chrome): beheer#import opent in een nieuw tabblad
+    const impT = await waitFor(async () => (await send("Target.getTargets")).targetInfos.find(t => t.type === "page" && t.url.includes("beheer.html#import")), 5000);
+    check("beheer#import geopend in een nieuw tabblad", !!impT, impT && impT.url);
     check("pendingImport bewaard, config niet veranderd", await sw("Promise.all([chrome.storage.local.get('pendingImport'), AK.config.load()]).then(([p,c]) => p.pendingImport && p.pendingImport.doc.name === 'Testkiosk' && c.name !== 'Testkiosk')"));
     // vanaf de (eigen) beheerpagina: getState, leaveKiosk zonder host, toStart
-    await attachPage(pageTarget); await sleep(800);
+    await attachPage(impT.targetId); await sleep(800);
     const gs = await page("new Promise(r => chrome.runtime.sendMessage({t:'getState'}, x => r(x)))");
     check("getState vanaf beheer", gs && gs.ok && gs.host === false && gs.cfgSummary.url === SITE, JSON.stringify(gs).slice(0, 160));
     const lk = await page("new Promise(r => chrome.runtime.sendMessage({t:'action', a:'leaveKiosk'}, x => r(x)))");
     check("leaveKiosk zonder host → geen host", lk && lk.ok === false && lk.error === "geen host", JSON.stringify(lk));
     const cu = await page("new Promise(r => chrome.runtime.sendMessage({t:'action', a:'checkUpdate'}, x => r(x)))");
-    check("checkUpdate geeft antwoord", cu && typeof cu.ok === "boolean", JSON.stringify(cu).slice(0, 200));
+    check("checkUpdate zonder adres: uit, store regelt het", cu && cu.ok === true && cu.disabled === true, JSON.stringify(cu).slice(0, 200));
     await page("chrome.runtime.sendMessage({t:'action', a:'toStart'}); true");
-    await waitFor(async () => (await url()) === SITE, 5000);
+    await send("Target.closeTarget", { targetId: impT.targetId });
+    await sleep(1500);
+    await attachPage(pageTarget); await waitFor(() => isoCtx(), 5000);
     check("toStart → startadres", (await url()) === SITE);
     // contentscript mag geen actie doen
     await attachPage(pageTarget); await waitFor(() => isoCtx(), 5000); await sleep(300);
@@ -172,14 +175,14 @@ const logText = () => sw("AK.log.read()");
     await page("chrome.runtime.sendMessage({t:'action', a:'toStart'}); true");
     await waitFor(async () => (await url()) === SITE, 5000);
 
-    // vastgelopen pagina: geen hartslag (de S2-stub stuurt geen heartbeat) → herladen binnen ±2 min
-    if (process.env.HB !== "0") {
-      await attachPage(pageTarget); await waitFor(() => isoCtx(), 5000); await sleep(300);
-      await toSw({ t: "hello", url: SITE, top: true });
-      await page("window.__hb = 1; true");
-      const ok = await waitFor(async () => { try { return await page("window.__hb === undefined"); } catch (_) { return false; } }, 150000);
-      check("geen hartslag → herladen", !!ok);
-    }
+    // vastgelopen pagina: geen hartslag > 30 s → herladen. Het echte contentscript stuurt elke 10 s een hartslag;
+    // daarom zetten we de laatste hartslag 60 s terug en laten het idle-alarm (tick) meteen lopen.
+    await attachPage(pageTarget); await waitFor(() => isoCtx(), 5000); await sleep(300);
+    await toSw({ t: "hello", url: SITE, top: true });
+    await page("window.__hb = 1; true");
+    await sw("chrome.storage.session.set({hbAt: Date.now() - 60000, committedAt: Date.now() - 120000}).then(() => chrome.alarms.create('idle', {when: Date.now() + 500, periodInMinutes: 1}))");
+    const ok = await waitFor(async () => { try { return await page("window.__hb === undefined"); } catch (_) { return false; } }, 15000);
+    check("geen hartslag → herladen", !!ok);
 
     console.log("\n--- logboek ---\n" + (await logText()).split("\n").slice(0, 40).join("\n"));
   } catch (e) {

@@ -19,7 +19,7 @@ net is gestart (gebruik `return true` voor async antwoorden).
 | `gen/*` | zie §6 | door `bouw.ps1` |
 
 Configuratie = zelfde JSON als de app (schema 1, zie `app/.../KioskConfig.kt`, kop van het bestand) plus
-`updateUrl` (adres van `chrome-version.json`). `AK.config.load()` geeft **standaard + lokaal + beleid**
+`updateUrl` (adres van `chrome-version.json`; **standaard leeg**: de Chrome Web Store werkt de extensie zelf bij, een eigen controle is er alleen voor een uitgepakte test-opstelling). `AK.config.load()` geeft **standaard + lokaal + beleid**
 (`storage.managed`, beleid wint). Wijzigen gaat **alleen** via `AK.config.apply(json, bron)`; die valideert eerst
 alles, schrijft `storage.local.cfg` en logt. Elke context mag `apply` aanroepen; de service worker luistert op
 `chrome.storage.onChanged` (`cfg`) en past zich aan. Genegeerde sleutels (`home`, `lockTask`, `orientation`)
@@ -32,7 +32,7 @@ komen terug in `result.ignored` en moeten in de UI als melding getoond worden.
 | `cfg` | lokale configuratie (alleen gezette sleutels) | `AK.config.apply` |
 | `pinLock` | `{fails, until}` lockout | `AK.pin.check` |
 | `log` | ringbuffer `[{t, m}]`, 300 regels | `AK.log` |
-| `state` | `{recoveryStep, lastReloadAt, escalationSince, siteWarning, autoOriginalSince, nightlyLastDate, configLastFetch, configLastHash, kioskLeftUntil, updateAvailable}` | alleen sw (S1); pagina's lezen |
+| `state` | `{recoveryStep, lastReloadAt, escalationSince, fault:{since,reason}\|null, siteWarning, autoOriginalSince, originalUntil, nightlyLastDate, configLastFetch, configLastHash, kioskLeftUntil, updateAvailable:{version,url,notes,at}\|null, lastSiteRestoreAt, pendingUntil}` (+ enkele interne vlaggen) | alleen sw (S1); pagina's lezen |
 | `siteKeep` | bewaarde licentie/administratie/locatie-sleutels van de site-origin | alleen sw |
 | `pendingImport` | `{doc, source, at}` wacht op PIN in beheer (§4) | sw schrijft, beheer wist |
 
@@ -47,7 +47,7 @@ niets tot de service worker bevestigt dat deze tab de kiosktab is.
 |---|---|---|---|
 | `hello` | `url`, `top` (bool, alleen frame 0) | `{ok, kiosk:bool, tabId, cfg:{errorSelector, idleRefreshMin, cultureGuard, hold:bool}}` | Eerste bericht na laden. `kiosk:true` als de tab op de origin van `url` uit de config staat en het de hoofdtab is. `hold:true` = beheer is open / pauze: monitor niet starten. |
 | `heartbeat` | `ts`, `touches` (aantal aanrakingen sinds vorige) | `{ok}` | Elke 10 s. Ontbreekt > 30 s → sw herlaadt de tab (vastgelopen renderer). |
-| `touch` | – | `{ok}` | Eerste aanraking na ≥ 1 s rust (resets idle-timer). Mag gebundeld zijn met `heartbeat.touches`. |
+| `touch` | – | `{ok}` | Eerste aanraking na ≥ 1 s rust (reset de idle-timer). Ook toegestaan vanaf eigen pagina's (§2). `heartbeat.touches > 0` telt ook als aanraking. |
 | `error` | `kind` (`blazor`\|`conn`\|`selector`), `detail` (tekst, ≤ 200) | `{ok}` | Foutmonitor ziet een storing. Sw start of vervolgt de herstelladder. |
 | `healthy` | – | `{ok}` | Foutmonitor ziet geen storing meer (herstel geslaagd; zet de ladder terug na rust). |
 | `online` | – | `{ok}` | `online`-event: sw herlaadt de tab. |
@@ -78,10 +78,15 @@ beheerpagina (afzender = eigen extensie-origin, `sender.url` begint met `chrome.
 | `siteMenu` | – | menu van de aanmeldsite openen (zoals de app) |
 | `leaveKiosk` | – | native host `{cmd:'pause', min:10}` (§5), dan Chrome sluiten. Antwoord `{ok:false, error:'geen host'}` als de host ontbreekt; beheer verbergt de knop als `hostAvailable` onwaar is. |
 | `restartChrome` / `restartTablet` | – | native host (§5) |
+| `adjustmentsOn` | – | aanpassingen weer aan na ‘aanpassingen tijdelijk uit’ (vangnet `siteWarning`) of na tijdelijke originele weergave; herlaadt |
 | `applyConfig` | – | gebruikt na `apply`: sw past nieuwe config toe (herlaadt, alarms opnieuw). Mag ook vervallen als sw op `storage.onChanged` reageert. |
-| `checkUpdate` | – | `chrome-version.json` ophalen; antwoord `{ok, current, latest, url, newer:bool}` |
+| `checkUpdate` | – | `chrome-version.json` ophalen; antwoord `{ok, current, latest, url, newer:bool}`. Zonder `updateUrl` (standaard): `{ok:true, disabled:true, current, newer:false}`; beheer meldt dan dat de store bijwerkt |
 
-Overige verzoeken: `{t:'getState'}` → `{ok, state, host:bool, version, kioskTabId, cfgSummary}`; `{t:'ping'}` → `{ok, version}`.
+Overige berichten van eigen pagina's (`pages/*`, geen contentscripts): `{t:'touch'}` (beheer/storingsscherm: aanraking; zonder aanraking gaat de
+sw na 15 min beheer terug naar start), `{t:'online'}` (netwerk terug), `{t:'retry', source:'auto'|'knop'}` (storingsscherm: opnieuw proberen; `auto` wordt pas na de
+aftelling uitgevoerd, antwoord dan `{ok, wait:true}`).
+Verder: `{t:'getState'}` → `{ok, state, host:bool, hostMode, version, kioskTabId, locked:bool, cfgSummary:{name, url, profile, hasPin, loginUser, configUrl, original, managedKeys}}`;
+`{t:'ping'}` → `{ok, version}` (intern; de generator krijgt via de externe `ping` ook `id`).
 Beheer opent met `pages/beheer.html?return=<url>` (terug naar de kiosk na sluiten) of `#welkom` (eerste start) of `#import` (§4).
 Beheer sluiten = `{t:'action', a:'toStart'}`-achtig: tab terug naar `return` (of het startadres).
 Storingsscherm (`pages/storing.html?reason=<tekst>&since=<epoch ms>`): toont melding, knop *Beheer* (zelfde PIN-flow), `online` → `{t:'online'}`.
@@ -101,7 +106,7 @@ GitHub Pages, `qr.vandonselaar.nl`, localhost):
 | `ping` | – | `{ok, version, id}` (generator weet dan dat de extensie er is) |
 | `applyConfig` | `config` (JSON-object, schema 1) **of** `text` (AK1/JSON/link) | `{ok:true, pending:true}`; of `{ok:false, error}` als `validate` faalt |
 
-`applyConfig` past **niets** toe: sw valideert, bewaart `pendingImport`, opent `pages/beheer.html#import` in de kiosktab; daar
+`applyConfig` past **niets** toe: sw valideert, bewaart `pendingImport`, opent `pages/beheer.html#import` in de kiosktab (vergrendelde opstelling) of anders in een nieuw tabblad (de generator blijft open); daar
 vraagt de extensie de PIN en toont wat er verandert (`AK.config.validate` → patch/ignored) en past dan toe. Zonder PIN-hash in de
 bestaande config én in het document vraagt beheer een nieuwe PIN.
 
