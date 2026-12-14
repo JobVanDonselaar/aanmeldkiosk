@@ -4,10 +4,33 @@
   <meta charset="utf-8">
   <title>Aanmeldkiosk: storing</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body { display: flex; align-items: center; justify-content: center; background: #f2f4f7; color: #1d2939;
+           font-family: "Segoe UI", system-ui, sans-serif; -webkit-user-select: none; user-select: none; }
+    .card { box-sizing: border-box; width: min(560px, calc(100vw - 64px)); background: #fff; border-radius: 20px;
+            padding: 40px 36px 28px; text-align: center; box-shadow: 0 8px 32px rgba(16, 24, 40, .10); }
+    h1 { font-size: 30px; margin: 0 0 12px; }
+    p.msg { font-size: 20px; line-height: 1.45; margin: 0 0 28px; white-space: pre-line; color: #344054; }
+    button { font: inherit; cursor: pointer; border-radius: 12px; }
+    #retry { width: 100%; min-height: 72px; font-size: 22px; font-weight: 600; border: 0; background: #1570ef; color: #fff; }
+    #retry:active { background: #175cd3; }
+    #count { font-size: 15px; color: #667085; margin: 14px 0 6px; min-height: 1.2em; }
+    #admin { margin-top: 10px; padding: 10px 22px; font-size: 16px; border: 1px solid #d0d5dd; background: #fff; color: #344054; }
+    #detail { font-size: 12px; color: #98a2b3; margin-top: 16px; word-break: break-word; }
+    .wait #retry { display: none; }
+  </style>
 </head>
 <body>
-  <!-- TODO(S1): storingsscherm (zelfde teksten als de app), knop naar het beheermenu, online-event herlaadt -->
-  <p>Er is een storing. Het scherm probeert het zo opnieuw.</p>
+  <main class="card" id="card">
+    <h1 id="title">De pagina laadt even niet</h1>
+    <p class="msg" id="msg">Meld u alstublieft bij de balie.
+Please report to the reception desk.</p>
+    <button type="button" id="retry">Opnieuw proberen</button>
+    <div id="count"></div>
+    <button type="button" id="admin">Beheer</button>
+    <div id="detail"></div>
+  </main>
   <script src="storing.js"></script>
 </body>
 </html>

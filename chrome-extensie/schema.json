@@ -1,12 +1,31 @@
 {
   "type": "object",
   "properties": {
-    "start_url": { "title": "Startadres", "description": "TODO(S1): aanvullen met de overige sleutels van lib/config.js (mapManaged)", "type": "string" },
-    "admin_pin": { "title": "Beheer-PIN (alleen hash: pbkdf2-sha256$…)", "type": "string" },
+    "start_url": { "title": "Startadres", "description": "Adres van het aanmeldscherm (https).", "type": "string" },
+    "admin_pin": { "title": "Beheer-PIN (alleen hash: pbkdf2-sha256$…)", "description": "Exporteer de hash uit beheer of de generator. Nooit een PIN als gewone tekst.", "type": "string" },
     "config_name": { "title": "Naam van deze kiosk", "type": "string" },
     "login_user": { "title": "Gebruikersnaam voor de Microsoft-inlog (nooit een wachtwoord)", "type": "string" },
     "site_profile": { "title": "Siteprofiel", "type": "string", "enum": ["blazor-aanmelden", "geen"] },
-    "config_url": { "title": "Adres van online instellingen", "type": "string" },
-    "error_selector": { "title": "CSS-selector die een storing aangeeft", "type": "string" }
+    "config_url": { "title": "Adres van online instellingen", "description": "https; AK1-tekst of JSON, wordt elke configRefreshMin minuten opgehaald.", "type": "string" },
+    "error_selector": { "title": "CSS-selector die een storing aangeeft", "type": "string" },
+
+    "updateUrl": { "title": "Adres van chrome-version.json (updatecontrole)", "type": "string" },
+    "camera": { "title": "Camera automatisch toestaan voor de site", "type": "boolean" },
+    "nightly": { "title": "Tijdstip nachtelijk onderhoud (UU:MM, leeg = uit)", "type": "string" },
+    "idleRefreshMin": { "title": "Terug naar start na zoveel minuten zonder aanraking (0 = uit)", "type": "integer" },
+    "wakeReloadMin": { "title": "Herladen na zoveel minuten slaapstand of vergrendeld scherm (0 = uit)", "type": "integer" },
+    "reloadAttempts": { "title": "Herstel: aantal keer gewoon herladen", "type": "integer" },
+    "softCleanAttempts": { "title": "Herstel: aantal keer cache + sessie wissen", "type": "integer" },
+    "autoFullWipe": { "title": "Herstel: daarna sitegegevens wissen (Microsoft-login blijft)", "type": "boolean" },
+    "escalationMin": { "title": "Herstel: escalatievenster in minuten", "type": "integer" },
+    "configRefreshMin": { "title": "Online instellingen: elke zoveel minuten ophalen (minimaal 15)", "type": "integer" },
+    "original": { "title": "Originele site tonen (alle aanpassingen uit)", "type": "boolean" },
+    "cultureGuard": { "title": "Taal van de site op Nederlands houden", "type": "boolean" },
+    "style": { "title": "Stijl", "type": "string", "enum": ["premium", "modern", "contrast", "compact", "uit"] },
+    "premiumVariant": { "title": "Premium-variant", "type": "string", "enum": ["auto", "full", "lite"] },
+    "fit": { "title": "Passend maken", "type": "boolean" },
+    "practiceBrand": { "title": "Logo en kleur van de praktijk gebruiken", "type": "boolean" },
+    "birthday": { "title": "Slimme geboortedatum", "type": "boolean" },
+    "customCss": { "title": "Eigen CSS", "type": "string" }
   }
 }
