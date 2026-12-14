@@ -1,6 +1,6 @@
 # Plan: Aanmeldkiosk als Chrome-extensie (Windows-tablet, bijv. Surface)
 
-Status: plan, nog geen code. Doel: dezelfde functies als de APK, maar dan als Manifest V3-extensie
+Status: S0 (basis) staat; S1–S3 volgen (§6). Doel: dezelfde functies als de APK, maar dan als Manifest V3-extensie
 in Chrome op een Windows-tablet. Instellingen doe je in de browser zelf (beheerpagina van de
 extensie, met PIN). Merkregel en de regels voor de echte aanmeldsite uit `AGENTS.md` gelden ook hier.
 
@@ -119,13 +119,15 @@ chrome-extensie/
   sw.js                  service worker: config, herstelladder, alarms, updates, camera, keepAwake
   lib/config.js          defaults, validatie, import (AK1/JSON/link), PIN-hash + lockout
   lib/log.js             logboek
+  lib/page.js            paginaconfig + injectie (sw)
+  lib/berichten.md       contract: berichten, opslag, alarms, generator, native host
   content/kiosk.js       isolated world: foutmonitor, hartslag, aanrakingen, PIN-gebaar, cultuurguard
   content/loginfill.js   gekopieerd uit app/src/main/assets bij het bouwen
   pages/beheer.html|js|css, pages/storing.html|js, pages/pin.js
   schema.json            managed storage
   gen/                   gegenereerd bij bouwen (niet in git): page.js (enhancer+birthday), themes, talen.json, pagecfg.js, jsQR.js
   bouw.ps1               kopieert gedeelde bestanden naar gen/, maakt dist\chrome\aanmeldkiosk-<versie>.zip
-  test/site.html         lokale nagebouwde site (foutbalk, ‘verbinding mislukt’, licentiesleutels, inlogveld)
+  test/site.html + serve.ps1   lokale nagebouwde site (http://localhost:8099/site.html) (foutbalk, ‘verbinding mislukt’, licentiesleutels, inlogveld)
 windows/
   installeer-kiosk.ps1   (als Beheer) accounts-uitleg, Chrome-beleid + register, shell of opstarttaak, watchdog, native host, energie
   watchdog.ps1 + start-verborgen.vbs
@@ -160,16 +162,35 @@ Windows-testaccount) met `windows/installeer-kiosk.ps1`. Generatorwijziging: E2E
 
 ## 6. Bouwwerk in sessies
 
-Vier bouwsessies plus integratie. S0 legt alle afspraken en gedeelde bestanden vast; daarna raken
-S1–S3 elk alleen hun eigen bestanden.
+Vier bouwsessies plus integratie. **S0 is klaar** (basis staat, zie hieronder); S1–S3 raken daarna elk
+alleen hun eigen bestanden en kunnen tegelijk werken. Afspraken tussen de onderdelen: `chrome-extensie/lib/berichten.md`
+(contract: berichttypes, opslagsleutels, alarms, generator- en hostprotocol). Wie een afspraak wil wijzigen,
+past eerst dat bestand aan en meldt het de andere sessies.
 
-| Sessie | Inhoud | Bestanden (alleen deze) | Model |
+**S0 Basis (gedaan).** `manifest.json` (MV3, vaste `key` → dev-id `pkjddnmbfigellnjbcgnklnebobolefg`, `externally_connectable`,
+sneltoets, content-scripts), `lib/config.js` (defaults, validatie, AK1/JSON/link, PIN-hash + lockout), `lib/log.js`, `lib/page.js`,
+`lib/berichten.md`, `bouw.ps1` (maakt `gen/` en `dist\chrome\aanmeldkiosk-<versie>.zip`), `docs/qr/kiosk/pagecfg.js`
+(`buildPageCfg`/`buildPageScript` uit `live.js`; uitkomst voor de generator byte-voor-byte gelijk), `test/site.html` + `test/serve.ps1`,
+`test/config.test.js`, `test/gen.test.js`. Stubs met TODO's voor alles hieronder.
+
+| Sessie | Inhoud | Bestanden (alleen deze; elke sessie is eigenaar van de hele lijst) | Model |
 |---|---|---|---|
-| **S0 Basis** | `manifest.json` (alle rechten incl. `nativeMessaging`, vaste `key`, `externally_connectable`), `lib/config.js` (defaults, validatie, import AK1/JSON/link, PIN-hash + lockout), `lib/log.js`, `lib/berichten.md` (contract: berichten contentscript ↔ sw ↔ pagina's ↔ native host ↔ generator), `bouw.ps1` compleet (incl. `gen/page.js`), `pagecfg.js` uit `live.js` halen + generator-E2E, `test/site.html` | `chrome-extensie/manifest.json`, `lib/*`, `bouw.ps1`, `test/`, `.gitignore`-regel voor `gen/`, `docs/qr/kiosk/pagecfg.js`, `docs/qr/live.js` | sonnet |
-| **S1 Service worker** | herstelladder + escalatie + storingsscherm, sitegegevens wissen met bewaren/terugzetten, alarms (nacht, idle-vangnet, online config, updatecontrole), camera, keepAwake, tab/venster bewaken, `storage.managed`, aanroepen native host | `sw.js`, `schema.json`, `pages/storing.*` | **opus** |
-| **S2 Pagina-kant + beheer** | contentscripts (foutmonitor, hartslag, aanrakingen, tik-gebaar, cultuurguard, injectie `world:'MAIN'`, loginfill-koppeling) en beheerpagina's (PIN, welkom, instellingen, import incl. QR-camera, export, logboek, info/updates, kiosk verlaten/herstarten) | `content/*`, `pages/beheer.*`, `pages/pin.js` | sonnet |
-| **S3 Generator, Windows, docs** | knop *Toepassen in deze browser* + ontvangen vanuit beheer (E2E + screenshots); `windows/*` (installatie, watchdog, native host, verwijderen); `docs/chrome-extensie.md`, verwijzing in README en `docs/technisch.md` | `docs/qr/index.html`, `windows/`, `docs/chrome-extensie.md`, `README.md`, `docs/technisch.md` | sonnet |
+| **S1 Service worker** | herstelladder + escalatie + storingsscherm, sitegegevens wissen met bewaren/terugzetten, alarms (nacht, idle-vangnet, online config, updatecontrole), camera, keepAwake, tab/venster bewaken, `storage.managed`, injectie paginascript, aanroepen native host, `onMessageExternal` | `chrome-extensie/sw.js`, `chrome-extensie/schema.json`, `chrome-extensie/pages/storing.html`, `chrome-extensie/pages/storing.js` | **opus** |
+| **S2 Pagina-kant + beheer** | contentscripts (foutmonitor, hartslag, aanrakingen, tik-gebaar, cultuurguard, loginfill-koppeling) en beheerpagina's (PIN, welkom, instellingen, import incl. QR-camera, export, logboek, info/updates, kiosk verlaten/herstarten, openen in generator) | `chrome-extensie/content/kiosk.js`, `chrome-extensie/content/loginuser.js`, `chrome-extensie/pages/beheer.html`, `beheer.js`, `beheer.css`, `chrome-extensie/pages/pin.js` (+ nieuwe bestanden onder `pages/` en `content/`) | sonnet |
+| **S3 Generator, Windows, docs** | knop *Toepassen in deze browser* + ontvangen van `#ak=` (E2E + screenshots); `windows/*` (installatie, watchdog, native host, verwijderen); `docs/chrome-extensie.md`, verwijzing in README en `docs/technisch.md` | `docs/qr/index.html`, `windows/` (alles), `docs/chrome-extensie.md`, `README.md`, `docs/technisch.md` | sonnet |
 | **S4 Integratie** | uitgepakt laden op deze pc tegen `test/site.html`, testlijst aflopen, fouten herstellen, zip bouwen, store-tekst (zonder merknamen) klaarzetten | alles | sonnet |
+
+**Niet aanraken door S1–S3** (S0-bestanden; wijzigingen alleen na afstemming, anders door S4): `chrome-extensie/manifest.json`,
+`chrome-extensie/lib/*`, `chrome-extensie/bouw.ps1`, `chrome-extensie/test/*`, `docs/qr/kiosk/pagecfg.js`, `docs/qr/live.js`, `.gitignore`.
+Mist een sessie iets in zo'n bestand, dan zet ze het als TODO-opmerking in haar eigen bestand en noemt het in de eindmelding.
+Gedeelde bronbestanden (`docs/qr/kiosk/*`, `talen.json`, `jsQR.js`, `loginfill.js`) wijzigt niemand hier.
+
+Beslissingen die S0 vastlegde (plan §7 volgens voorkeur): standaardstand = keuze in `installeer-kiosk.ps1`, standaard **streng**;
+*Kiosk verlaten* **vast 10 min**; bestandskiezer uit (`AllowFileSelectionDialogs=0`: importeren via plakken, QR of generator).
+Overige S0-keuzes: de `key` in de manifest geldt alleen voor uitgepakt testen (de Web Store geeft een eigen id; die moet dan in
+`allowed_origins` van de native host en in `ExtensionInstallForcelist`); `http` is alleen toegestaan voor `localhost`/`127.0.0.1` (test);
+de generator leest `#ak=<AK1>` bij laden voor *Openen in generator*; `docs/qr/index.html` kreeg alleen één regel erbij
+(`<script src="kiosk/pagecfg.js">` vóór `live.js`).
 
 Daarna (niet door een sessie): store-account, indienen, en het eerste echte toestel inrichten en de
 ‘te testen’-punten uit §2a nalopen.

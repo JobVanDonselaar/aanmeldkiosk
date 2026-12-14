@@ -11,3 +11,6 @@ signing/
 dist/
 local.secrets.properties
 .kotlin/
+
+# Chrome-extensie: door bouw.ps1 gemaakt
+chrome-extensie/gen/

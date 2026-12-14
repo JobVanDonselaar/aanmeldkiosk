@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "properties": {
+    "start_url": { "title": "Startadres", "description": "TODO(S1): aanvullen met de overige sleutels van lib/config.js (mapManaged)", "type": "string" },
+    "admin_pin": { "title": "Beheer-PIN (alleen hash: pbkdf2-sha256$…)", "type": "string" },
+    "config_name": { "title": "Naam van deze kiosk", "type": "string" },
+    "login_user": { "title": "Gebruikersnaam voor de Microsoft-inlog (nooit een wachtwoord)", "type": "string" },
+    "site_profile": { "title": "Siteprofiel", "type": "string", "enum": ["blazor-aanmelden", "geen"] },
+    "config_url": { "title": "Adres van online instellingen", "type": "string" },
+    "error_selector": { "title": "CSS-selector die een storing aangeeft", "type": "string" }
+  }
+}

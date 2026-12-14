@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "Aanmeldkiosk",
+  "short_name": "Aanmeldkiosk",
+  "description": "Kioskmodus voor een aanmeldscherm: aanpassingen aan de pagina, zelfherstel en beheer met PIN.",
+  "version": "1.0.0",
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArJ7NKnbxo9wTpMkV7eeguCFT3l/b12qN5U67zCzJJzc2JwanfiWADKi23XPAszgyV49OpMh2UmgeHbR2xNnmJpidKb/z9SqjRDG2vm1lyPqQq2bqdFbFGXk6YYfvpoxA6bRxm3t3gX/fLtL6sNWEbbs/UPJUBxgwFwWO47aS9ytc8zhr4GHtXOnf9bCJ8CyX38rnR3EpihrwUp2FkEm2TPoxZfvP4gawCrbaXD/5qWuLDmHQSCI+L2JlFmcp1Zb2aIZkj3xFzCKxNJLv6F38uDqSLCeW7T4l+zb0lGnTUru6v1dEMxUWOqk2j1fVHjcPpOtPfezYA5j8ir6TXGJAvQIDAQAB",
+  "background": { "service_worker": "sw.js" },
+  "permissions": [
+    "storage", "alarms", "scripting", "tabs", "webNavigation", "browsingData",
+    "contentSettings", "power", "idle", "nativeMessaging"
+  ],
+  "host_permissions": ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"],
+      "js": ["content/kiosk.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    },
+    {
+      "matches": ["https://login.microsoftonline.com/*"],
+      "js": ["gen/loginfill.js", "content/loginuser.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "commands": {
+    "open-menu": {
+      "suggested_key": { "default": "Ctrl+Shift+K" },
+      "description": "Beheermenu openen (PIN)"
+    }
+  },
+  "externally_connectable": {
+    "matches": ["https://jobvandonselaar.github.io/*", "https://qr.vandonselaar.nl/*", "http://localhost/*", "http://127.0.0.1/*"]
+  },
+  "storage": { "managed_schema": "schema.json" },
+  "options_page": "pages/beheer.html"
+}

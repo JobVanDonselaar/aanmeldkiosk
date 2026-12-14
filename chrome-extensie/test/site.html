@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <title>Testsite (nagebouwde aanmeldpagina)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f5f7fa; color: #1d2939; }
+    main { max-width: 720px; margin: 0 auto; padding: 32px; text-align: center; }
+    button { font: inherit; padding: 14px 22px; margin: 6px; border-radius: 10px; border: 1px solid #98a2b3; background: #fff; }
+    #blazor-error-ui { display: none; position: fixed; left: 0; right: 0; bottom: 0; background: #fee4e2; padding: 12px; }
+    #blazor-error-ui.show { display: block; }
+    #conn { display: none; padding: 12px; background: #fef0c7; }
+    #conn.show { display: block; }
+    fieldset { margin: 24px auto; max-width: 420px; text-align: left; }
+    code { background: #eaecf0; padding: 1px 5px; border-radius: 4px; }
+    #log { font: 12px/1.4 monospace; text-align: left; white-space: pre-wrap; background: #fff; padding: 8px; border: 1px solid #d0d5dd; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Welkom bij praktijk Test</h1>
+  <p>Locatie: Wachtkamer 1</p>
+  <p>
+    <button type="button">Ik heb een QR code</button>
+    <button type="button">Zonder QR code aanmelden</button>
+  </p>
+  <h2>Selecteer uw geboortedatum</h2>
+  <form onsubmit="return false">
+    <label>Dag <input name="dag" inputmode="numeric" size="2"></label>
+    <label>Maand <input name="maand" inputmode="numeric" size="2"></label>
+    <label>Jaar <input name="jaar" inputmode="numeric" size="4"></label>
+    <button type="submit">Ga verder</button>
+  </form>
+  <h2>Wat is uw geslacht?</h2>
+  <p><button type="button">vrouw</button><button type="button">non-binair</button><button type="button">man</button></p>
+
+  <fieldset>
+    <legend>Testbediening (alleen deze pagina)</legend>
+    <p><button type="button" id="b-err">Foutbalk tonen</button>
+       <button type="button" id="b-conn">‘Verbinding mislukt’</button>
+       <button type="button" id="b-clear">Wissen</button></p>
+    <p><button type="button" id="b-lic">Licentiesleutels zetten</button>
+       <button type="button" id="b-culture">Cultuur op Engels zetten</button></p>
+    <p><label>Inlog (alleen gebruikersnaam) <input id="loginfmt" name="loginfmt" type="email" autocomplete="username"></label></p>
+    <p><a href="?fail=1">Laad deze pagina met een serverfout (503)</a> (alleen met <code>serve.ps1</code>)</p>
+  </fieldset>
+  <div id="conn">Verbinding mislukt. Probeer het opnieuw.</div>
+  <div id="log"></div>
+</main>
+<div id="blazor-error-ui">Er is een onverwachte fout opgetreden. <a href="">Opnieuw laden</a></div>
+<script>
+  const log = t => { document.getElementById("log").textContent += new Date().toLocaleTimeString() + "  " + t + "\n"; };
+  document.getElementById("b-err").onclick = () => { document.getElementById("blazor-error-ui").classList.add("show"); log("foutbalk getoond"); };
+  document.getElementById("b-conn").onclick = () => { document.getElementById("conn").classList.add("show"); log("verbinding mislukt getoond"); };
+  document.getElementById("b-clear").onclick = () => { document.querySelectorAll(".show").forEach(e => e.classList.remove("show")); log("fouten gewist"); };
+  document.getElementById("b-lic").onclick = () => {
+    localStorage.setItem("LicenseKey", "test-licentie"); localStorage.setItem("AdministrationId", "42"); localStorage.setItem("LocationId", "7");
+    log("localStorage: " + Object.keys(localStorage).join(", "));
+  };
+  document.getElementById("b-culture").onclick = () => { localStorage.setItem("BlazorCulture", "en-US"); log("BlazorCulture=en-US (cultuurguard moet dit weghalen)"); };
+  log("geladen; localStorage: " + (Object.keys(localStorage).join(", ") || "(leeg)") + "; BlazorCulture=" + localStorage.getItem("BlazorCulture"));
+  window.addEventListener("online", () => log("online-event"));
+</script>
+</body>
+</html>

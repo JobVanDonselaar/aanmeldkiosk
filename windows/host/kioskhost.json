@@ -1,0 +1,8 @@
+{
+  "_TODO": "S3: native-messaging-manifest; name nl.aanmeldkiosk.host, path naar kioskhost.cmd, allowed_origins met chrome-extension://<id>/ (zie berichten.md §5)",
+  "name": "nl.aanmeldkiosk.host",
+  "description": "Aanmeldkiosk host",
+  "path": "kioskhost.cmd",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://pkjddnmbfigellnjbcgnklnebobolefg/"]
+}
