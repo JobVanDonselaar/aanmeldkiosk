@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacyverklaring – Aanmeldkiosk (Chrome-extensie)</title>
+<style>
+  :root { --ink:#0f172a; --muted:#64748b; --line:#e6e8ec; --soft:#f1f5f9; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif; color:var(--ink); background:#fff; }
+  main { max-width:44rem; margin:0 auto; padding:2.5rem 1.25rem 4rem; }
+  h1 { font-size:1.75rem; letter-spacing:-.01em; margin:0 0 .25rem; }
+  h2 { font-size:1.2rem; margin:2rem 0 .5rem; }
+  p, li { margin:.4rem 0; }
+  .muted { color:var(--muted); font-size:.9rem; }
+  .kort { background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:1rem 1.25rem; margin:1.5rem 0; }
+  table { border-collapse:collapse; width:100%; font-size:.95rem; }
+  th, td { text-align:left; vertical-align:top; padding:.5rem .6rem; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Privacyverklaring Aanmeldkiosk</h1>
+  <p class="muted">Chrome-extensie voor tablets in een aanmeldzuil · versie 1.0 · bijgewerkt december 2026</p>
+
+  <div class="kort">
+    <strong>Kort samengevat:</strong> de extensie verzamelt geen persoonsgegevens, stuurt niets naar de maker en bevat
+    geen analyse- of advertentiecode. Alles wat de extensie bewaart, blijft op de tablet zelf.
+  </div>
+
+  <h2>Waarvoor dient de extensie?</h2>
+  <p>Aanmeldkiosk zet Chrome op een gedeelde tablet (bijvoorbeeld in de wachtkamer van een praktijk) om in een
+  kiosk: de aanmeldpagina van de praktijk vult het scherm, de pagina wordt aangepast aan de praktijk, bij storingen
+  herstelt de tablet zichzelf en het beheer zit achter een PIN.</p>
+
+  <h2>Welke gegevens worden bewaard, en waar?</h2>
+  <table>
+    <tr><th>Gegevens</th><th>Waar</th><th>Waarom</th></tr>
+    <tr><td>Instellingen: adres van de aanmeldpagina, vormgeving, teksten, herstelopties</td>
+        <td>Lokaal in de browser (<code>storage</code>), of vanuit het beheerbeleid van Chrome</td>
+        <td>Om de kiosk te laten werken</td></tr>
+    <tr><td>Beheer-PIN, alleen als <em>hash</em> (afgeleide waarde, niet de PIN zelf)</td>
+        <td>Lokaal in de browser</td><td>Om het beheermenu te beveiligen</td></tr>
+    <tr><td>Logboek met technische gebeurtenissen (herladen, herstel, fouten), maximaal enkele honderden regels</td>
+        <td>Lokaal in de browser; alleen zichtbaar na PIN</td><td>Om storingen te kunnen uitzoeken</td></tr>
+  </table>
+  <p>Deze gegevens verlaten de tablet niet. Verwijder je de extensie, dan verdwijnen ze met de extensie.</p>
+
+  <h2>Camera</h2>
+  <p>De aanmeldpagina van de praktijk kan de camera gebruiken (bijvoorbeeld om een QR-code te scannen).
+  De extensie staat dat alleen toe voor het ingestelde adres van die aanmeldpagina, zodat er op de tablet geen
+  toestemmingsvraag verschijnt. Daarnaast kan in het beheerscherm (na PIN) de camera een instel-QR-code scannen.
+  De extensie maakt <strong>geen opnamen, bewaart geen beelden en verstuurt geen beelden</strong>; het beeld wordt
+  direct in het geheugen verwerkt en daarna vergeten.</p>
+
+  <h2>Wat doet de extensie met de aanmeldsite?</h2>
+  <p>De extensie past de weergave van de aanmeldpagina aan (stijl, teksten, taal) en leest daarvoor de pagina op de
+  tablet. Wat iemand op die pagina invult, wordt niet gelezen, bewaard of doorgestuurd door de extensie.</p>
+  <p>Bij een storing kan de extensie de <strong>sitegegevens van de aanmeldsite wissen</strong> (cache, cookies en
+  lokale opslag van die site) om de tablet te herstellen. Dat gebeurt uitsluitend om de pagina weer werkend te
+  krijgen; gewiste gegevens worden niet vastgelegd of doorgestuurd.</p>
+
+  <h2>Verbindingen</h2>
+  <ul>
+    <li>De extensie verstuurt <strong>geen gegevens naar de maker</strong> en naar geen enkele andere partij.</li>
+    <li>Er is geen analyse, tracking, advertentie- of foutrapportage-dienst.</li>
+    <li>Als de praktijk dat instelt, haalt de extensie periodiek een instellingenbestand op van een adres dat de
+        praktijk zelf opgeeft. Daarbij worden geen gegevens van de tablet meegestuurd.</li>
+    <li>De webpagina waar de instellingen worden samengesteld (de generator) kan instellingen naar de extensie
+        sturen. De extensie accepteert dat alleen van de vooraf vastgelegde adressen.</li>
+    <li>Het laden van de aanmeldpagina zelf is gewoon een verbinding van Chrome met die site; daarvoor gelden de
+        voorwaarden van die site.</li>
+  </ul>
+
+  <h2>Lokaal hulpprogramma (native host)</h2>
+  <p>Voor <em>Kiosk verlaten</em>, <em>Chrome herstarten</em> en <em>Tablet herstarten</em> praat de extensie met een
+  klein hulpscript dat de beheerder op dezelfde tablet installeert. Die communicatie blijft binnen de tablet; het
+  script voert alleen die opdrachten uit.</p>
+
+  <h2>Delen of verkopen van gegevens</h2>
+  <p>Er worden geen gegevens verkocht, gedeeld of gebruikt voor andere doelen dan het functioneren van de kiosk.</p>
+
+  <h2>Vragen</h2>
+  <p>Vragen over deze verklaring kun je stellen bij de beheerder van de tablet, of via de pagina van het project:
+  <a href="https://github.com/JobVanDonselaar/aanmeldkiosk">github.com/JobVanDonselaar/aanmeldkiosk</a>.</p>
+</main>
+</body>
+</html>
