@@ -126,7 +126,7 @@ bestaande config én in het document vraagt beheer een nieuwe PIN.
 | `restartTablet` | – | `shutdown /r /t 5` |
 
 De host accepteert alleen de extensie-id (`allowed_origins` in `windows/host/kioskhost.json`; dev-id uit de manifest-`key`:
-`pkjddnmbfigellnjbcgnklnebobolefg`; de Web Store-id wijkt af en moet daar ook in, zie handleiding).
+`pkjddnmbfigellnjbcgnklnebobolefg`; store-id `jaifgeppkfmefpojffmgnkamobaebkbj`; beide kunnen in `allowed_origins`, zie handleiding).
 
 ## 6. Bouwuitvoer `gen/` (door `bouw.ps1`, niet in git)
 

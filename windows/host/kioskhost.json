@@ -3,5 +3,5 @@
   "description": "Aanmeldkiosk host",
   "path": "kioskhost.cmd",
   "type": "stdio",
-  "allowed_origins": ["chrome-extension://pkjddnmbfigellnjbcgnklnebobolefg/"]
+  "allowed_origins": ["chrome-extension://jaifgeppkfmefpojffmgnkamobaebkbj/"]
 }

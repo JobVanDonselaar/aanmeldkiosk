@@ -260,11 +260,11 @@ Berichtencontract: `chrome-extensie/lib/berichten.md`.
   scherm/slaapstand/aan-uitknop. Automatisch aanmelden: Sysinternals Autologon (wachtwoord als LSA-geheim,
   `ForceAutoLogon=1`). Niet te blokkeren op Home: Alt+F4/Ctrl+W (watchdog), Ctrl+Alt+Del.
 - **Native host.** Registratie `HKLM\SOFTWARE\Google\Chrome\NativeMessagingHosts\nl.aanmeldkiosk.host` →
-  `C:\ProgramData\Aanmeldkiosk\host\kioskhost.json` (`allowed_origins` = alleen het extensie-id; de host controleert dat ook
+  `C:\ProgramData\Aanmeldkiosk\host\kioskhost.json` (`allowed_origins` = alleen het store-id `jaifgeppkfmefpojffmgnkamobaebkbj`, plus het test-id alleen met `-MetTestId`; de host controleert dat ook
   zelf). `kioskhost.cmd` start `kioskhost.ps1`. Opdrachten: `ping`, `pause` (schrijft
   `%LOCALAPPDATA%\Aanmeldkiosk\pauze.txt` met eindtijd UTC, max. 60 min, standaard 10; in streng
   start de host Verkenner en schrijft `verkenner.txt`, waarna de watchdog na afloop afmeldt), `restartChrome`,
-  `restartTablet` (`shutdown /r /t 5`). De Web Store-id wijkt af van het testid; zet hem dan in `-ExtensionId`.
+  `restartTablet` (`shutdown /r /t 5`). `-ExtensionId` staat standaard op het store-id; het test-id (`pkjddnmbfigellnjbcgnklnebobolefg`, uitgepakt via de manifest-`key`) wordt alleen met `-MetTestId` toegevoegd aan allowlist en `allowed_origins`.
 - **Distributie.** Alleen Chrome Web Store ‘niet vermeld’ + forcelist werkt op Home (eigen `.crx` niet; uitgepakt
   laden alleen om te testen). Updates komen via de store; de extensie heeft **geen eigen updatecontrole** (`updateUrl` is
   standaard leeg, *Controleren* in beheer meldt dan dat de store bijwerkt). Een `chrome-version.json` is dus niet nodig en
@@ -281,7 +281,7 @@ Berichtencontract: `chrome-extensie/lib/berichten.md`.
 - **Generator-koppeling.** `docs/qr/index.html`: *Toepassen in deze browser* stuurt `ping` en daarna
   `applyConfig` met `chrome.runtime.sendMessage(<id>, …)` (`externally_connectable`: GitHub Pages, `qr.vandonselaar.nl`,
   localhost). De extensie vraagt zelf om de PIN. De generator leest bij laden `#ak=<AK1>` (*Openen in generator*).
-  Het extensie-id is instelbaar in de generator (onthouden in `localStorage`).
+  De generator probeert eerst het store-id en dan het test-id; een eigen id in het veld wordt onthouden in `localStorage` (de twee standaard-ids worden nooit bewaard, zodat een oud bewaard id het store-id niet blokkeert).
 - **Scripts testen zonder het systeem te wijzigen:** `installeer-kiosk.ps1 -DryRun`, `verwijder-kiosk.ps1 -DryRun`,
   `watchdog.ps1 -Controle`, `kioskhost.ps1 -Controle`. De scripts bevatten alleen ASCII (Windows PowerShell 5.1 leest ze anders als ANSI).
 

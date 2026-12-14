@@ -9,14 +9,15 @@ wijzigt het manifest (permissies, hosts), pas dan de onderbouwing hier aan.
 |---|---|
 | Naam | Aanmeldkiosk |
 | Taal | Nederlands (nl) |
-| Categorie | Productiviteit  |
+| Categorie | Tools |
 | Korte beschrijving (≤ 132 tekens) | `Kioskmodus voor een aanmeldscherm op een tablet: pagina-aanpassingen, zelfherstel bij storingen en beheer met PIN.` (116 tekens) |
 | Privacybeleid-URL | https://jobvandonselaar.github.io/aanmeldkiosk/privacy-extensie.html |
 | Zichtbaarheid | **Niet vermeld** (Unlisted): alleen bereikbaar via de directe link; wordt geïnstalleerd via Chrome-beleid (`ExtensionInstallForcelist`) |
 | Regio's | Alle regio's (of alleen Nederland; maakt voor een niet-vermelde extensie niet uit) |
 | Prijs | Gratis |
-| Website / ondersteuning | https://github.com/JobVanDonselaar/aanmeldkiosk |
-| Extensie-id | `pkjddnmbfigellnjbcgnklnebobolefg` (vast door de `key` in het manifest; blijft gelijk na upload) |
+| Homepage | https://github.com/JobVanDonselaar/aanmeldkiosk |
+| Ondersteuning (support) | https://github.com/JobVanDonselaar/aanmeldkiosk/issues |
+| Extensie-id | `jaifgeppkfmefpojffmgnkamobaebkbj` (toegekend door de Web Store; de zip heeft geen `key`. Het test-id `pkjddnmbfigellnjbcgnklnebobolefg` hoort alleen bij de uitgepakte versie) |
 
 ### Lange beschrijving
 
@@ -30,7 +31,7 @@ Wat doet de extensie?
 • Houdt de zuil schoon: na een periode zonder gebruik gaat de pagina terug naar het beginscherm en 's nachts volgt onderhoud.
 • Houdt het scherm aan en laat de camera alleen toe voor de ingestelde aanmeldpagina.
 • Beheer met PIN: sneltoets Ctrl+Shift+K opent het beheermenu met acties, instellingen en een logboek.
-• Instellingen importeren via een QR-code, bestand of link, of centraal laten beheren via Chrome-beleid.
+• Instellingen importeren via een QR-code, tekst of link, of centraal laten beheren via Chrome-beleid.
 
 Voor wie?
 Voor beheerders van tablets die een vaste aanmeldpagina tonen. De extensie is bedoeld om samen met de
@@ -73,13 +74,12 @@ bij storingen automatisch herstellen en het beheer met een PIN beveiligen.
 | Host | Onderbouwing |
 |---|---|
 | `https://*/*` | Het adres van de aanmeldpagina verschilt per praktijk en is vooraf niet bekend. De extensie moet op dat ene, door de beheerder ingestelde adres de pagina kunnen aanpassen en herstellen, de camera toestaan en sitegegevens wissen. Het inhoudsscript doet niets tot de service worker meldt dat dit de kiosktab is; in andere tabs blijft het inactief. Ook nodig om periodiek een door de praktijk opgegeven instellingenbestand op te halen. |
-| `http://localhost/*`, `http://127.0.0.1/*` | Alleen voor testen met een lokale testsite door de beheerder. |
 
-Bijbehorende contentscripts: `https://*/*` en localhost (kioskscript, blijft inactief tot de service worker de tab als kiosktab aanwijst) en
+Bijbehorende contentscripts: `https://*/*` (kioskscript, blijft inactief tot de service worker de tab als kiosktab aanwijst) en
 `https://login.microsoftonline.com/*` (optioneel vooraf invullen van de gebruikersnaam als de aanmeldpagina
 via die inlogpagina loopt; er wordt geen wachtwoord ingevuld of gelezen).
 
-`externally_connectable` (`jobvandonselaar.github.io`, `qr.vandonselaar.nl`, localhost): de instelpagina
+`externally_connectable` (`jobvandonselaar.github.io`, `qr.vandonselaar.nl`): de instelpagina
 (generator) kan instellingen naar de extensie sturen met de knop *Toepassen in deze browser*.
 
 ### Externe code
@@ -124,7 +124,7 @@ promotietegel (1400×560) is optioneel en niet gemaakt.
 
 1. Bouw het zip-pakket (`chrome-extensie\bouw.ps1`; het zip staat daarna in `chrome-extensie\dist\chrome\`) en controleer dat `manifest.json` in de **wortel** van het zip staat.
 2. Ga naar https://chrome.google.com/webstore/devconsole en log in met het ontwikkelaarsaccount (eenmalig 5 USD registratiekosten; zet tweestapsverificatie aan).
-3. *Nieuw item* → zip uploaden. Het id moet `pkjddnmbfigellnjbcgnklnebobolefg` worden; wijkt het af, dan ontbreekt de `key`.
+3. *Nieuw item* → zip uploaden. Het id wordt door de store toegekend (`jaifgeppkfmefpojffmgnkamobaebkbj`); de zip bevat geen `key`.
 4. Tabblad **Store-vermelding**: vul naam, korte en lange beschrijving, categorie en taal in; upload de screenshots, de promotegel en het pictogram.
 5. Tabblad **Privacy**: enig doel, permissie-onderbouwing, externe code *nee*, gegevensgebruik en de privacy-URL hierboven.
 6. Tabblad **Distributie**: Zichtbaarheid **Niet vermeld**, prijs gratis, regio's naar keuze.

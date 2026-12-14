@@ -5,8 +5,9 @@ Voor oudere Windows 10-tablets (bijvoorbeeld een Surface) bestaat Aanmeldkiosk o
 hetzelfde zelfherstel en dezelfde PIN-beveiliging als in de app. Instellingen doe je in de browser
 zelf, met dezelfde generator als voor de app.
 
-> **Status:** de extensie staat nog **niet** in de Chrome Web Store. Tot die tijd laad je hem
-> uitgepakt (zie [Installeren](#installeren)). Dat is alleen bedoeld om te testen.
+> **Status:** de extensie (id `jaifgeppkfmefpojffmgnkamobaebkbj`) is ingediend in de Chrome Web Store als *niet vermeld* en wacht op
+> beoordeling. Zodra hij is goedgekeurd, installeert het Chrome-beleid hem via de Web Store. Tot die tijd
+> laad je hem uitgepakt (zie [Installeren](#installeren)); dat is alleen bedoeld om te testen.
 
 ## Wat heb je nodig?
 
@@ -35,16 +36,16 @@ tijd ondersteunen; vervang de tablet op tijd als Chrome dat stopt.
 1. **Beheer-account.** Meld je aan als beheerder. Het script maakt twee lokale accounts: **Beheer**
    (administrator, met wachtwoord dat je kiest; schrijf het op) en **Kiosk** (gewone gebruiker, het
    account dat de patiënt ziet).
-2. **Extensie.** Zodra de extensie in de Web Store staat, wordt hij automatisch geïnstalleerd door
-   het Chrome-beleid dat het script zet. Tot die tijd (alleen testen): open in Chrome
+2. **Extensie.** Zodra de extensie is goedgekeurd in de Web Store, wordt hij automatisch geïnstalleerd door
+   het Chrome-beleid dat het script zet (standaard het store-id). Tot die tijd (alleen testen, draai het script dan met `-MetTestId`): open in Chrome
    `chrome://extensions`, zet *Ontwikkelaarsmodus* aan, kies *Uitgepakte extensie laden* en wijs
-   de map `chrome-extensie` aan. Het id is dan `pkjddnmbfigellnjbcgnklnebobolefg`. Doe dit in het
+   de map `chrome-extensie` aan. Het id is dan het test-id `pkjddnmbfigellnjbcgnklnebobolefg`. Doe dit in het
    profiel van *Kiosk* (meld je daarvoor eenmaal aan als *Kiosk*); een uitgepakte extensie is per
    profiel en geeft in Chrome een waarschuwing.
 3. **Script draaien.** Open PowerShell **als administrator** in de map `windows` en draai:
 
    ```powershell
-   .\installeer-kiosk.ps1 -StartUrl https://adres-van-de-aanmeldfunctie -ExtensionId <extensie-id> -AutologonPath C:\Tools\Autologon.exe
+   .\installeer-kiosk.ps1 -StartUrl https://adres-van-de-aanmeldfunctie -AutologonPath C:\Tools\Autologon.exe
    ```
 
    Voeg `-Mode normaal` toe voor de normale stand (zie hieronder). Met `-DryRun` wordt niets
@@ -71,8 +72,7 @@ op de eerste tablet voordat je meer tablets inricht.
 - **Direct vanuit de generator.** Open de [generator](https://jobvandonselaar.github.io/aanmeldkiosk/qr/)
   **in Chrome op de tablet**, pas alles aan en kies bij de QR-code op **Toepassen in deze browser**. De
   extensie vraagt daarna op de kiosktab om de PIN en laat zien wat er verandert. Staat de
-  extensie niet in die browser, dan meldt de generator dat. Heb je de extensie uit de Web Store, vul
-  dan onder *Extensie-id* in de generator het id uit de store in.
+  extensie niet in die browser, dan meldt de generator dat. De generator probeert eerst het Web Store-id en daarna het test-id; onder *Extensie-id* kun je een ander id invullen.
 - **Importeren in beheer:** plak de AK1-tekst of de setup-link, of scan de QR-code met de camera.
   Een bestand kiezen kan niet (de bestandskiezer staat uit).
 - **Omgekeerd:** in beheer opent *Openen in generator* de huidige instellingen in de generator.

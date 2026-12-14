@@ -610,7 +610,7 @@
       <div class="ext noprint" id="extBox">
         <button id="extApply" type="button" title="Stuurt deze instellingen naar de Aanmeldkiosk-extensie in deze Chrome. De extensie vraagt daarna zelf om de PIN.">Toepassen in deze browser</button>
         <div id="extStatus" role="status"></div>
-        <details class="sub"><summary>Extensie-id</summary><input id="extId" type="text" spellcheck="false" aria-label="Extensie-id" placeholder="32 letters (standaard: testversie)"></details>
+        <details class="sub"><summary>Extensie-id</summary><input id="extId" type="text" spellcheck="false" aria-label="Extensie-id" placeholder="leeg = Web Store-versie, dan testversie"></details>
       </div>
       <p id="splitHint" class="noprint" hidden>Groot: één code met zoveel tekens scant lastig. <button type="button" id="splitBtn">In twee codes splitsen</button></p>
       <div class="hb" id="half2" hidden>
@@ -2612,16 +2612,17 @@ update();
 fitPreview();
 
 // ------------------------------------------------------------------ Chrome-extensie (Windows-kiosk)
-// Contract: chrome-extensie/lib/berichten.md §4. Het id van de testversie staat vast (manifest-key); de Web Store-versie heeft een eigen id.
+// Contract: chrome-extensie/lib/berichten.md §4. Standaard: eerst het Web Store-id, dan het test-id (uitgepakt, vast door de manifest-key).
+const EXT_STORE_ID = "jaifgeppkfmefpojffmgnkamobaebkbj";
 const EXT_DEV_ID = "pkjddnmbfigellnjbcgnklnebobolefg";
-const extId = () => ($("extId").value.trim() || EXT_DEV_ID);
+const extIds = () => { const v = $("extId").value.trim(); return v && v !== EXT_STORE_ID && v !== EXT_DEV_ID ? [v] : [EXT_STORE_ID, EXT_DEV_ID]; };
 function extStatus(msg, ok) { const e = $("extStatus"); e.className = ok ? "ok" : "err"; e.textContent = msg; }
-function extSend(msg) {
+function extSendTo(id, msg) {
   return new Promise((resolve, reject) => {
     if (!(window.chrome && chrome.runtime && chrome.runtime.sendMessage)) return reject(new Error("Dit werkt alleen in Chrome of Edge op een computer waar de extensie op staat."));
-    if (!/^[a-p]{32}$/.test(extId())) return reject(new Error("Het extensie-id klopt niet (32 letters a–p)."));
+    if (!/^[a-p]{32}$/.test(id)) return reject(new Error("Het extensie-id klopt niet (32 letters a–p)."));
     try {
-      chrome.runtime.sendMessage(extId(), msg, r => {
+      chrome.runtime.sendMessage(id, msg, r => {
         const le = chrome.runtime.lastError;
         if (le) return reject(new Error("De Aanmeldkiosk-extensie is niet gevonden in deze browser (of staat deze pagina niet toe). Installeer hem eerst; zie de handleiding."));
         resolve(r);
@@ -2629,16 +2630,26 @@ function extSend(msg) {
     } catch (e) { reject(new Error("Kan de extensie niet bereiken: " + e.message)); }
   });
 }
-$("extId").value = localStorage.getItem("akExtId") || "";
-$("extId").onchange = () => { try { localStorage.setItem("akExtId", $("extId").value.trim()); } catch (_) {} };
+// Probeert de ids in volgorde; het eerste id dat op ping antwoordt wordt gebruikt.
+async function extConnect() {
+  let fout;
+  for (const id of extIds()) {
+    try { const p = await extSendTo(id, { t: "ping" }); if (p && p.ok) return id; fout = new Error("De extensie antwoordde niet goed."); }
+    catch (e) { fout = fout || e; if (/klopt niet|alleen in Chrome/.test(e.message)) throw e; }
+  }
+  throw fout || new Error("De Aanmeldkiosk-extensie is niet gevonden.");
+}
+// Een eerder bewaard standaard-id (store- of test-id) wordt genegeerd, zodat het de keuze niet blokkeert.
+{ let v = ""; try { v = localStorage.getItem("akExtId") || ""; } catch (_) {}
+  $("extId").value = (v === EXT_STORE_ID || v === EXT_DEV_ID) ? "" : v; }
+$("extId").onchange = () => { try { const v = $("extId").value.trim(); if (v && v !== EXT_STORE_ID && v !== EXT_DEV_ID) localStorage.setItem("akExtId", v); else localStorage.removeItem("akExtId"); } catch (_) {} };
 $("extApply").onclick = async () => {
   const cfg = current.parts ? current.parts[0].config : current.config;
   if (!cfg) return extStatus("Er is nog geen geldige configuratie om te sturen.", false);
   extStatus("Even verbinden met de extensie…", true);
   try {
-    const p = await extSend({ t: "ping" });
-    if (!p || !p.ok) throw new Error("De extensie antwoordde niet goed.");
-    const r = await extSend({ t: "applyConfig", config: cfg });
+    const id = await extConnect();
+    const r = await extSendTo(id, { t: "applyConfig", config: cfg });
     if (r && r.ok) extStatus("Verstuurd. Ga naar de kiosktab: de extensie vraagt daar om de PIN en toont wat er verandert.", true);
     else extStatus("De extensie weigerde de instellingen: " + ((r && r.error) || "onbekende fout"), false);
   } catch (e) { extStatus(e.message, false); }

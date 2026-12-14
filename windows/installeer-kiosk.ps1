@@ -3,7 +3,7 @@
   Richt een Windows 10 Home-tablet in als kiosk voor de Chrome-extensie Aanmeldkiosk.
 .DESCRIPTION
   Draai dit als Beheer (administrator), in PowerShell, vanuit de map windows\ van het pakket:
-    .\installeer-kiosk.ps1 -StartUrl https://aanmelden.voorbeeld.nl -ExtensionId <store-id> -AutologonPath C:\tools\Autologon.exe
+    .\installeer-kiosk.ps1 -StartUrl https://aanmelden.voorbeeld.nl -AutologonPath C:\tools\Autologon.exe
   Wat het doet (zie docs/chrome-extensie.md en docs/chrome-extensie-plan.md par. 2a):
     1. lokale accounts Beheer (administrator) en Kiosk (standaardgebruiker), met automatisch aanmelden (Sysinternals Autologon)
     2. Chrome-beleid in het register (extensie geforceerd, camera, geen incognito/gast, geen bestandskiezer, ...)
@@ -13,7 +13,8 @@
     6. energie-instellingen (scherm aan, geen slaapstand, aan/uit-knop doet niets)
   Met -DryRun wordt niets gewijzigd: het script toont alleen wat het zou doen.
 .PARAMETER StartUrl         Adres van de aanmeldfunctie (https). Komt op de opdrachtregel van Chrome.
-.PARAMETER ExtensionId      Id van de extensie (Web Store-id; voor uitgepakt testen: pkjddnmbfigellnjbcgnklnebobolefg).
+.PARAMETER ExtensionId      Id van de extensie (standaard: het Web Store-id jaifgeppkfmefpojffmgnkamobaebkbj).
+.PARAMETER MetTestId        Laat naast het Web Store-id ook het test-id (uitgepakte extensie, pkjddnmbfigellnjbcgnklnebobolefg) toe in beleid en native host.
 .PARAMETER Mode             streng (standaard) of normaal.
 .PARAMETER AutologonPath    Pad naar Autologon.exe (Sysinternals, zelf gedownload). Zonder dit pad wordt automatisch aanmelden overgeslagen.
 .PARAMETER KioskPassword    Wachtwoord voor Kiosk (SecureString). Zonder: er wordt een willekeurig wachtwoord gemaakt (niet getoond, wel door Autologon opgeslagen).
@@ -23,7 +24,8 @@
 [CmdletBinding()]
 param(
   [Parameter(Mandatory)][string]$StartUrl,
-  [Parameter(Mandatory)][ValidatePattern('^[a-p]{32}$')][string]$ExtensionId,
+  [ValidatePattern('^[a-p]{32}$')][string]$ExtensionId = 'jaifgeppkfmefpojffmgnkamobaebkbj',
+  [switch]$MetTestId,
   [ValidateSet('streng','normaal')][string]$Mode = 'streng',
   [string]$AutologonPath,
   [string]$AdminUser = 'Beheer',
@@ -74,8 +76,10 @@ if (-not $chrome) {
   if ($DryRun) { $chrome = "$env:ProgramFiles\Google\Chrome\Application\chrome.exe" }
   else { throw 'Chrome is niet gevonden (alleen de systeembrede installatie wordt ondersteund). Installeer eerst Chrome voor alle gebruikers.' }
 }
+$TestId = 'pkjddnmbfigellnjbcgnklnebobolefg'
+$Ids = @($ExtensionId); if ($MetTestId -and $TestId -ne $ExtensionId) { $Ids += $TestId }
 $origin = ([uri]$StartUrl).GetLeftPart([UriPartial]::Authority)
-Write-Host "Stand: $Mode | startadres: $StartUrl | extensie: $ExtensionId" -ForegroundColor Cyan
+Write-Host "Stand: $Mode | startadres: $StartUrl | extensie: $($Ids -join ', ')" -ForegroundColor Cyan
 if ($DryRun) { Write-Host 'DROOGLOOP: er wordt niets gewijzigd.' -ForegroundColor Yellow }
 
 # --- 1. accounts ---------------------------------------------------------------
@@ -108,11 +112,12 @@ $beleid = [ordered]@{
 }
 foreach ($k in $beleid.Keys) { Zet-Reg $ChromePol $k $beleid[$k] }
 Zet-Reg "$ChromePol\ExtensionInstallForcelist" '1' "$ExtensionId;$UpdateUrl" 'String'
+if ($MetTestId) { Write-Warning 'Test-id toegestaan: laad de uitgepakte extensie zelf (die wordt niet geforceerd).' }
 Zet-Reg "$ChromePol\VideoCaptureAllowedUrls" '1' $origin 'String'
 Zet-Reg "$ChromePol\AudioCaptureAllowedUrls" '1' $origin 'String'   # niet nodig, maar voorkomt een vraag
 # Geen andere extensies: blokkeerlijst * met alleen deze extensie op de toegestane lijst.
 Zet-Reg "$ChromePol\ExtensionInstallBlocklist" '1' '*' 'String'
-Zet-Reg "$ChromePol\ExtensionInstallAllowlist" '1' $ExtensionId 'String'
+for ($i = 0; $i -lt $Ids.Count; $i++) { Zet-Reg "$ChromePol\ExtensionInstallAllowlist" "$($i + 1)" $Ids[$i] 'String' }
 
 # --- 3. bestanden en native host ----------------------------------------------------------
 Write-Host 'Bestanden en native host' -ForegroundColor Cyan
@@ -127,7 +132,7 @@ Stap "kopieer watchdog, vbs en host naar $InstallDir" {
 Stap 'schrijf kioskhost.json (alleen deze extensie mag de host aanroepen)' {
   $manifest = [ordered]@{
     name = $HostName; description = 'Aanmeldkiosk host'; path = "$InstallDir\host\kioskhost.cmd"; type = 'stdio'
-    allowed_origins = @("chrome-extension://$ExtensionId/")
+    allowed_origins = @($Ids | ForEach-Object { "chrome-extension://$_/" })
   }
   ($manifest | ConvertTo-Json) | Set-Content -LiteralPath "$InstallDir\host\kioskhost.json" -Encoding ASCII
 }
