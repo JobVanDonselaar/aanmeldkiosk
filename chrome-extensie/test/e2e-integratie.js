@@ -102,7 +102,11 @@ const toSw = (t, m) => iso(t, `new Promise(r => chrome.runtime.sendMessage(${JSO
 const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14).join("\n");
 
 (async () => {
-  const gen = await serveGenerator();
+  // Voorcontrole: duidelijke melding in plaats van vage fouten verderop.
+  if (!fs.existsSync(path.join(EXT, "gen", "pagecfg.js"))) { console.log("FOUT: gen\\ ontbreekt in " + EXT + ". Draai eerst chrome-extensie\\bouw.ps1 -ZonderZip"); process.exit(2); }
+  try { const r = await fetch(SITE); const t = await r.text(); if (!r.ok || !t.includes("blazor-error-ui")) throw new Error("HTTP " + r.status + ", geen testsite"); }
+  catch (e) { console.log("FOUT: testsite " + SITE + " niet beschikbaar (" + e.message + "). Start chrome-extensie\\test\\serve.ps1 (en laat er niets anders op poort 8099 draaien)."); process.exit(2); }
+  const gen = await serveGenerator().catch(e => { console.log("FOUT: poort " + GENPORT + " is bezet (" + e.message + ")"); process.exit(2); });
   const proc = spawn(CHROME, [`--user-data-dir=${PROF}`, `--load-extension=${EXT}`, `--disable-extensions-except=${EXT}`, `--remote-debugging-port=${PORT}`,
     "--no-first-run", "--no-default-browser-check", "--window-size=1280,900", "about:blank"], { stdio: "ignore" });
   try {
