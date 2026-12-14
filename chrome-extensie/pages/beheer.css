@@ -1,1 +1,51 @@
-/* EIGENAAR: S2 */
+:root { --blauw:#175cd3; --rood:#b42318; --rand:#98a2b3; --tekst:#1d2939; --grijs:#475467; --vlak:#f2f4f7; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 20px/1.45 system-ui, "Segoe UI", sans-serif; color: var(--tekst); background: #f9fafb; }
+[hidden] { display: none !important; }
+.view { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.view.narrow { max-width: 560px; }
+#v-pin { padding-top: 48px; }
+h1 { font-size: 30px; margin: 0; }
+h2 { font-size: 26px; margin: 8px 0 12px; }
+h3 { font-size: 22px; margin: 24px 0 8px; }
+.lead { font-size: 22px; color: var(--grijs); }
+.muted { color: var(--grijs); font-weight: 400; font-size: 18px; }
+.top { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.top h1 { flex: 1; }
+.badge { background: #fef0c7; border: 1px solid #f79009; border-radius: 999px; padding: 6px 14px; font-size: 18px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.tabs button { font: inherit; min-height: 56px; padding: 8px 18px; border: 1px solid var(--rand); border-radius: 12px; background: #fff; color: var(--tekst); cursor: pointer; }
+.tabs button.on { background: var(--blauw); border-color: var(--blauw); color: #fff; font-weight: 600; }
+.panel { background: #fff; border: 1px solid #d0d5dd; border-radius: 16px; padding: 24px; }
+button.big { font: inherit; min-height: 64px; padding: 12px 22px; border-radius: 12px; border: 1px solid var(--rand); background: #fff; color: var(--tekst); cursor: pointer; touch-action: manipulation; }
+button.big:active { background: #e0eaff; }
+button.big:disabled { opacity: .5; }
+button.primary { background: var(--blauw); border-color: var(--blauw); color: #fff; font-weight: 600; }
+button.warn { border-color: var(--rood); color: var(--rood); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+.form { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px 24px; margin-bottom: 20px; }
+label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+label small { font-weight: 400; color: var(--grijs); font-size: 16px; }
+label.check { flex-direction: row; align-items: center; gap: 12px; font-weight: 400; min-height: 56px; }
+label.check input { width: 28px; height: 28px; flex: none; }
+input[type=text], input[type=url], input[type=number], input[type=password], select, textarea { font: inherit; padding: 12px; min-height: 56px; border: 1px solid var(--rand); border-radius: 10px; background: #fff; width: 100%; font-weight: 400; }
+textarea { font-family: Consolas, monospace; font-size: 17px; }
+#setup-extra { margin: 12px 0; }
+.narrow label { margin-bottom: 14px; }
+.msg { color: var(--rood); min-height: 1.5em; font-weight: 600; }
+.note { background: #eff8ff; border: 1px solid #84caff; border-radius: 10px; padding: 12px 16px; }
+.note.bad { background: #fef3f2; border-color: #fda29b; }
+.result { margin-top: 16px; border: 1px solid #d0d5dd; border-radius: 12px; padding: 16px; background: var(--vlak); }
+.result ul { margin: 8px 0 12px 20px; padding: 0; }
+.result code { background: #fff; border: 1px solid #d0d5dd; border-radius: 4px; padding: 0 5px; }
+.log { background: #101828; color: #e4e7ec; padding: 16px; border-radius: 12px; max-height: 55vh; overflow: auto; font: 16px/1.4 Consolas, monospace; white-space: pre-wrap; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 24px; }
+dt { color: var(--grijs); } dd { margin: 0; word-break: break-all; }
+#scan video { width: 100%; max-width: 480px; border-radius: 12px; background: #000; display: block; margin-bottom: 8px; }
+.toast { position: sticky; top: 8px; z-index: 5; background: #027a48; color: #fff; padding: 14px 20px; border-radius: 12px; margin-bottom: 12px; font-weight: 600; }
+.toast.bad { background: var(--rood); }
+.dlg { position: fixed; inset: 0; background: rgba(16,24,40,.55); display: flex; align-items: center; justify-content: center; z-index: 10; padding: 16px; }
+.dlg-box { background: #fff; border-radius: 16px; padding: 28px; max-width: 520px; width: 100%; }
+@media (max-width: 800px) { body { font-size: 18px; } .view { padding: 14px; } .form { grid-template-columns: 1fr; } .panel { padding: 16px; } .tabs button { flex: 1 1 40%; } }
