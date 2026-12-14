@@ -1,3 +1,122 @@
-# Chrome-extensie (handleiding)
+# Aanmeldkiosk op een Windows-tablet (Chrome-extensie)
 
-TODO(S3): handleiding voor praktijk en IT (plan: docs/chrome-extensie-plan.md). Eigenaar: sessie S3.
+Voor oudere Windows 10-tablets (bijvoorbeeld een Surface) bestaat Aanmeldkiosk ook als
+**Chrome-extensie**. Je ziet dezelfde aanmeldpagina schermvullend, met dezelfde aanpassingen,
+hetzelfde zelfherstel en dezelfde PIN-beveiliging als in de app. Instellingen doe je in de browser
+zelf, met dezelfde generator als voor de app.
+
+> **Status:** de extensie staat nog **niet** in de Chrome Web Store. Tot die tijd laad je hem
+> uitgepakt (zie [Installeren](#installeren)). Dat is alleen bedoeld om te testen.
+
+## Wat heb je nodig?
+
+- Een Windows 10-tablet met **Home** of Pro, aangesloten op stroom en wifi.
+- **Geen S-modus.** Een tablet in S-modus draait geen Chrome. Schakel eerst uit S-modus (gratis,
+  eenmalig, via de Microsoft Store: zoek *Uit S-modus overschakelen*).
+- **Google Chrome**, voor alle gebruikers geïnstalleerd.
+- Het adres van de aanmeldfunctie van de praktijk en een beheer-PIN (4 tot 12 cijfers).
+- Het pakket met de map `windows` (scripts) en, om automatisch aan te melden, het gratis
+  programma *Autologon* van Microsoft Sysinternals.
+
+Windows 10 krijgt sinds oktober 2025 geen gewone updates meer. Chrome blijft Windows 10 nog een
+tijd ondersteunen; vervang de tablet op tijd als Chrome dat stopt.
+
+## Hoe het werkt (kort)
+
+| Laag | Doet |
+|---|---|
+| **Windows** (scripts in `windows\`) | twee lokale accounts, automatisch aanmelden, een bewaker die Chrome binnen ± 3 seconden herstart, sneltoetsen en Taakbeheer uit, scherm altijd aan |
+| **Chrome-beleid** | installeert de extensie vanzelf, camera aan voor de aanmeldsite, geen incognito of gastprofiel, geen bestandskiezer |
+| **Extensie** | past de pagina aan, herstelt storingen, beheermenu met PIN, instellingen, logboek |
+| **Native host** (klein script) | laat de extensie *Kiosk verlaten*, *Chrome herstarten* en *Tablet herstarten* uitvoeren; alleen de extensie mag dat |
+
+## Installeren
+
+1. **Beheer-account.** Meld je aan als beheerder. Het script maakt twee lokale accounts: **Beheer**
+   (administrator, met wachtwoord dat je kiest; schrijf het op) en **Kiosk** (gewone gebruiker, het
+   account dat de patiënt ziet).
+2. **Extensie.** Zodra de extensie in de Web Store staat, wordt hij automatisch geïnstalleerd door
+   het Chrome-beleid dat het script zet. Tot die tijd (alleen testen): open in Chrome
+   `chrome://extensions`, zet *Ontwikkelaarsmodus* aan, kies *Uitgepakte extensie laden* en wijs
+   de map `chrome-extensie` aan. Het id is dan `pkjddnmbfigellnjbcgnklnebobolefg`. Doe dit in het
+   profiel van *Kiosk* (meld je daarvoor eenmaal aan als *Kiosk*); een uitgepakte extensie is per
+   profiel en geeft in Chrome een waarschuwing.
+3. **Script draaien.** Open PowerShell **als administrator** in de map `windows` en draai:
+
+   ```powershell
+   .\installeer-kiosk.ps1 -StartUrl https://adres-van-de-aanmeldfunctie -ExtensionId <extensie-id> -AutologonPath C:\Tools\Autologon.exe
+   ```
+
+   Voeg `-Mode normaal` toe voor de normale stand (zie hieronder). Met `-DryRun` wordt niets
+   gewijzigd en zie je alleen wat het script zou doen.
+4. **Handmatig nog:** *Draaivergrendeling* aan, *Tabletmodus* uit, actieve uren voor Windows Update
+   (bijvoorbeeld 6:00 tot 22:00) en het aanraaktoetsenbord. Start de tablet opnieuw op: hij meldt
+   vanzelf aan als *Kiosk* en Chrome start schermvullend op het startadres.
+5. **Eerste instelling.** Tik in een hoek van de pagina (zoals in de app) of druk Ctrl+Shift+K
+   (met toetsenbord): beheer opent met een wizard. Importeer een configuratie of kies een PIN.
+
+### Streng of normaal
+
+| | **Streng** (standaard) | **Normaal** |
+|---|---|---|
+| Bureaublad | geen: de bewaker is de shell van *Kiosk*, er is geen Verkenner | Verkenner blijft de shell |
+| Taakbalk, Start, Actiecentrum, randvegen | niet aanwezig | zoveel mogelijk uit via beleid |
+| Aanbevolen | ja | alleen als streng op dit toestel niet werkt |
+
+De strenge stand is op Windows 10 Home de beste vergrendeling, maar werkt per toestel: test hem
+op de eerste tablet voordat je meer tablets inricht.
+
+## Instellingen aanpassen
+
+- **Direct vanuit de generator.** Open de [generator](https://jobvandonselaar.github.io/aanmeldkiosk/qr/)
+  **in Chrome op de tablet**, pas alles aan en kies bij de QR-code op **Toepassen in deze browser**. De
+  extensie vraagt daarna op de kiosktab om de PIN en laat zien wat er verandert. Staat de
+  extensie niet in die browser, dan meldt de generator dat. Heb je de extensie uit de Web Store, vul
+  dan onder *Extensie-id* in de generator het id uit de store in.
+- **Importeren in beheer:** plak de AK1-tekst of de setup-link, of scan de QR-code met de camera.
+  Een bestand kiezen kan niet (de bestandskiezer staat uit).
+- **Omgekeerd:** in beheer opent *Openen in generator* de huidige instellingen in de generator.
+- Instellingen die op Windows niet gelden (`home`, `lockTask`, `orientation`) worden genegeerd, met melding.
+
+## Dagelijks gebruik
+
+Patiënten zien alleen de aanmeldpagina. Haperingen herstelt de extensie zelf (herladen, daarna
+sitegegevens wissen, storingsscherm bij langdurige storing). Sluit iemand Chrome (bijvoorbeeld
+met Alt+F4), dan start de bewaker hem binnen ± 3 seconden opnieuw.
+
+### Kiosk verlaten (beheer)
+
+Tik het gebaar, voer de PIN in en kies **Kiosk verlaten (10 min)**. Chrome sluit en de bewaker
+wacht 10 minuten. In de strenge stand verschijnt een bureaublad; je kunt dan werken. Daarna (of
+eerder via de snelkoppeling *Kiosk starten* op het bureaublad) start de kiosk weer. In de
+strenge stand wordt *Kiosk* na de pauze afgemeld voor een schone start.
+
+Ook in het beheermenu: **Chrome herstarten** en **Tablet herstarten**.
+
+### Terug naar normaal gebruik als je er niet in komt
+
+Houd tijdens het opstarten **Shift** ingedrukt op het aanmeldscherm en meld je aan als *Beheer*.
+
+## Verwijderen
+
+Meld je aan als *Beheer*, open PowerShell als administrator in de map `windows` en draai
+`.\verwijder-kiosk.ps1` (eventueel met `-AccountsVerwijderen`). Daarna start je de tablet opnieuw op.
+
+## Wat de vergrendeling niet kan
+
+Windows 10 Home kent geen echte kiosk-functie. Er blijft dus een rest over:
+
+- **Alt+F4, Ctrl+W:** sluiten van Chrome kan niet worden geblokkeerd; de bewaker start hem binnen ± 3 s weer.
+- **Ctrl+Alt+Del** (op een tablet: Windows-knop + aan/uit): blijft werken, met alleen *Afmelden* en *Uitschakelen*.
+- **Aan/uit-knop:** gedrag ingesteld op *niets doen*, de tablet is wel uit te zetten door ingedrukt te houden.
+- **Schermstand:** de instelling `orientation` werkt niet; gebruik de Windows-draaivergrendeling.
+- **Bestandskiezer uit:** importeren gaat via plakken, QR-camera of de generator.
+
+## Problemen
+
+| Symptoom | Wat te doen |
+|---|---|
+| Chrome start niet | Staat het startadres goed (`HKLM\SOFTWARE\Aanmeldkiosk\StartUrl`)? Kijk in `%LOCALAPPDATA%\Aanmeldkiosk\watchdog.log` van het account *Kiosk* |
+| Extensie niet aanwezig in Chrome | Controleer `chrome://policy` en `chrome://extensions`; het beleid werkt alleen na een herstart van Chrome |
+| De knop *Kiosk verlaten* ontbreekt | De native host is niet gevonden: draai het installatiescript opnieuw en controleer of het extensie-id klopt |
+| *Toepassen in deze browser* zegt "extensie niet gevonden" | De generator draait niet in dezelfde Chrome als de extensie, of het extensie-id wijkt af |

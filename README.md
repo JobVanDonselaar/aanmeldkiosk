@@ -768,6 +768,8 @@ Zo pas je de instellingen vanaf een Windows-pc aan:
   kan de app verlaten zonder PIN. Hiervoor is een pc nodig en een tablet zonder accounts.
 - **Centraal beheer** via een MDM (Android Enterprise) met beheerde configuratie.
 - **Updates publiceren, zelf bouwen en ondertekenen.**
+- **Windows-tablet?** Voor oudere Windows 10-tablets bestaat Aanmeldkiosk ook als Chrome-extensie
+  (niet in S-modus). Zie **[docs/chrome-extensie.md](docs/chrome-extensie.md)**.
 
 Alles staat in **[docs/technisch.md](docs/technisch.md)**.
 

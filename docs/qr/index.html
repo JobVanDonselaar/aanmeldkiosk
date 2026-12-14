@@ -266,6 +266,12 @@
   #status.err { color:#b91c1c; }
   #cnt { margin:0; font-size:12.5px; color:var(--muted); }
   #cnt.big { color:#92400e; font-weight:600; }
+  #extBox { margin-top:10px; display:grid; gap:6px; }
+  #extApply { height:42px; border-radius:12px; background:var(--soft); font-weight:600; font-size:13.5px; transition:background .15s; }
+  #extApply:hover:not(:disabled) { background:#e2e8f0; }
+  #extApply:disabled { opacity:.45; cursor:not-allowed; }
+  #extStatus { font-size:13px; line-height:1.4; } #extStatus.ok { color:#166534; } #extStatus.err { color:#b91c1c; }
+  #extId { width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:8px; font:12px ui-monospace,monospace; }
   #result .actions { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:4px; }
   #result .actions button, #splitHint button, #camStop, #pasteGo { height:42px; border-radius:12px; background:var(--soft); font-weight:600; font-size:13.5px; transition:background .15s; }
   #result .actions button:hover, #splitHint button:hover, #camStop:hover, #pasteGo:hover { background:#e2e8f0; }
@@ -600,6 +606,11 @@
           <button id="print" type="button">Afdrukken</button>
           <button id="json" type="button" title="Een .akcfg-bestand heeft geen groottebeperking">Bestand</button>
         </div>
+      </div>
+      <div class="ext noprint" id="extBox">
+        <button id="extApply" type="button" title="Stuurt deze instellingen naar de Aanmeldkiosk-extensie in deze Chrome. De extensie vraagt daarna zelf om de PIN.">Toepassen in deze browser</button>
+        <div id="extStatus" role="status"></div>
+        <details class="sub"><summary>Extensie-id</summary><input id="extId" type="text" spellcheck="false" aria-label="Extensie-id" placeholder="32 letters (standaard: testversie)"></details>
       </div>
       <p id="splitHint" class="noprint" hidden>Groot: één code met zoveel tekens scant lastig. <button type="button" id="splitBtn">In twee codes splitsen</button></p>
       <div class="hb" id="half2" hidden>
@@ -2599,6 +2610,50 @@ if (saved) fillForm(saved); else setDefaults();
 if (!saved) showPanel("koppeling");
 update();
 fitPreview();
+
+// ------------------------------------------------------------------ Chrome-extensie (Windows-kiosk)
+// Contract: chrome-extensie/lib/berichten.md §4. Het id van de testversie staat vast (manifest-key); de Web Store-versie heeft een eigen id.
+const EXT_DEV_ID = "pkjddnmbfigellnjbcgnklnebobolefg";
+const extId = () => ($("extId").value.trim() || EXT_DEV_ID);
+function extStatus(msg, ok) { const e = $("extStatus"); e.className = ok ? "ok" : "err"; e.textContent = msg; }
+function extSend(msg) {
+  return new Promise((resolve, reject) => {
+    if (!(window.chrome && chrome.runtime && chrome.runtime.sendMessage)) return reject(new Error("Dit werkt alleen in Chrome of Edge op een computer waar de extensie op staat."));
+    if (!/^[a-p]{32}$/.test(extId())) return reject(new Error("Het extensie-id klopt niet (32 letters a–p)."));
+    try {
+      chrome.runtime.sendMessage(extId(), msg, r => {
+        const le = chrome.runtime.lastError;
+        if (le) return reject(new Error("De Aanmeldkiosk-extensie is niet gevonden in deze browser (of staat deze pagina niet toe). Installeer hem eerst; zie de handleiding."));
+        resolve(r);
+      });
+    } catch (e) { reject(new Error("Kan de extensie niet bereiken: " + e.message)); }
+  });
+}
+$("extId").value = localStorage.getItem("akExtId") || "";
+$("extId").onchange = () => { try { localStorage.setItem("akExtId", $("extId").value.trim()); } catch (_) {} };
+$("extApply").onclick = async () => {
+  const cfg = current.parts ? current.parts[0].config : current.config;
+  if (!cfg) return extStatus("Er is nog geen geldige configuratie om te sturen.", false);
+  extStatus("Even verbinden met de extensie…", true);
+  try {
+    const p = await extSend({ t: "ping" });
+    if (!p || !p.ok) throw new Error("De extensie antwoordde niet goed.");
+    const r = await extSend({ t: "applyConfig", config: cfg });
+    if (r && r.ok) extStatus("Verstuurd. Ga naar de kiosktab: de extensie vraagt daar om de PIN en toont wat er verandert.", true);
+    else extStatus("De extensie weigerde de instellingen: " + ((r && r.error) || "onbekende fout"), false);
+  } catch (e) { extStatus(e.message, false); }
+};
+
+// "Openen in generator" vanuit de extensie: #ak=<AK1-tekst>
+(async function openFromHash() {
+  const m = /[#&]ak=([^&]+)/.exec(location.hash);
+  if (!m) return;
+  let text;
+  try { text = decodeURIComponent(m[1]); } catch (_) { text = m[1]; }
+  history.replaceState(null, "", location.pathname + location.search);
+  await importText(text, "de extensie");
+  showPanel("koppeling");
+})();
 </script>
 </body>
 </html>

@@ -1,2 +1,3 @@
 @echo off
-rem EIGENAAR: sessie S3. TODO(S3): roept host\kioskhost.ps1 aan (native messaging, plan §2a).
+rem Native messaging host van Aanmeldkiosk: Chrome roept dit aan met de extensie-origin als eerste argument.
+powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0kioskhost.ps1" %*
