@@ -1,0 +1,42 @@
+Windows Registry Editor Version 5.00
+
+; Chrome-beleid voor Aanmeldkiosk (hetzelfde als het onderdeel Chrome-beleid van de installatiewizard).
+; Importeren: dubbelklik als beheerder, of  reg import chrome-beleid.reg  in een opdrachtprompt als administrator.
+; Herstart Chrome daarna en controleer chrome://policy. Terugzetten: chrome-beleid-verwijderen.reg.
+; Let op: staat er al ander Chrome-beleid (Groepsbeleid/Intune), voeg dan alleen de ontbrekende regels toe.
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome]
+"IncognitoModeAvailability"=dword:00000001
+"BrowserGuestModeEnabled"=dword:00000000
+"BrowserAddPersonEnabled"=dword:00000000
+"PasswordManagerEnabled"=dword:00000000
+"AutofillAddressEnabled"=dword:00000000
+"AutofillCreditCardEnabled"=dword:00000000
+"TranslateEnabled"=dword:00000000
+"DeveloperToolsAvailability"=dword:00000002
+"PrintingEnabled"=dword:00000000
+"DownloadRestrictions"=dword:00000003
+"AllowFileSelectionDialogs"=dword:00000000
+"BackgroundModeEnabled"=dword:00000000
+"BrowserSignin"=dword:00000000
+"SyncDisabled"=dword:00000001
+"MetricsReportingEnabled"=dword:00000000
+"DefaultBrowserSettingEnabled"=dword:00000000
+"PromotionalTabsEnabled"=dword:00000000
+"ShowHomeButton"=dword:00000000
+"HideWebStoreIcon"=dword:00000001
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\ExtensionInstallForcelist]
+"1"="jaifgeppkfmefpojffmgnkamobaebkbj;https://clients2.google.com/service/update2/crx"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\VideoCaptureAllowedUrls]
+"1"="https://aanmeldfunctie.exquise.nl"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\AudioCaptureAllowedUrls]
+"1"="https://aanmeldfunctie.exquise.nl"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\ExtensionInstallBlocklist]
+"1"="*"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\ExtensionInstallAllowlist]
+"1"="jaifgeppkfmefpojffmgnkamobaebkbj"

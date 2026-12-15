@@ -26,29 +26,41 @@ tijd ondersteunen; vervang de tablet op tijd als Chrome dat stopt.
 
 | Laag | Doet |
 |---|---|
-| **Windows** (scripts in `windows\`) | twee lokale accounts, automatisch aanmelden, een bewaker die Chrome binnen ± 3 seconden herstart, sneltoetsen en Taakbeheer uit, scherm altijd aan |
+| **Windows** (wizard `windows\Installeren.cmd`, of met de hand) | twee lokale accounts, automatisch aanmelden, een bewaker die Chrome binnen ± 3 seconden herstart, sneltoetsen en Taakbeheer uit, scherm altijd aan |
 | **Chrome-beleid** | installeert de extensie vanzelf, camera aan voor de aanmeldsite (alleen via dit beleid; de extensie zelf regelt de camera niet), geen incognito of gastprofiel, geen bestandskiezer |
 | **Extensie** | past de pagina aan, herstelt storingen, beheermenu met PIN, instellingen, logboek |
 
 ## Installeren
 
-1. **Beheer-account.** Meld je aan als beheerder. Het script maakt twee lokale accounts: **Beheer**
-   (administrator, met wachtwoord dat je kiest; schrijf het op) en **Kiosk** (gewone gebruiker, het
-   account dat de patiënt ziet).
-2. **Extensie.** Zodra de extensie is goedgekeurd in de Web Store, wordt hij automatisch geïnstalleerd door
-   het Chrome-beleid dat het script zet (standaard het store-id). Tot die tijd (alleen testen, draai het script dan met `-MetTestId`): open in Chrome
-   `chrome://extensions`, zet *Ontwikkelaarsmodus* aan, kies *Uitgepakte extensie laden* en wijs
-   de map `chrome-extensie` aan. Het id is dan het test-id `pkjddnmbfigellnjbcgnklnebobolefg`. Doe dit in het
-   profiel van *Kiosk* (meld je daarvoor eenmaal aan als *Kiosk*); een uitgepakte extensie is per
-   profiel en geeft in Chrome een waarschuwing.
-3. **Script draaien.** Open PowerShell **als administrator** in de map `windows` en draai:
+1. **Wizard starten.** Meld je aan als beheerder, pak het pakket uit en dubbelklik in de map `windows` op
+   **`Installeren.cmd`**. Windows vraagt om beheerdersrechten; de wizard draait PowerShell alleen voor dit ene
+   proces met `-ExecutionPolicy Bypass`. (Staat er een melding dat het bestand is geblokkeerd: rechtsklik op het zip-bestand >
+   Eigenschappen > *Deblokkeren* en pak opnieuw uit.)
+2. **Onderdelen kiezen.** De wizard toont een vinkje per onderdeel, met korte uitleg en wat je systeembeheerder het anders
+   zelf kan regelen: accounts *Beheer* en *Kiosk*, automatisch aanmelden (met Autologon van Sysinternals; download het zelf), Chrome-beleid,
+   bewaker (streng of normaal), beperkingen van het Kiosk-account en energie-instellingen. Alles staat standaard aan; de bewaker,
+   de beperkingen en automatisch aanmelden hebben het Kiosk-account nodig (de wizard waarschuwt). Kies op de samenvatting
+   eventueel **Alleen tonen (proefdraai)** om eerst te zien wat er zou gebeuren.
+3. **Extensie.** Zodra de extensie is goedgekeurd in de Web Store, installeert het Chrome-beleid hem vanzelf (standaard het store-id). Tot die tijd
+   (alleen testen, met de opdrachtregelvariant en `-MetTestId`): open in Chrome `chrome://extensions`, zet *Ontwikkelaarsmodus* aan, kies
+   *Uitgepakte extensie laden* en wijs de map `chrome-extensie` aan. Het id is dan het test-id `pkjddnmbfigellnjbcgnklnebobolefg`. Doe dit in het
+   profiel van *Kiosk* (meld je daarvoor eenmaal aan als *Kiosk*); een uitgepakte extensie is per profiel en geeft in Chrome een waarschuwing.
+
+   **Zonder menu, voor automatisch uitrollen** (PowerShell als administrator in de map `windows`):
 
    ```powershell
    .\installeer-kiosk.ps1 -AutologonPath C:\Tools\Autologon.exe
+   .\installeer-kiosk.ps1 -Onderdelen Accounts,ChromeBeleid -Stil -AdminPassword (Read-Host -AsSecureString)
+   .\installeer-kiosk.ps1 -Lijst
    ```
 
-   Voeg `-Mode normaal` toe voor de normale stand (zie hieronder). Met `-DryRun` wordt niets
-   gewijzigd en zie je alleen wat het script zou doen.
+   Zonder `-Onderdelen` worden alle onderdelen gedaan; `-Mode normaal` kiest de normale stand, `-Stil` stelt geen vragen,
+   `-DryRun` wijzigt niets en toont alleen wat er zou gebeuren, `-Lijst` toont de onderdelen met uitleg.
+   De installatie houdt in het register bij wat er is gezet (`HKLM\SOFTWARE\Aanmeldkiosk\Geinstalleerd`).
+
+   **Mag je geen scripts draaien, of regelt je beheerder een deel zelf?** Alle onderdelen zijn met de hand of via
+   Groepsbeleid/Intune in te stellen: zie **[windows-handmatig.md](windows-handmatig.md)**. Het minimum is het Chrome-beleid plus Chrome
+   automatisch in `--kiosk` laten starten en herstarten.
 4. **Handmatig nog:** *Draaivergrendeling* aan, *Tabletmodus* uit, actieve uren voor Windows Update
    (bijvoorbeeld 6:00 tot 22:00) en het aanraaktoetsenbord. Start de tablet opnieuw op: hij meldt
    vanzelf aan als *Kiosk* en Chrome start schermvullend op het startadres.
@@ -104,8 +116,10 @@ Houd tijdens het opstarten **Shift** ingedrukt op het aanmeldscherm en meld je a
 
 ## Verwijderen
 
-Meld je aan als *Beheer*, open PowerShell als administrator in de map `windows` en draai
-`.\verwijder-kiosk.ps1` (eventueel met `-AccountsVerwijderen`). Daarna start je de tablet opnieuw op.
+Meld je aan als *Beheer* en dubbelklik in de map `windows` op **`Verwijderen.cmd`**. De wizard stelt voor wat de installatie heeft gezet
+(het register houdt dat bij) en ruimt alleen de gekozen onderdelen op; een oude installatie zonder administratie ruimt hij helemaal op.
+Het Kiosk-account verwijderen is een apart vinkje (standaard uit). Zonder menu: `.\verwijder-kiosk.ps1 [-Onderdelen Bewaker,Beperkingen] [-AccountsVerwijderen] [-Stil] [-DryRun]`.
+Daarna start je de tablet opnieuw op.
 
 ## Wat de vergrendeling niet kan
 

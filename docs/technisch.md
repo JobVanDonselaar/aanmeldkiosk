@@ -241,8 +241,17 @@ Naast de Android-app is er een Manifest V3-extensie voor Chrome op Windows 10 (H
 de praktijk: [chrome-extensie.md](chrome-extensie.md). Ontwerp: [chrome-extensie-plan.md](chrome-extensie-plan.md).
 Berichtencontract: `chrome-extensie/lib/berichten.md`.
 
+- **Installatie in onderdelen.** Eén bron van logica: `windows\kiosk-lib.ps1` (per onderdeel `Installeer-<Naam>` en `Verwijder-<Naam>`;
+  onderdelen `Accounts`, `Autologon`, `ChromeBeleid`, `Bewaker`, `Beperkingen`, `Energie`, met uitleg en afhankelijkheden in `$script:KioskOnderdelen`).
+  Drie voorkanten gebruiken die: de WinForms-wizard `kiosk-wizard.ps1` (gestart door `Installeren.cmd` / `Verwijderen.cmd`, die zelf om
+  beheerdersrechten vragen en PowerShell met `-ExecutionPolicy Bypass` starten; high-DPI via `SetProcessDPIAware`), `installeer-kiosk.ps1` en
+  `verwijder-kiosk.ps1` (opdrachtregel: `-Onderdelen A,B`, `-Stil`, `-DryRun`, `-Lijst`; zonder `-Onderdelen` alles, zoals voorheen).
+  Bewaker, Beperkingen en Autologon hebben het Kiosk-account nodig (`Controleer-Keuze`). Wat is gezet staat als waarde per onderdeel
+  in `HKLM\SOFTWARE\Aanmeldkiosk\Geinstalleerd`; `Verwijder-*` ruimt dat op (zonder die administratie, bij een oude installatie: alles;
+  het Kiosk-account alleen met `-AccountsVerwijderen` of als `Accounts` expliciet wordt gekozen). Handmatige variant zonder scripts:
+  [windows-handmatig.md](windows-handmatig.md), met `windows\chrome-beleid.reg` (en `chrome-beleid-verwijderen.reg`) voor het beleid.
 - **Rolverdeling.** Een extensie kan Chrome niet (her)starten en Windows niet vergrendelen. Daarom
-  `windows\installeer-kiosk.ps1` (accounts, Chrome-beleid, register, energie), `windows\watchdog.ps1`
+  de onderdelen hierboven (accounts, Chrome-beleid, register, energie), `windows\watchdog.ps1`
   (herstart Chrome binnen ± 3 s met `--kiosk <startadres>`; na 5 herstarts in 2 min een minuut
   wachten). Sinds 1.0.2 is er geen native host meer (geen `nativeMessaging`): *Chrome herstarten* in beheer sluit alle
   vensters (`chrome.windows`) en de watchdog start Chrome opnieuw. De beheerder verlaat de kiosk via Ctrl+Alt+Del >
@@ -296,7 +305,9 @@ Berichtencontract: `chrome-extensie/lib/berichten.md`.
   localhost). De extensie vraagt zelf om de PIN. De generator leest bij laden `#ak=<AK1>` (*Openen in generator*).
   De generator probeert eerst het store-id en dan het test-id; een eigen id in het veld wordt onthouden in `localStorage` (de twee standaard-ids worden nooit bewaard, zodat een oud bewaard id het store-id niet blokkeert).
 - **Scripts testen zonder het systeem te wijzigen:** `installeer-kiosk.ps1 -DryRun`, `verwijder-kiosk.ps1 -DryRun`,
-  `watchdog.ps1 -Controle`. De scripts bevatten alleen ASCII (Windows PowerShell 5.1 leest ze anders als ANSI).
+  `watchdog.ps1 -Controle`, `kiosk-wizard.ps1 -Proefdraai`. `kiosk-wizard.ps1 [-Verwijderen] -Schermafbeeldingen <map>` doorloopt alle schermen in
+  proefdraai en bewaart per scherm een PNG (`docs/img/wizard-installeer-*.png`, `wizard-verwijder-*.png`; schermopname, de wizard moet dus zichtbaar zijn).
+  Syntaxcontrole: `[Management.Automation.Language.Parser]::ParseFile(...)` op elk `.ps1` in Windows PowerShell 5.1. De scripts bevatten alleen ASCII (Windows PowerShell 5.1 leest ze anders als ANSI).
 
 ## Beperkingen
 

@@ -1,0 +1,34 @@
+Windows Registry Editor Version 5.00
+
+; Haalt het Chrome-beleid van Aanmeldkiosk weg (zie chrome-beleid.reg). Ander beleid blijft staan.
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome]
+"IncognitoModeAvailability"=-
+"BrowserGuestModeEnabled"=-
+"BrowserAddPersonEnabled"=-
+"PasswordManagerEnabled"=-
+"AutofillAddressEnabled"=-
+"AutofillCreditCardEnabled"=-
+"TranslateEnabled"=-
+"DeveloperToolsAvailability"=-
+"PrintingEnabled"=-
+"DownloadRestrictions"=-
+"AllowFileSelectionDialogs"=-
+"BackgroundModeEnabled"=-
+"BrowserSignin"=-
+"SyncDisabled"=-
+"MetricsReportingEnabled"=-
+"DefaultBrowserSettingEnabled"=-
+"PromotionalTabsEnabled"=-
+"ShowHomeButton"=-
+"HideWebStoreIcon"=-
+
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\ExtensionInstallForcelist]
+
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\VideoCaptureAllowedUrls]
+
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\AudioCaptureAllowedUrls]
+
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\ExtensionInstallBlocklist]
+
+[-HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Google\Chrome\ExtensionInstallAllowlist]
