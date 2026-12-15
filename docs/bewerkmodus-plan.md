@@ -49,13 +49,11 @@ paginascript). Wat je in de bewerkmodus ziet, is dus wat de generator nu ook too
 5. **Afronden:** `docs/chrome-extensie.md` bijwerken (sectie *Instellingen aanpassen*), screenshots, `version` in het
    manifest ophogen, zip bouwen, E2E-test (`sw/e2e-cdp.js`) uitbreiden met: openen → bewerken → opslaan → configuratie gewijzigd.
 
-## Open vragen
+## Besluiten
 
-1. **Startscherm:** ook als nabootsing (voorstel: ja, overal dezelfde weergave), of als enige scherm de echte pagina?
-2. **Teksten per taal:** je bewerkt de taal van de gekozen vlag. Moeten eigen teksten in andere talen leeg blijven
-   (dan geldt de ingebouwde vertaling), of wil je een melding *deze tekst heeft nog geen Engelse versie*?
-3. **Inactiviteit:** is 3 minuten goed?
-4. **Android-app:** later dezelfde bewerkmodus in de app (de editor-kern is daar al geschikt voor), of blijft de app
-   met de generator en de QR-code werken?
+1. **Startscherm:** ook als nabootsing, net als alle andere schermen.
+2. **Teksten per taal:** je bewerkt de taal van de gekozen vlag; andere talen houden de ingebouwde vertaling, zonder melding.
+3. **Inactiviteit:** na 3 minuten zonder aanraking sluit de bewerkmodus (met aftellen) en gaat de tablet terug naar aanmelden.
+4. **Android-app:** nu niet. Veel later mogelijk: vanuit de bewerkmodus een QR-code maken voor de app.
 
 De merkregel geldt: geen namen van de leverancier of het moederbedrijf in de bewerkmodus.
