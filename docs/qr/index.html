@@ -282,7 +282,7 @@
   #half2 { padding-top:12px; border-top:1px solid var(--line); }
   #result .warn { display:flex; gap:10px; margin:auto 0 0; padding:12px 14px; border-radius:14px; background:#fffbeb; color:#92400e; font-size:12.5px; }
 
-  /* ---------- Popovers rechtsboven ---------- */
+  /* ---------- Popovers naast de zijbalk ---------- */
   .pop { position:fixed; top:62px; right:22px; width:380px; padding:18px; border-radius:20px; background:#fff; z-index:15;
     box-shadow:0 0 0 1px rgba(15,23,42,.06),0 30px 60px -20px rgba(15,23,42,.4); opacity:0; visibility:hidden; transform:translateY(-6px);
     transition:opacity .18s,transform .2s var(--ease),visibility 0s .2s; }
@@ -364,6 +364,59 @@
     .drawer { width:auto; left:12px; }
   }
 
+  /* ---------- Brede schermen: zijbalk links, lage balk onder het voorbeeld ---------- */
+  @media (min-width:901px) {
+    :root { --side:196px; --dockH:56px; }
+    #bar { inset:0 auto 0 0; width:var(--side); height:auto; flex-direction:column; align-items:stretch; gap:12px; padding:14px 10px; overflow-y:auto;
+      background:rgba(255,255,255,.62); box-shadow:1px 0 0 var(--line); }
+    .brand h1 { display:block; }
+    #pvTabs { position:static; transform:none; max-width:none; flex:none; flex-direction:column; align-items:stretch; }
+    .tabs { flex-direction:column; gap:1px; padding:0; border-radius:0; background:none; box-shadow:none; backdrop-filter:none; overflow:visible; }
+    .tabs button { text-align:left; padding:7px 10px; border-radius:9px; }
+    .tabSep { width:auto; height:1px; margin:5px 6px; }
+    .tabNav { display:none !important; }
+    .right { margin:auto 0 0; flex-wrap:wrap; gap:6px; }
+    .right .vsep { display:none; }
+    #pvDevice { flex:1 0 100%; max-width:none; width:100%; }
+    #aside { left:var(--side); top:0; }
+    #tabletBox { padding-top:10px; }
+    #pvOpts { display:block; min-height:0; padding:0 2px; }
+    #pvOpts .pvOpt.on { flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:6px; }
+    #pvOpts .chip { white-space:normal; }
+    #pvFoot { position:fixed; left:calc(var(--side) + 18px); bottom:0; height:var(--dockH); max-width:calc(100vw - var(--side) - 640px); padding:0; min-height:0; align-items:center; justify-content:flex-start; z-index:13; }
+    #pvHint { text-align:left; font-size:12px; line-height:1.3; }
+    .dock { left:var(--side); right:0; bottom:0; transform:none; height:var(--dockH); justify-content:flex-end; padding:0 14px; border-radius:0; backdrop-filter:blur(14px);
+      background:rgba(255,255,255,.9); box-shadow:0 -1px 0 var(--line); }
+    .dock > button { height:40px; padding:0 13px; border-radius:12px; }
+    .dock .dsep { height:24px; }
+    .dock .qrb { padding:0 14px 0 5px; }
+    .dock .qrb canvas { width:32px; height:32px; }
+    .panel[data-panel=tablet] .toggles { grid-template-columns:repeat(3,1fr); gap:8px; }
+    .panel[data-panel=tablet] .tg { flex-direction:row; align-items:center; gap:10px; padding:9px 58px 9px 12px; border-radius:12px; }
+    .panel[data-panel=tablet] .tg svg { width:20px; height:20px; }
+    .panel[data-panel=tablet] .tg input { top:50%; right:12px; margin-top:-9.5px; }
+    .panel[data-panel=tablet] .row + .row, .panel[data-panel=tablet] .toggles + .row { margin-top:10px; padding-top:10px; }
+    .panel[data-panel=indeling] .row { gap:14px 28px; }
+    .panel[data-panel=indeling] .hint.box { padding:7px 11px; }
+    .panel[data-panel=indeling] .offNote { margin-top:8px; }
+    #pvFoot { gap:12px; align-items:center; white-space:nowrap; }
+    #pvHint { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    #pvInd { display:none; }
+    .panel[data-panel=stijl] { display:flex; flex-wrap:wrap; align-items:flex-start; gap:12px 26px; }
+    .panel[data-panel=stijl] .row { display:contents; }
+    .panel[data-panel=stijl] .f { margin:0 !important; gap:6px; }
+    .panel[data-panel=stijl] .logoF { order:0; }
+    .panel[data-panel=stijl] .tiles { gap:6px; }
+    .panel[data-panel=stijl] .tile { gap:4px; font-size:12px; }
+    .panel[data-panel=stijl] .tile .th { width:64px; height:42px; border-radius:9px; }
+    .panel[data-panel=stijl] .th b { bottom:9px; height:7px; }
+    .panel[data-panel=stijl] .sw8 > button, .panel[data-panel=stijl] .swatches button, .panel[data-panel=stijl] .sw8 .pick { width:26px; height:26px; }
+    .panel[data-panel=stijl] .pat button { width:28px; height:26px; }
+    .panel[data-panel=stijl] .logo { width:44px; height:44px; }
+    .pop, .pop.popL { left:calc(var(--side) + 10px); right:auto; top:14px; transform-origin:top left; }
+    .panel { left:calc(50% + var(--side) / 2); bottom:calc(var(--dockH) + 10px); width:min(1400px,calc(100vw - var(--side) - 32px)); max-height:calc(100vh - var(--dockH) - 30px); padding:14px 22px; border-radius:18px; }
+  }
+
   @media print {
     body { background:#fff; overflow:visible; height:auto; }
     #bar, #aside, .dock, .panel, .scrim, .pop, .dropall, #edPop, #qrZoom, .noprint, #result h2, #result .actions, #status, #status2, #cnt { display:none !important; }
@@ -395,6 +448,23 @@
     </div>
     <button type="button" class="tabNav" id="tabNext" aria-label="Volgend scherm" title="Volgend scherm (→)">›</button>
   </div>
+  <div id="pvOpts">
+      <div class="pvOpt" data-for="start">
+        <label class="chip"><input type="checkbox" id="pvQr"><span>Knop “Ik heb een QR-code”</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Alleen voor het voorbeeld: de knop verschijnt als QR-aanmelding in de instellingen van de aanmeldsite aanstaat.</span></span></label></div>
+      <div class="pvOpt" data-for="done">
+        <span class="lbl">Zoals in de aanmeldsite<span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Deze vinkjes zijn de instellingen van de aanmeldsite zelf (<i>Bericht</i>, per locatie). Zet ze hier gelijk aan wat daar staat, dan klopt het voorbeeld. Ze gaan niet mee in de QR-code; aanpassen doe je in de aanmeldsite (★ Instellingen aanmeldsite bij Koppeling).</span></span></span>
+        <label class="chip"><input type="checkbox" id="pvApT" class="pvDone" checked><span>Tijdstip</span></label>
+        <label class="chip"><input type="checkbox" id="pvApW" class="pvDone" checked><span>Behandelaar</span></label>
+        <label class="chip"><input type="checkbox" id="pvApR" class="pvDone" checked><span>Kamer</span></label>
+        <label class="chip"><input type="checkbox" id="pvContact" class="pvDone" checked><span>Contactgegevens</span></label></div>
+      <div class="pvOpt" data-for="birthday">
+        <label class="chip"><input type="checkbox" id="birthday" form="f" data-bool checked data-screen="birthday"><span>Makkelijke datuminvoer</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Patiënten tikken de datum in één keer in (dd mm jjjj), met controle op fouten. Uit: de drie losse vakjes van de site. Gaat mee in de QR-code.</span></span></label></div>
+      <div class="pvOpt" data-for="gender">
+        <label class="chip"><input type="checkbox" class="g" form="f" value="nonbinair" checked data-screen="gender"><span>Non-binair tonen</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Vrouw en Man staan altijd aan. Uit: de knop Non-binair verdwijnt van de tablet; zet dit vinkje weer aan om hem terug te krijgen. Gaat mee in de QR-code.</span></span></label>
+        <!-- Only shown when an imported QR code hides Vrouw or Man (older generator), so that can be undone. -->
+        <label class="chip gOld" hidden><input type="checkbox" class="g" form="f" value="vrouw" checked data-screen="gender"><span>Vrouw tonen</span></label>
+        <label class="chip gOld" hidden><input type="checkbox" class="g" form="f" value="man" checked data-screen="gender"><span>Man tonen</span></label></div>
+    </div>
   <div class="right">
     <span id="pvName" hidden></span>
     <select id="pvDevice" aria-label="Tablet in het voorbeeld"></select>
@@ -433,26 +503,10 @@
 #ak-lsel i{position:absolute;right:-13px;bottom:-13px;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #0f172a;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:nwse-resize;pointer-events:auto}
 #ak-lsel i::after{content:"";position:absolute;inset:5px;border-right:2px solid #0f172a;border-bottom:2px solid #0f172a;border-radius:0 0 3px 0}</style></head><body><div id="app"></div><div id="ak-lsel"><b></b><i></i></div></body></html>'></iframe></div></div>
     </div>
-    <div id="pvOpts">
-      <div class="pvOpt" data-for="start">
-        <label class="chip"><input type="checkbox" id="pvQr"><span>Knop “Ik heb een QR-code”</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Alleen voor het voorbeeld: de knop verschijnt als QR-aanmelding in de instellingen van de aanmeldsite aanstaat.</span></span></label></div>
-      <div class="pvOpt" data-for="done">
-        <span class="lbl">Zoals in de aanmeldsite<span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Deze vinkjes zijn de instellingen van de aanmeldsite zelf (<i>Bericht</i>, per locatie). Zet ze hier gelijk aan wat daar staat, dan klopt het voorbeeld. Ze gaan niet mee in de QR-code; aanpassen doe je in de aanmeldsite (★ Instellingen aanmeldsite bij Koppeling).</span></span></span>
-        <label class="chip"><input type="checkbox" id="pvApT" class="pvDone" checked><span>Tijdstip</span></label>
-        <label class="chip"><input type="checkbox" id="pvApW" class="pvDone" checked><span>Behandelaar</span></label>
-        <label class="chip"><input type="checkbox" id="pvApR" class="pvDone" checked><span>Kamer</span></label>
-        <label class="chip"><input type="checkbox" id="pvContact" class="pvDone" checked><span>Contactgegevens</span></label></div>
-      <div class="pvOpt" data-for="birthday">
-        <label class="chip"><input type="checkbox" id="birthday" form="f" data-bool checked data-screen="birthday"><span>Makkelijke datuminvoer</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Patiënten tikken de datum in één keer in (dd mm jjjj), met controle op fouten. Uit: de drie losse vakjes van de site. Gaat mee in de QR-code.</span></span></label></div>
-      <div class="pvOpt" data-for="gender">
-        <label class="chip"><input type="checkbox" class="g" form="f" value="nonbinair" checked data-screen="gender"><span>Non-binair tonen</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Vrouw en Man staan altijd aan. Uit: de knop Non-binair verdwijnt van de tablet; zet dit vinkje weer aan om hem terug te krijgen. Gaat mee in de QR-code.</span></span></label>
-        <!-- Only shown when an imported QR code hides Vrouw or Man (older generator), so that can be undone. -->
-        <label class="chip gOld" hidden><input type="checkbox" class="g" form="f" value="vrouw" checked data-screen="gender"><span>Vrouw tonen</span></label>
-        <label class="chip gOld" hidden><input type="checkbox" class="g" form="f" value="man" checked data-screen="gender"><span>Man tonen</span></label></div>
-    </div>
-    <div id="pvFoot"><p id="pvHint">Klik op een tekst in het voorbeeld om hem aan te passen.</p><span id="pvInd" title="Het voorbeeld bootst de aanmeldsite na: lettertypen, afstanden en details kunnen afwijken. Het echte resultaat zie je met Op de echte site bekijken.">Voorbeeld is een indicatie ·</span><button type="button" id="pvLive" title="De echte site met deze instellingen, op de maat van deze tablet">Op de echte site bekijken ↗</button><span id="pvInfo" class="sr">Standaard tablet, liggend (1280 × 800) · nepgegevens</span></div>
+    
   </div>
 </aside>
+    <div id="pvFoot"><p id="pvHint">Klik op een tekst in het voorbeeld om hem aan te passen.</p><span id="pvInd" title="Het voorbeeld bootst de aanmeldsite na: lettertypen, afstanden en details kunnen afwijken. Het echte resultaat zie je met Op de echte site bekijken.">Voorbeeld is een indicatie ·</span><button type="button" id="pvLive" title="De echte site met deze instellingen, op de maat van deze tablet">Op de echte site bekijken ↗</button><span id="pvInfo" class="sr">Standaard tablet, liggend (1280 × 800) · nepgegevens</span></div>
 
 <form id="f" autocomplete="off" onsubmit="return false">
   <!-- Koppeling -->
@@ -666,7 +720,7 @@
     </ol>
     <p>Aanpasbaar: logo en kleuren, teksten en talen, de knoppen en schermen, de geslachtsvraag, updates, PIN en schermstand.</p>
     <p><b>Privacy:</b> alles gebeurt in deze browser. Er wordt niets online opgeslagen of verstuurd. De instellingen zitten in de QR-code zelf en komen via de scan op de tablet. De PIN gaat versleuteld mee, dus hang de code niet op in de wachtkamer.</p>
-    <p><b>Opslaan:</b> deze pagina onthoudt je keuzes in deze browser. Wil je ze bewaren of delen, download dan de <b>PNG</b> of het <b>bestand (.akcfg)</b> via de QR-code-knop onderin. Later lees je dat weer in met <b>Inlezen</b> (pijltje rechtsboven).</p>
+    <p><b>Opslaan:</b> deze pagina onthoudt je keuzes in deze browser. Wil je ze bewaren of delen, download dan de <b>PNG</b> of het <b>bestand (.akcfg)</b> via de QR-code-knop onderin. Later lees je dat weer in met <b>Inlezen</b> (pijltje linksonder).</p>
     <p><b>Meer tablets:</b> scan dezelfde code op elke tablet; ze worden dan identiek ingesteld. Heeft een tablet een andere locatie of PIN nodig, maak dan een aparte code (lees de eerste in, pas aan, sla op). Bij een te grote code: kies <b>In twee codes splitsen</b> of gebruik het bestand.</p>
   </div>
 
@@ -1783,7 +1837,7 @@ function onEdClick(e) {
   const sim = t && t.closest("[data-sim]");
   if (sim && ED_NAV.includes(sim.dataset.sim)) {
     e.preventDefault(); e.stopImmediatePropagation();
-    pvHint("Knoppen gaan hier niet naar een ander scherm: kies het scherm met de tabbladen boven het voorbeeld.", true);
+    pvHint("Knoppen gaan hier niet naar een ander scherm: kies het scherm met de schermlijst links.", true);
   }
 }
 

@@ -513,22 +513,23 @@ De tablet toont dan de aanmeldsite zoals hij is (stijl *Origineel*). Na het scan
 wizard geen vragen meer. Alleen als er geen PIN in de code zat, vraagt hij die. Daarna zie je
 de samenvatting ter controle. Logo, kleuren en teksten pas je later aan met de volledige generator.
 
-<p align="center"><img src="docs/img/qr-generator.png" width="85%" alt="De QR-generator: het tabletvoorbeeld groot in beeld, eronder een paneel met instellingen en het dock"></p>
+<p align="center"><img src="docs/img/qr-generator.png" width="85%" alt="De QR-generator: zijbalk met de schermen links, het tabletvoorbeeld groot in beeld, eronder een lage balk met het paneel en de knoppen"></p>
 
-**Zo ziet de generator eruit.** Het **tabletvoorbeeld** staat groot in het midden en verandert
-meteen mee. Onderin staat een **dock** met vijf onderdelen: **Koppeling**, **Stijl**,
-**Indeling**, **Teksten** en **Tablet**. Een klik opent het paneel van dat onderdeel boven het
-dock; nog een klik (of **Esc**) sluit het. De tablet schuift mee omhoog, zodat je hem altijd
-ziet. Beweeg over een **(i)** voor een korte uitleg.
+**Zo ziet de generator eruit.** Links staat een **zijbalk** met de schermen (Startscherm, QR-code, Geboortedatum…),
+de opties die bij het gekozen scherm horen, de keuze van de tablet, de stand, opnieuw beginnen, inlezen en help.
+Het **tabletvoorbeeld** staat groot in het midden en verandert meteen mee. Onderin staat een lage balk met de hint
+en een **dock** met vijf onderdelen: **Koppeling**, **Stijl**, **Indeling**, **Teksten** en **Tablet**. Een klik opent
+het paneel van dat onderdeel boven de balk; nog een klik (of **Esc**) sluit het. Beweeg over een **(i)** voor een
+korte uitleg.
 
-- **QR-code** (rechts in het dock) – toont de actuele code in het klein met het aantal tekens.
+- **QR-code** (rechts in de balk onderin) – toont de actuele code in het klein met het aantal tekens.
   Een klik opent de lade met de instel-QR-code, **PNG**, **Afdrukken** en **Bestand**. Scan hem
   in de app met *Scan instel-QR-code*. Bij afdrukken komt alleen de instel-QR-code op papier.
 - **App op een nieuwe tablet** (knop met titel en downloadicoon linksboven; staat bij het openen uitgeklapt en verdwijnt zodra je iets anders doet) – een QR-code naar de app, drie korte stappen
   en de downloadknop. Scan hem met de camera van de tablet, sta *onbekende apps* toe en tik op
   *Installeren*.
-- **Inlezen** (knop rechtsboven, zie hieronder).
-- **Help** (knop **?** rechtsboven) – korte uitleg: alleen de app installeren, of werken met een
+- **Inlezen** (pijl-omlaag-knop linksonder in de zijbalk, zie hieronder).
+- **Help** (knop **?** linksonder) – korte uitleg: alleen de app installeren, of werken met een
   instel-QR-code, met privacy, opslaan en meerdere tablets.
 
 Is de code te groot (meer dan 1400 tekens), dan scant hij lastig. De generator toont de
@@ -576,7 +577,7 @@ vanzelf naar het scherm waar die instelling over gaat.
 het **logo** of een **knop** om die te selecteren en sleep aan het hoekje om hem groter of
 kleiner te maken (zie *Indeling* hieronder). Knoppen die naar een ander scherm gaan, doen
 niets; kies het scherm met de tabs. Met de NL/EN-vlag kies je de taal die je bewerkt;
-**↺** rechtsboven brengt je terug naar het startscherm.
+**↺** linksonder brengt je terug naar het startscherm.
 
 Het voorbeeld bootst de aanmeldsite na en is **een indicatie**: lettertypen, afstanden en
 details kunnen afwijken. Het echte resultaat zie je met **Op de echte site bekijken ↗** onder
@@ -653,7 +654,7 @@ De panelen in het dock:
 
   Daaronder de **Schermstand**: *Automatisch* (standaard), *Liggend* of *Staand*; het voorbeeld volgt.
 
-**Inlezen** (knop met de pijl rechtsboven) – om een QR-code of bestand van een andere tablet aan
+**Inlezen** (knop met de pijl linksonder) – om een QR-code of bestand van een andere tablet aan
 te passen: **Bestand**, **Webcam** of **Plakken** (AK1-tekst, JSON of setup-link). Je kunt een
 QR-afbeelding of bestand ook **overal op de pagina laten vallen**, of plakken met Ctrl+V. Hier
 staat ook **Standaard**: alles terug naar de standaardwaarden, ook het voorbeeldlogo (zie
@@ -662,7 +663,7 @@ staat ook **Standaard**: alles terug naar de standaardwaarden, ook het voorbeeld
 **De generator onthoudt je instellingen** in deze browser, tot je de browsergegevens wist. De
 PIN staat daarin alleen versleuteld: na herladen zie je *PIN behouden*. Met
 **Standaard** (bij *Inlezen*) begin je opnieuw; ook het voorbeeldlogo verdwijnt dan. De knop **↺**
-rechtsboven zet alleen het voorbeeld terug naar het startscherm.
+linksonder zet alleen het voorbeeld terug naar het startscherm.
 
 In de QR-code en het bestand komen **alle** instellingen, ook de standaardwaarden. Een tablet
 die je ermee inricht, staat dus precies zoals op het scherm van de generator.
@@ -741,7 +742,7 @@ maar in een bestand past alles, ook lange eigen teksten en eigen CSS.
 ### Instellingen later aanpassen
 
 De generator kan ook **bestaande instellingen inlezen**. Sleep een QR-afbeelding of bestand
-ergens op de pagina, of plak een afbeelding met Ctrl+V. Of klik rechtsboven op **Inlezen** (de
+ergens op de pagina, of plak een afbeelding met Ctrl+V. Of klik linksonder op **Inlezen** (de
 pijl) en kies **Bestand** (PNG, JPG, `.akcfg` of `.json`), houd de QR-code voor de **Webcam**,
 of **Plakken** voor de tekst van een QR-code. Met **Standaard** begin je weer helemaal opnieuw.
 
