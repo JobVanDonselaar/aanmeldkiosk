@@ -580,7 +580,7 @@ niets; kies het scherm met de tabs. Met de NL/EN-vlag kies je de taal die je bew
 **↺** linksonder brengt je terug naar het startscherm.
 
 Het voorbeeld bootst de aanmeldsite na en is **een indicatie**: lettertypen, afstanden en
-details kunnen afwijken. Het echte resultaat zie je met **Echt bekijken ↗** in de zijbalk.
+details kunnen afwijken. Het echte resultaat zie je met **↗ Echt bekijken** in de zijbalk.
 
 De panelen in het dock:
 
@@ -595,17 +595,17 @@ De panelen in het dock:
     is **geen standaard-PIN**. Laat je het veld leeg, dan staat er *geen PIN*: een nieuwe tablet
     vraagt dan tijdens het instellen zelf om een PIN en start de kiosk pas daarna. Een tablet die
     al is ingesteld, houdt zijn eigen PIN;
-  - **Aanmeldscherm openen ↗** (zijbalk) – opent het echte aanmeldscherm in een nieuw tabblad. Log in met
+  - **↗ Aanmeldscherm** (zijbalk) – opent het echte aanmeldscherm in een nieuw tabblad. Log in met
     het Microsoft-account van de praktijk en controleer of inloggen en het aanmeldscherm werken;
   - **★ Instellingen aanmeldsite** – een **bladwijzer** voor de instellingen van de
     aanmeldsite zelf (logo, kleur, welkomstbericht, tijdvak, QR-aanmelding). Sleep hem naar de
     bladwijzerbalk, open het aanmeldscherm en log in, en klik dan op de bladwijzer. Het
     adres `/Settings` direct openen werkt niet;
-  - **Echt bekijken ↗** en de bladwijzer **★ Kioskweergave** – de **echte site precies zoals de
+  - **↗ Echt bekijken** en de bladwijzer **★ Kioskweergave** – de **echte site precies zoals de
     tablet hem toont**, met de instellingen uit de generator. Zo hoef je niet eerst op de tablet
     te kijken. Zo werkt het:
     1. Sleep **★ Kioskweergave** eenmalig naar de bladwijzerbalk.
-    2. Klik op **Echt bekijken ↗** en
+    2. Klik op **↗ Echt bekijken** en
        log in op het nieuwe tabblad.
     3. Klik daar op de bladwijzer.
 
@@ -702,7 +702,7 @@ stippellijn en een potloodje. Er opent een klein venster bij de tekst:
   hoeveel eigen teksten die taal heeft.
 - Bij de **naam van de administratie** en de **locatie** op het startscherm kies je in het
   venster *Uit de aanmeldsite*, *Weglaten* of *Eigen tekst*. Een weggelaten regel verdwijnt uit
-  het voorbeeld; met de vinkjes *Naam administratie tonen* en *Locatie tonen* in de zijbalk (op
+  het voorbeeld; met de vinkjes *Naam administratie* en *Locatie* in de zijbalk (op
   het startscherm) zet je hem terug.
 - In sommige teksten staan *{0}*, *{1}* en *{2}*: die worden vervangen door de tijd, de
   behandelaar en de kamer. Bij een extra taal vind je bij de afspraakregel op *Aangemeld*
