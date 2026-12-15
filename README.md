@@ -702,7 +702,7 @@ stippellijn en een potloodje. Er opent een klein venster bij de tekst:
   hoeveel eigen teksten die taal heeft.
 - Bij de **naam van de administratie** en de **locatie** op het startscherm kies je in het
   venster *Uit de aanmeldsite*, *Weglaten* of *Eigen tekst*. Een weggelaten regel verdwijnt uit
-  het voorbeeld; met de vinkjes *Naam administratie* en *Locatie* in de zijbalk (op
+  het voorbeeld; met de vinkjes *Administratie* en *Locatie* in de zijbalk (op
   het startscherm) zet je hem terug.
 - In sommige teksten staan *{0}*, *{1}* en *{2}*: die worden vervangen door de tijd, de
   behandelaar en de kamer. Bij een extra taal vind je bij de afspraakregel op *Aangemeld*
