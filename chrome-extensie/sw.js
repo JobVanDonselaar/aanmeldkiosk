@@ -170,6 +170,7 @@ function startServiceWorker() {
   const PAGES = chrome.runtime.getURL("pages/");
   const STORING = chrome.runtime.getURL("pages/storing.html");
   const BEHEER = chrome.runtime.getURL("pages/beheer.html");
+  const BEWERK = chrome.runtime.getURL("pages/bewerk.html");
   const { MIN, ACTIONS } = SW;
 
   const log = m => { try { return self.AK && AK.log ? AK.log.add(m) : Promise.resolve(); } catch (_) { return Promise.resolve(); } };
@@ -740,6 +741,7 @@ function startServiceWorker() {
       const st = await getState();
       if (area === "managed") await log("Beheerde configuratie (beleid) gewijzigd");
       if (st.configPending || st.configApplying) { await reconfigure(); return; }   // online: na 60 s rust (tick)
+      if (area === "local" && now() - editSaving < 5000) { editSaving = 0; return; }   // bewerkmodus: al toegepast en teruggestuurd
       await applyConfigChange(area === "managed" ? "beleid gewijzigd" : "instellingen gewijzigd");
     }, 300);
   });
@@ -812,8 +814,7 @@ function startServiceWorker() {
       }
       case "openMenu":
         await touched();
-        await log("Beheermenu geopend (" + (msg.how || "?") + ")");
-        await chrome.tabs.update(tab.id, { url: BEHEER + "?return=" + encodeURIComponent(sender.url || cfg.url) });
+        await openEditor(tab.id, sender.url || cfg.url, msg.how || "?");
         return { ok: true };
       case "siteWarning": {
         const st = await getState();
@@ -848,6 +849,8 @@ function startServiceWorker() {
       return { ok: true };
     }
     if (msg.t !== "action") return { ok: false, error: "onbekend bericht: " + msg.t };
+    if (msg.a === "editSave") return editSave(msg, sender);
+    if (msg.a === "editClose") return editClose(msg, sender);
     await touched();
     const st = await getState();
     // Beheeracties beginnen een nieuwe ladder; storingsscherm verdwijnt.
@@ -937,15 +940,66 @@ function startServiceWorker() {
     return { ok: true, pending: true };
   }
 
-  // ------------------------------------------------------------------ sneltoets en systeem
+  // ------------------------------------------------------------------ bewerkmodus (pages/bewerk.html)
+  /**
+   * Opent de bewerkmodus in een tab (de kiosktab of de tab van de extensieknop), met de pagina waar hij vandaan
+   * kwam als return=. Alleen een adres op het eigen domein telt als terugweg; anders het startadres.
+   */
+  async function openEditor(tabId, from, how) {
+    const cfg = await loadCfg();
+    const back = from && SW.classify(from, SW.originOf(cfg.url), EXT) === "site" ? from : cfg.url;
+    await log("Bewerkmodus geopend (" + how + ")");
+    await chrome.tabs.update(tabId, { url: BEWERK + "?return=" + encodeURIComponent(back || ""), active: true });
+  }
+  self.akOpenEditor = openEditor;   // voor de E2E-test (chrome.action.onClicked is daar niet aan te klikken)
+  /** Terug naar het aanmeldscherm: de return-URL als die op het eigen domein ligt, anders het startadres. */
+  async function backToSite(tabId, ret) {
+    const cfg = await loadCfg();
+    const ok = ret && SW.classify(ret, SW.originOf(cfg.url), EXT) === "site";
+    const url = ok ? ret : startTarget(cfg);
+    await setSess({ loadRetry: 0, loadStartAt: now() });
+    await chrome.tabs.update(tabId, { url });
+  }
+  let editSaving = 0;   // opslaan vanuit de bewerkmodus: de bewerkpagina stuurt zelf terug, storage.onChanged herlaadt niet nog eens
+  /** Opslaan: valideren en toepassen zoals een import (lib/config.js), logboekregel met de wijzigingen, terug naar aanmelden. */
+  async function editSave(msg, sender) {
+    await touched();
+    const doc = msg.doc;
+    const v = AK.config.validate(doc, "bewerkmodus");
+    if (!v.ok) return { ok: false, error: v.error };
+    editSaving = now();
+    const r = await AK.config.apply(doc, "bewerkmodus");
+    if (!r.ok) { editSaving = 0; return r; }
+    const lines = Array.isArray(msg.summary) ? msg.summary.map(x => String(x).slice(0, 120)).slice(0, 40) : [];
+    await log("Bewerkmodus opgeslagen (" + r.changes.length + " instelling" + (r.changes.length === 1 ? "" : "en") + ")" + (lines.length ? ": " + lines.join("; ") : ""));
+    await reconfigure();
+    const st = await getState();
+    if (st.fault) { await patchState({ fault: null }); chrome.alarms.clear("reload-store"); }
+    await backToSite(sender.tab.id, msg.ret);
+    return { ok: true, changes: r.changes };
+  }
+  /** Annuleren, inactiviteit of de PIN-knop Terug: niets opslaan, terug naar aanmelden. */
+  async function editClose(msg, sender) {
+    const why = { cancel: "geannuleerd", idle: "gesloten na " + Math.round((Number(msg.idleMin) || 3)) + " min zonder aanraking", pin: "gesloten zonder PIN" }[msg.why] || "gesloten";
+    await log("Bewerkmodus " + why + " – niets opgeslagen");
+    await backToSite(sender.tab.id, msg.ret);
+    return { ok: true };
+  }
+
+  // ------------------------------------------------------------------ extensieknop, sneltoets en systeem
+  chrome.action.onClicked.addListener(async tab => {
+    const kiosk = await kioskTab();
+    const t = kiosk || tab;
+    if (!t || t.id == null) return;
+    if ((t.url || "").startsWith(BEWERK)) return;   // al open
+    await openEditor(t.id, (t.url || "").startsWith(EXT) ? "" : t.url, "extensieknop");
+  });
   chrome.commands.onCommand.addListener(async cmd => {
     if (cmd !== "open-menu") return;
     const tab = await kioskTab();
     const id = tab ? tab.id : (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0]?.id;
     if (id == null) return;
-    await log("Beheermenu geopend (key)");
-    const back = tab && !(tab.url || "").startsWith(EXT) ? tab.url : (await loadCfg()).url;
-    await chrome.tabs.update(id, { url: BEHEER + "?return=" + encodeURIComponent(back || "") });
+    await openEditor(id, tab && !(tab.url || "").startsWith(EXT) ? tab.url : "", "sneltoets");
   });
 
   if (chrome.idle && chrome.idle.onStateChanged) {

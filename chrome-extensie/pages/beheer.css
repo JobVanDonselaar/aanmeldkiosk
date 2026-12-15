@@ -16,6 +16,7 @@ h3 { font-size: 22px; margin: 24px 0 8px; }
 .badge { background: #fef0c7; border: 1px solid #f79009; border-radius: 999px; padding: 6px 14px; font-size: 18px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .tabs button { font: inherit; min-height: 56px; padding: 8px 18px; border: 1px solid var(--rand); border-radius: 12px; background: #fff; color: var(--tekst); cursor: pointer; }
+.tabs button.edit { background: #f1edfd; border-color: #7c3aed; color: #5b21b6; font-weight: 600; }
 .tabs button.on { background: var(--blauw); border-color: var(--blauw); color: #fff; font-weight: 600; }
 .panel { background: #fff; border: 1px solid #d0d5dd; border-radius: 16px; padding: 24px; }
 button.big { font: inherit; min-height: 64px; padding: 12px 22px; border-radius: 12px; border: 1px solid var(--rand); background: #fff; color: var(--tekst); cursor: pointer; touch-action: manipulation; }

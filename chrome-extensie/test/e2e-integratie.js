@@ -77,7 +77,8 @@ async function attach(name, targetId) {
   return (tabs[name] = { name, targetId, sid: sessionId });
 }
 async function reattach(t) { const x = await attach(t.name, t.targetId); await sleep(400); return x; }
-const mainCtx = t => { for (const c of [...ctxs.get(t.sid).values()].reverse()) if (c.auxData && c.auxData.isDefault) return c.id; return null; };
+// Hoofdframe (frameId = targetId); niet de iframe van de bewerkmodus.
+const mainCtx = t => { for (const c of [...ctxs.get(t.sid).values()].reverse()) if (c.auxData && c.auxData.isDefault && c.auxData.frameId === t.targetId) return c.id; return null; };
 const isoCtx = t => { for (const c of [...ctxs.get(t.sid).values()].reverse()) if (c.origin.startsWith("chrome-extension://" + ID) && c.auxData && c.auxData.type !== "default") return c.id; return null; };
 const ev = (t, expr) => evalIn(t.sid, expr, mainCtx(t));
 const iso = (t, expr) => evalIn(t.sid, expr, isoCtx(t));
@@ -143,8 +144,7 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     await shot(beheer, "beheer-hoofdmenu.png");
     await click(beheer, '#tabs button[data-tab="herstel"]'); await sleep(200);
     await shot(beheer, "beheer-herstel.png");
-    await click(beheer, '#tabs button[data-tab="vorm"]'); await sleep(200);
-    await shot(beheer, "beheer-vormgeving.png");
+    check("beheer: tabblad Vormgeving vervangen door Aanmeldscherm bewerken", await ev(beheer, "!document.querySelector('[data-tab=vorm]') && !!document.getElementById('b-edit')"));
     await send("Target.closeTarget", { targetId: beheer.targetId });
 
     // ---------------------------------------------------------------- 2. kiosktab + hartslag
@@ -162,19 +162,27 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     const hb1 = await waitFor(async () => { const h = (await sw("chrome.storage.session.get('hbAt')")).hbAt || 0; return h > hb0 && h; }, 16000);
     check("hartslag van het contentscript komt aan (≤ 10 s)", !!hb1);
 
-    // ---------------------------------------------------------------- 3. tik-gebaar → beheer → PIN
+    // ---------------------------------------------------------------- 3. tik-gebaar → bewerkmodus → PIN → beheer
     const dim = await ev(site, "({w:innerWidth,h:innerHeight})");
     for (let i = 0; i < 5; i++) { await realTap(site, 20, dim.h - 20); await sleep(120); }
-    const u3 = await waitUrl(site, /pages\/beheer\.html\?return=/, 6000);
-    check("5 tikken linksonder → beheer.html?return=…", !!u3, u3);
+    const u3 = await waitUrl(site, /pages\/bewerk\.html\?return=/, 6000);
+    check("5 tikken linksonder → bewerk.html?return=…", !!u3, u3);
     await reattach(site); await waitFor(async () => (await ev(site, "!document.getElementById('v-pin').hidden")), 6000);
     check("PIN-scherm getoond", await ev(site, "!document.getElementById('v-pin').hidden"));
     await shot(site, "beheer-pinscherm.png");
     await typePin(site, "1111"); await sleep(1200);
-    check("foute PIN: melding en beheer blijft dicht", /Onjuiste PIN/.test(await text(site, ".akpin-msg")) && (await ev(site, "document.getElementById('v-main').hidden")), await text(site, ".akpin-msg"));
+    check("foute PIN: melding", /Onjuiste PIN/.test(await text(site, ".akpin-msg")), await text(site, ".akpin-msg"));
+    check("foute PIN: bewerkmodus blijft dicht", await ev(site, "document.body.classList.contains('pin')"));
     await typePin(site, PIN);
+    await waitFor(async () => (await ev(site, "!document.body.classList.contains('pin') && !!document.querySelector('#scrs [data-go]')")), 6000);
+    check("juiste PIN: bewerkmodus open", await ev(site, "document.getElementById('v-pin').hidden && document.getElementById('fatal').hidden"));
+    await shot(site, "bewerkmodus.png");
+    await ev(site, "document.querySelector('#edock [data-sheet=beheer]').click(); true"); await sleep(300);
+    await ev(site, "document.querySelector('#sheet [data-beheer=menu]').click(); true");
+    await waitUrl(site, /pages\/beheer\.html\?return=/, 6000);
+    await reattach(site);
     await waitFor(async () => (await ev(site, "!document.getElementById('v-main').hidden")), 6000);
-    check("juiste PIN: beheer open", await ev(site, "!document.getElementById('v-main').hidden"));
+    check("bewerkmodus → Beheer: beheer open zonder tweede PIN", await ev(site, "!document.getElementById('v-main').hidden"));
     await click(site, '#tabs button[data-tab="info"]'); await sleep(600);
     check("info: updatecontrole uit (store regelt het)", await (async () => { await click(site, "#chk-upd"); await sleep(800); return /Chrome Web Store/.test(await text(site, "#upd-msg")); })(), await text(site, "#upd-msg"));
     await shot(site, "beheer-info.png");

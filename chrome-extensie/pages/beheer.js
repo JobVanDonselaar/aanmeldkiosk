@@ -54,6 +54,23 @@
     if (!r.ok) toast("Sluiten lukt niet: " + (r.error || "onbekende fout") + ". Sluit dit tabblad zelf.", true);
   }
 
+  // ------------------------------------------------------------ bewerkmodus (pages/bewerk.html)
+  // Pas tussen beheer en de bewerkmodus in dezelfde tab: sessionStorage van de extensie (niet zichtbaar voor de site),
+  // hooguit 15 s geldig en eenmalig. Zo vraagt de overstap niet nog eens om de PIN.
+  const PASS_KEY = "akPinPass";
+  function takePass() {
+    try {
+      const p = Number(sessionStorage.getItem(PASS_KEY) || 0);
+      sessionStorage.removeItem(PASS_KEY);
+      return p > 0 && p <= Date.now() && Date.now() - p < 15000;
+    } catch (_) { return false; }
+  }
+  function openEditor() {
+    stopScan();
+    try { sessionStorage.setItem(PASS_KEY, String(Date.now())); } catch (_) { /* */ }
+    location.href = "bewerk.html" + (ret ? "?return=" + encodeURIComponent(ret) : "");
+  }
+
   // ------------------------------------------------------------ PIN
   function showPin() {
     show("v-pin");
@@ -99,10 +116,12 @@
     pendingDoc = pendingDoc || await loadPending();
     if (pendingDoc || hash === "import") selectTab("import");
     else if (hash === "welkom") selectTab("start");
+    else if (TABS.includes(hash)) selectTab(hash);
     if (pendingDoc) await previewImport(pendingDoc.doc, pendingDoc.source || "generator", true);
   }
+  const TABS = ["menu", "start", "herstel", "import", "log", "info"];
   function selectTab(name) {
-    q($("tabs"), "button").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
+    q($("tabs"), "button[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === name));
     q(document, ".panel").forEach(p => { p.hidden = p.id !== "t-" + name; });
     if (name === "log") loadLog();
     if (name === "info") loadInfo();
@@ -297,7 +316,8 @@
 
   // ------------------------------------------------------------ koppelen
   function wire() {
-    q($("tabs"), "button").forEach(b => b.addEventListener("click", () => { stopScan(); selectTab(b.dataset.tab); }));
+    q($("tabs"), "button[data-tab]").forEach(b => b.addEventListener("click", () => { stopScan(); selectTab(b.dataset.tab); }));
+    $("b-edit").onclick = openEditor;
     $("close").onclick = closeAdmin;
     q(document, ".save").forEach(b => b.addEventListener("click", saveFields));
     q(document, "[data-act]").forEach(b => b.addEventListener("click", async () => {
@@ -336,6 +356,7 @@
       if (pendingDoc && AK.pin.isValidHash(pendingDoc.doc && pendingDoc.doc.pin)) return enterAdmin();
       return showSetup().then(() => {});
     }
+    if (takePass()) return enterAdmin();   // net de PIN gegeven in de bewerkmodus
     showPin();
   }
   init().catch(e => { document.body.textContent = "Beheer kan niet starten: " + (e && e.message || e); });

@@ -30,7 +30,7 @@
       <button type="button" data-tab="menu" class="on">Acties</button>
       <button type="button" data-tab="start">Start</button>
       <button type="button" data-tab="herstel">Herstel</button>
-      <button type="button" data-tab="vorm">Vormgeving</button>
+      <button type="button" id="b-edit" class="edit">✎ Aanmeldscherm bewerken</button>
       <button type="button" data-tab="import">Importeren en exporteren</button>
       <button type="button" data-tab="log">Logboek</button>
       <button type="button" data-tab="info">Info</button>
@@ -85,32 +85,10 @@
         <label>Verversen na stilstand (minuten, 0 = uit)<input data-k="idleRefreshMin" type="number" min="0" max="1440"></label>
         <label>Verversen na ontwaken (minuten, 0 = uit)<input data-k="wakeReloadMin" type="number" min="0" max="1440"></label>
         <label>Extra foutmelding-selectors (één per regel)<textarea data-k="errorSelector" rows="3" spellcheck="false"></textarea></label>
-      </div>
-      <button class="big primary save" type="button">Opslaan</button>
-    </section>
-
-    <section id="t-vorm" class="panel" hidden>
-      <h2>Vormgeving</h2>
-      <div class="form">
-        <label>Stijl
-          <select data-k="style"><option value="uit">Uit (originele pagina)</option><option value="premium">Premium</option><option value="modern">Modern</option><option value="contrast">Hoog contrast</option><option value="compact">Compact</option></select>
-        </label>
-        <label>Premium-variant
-          <select data-k="premiumVariant"><option value="auto">Automatisch</option><option value="full">Volledig</option><option value="lite">Licht</option></select>
-        </label>
-        <label class="check"><input data-k="fit" type="checkbox"> Pagina passend op het scherm</label>
-        <label class="check"><input data-k="practiceBrand" type="checkbox"> Huisstijl van de praktijk</label>
-        <label class="check"><input data-k="birthday" type="checkbox"> Geboortedatum-invoer vereenvoudigen</label>
         <label class="check"><input data-k="cultureGuard" type="checkbox"> Taalinstelling bewaken (voorkomt een foutmelding na de vlag)</label>
-        <label class="check"><input data-k="original" type="checkbox"> Altijd originele weergave</label>
-        <label>Grootte tegels (%)<input data-k="layout.tile" type="number" min="60" max="160"></label>
-        <label>Grootte logo (%)<input data-k="layout.logo" type="number" min="60" max="160"></label>
-        <label>Grootte knoppen (%)<input data-k="layout.buttons" type="number" min="60" max="160"></label>
-        <label>Uitlijning
-          <select data-k="layout.valign"><option value="top">Boven</option><option value="center">Midden</option><option value="bottom">Onder</option></select>
-        </label>
+        <label class="check"><input data-k="original" type="checkbox"> Altijd originele weergave (geen aanpassingen)</label>
       </div>
-      <p class="note">Teksten, talen, kleuren en achtergrond bewerkt u het gemakkelijkst in de generator: kies <b>Openen in generator</b> bij Acties.</p>
+      <p class="note">Stijl, indeling, teksten en talen past u aan met <b>Aanmeldscherm bewerken</b>, op het scherm zelf.</p>
       <button class="big primary save" type="button">Opslaan</button>
     </section>
 

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <title>Aanmeldkiosk: bewerkmodus</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="bewerk.css">
+</head>
+<body class="loading">
+  <!--
+    Bewerkmodus: het aanmeldscherm als nabootsing (gen/editor, zelfde als het voorbeeld van de generator) in een iframe,
+    met schermbalk, tiklaag, popover en zijpaneel. Opslaan en sluiten gaan via de service worker (sw.js: editSave/editClose).
+  -->
+  <iframe id="pv" title="Aanmeldscherm (nabootsing)" tabindex="-1"></iframe>
+
+  <header id="ebar" class="edit-ui">
+    <div class="t"><i aria-hidden="true">✎</i><span>Bewerkmodus</span></div>
+    <nav id="scrs" aria-label="Schermen"></nav>
+    <button type="button" class="eb ghost" id="cancel">Annuleren</button>
+    <button type="button" class="eb save" id="save">Opslaan <b id="nChg">0</b></button>
+  </header>
+
+  <aside id="sheet" class="edit-ui" aria-live="polite"></aside>
+
+  <footer id="edock" class="edit-ui">
+    <div class="hint"><span id="hint"></span><span id="langNow"></span></div>
+    <div class="tools">
+      <button type="button" data-sheet="stijl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9.5" r="1.3" fill="currentColor"/><circle cx="14.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="16" cy="13.5" r="1.3" fill="currentColor"/></svg>Stijl</button>
+      <button type="button" data-sheet="indeling"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg>Indeling</button>
+      <button type="button" data-sheet="talen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3.2 3 13.8 0 17M12 3.5c-3 3.2-3 13.8 0 17"/></svg>Talen</button>
+      <button type="button" data-sheet="teksten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6h14M12 6v13M8.5 19h7"/></svg>Alle teksten</button>
+      <span class="sep"></span>
+      <button type="button" data-sheet="beheer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Beheer</button>
+    </div>
+    <div class="nav"><button type="button" id="pPrev" title="Vorig scherm" aria-label="Vorig scherm">‹</button><button type="button" id="pNext" title="Volgend scherm" aria-label="Volgend scherm">›</button></div>
+  </footer>
+
+  <div id="pop" class="edit-ui" role="dialog" hidden></div>
+
+  <div id="v-pin" class="overlay" hidden><div class="box" id="pinBox"></div></div>
+
+  <div id="dlg" class="overlay" hidden>
+    <div class="box" role="dialog" aria-modal="true">
+      <h2 id="dlgTitle"></h2>
+      <p id="dlgText"></p>
+      <ul id="dlgList" hidden></ul>
+      <div class="acts"><button type="button" id="dlgNo"></button><button type="button" class="p" id="dlgYes"></button></div>
+    </div>
+  </div>
+
+  <div id="idle" class="overlay" hidden>
+    <div class="box">
+      <h2>Bent u er nog?</h2>
+      <p>Er is <span id="idleMin">3 minuten</span> niets aangeraakt. De bewerkmodus sluit over <b id="idleSec">30</b> seconden zonder op te slaan, en de tablet gaat terug naar het aanmeldscherm.</p>
+      <div class="acts"><button type="button" class="p" id="idleStay">Verder bewerken</button></div>
+    </div>
+  </div>
+
+  <p id="fatal" hidden></p>
+
+  <script src="../lib/config.js"></script>
+  <script src="../lib/log.js"></script>
+  <script src="pin.js"></script>
+  <script src="../gen/editor/screens.js"></script>
+  <script src="../gen/editor/config.js"></script>
+  <script src="../gen/editor/mock.js"></script>
+  <script src="bewerk.js"></script>
+</body>
+</html>
