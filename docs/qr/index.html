@@ -779,6 +779,9 @@
 <script src="qrcode.js"></script>
 <script src="jsQR.js"></script>
 <script src="kiosk/pagecfg.js?v=1"></script>
+<script src="kiosk/editor/screens.js?v=1"></script>
+<script src="kiosk/editor/config.js?v=1"></script>
+<script src="kiosk/editor/mock.js?v=1"></script>
 <script src="live.js?v=2"></script>
 <script>
 // TIJDELIJK: APK-download (zie blok bovenaan). Haalt de echte downloadlinks van de nieuwste release op;
@@ -822,16 +825,10 @@ const PREFIX = "AK1:", ITER = 20000, MAX_CHARS = 2300, SPLIT_AT = 1400;
 const $ = id => document.getElementById(id);
 
 /** Values the app uses when nothing is set; the form always starts from these and writes them all out. */
-const DEFAULTS = {
-  url: "https://aanmeldfunctie.exquise.nl/", profile: "blazor-aanmelden", orientation: "auto",
-  style: "premium", premiumVariant: "auto", practiceBrand: true, birthday: true,
-  welcomeNameMode: "show", welcomeLocationMode: "show",
-  lockTask: true, home: true, camera: true,
-  autoUpdate: true, nightly: "03:00", fit: true, cultureGuard: true,
-};
+const DEFAULTS = akEditor.config.DEFAULTS;
 // No field: refreshing on inactivity is off (the nightly maintenance covers it); an imported value is kept as is.
 let keptIdle = 0;
-const BOOLS = [...document.querySelectorAll("input[data-bool]")].map(x => x.id);
+const BOOLS = akEditor.config.BOOLS;
 
 for (let h = 0; h < 24; h++) {
   const t = String(h).padStart(2, "0") + ":00";
@@ -891,21 +888,16 @@ document.addEventListener("focusout", e => { if (e.target.classList && e.target.
 document.addEventListener("mouseover", e => { const i = e.target.closest && e.target.closest(".info"); if (i) placeTip(i); });
 document.addEventListener("focusin", e => { if (e.target.classList && e.target.classList.contains("info")) placeTip(e.target); });
 document.addEventListener("scroll", () => { for (const i of document.querySelectorAll(".info.open")) i.classList.remove("open"); hideTip(); }, true);
-const MAX_LANGS = 6;
-const LANG_CODE = /^[a-z]{2,3}$/;
-const isExtra = code => code !== "nl" && code !== "en";
-const catLang = code => (CAT && CAT.languages && CAT.languages[code]) || null;
-const NL_NAMES = { nl: "Nederlands", en: "Engels", de: "Duits", fr: "Frans", tr: "Turks", pl: "Pools", uk: "Oekraïens", ar: "Arabisch", es: "Spaans", it: "Italiaans", pt: "Portugees" };
-const TEXT_GROUPS = [
-  ["Startscherm", "start", ["qr_button", "manual_button", "checkin_button"]],
-  ["QR-code scannen", "qr", ["qr_instruction", "qr_loading"]],
-  ["Geboortedatum", "birthday", ["birthday_title", "+day", "+month", "+year", "continue_button"]],
-  ["Geslacht", "gender", ["gender_title", "female", "nonbinary", "male"]],
-  ["Aangemeld", "done", ["checked_in_title", "check_contact", "+appt_time_with_room", "+appt_with_room", "+appt_time_room", "+appt_with_time", "+appt_room", "+appt_with", "+appt_time", "+family", "+checking_in"]],
-  ["Meldingen", "toolate", ["not_found_title", "too_late_title", "wid_title", "error_title", "go_to_desk", "next_patient", "back_button"]],
-];
-const SCREEN_OF = { not_found_title: "notfound", wid_title: "wid", error_title: "error", back_button: "error" };
-const nlOriginal = key => TX[key] ? TX[key][0] : ((CAT && CAT.extra[key]) || [key])[0];
+// Screen mock-up, texts and configuration conversion: shared with the edit page of the extension (kiosk/editor/*.js).
+const { MAX_LANGS, LANG_CODE, NL_NAMES, TEXT_GROUPS, SCREEN_OF, TX, NL_ONLY, FIXED_MSG, ED_LABEL_KEY, ED_NL_KEY, ED_NAV, ED_TITLES, PREV, FLAG_NL, FLAG_EN, svgUrl } = akEditor.screens;
+const { esc, isExtra } = akEditor.mock;
+const cleanTexts = akEditor.config.cleanTexts;
+const catLang = code => akEditor.mock.catLang(code, CAT);
+const nlOriginal = key => akEditor.mock.nlOriginal(key, CAT);
+const langName = code => akEditor.mock.langName(code, CAT);
+const langLabel = code => akEditor.mock.langLabel(code, CAT);
+const langFlag = code => akEditor.mock.langFlag(code, CAT);
+const langDefault = (code, key, own) => akEditor.mock.langDefault(code, key, own, CAT);
 fetch("lang/talen.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => {
   if (!j) return;
   CAT = j;
@@ -959,57 +951,24 @@ function setDefaults() {
 }
 
 async function buildConfig() {
-  const c = { v: 1 };
-  const str = id => $(id).value.trim();
-  if (str("name")) c.name = str("name");
-  if (!/^https:\/\/[^\s/]+/i.test(str("url"))) throw new Error("Adres van de aanmeldpagina moet met https:// beginnen.");
-  c.url = str("url");
-  if (str("loginUser")) {
-    if (/\s/.test(str("loginUser"))) throw new Error("Microsoft-account mag geen spaties bevatten.");
-    c.loginUser = str("loginUser");
-  }
-  c.profile = $("profile").value;
-  c.orientation = $("orientation").value;
-  const pin = str("pin");
+  const v = formValues();
+  if (!/^https:\/\/[^\s/]+/i.test(v.url)) throw new Error("Adres van de aanmeldpagina moet met https:// beginnen.");
+  if (v.loginUser && /\s/.test(v.loginUser)) throw new Error("Microsoft-account mag geen spaties bevatten.");
+  const pin = $("pin").value.trim();
   if (pin) {
     if (!/^\d{4,12}$/.test(pin)) throw new Error("PIN moet 4 tot 12 cijfers zijn.");
-    c.pin = await pinHash(pin);
-  } else if (keptPin && !$("pinDrop").checked) c.pin = keptPin;
-  c.style = $("style").value;
-  c.premiumVariant = $("premiumVariant").value;
-  for (const id of BOOLS) c[id] = $(id).checked;
-  c.nightly = $("nightly").value;
-  c.idleRefreshMin = keptIdle;
-  c.welcomeNameMode = $("welcomeNameMode").value;
-  c.welcomeLocationMode = $("welcomeLocationMode").value;
-  // Apps up to v1.2.2 only know the on/off switch for the name.
-  c.welcomeName = c.welcomeNameMode !== "hide";
-  const nl = cleanTexts(LT.nl);
-  if (nl.name) c.welcomeNameText = nl.name;
-  if (nl.location) c.welcomeLocationText = nl.location;
-  delete nl.name; delete nl.location;
-  // Always written out, so emptied fields also go back to the standard text on the tablet.
-  c.texts = nl;
-  c.textsEn = cleanTexts(LT.en);
-  for (const k of NL_ONLY) delete c.textsEn[k];
-  c.languages = langs.slice();
-  const lt = {};
-  for (const code of Object.keys(LT)) if (code !== "nl" && code !== "en") { const m = cleanTexts(LT[code]); if (Object.keys(m).length) lt[code] = m; }
-  if (Object.keys(lt).length || langs.length) c.langTexts = lt;
-  const hide = [...document.querySelectorAll(".g:not(:checked)")].map(x => x.value);
-  if (hide.length >= 3) throw new Error("Geslachtsvraag: laat minstens één keuze zien.");
-  c.hideGender = hide;
-  // Always written out, so "Indeling herstellen" and "Zoals de stijl" also reset a tablet.
-  c.layout = { tile: +$("layTile").value, logo: +$("layLogo").value, buttons: +$("layButtons").value, valign: layValign() };
-  c.background = { color: bgValue(), pattern: $("bgPattern").value };
-  if (str("extra")) {
+    v.pin = await pinHash(pin);
+  } else if (keptPin && !$("pinDrop").checked) v.pin = keptPin;
+  if (v.hideGender.length >= 3) throw new Error("Geslachtsvraag: laat minstens één keuze zien.");
+  const extraText = $("extra").value.trim();
+  if (extraText) {
     let extra;
-    try { extra = JSON.parse(str("extra")); } catch (e) { throw new Error("Extra JSON is ongeldig: " + e.message); }
+    try { extra = JSON.parse(extraText); } catch (e) { throw new Error("Extra JSON is ongeldig: " + e.message); }
     if (!extra || typeof extra !== "object" || Array.isArray(extra)) throw new Error("Extra JSON moet een object {…} zijn.");
     if ("pin" in extra && !/^pbkdf2-sha256\$/.test(String(extra.pin))) throw new Error("Zet de PIN niet in de extra JSON; gebruik het PIN-veld.");
-    Object.assign(c, extra, { v: 1 });
+    v.extra = extra;
   }
-  return c;
+  return akEditor.config.fromValues(v);
 }
 
 async function encode(config) {
@@ -1234,23 +1193,13 @@ $("json2").onclick = () => current.parts && saveCfg(fileBase() + "-deel2.akcfg",
 
 // ------------------------------------------------------------------ tablet preview
 
-const SAMPLE = { name: "Praktijk Voorbeeld", loc: "Hoofdlocatie" };
-const svgUrl = s => "data:image/svg+xml," + encodeURIComponent(s);
-const FLAG_NL = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 6"><path fill="#ae1c28" d="M0 0h9v2H0z"/><path fill="#fff" d="M0 2h9v2H0z"/><path fill="#21468b" d="M0 4h9v2H0z"/></svg>');
-const FLAG_EN = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 30"><path fill="#012169" d="M0 0h60v30H0z"/><path stroke="#fff" stroke-width="6" d="M0 0l60 30M60 0L0 30"/><path stroke="#c8102e" stroke-width="2" d="M0 0l60 30M60 0L0 30"/><path stroke="#fff" stroke-width="10" d="M30 0v30M0 15h60"/><path stroke="#c8102e" stroke-width="6" d="M30 0v30M0 15h60"/></svg>');
 // Stand-in for the practice logo: square, like most logos uploaded to the check-in site.
-const LOGO_DEFAULT = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect x="3" y="3" width="194" height="194" rx="34" fill="#f1f5f9" stroke="#94a3b8" stroke-width="4" stroke-dasharray="12 9"/><circle cx="100" cy="80" r="34" fill="none" stroke="#64748b" stroke-width="8"/><path d="M78 80h44M100 58v44" stroke="#64748b" stroke-width="8" stroke-linecap="round"/><text x="100" y="160" font-family="Segoe UI,Arial,sans-serif" font-size="27" font-weight="700" fill="#64748b" text-anchor="middle">Uw logo</text></svg>');
+const LOGO_DEFAULT = akEditor.screens.LOGO_DEFAULT;
 const LOGO_KEY = "akQrGenerator.logo";
 let userLogo = null;
 try { const v = localStorage.getItem(LOGO_KEY); if (v && /^data:image\/(png|jpeg|webp);base64,/.test(v)) userLogo = v; } catch (_) {}
 const logoCard = () => userLogo || LOGO_DEFAULT;
 const LOGO = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80"><rect x="1" y="1" width="238" height="78" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5"/><text x="120" y="50" font-family="Segoe UI,Arial,sans-serif" font-size="26" font-weight="600" fill="#64748b" text-anchor="middle">Uw logo</text></svg>');
-const BTN = "btn [--btn-bg:theme(colors.custom.500)] [--btn-border:theme(colors.custom.600/90%)]";
-const ICONS = {
-  vrouw: '<circle cx="32" cy="24" r="14"/><path d="M32 38v20M24 50h16"/>',
-  nonbinair: '<circle cx="32" cy="32" r="13"/><path d="M32 19V5M26 9l6-5 6 5M32 45v14M25 53h14"/>',
-  man: '<circle cx="27" cy="37" r="14"/><path d="M37 27l17-17M42 9h12v12"/>',
-};
 // The site does not translate these labels; they stay Dutch on the English site too.
 const GENDER_NAMES = { vrouw: "Vrouw", nonbinair: "Non-binair", man: "Man" };
 // Vrouw and Man are always on; their chips only appear when an imported QR code hides them.
@@ -1263,48 +1212,7 @@ function showGender(k) {
   x.checked = true;
   x.dispatchEvent(new Event("change", { bubbles: true }));
 }
-const LABELS = { vrouw: "vrouw", nonbinair: "non-binair", man: "man" };
-// Site texts [nl, en]; the English ones come from the site's own translation file (same as SiteTexts.kt).
-const TX = {
-  welcome: ["Welkom bij praktijk", "Welcome to practice"],
-  qr_button: ["Ik heb een QR code", "I have a QR code"],
-  manual_button: ["Zonder QR code aanmelden", "Sign in without QR code"],
-  checkin_button: ["Aanmelden", "Check in"],
-  qr_instruction: ["Houd uw QR-code voor de camera om uzelf aan te melden.", "Hold your QR code in front of the camera to check-in"],
-  qr_loading: ["Video stream aan het laden", "Video stream aan het laden"],
-  birthday_title: ["Selecteer uw geboortedatum", "Select your date of birth"],
-  continue_button: ["Ga verder", "Continue"],
-  gender_title: ["Wat is uw geslacht?", "What is your gender"],
-  // The site does not translate the gender labels: the Dutch text shows under both flags (NL_ONLY).
-  female: ["vrouw", "vrouw"],
-  nonbinary: ["non-binair", "non-binair"],
-  male: ["man", "man"],
-  checked_in_title: ["U bent aangemeld", "You are signed in"],
-  check_contact: ["Controleer alstublieft uw contactgegevens", "Please check your contact details"],
-  not_found_title: ["Afspraak niet gevonden", "Appointment not found"],
-  too_late_title: ["U bent laat", "You are late"],
-  wid_title: ["Uw inschrijving is nog niet compleet", "Your registration is not yet complete"],
-  error_title: ["Er ging iets mis.", "Something went wrong"],
-  go_to_desk: ["Meld u zich bij de balie", "Please report to the front desk"],
-  next_patient: ["Volgende patiënt", "Next patient"],
-  back_button: ["Terug", "Back"],
-};
 const DONE_KEY = "akQrGenerator.pvDone";
-const APPT_KEYS = { "111": "appt_time_with_room", "011": "appt_with_room", "101": "appt_time_room", "110": "appt_with_time", "001": "appt_room", "010": "appt_with", "100": "appt_time" };
-const APPT_SAMPLE = ["07:45", "Jos van de Ven", "Kamer 1-A"];
-/** The appointment line the site shows for the chosen switches (Tijdstip, Behandelaar, Kamernaam); key "" = all three off (empty line). */
-function apptVariant() {
-  return APPT_KEYS[($("pvApT").checked ? "1" : "0") + ($("pvApW").checked ? "1" : "0") + ($("pvApR").checked ? "1" : "0")] || "";
-}
-function apptText(key, L) {
-  const pair = (CAT && CAT.extra && CAT.extra[key]) || (key === "appt_time_room" ? APPT : null);
-  return pair ? pair[L].replace(/\{(\d)\}/g, (_, i) => APPT_SAMPLE[+i]) : "";
-}
-const APPT = ["Uw afspraak is om 10:30 in kamer 2", "Your appointment is at 10:30 in room 2"];
-// Where the site's back arrow leads from each screen.
-const PREV = { qr: "start", birthday: "start", gender: "birthday", notfound: "start", toolate: "start", wid: "start", error: "start" };
-const BACKSPACE = '<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-8 h-8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9.75 14.25 12m0 0 2.25 2.25M14.25 12l2.25-2.25M14.25 12 12 14.25m-2.58 4.92-6.374-6.375a1.125 1.125 0 0 1 0-1.59L9.42 4.83c.21-.211.497-.33.795-.33H19.5a2.25 2.25 0 0 1 2.25 2.25v10.5a2.25 2.25 0 0 1-2.25 2.25h-9.284c-.298 0-.585-.119-.795-.33Z"/></svg>';
-const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 let pvScreen = "start", pvKey = "", pvLang = "nl";
 const bdS = { d: "", m: "", y: "", raw: "" };
 
@@ -1312,163 +1220,31 @@ function pvExtra() {
   try { const x = JSON.parse($("extra").value || "{}"); return x && typeof x === "object" && !Array.isArray(x) ? x : {}; } catch (_) { return {}; }
 }
 
-// Same rules as PageEnhancer.kt: own texts per language (matched on the original text of that
-// language), then the "oud => nieuw" replacement lists; both languages apply at the same time.
-// An extra language runs the site in Dutch and swaps every Dutch text for its translation.
-function pvTextModel() {
-  const extra = pvExtra(), exact = {}, welcome = {}, patterns = [];
-  if (isExtra(pvLang)) {
-    const put = (nl, v) => { exact[nl] = v; exact[nl.endsWith(".") ? nl.slice(0, -1) : nl + "."] = v; };
-    for (const [k, orig] of Object.entries(TX)) {
-      const v = langDefault(pvLang, k, LT[pvLang] && LT[pvLang][k]);
-      if (k === "welcome") { welcome[pvLang] = v; continue; }
-      put(orig[0], v);
-      for (const a of ((CAT && CAT.aliases) || {})[k] || []) put(a, v);
-    }
-    for (const [k, pair] of Object.entries((CAT && CAT.extra) || {})) {
-      const v = langDefault(pvLang, k, LT[pvLang] && LT[pvLang][k]);
-      if (pair[0].includes("{")) patterns.push(compilePattern(pair[0], v)); else put(pair[0], v);
-    }
-    patterns.sort((a, b) => b.len - a.len);
-    return { exact, welcome, patterns };
-  }
-  for (const lang of ["en", "nl"]) {
-    const i = lang === "en" ? 1 : 0, key = lang === "en" ? "textsEn" : "texts";
-    let named = cleanTexts(LT[lang]);
-    if (extra[key] && typeof extra[key] === "object" && !Array.isArray(extra[key])) named = extra[key];
-    for (const [k, orig] of Object.entries(TX)) {
-      const v = named[k];
-      if (typeof v !== "string" || !v.trim()) continue;
-      if (k === "welcome") welcome[lang] = v;
-      else { exact[orig[i]] = v; exact[orig[i].endsWith(".") ? orig[i].slice(0, -1) : orig[i] + "."] = v; }
-    }
-    const list = extra[lang === "en" ? "replacementsEn" : "replacements"];
-    if (typeof list === "string") for (const line of list.split(/\r?\n/)) {
-      const j = line.indexOf("=>");
-      if (j > 0 && line.slice(0, j).trim()) exact[line.slice(0, j).trim()] = line.slice(j + 2).trim();
-    }
-  }
-  return { exact, welcome, patterns };
+// The screen mock-up lives in kiosk/editor/*.js (shared with the edit page of the extension);
+// this gathers the form state for it. The preview shows the configuration the tablet would get (without PIN).
+function formValues() {
+  const v = {
+    name: $("name").value.trim(), url: $("url").value.trim(), loginUser: $("loginUser").value.trim(),
+    profile: $("profile").value, orientation: $("orientation").value, style: $("style").value, premiumVariant: $("premiumVariant").value,
+    nightly: $("nightly").value, idleRefreshMin: keptIdle, welcomeNameMode: $("welcomeNameMode").value, welcomeLocationMode: $("welcomeLocationMode").value,
+    LT, languages: langs, hideGender: [...document.querySelectorAll(".g:not(:checked)")].map(x => x.value),
+    layTile: $("layTile").value, layLogo: $("layLogo").value, layButtons: $("layButtons").value, layValign: layValign(),
+    bgMode: $("bgMode").value, bgColor: $("bgColor").value, bgPattern: $("bgPattern").value,
+  };
+  for (const id of BOOLS) v[id] = $(id).checked;
+  return v;
 }
-function compilePattern(nl, target) {
-  const order = [];
-  const src = nl.split(/(\{\d\})/).map(part => {
-    const m = /^\{(\d)\}$/.exec(part);
-    if (m) { order.push(m[1]); return "(.+?)"; }
-    return part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  }).join("");
-  return { re: new RegExp("^" + src + "\\.?$"), order, target, len: nl.length };
-}
-function applyPatterns(s, pats) {
-  for (const p of pats || []) {
-    const m = p.re.exec(s);
-    if (m) { let out = p.target; p.order.forEach((n, i) => { out = out.split("{" + n + "}").join(m[i + 1]); }); return out; }
-  }
-  return null;
-}
-
-function header(back) {
-  const flag = (l, img) => `<button data-sim="lang" data-lang="${l}" class="flex flex-col ${pvLang === l ? "font-bold" : "font-light opacity-50"}">` +
-    `<img class="w-16" src="${img}" alt="${l}"><span class="uppercase">${l}</span></button>`;
-  const many = langs.length + 2 > 5 ? ` style="gap:${langs.length + 2 > 6 ? "1rem" : "1.5rem"}"` : "";
-  return `<div class="w-full"><header class="h-24 p-6 lg:px-8 flex justify-between"><div class="fixed"><div class="flex gap-8"${many}>` +
-    flag("nl", FLAG_NL) + flag("en", FLAG_EN) +
-    langs.map(c => flag(c, langFlag(c)).replace(`<span class="uppercase">${c}</span>`, `<span class="uppercase">${esc(langLabel(c))}</span>`)).join("") + `</div>` +
-    (back ? `<button data-sim="back" onclick="return false"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M13.5 8.5 10 12l3.5 3.5"/></svg></button>` : "") +
-    `</div><div class="ml-auto"></div></header><div class="flex justify-center"><a><img class="h-12 sm:h-20" src="${logoCard()}" alt="logo"></a></div></div>`;
-}
-const wrap = inner => `<div class="grid sm:content-center h-[calc(100vh-224px)] overflow-hidden"><div class="px-4 sm:px-6 lg:px-8 ">${inner}</div></div>`;
-const main = inner => wrap(`<div class="grid place-items-center h-full">${inner}</div>`);
-const h2 = s => `<h2 class="font-display text-5xl tracking-tight text-gray-500 font-normal">${s}</h2>`;
-
 function screenHtml() {
-  if ($("profile").value === "geen")
-    return `<div style="display:grid;place-items:center;height:100vh;font-size:28px;color:#64748b;text-align:center;padding:40px">` +
-      `Hier staat je eigen website, schermvullend.<br><small style="font-size:20px">(${esc($("url").value.trim() || "geen adres")})</small></div>`;
-  const M = pvTextModel(), L = pvLang === "en" ? 1 : 0;
-  const T = s => esc(M.exact[s] ?? applyPatterns(s, M.patterns) ?? s);
-  const t = k => ed(k, T(TX[k][L]));
-  const nextBtn = (label, act = "next") => `<button data-sim="${act}" class="mt-6 !py-4 !text-xl text-center w-full max-w-md ${BTN}"><span>${label}</span></button>`;
-  const desk = `<p class="text-3xl text-gray-600 font-light mt-4">${t("go_to_desk")}</p>`;
-  switch (pvScreen) {
-    case "qr":
-      return header(true) + wrap(`<div class="grid grid-cols-1 sm:grid-cols-2 h-full items-center">` +
-        `<div class="flex flex-col min-h-full justify-center"><div id="loadingMessage">${t("qr_loading")}</div>` +
-        `<button class="sim-cam" data-sim="scan"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M8 8h3v3H8zM13 8h3v3h-3zM8 13h3v3H8zM14 14h2v2h-2z"/></svg>` +
-        `<span>Voorbeeld: tik hier om een QR-code te scannen</span></button></div>` +
-        `<div class="text-center"><h2 class="font-display text-xl sm:text-2xl tracking-tight text-gray-500 font-normal p-16" data-test-id="qr-text">${t("qr_instruction")}</h2></div></div>`);
-    case "birthday": {
-      const smart = $("birthday").checked;
-      const cls = "text-center py-2 text-4xl w-full font-bold block border-0 shadow-sm ring-1 ring-inset ring-gray-600";
-      const cells = [["day", "Dag", "dd"], ["month", "Maand", "mm"], ["year", "Jaar", "yyyy"]];
-      const lab = (l, id) => `<label${id ? ` for="${id}"` : ""} class="block font-bold leading-6 mb-1">${ed(ED_NL_KEY[l], T(l))}</label>`;
-      const ak = smart ? `<div id="ak-bd"><div class="grid grid-cols-3 gap-x-6">` +
-        cells.map(([, l]) => `<div>${lab(l)}<input readonly tabindex="-1" inputmode="none" class="${cls}"></div>`).join("") +
-        `</div><p class="ak-bd-preview"></p></div>` : "";
-      const row = `<div class="grid grid-cols-3 gap-x-6"${smart ? ' style="display:none"' : ""}>` +
-        cells.map(([id, l, ph]) => `<div>${lab(l, id)}<input readonly id="${id}" name="${id}" placeholder="${ph}" inputmode="none" class="${cls}"></div>`).join("") + `</div>`;
-      const key = k => `<button data-sim="key" data-k="${k}" class="!text-2xl !py-4 ${BTN}">${k}</button>`;
-      const pad = [[1, 2, 3], [4, 5, 6], [7, 8, 9]].map(r => `<div class="grid grid-cols-3 gap-x-6">${r.map(key).join("")}</div>`).join("") +
-        `<div class="grid grid-cols-3 gap-x-6"><div></div>${key(0)}<button data-sim="key" data-k="&lt;" aria-label="wissen" class="!text-2xl !py-4 flex items-center justify-center ${BTN}">${BACKSPACE}</button></div>`;
-      return header(true) + main(h2(t("birthday_title")) +
-        `<form class="flex justify-center max-w-md mt-8"><div class="grid gap-4">${ak}${row}<div class="grid gap-2">${pad}</div>` +
-        `<button type="submit" data-sim="continue" class="!py-4 !text-base ${BTN}" disabled>${t("continue_button")}</button></div></form>`);
-    }
-    case "gender": {
-      const hide = [...document.querySelectorAll(".g:not(:checked)")].map(x => x.value);
-      const show = Object.keys(LABELS).filter(k => !hide.includes(k));
-      const list = show.length ? show : Object.keys(LABELS);
-      const ulStyle = list.length < 3 ? ` style="grid-template-columns:repeat(${list.length},minmax(0,1fr));max-width:${list.length * 16}rem;margin-left:auto;margin-right:auto"` : "";
-      return header(true) + main(h2(t("gender_title")) +
-        `<ul role="list" class="grid grid-cols-3 gap-12 max-w-3xl w-full mt-10"${ulStyle}>` +
-        list.map(k => `<li data-ak-gender="${k}"><button data-sim="gender" class="flex flex-col items-center !py-6 w-full ${BTN}">` +
-          `<svg viewBox="0 0 64 64" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>` +
-          `<p class="capitalize text-3xl">${ed(ED_LABEL_KEY[k], T(LABELS[k]))}</p></button></li>`).join("") + `</ul>`);
-    }
-    case "done":
-      return header(false) + main(h2(t("checked_in_title")) +
-        `<ul id="contact-info" class="my-4 text-center">` +
-        `<li><p data-test-id="name-0" class="text-2xl font-semibold text-gray-600" style="font-size:1.5rem;line-height:2rem;font-weight:700!important">Mevr. J. Jansen</p>` +
-        `<p data-test-id="email-0" class="text-2xl text-gray-600" style="font-size:1.5rem;line-height:2rem">${$("pvContact").checked ? "j.jansen@voorbeeld.nl" : ""}</p>` +
-        `<p data-test-id="phone-0" class="text-2xl text-gray-600" style="font-size:1.5rem;line-height:2rem">${$("pvContact").checked ? "06 12345678" : ""}</p></li></ul>` +
-        `<div class="relative w-full"><div class="absolute inset-0 flex items-center" aria-hidden="true"><div class="w-full border-t border-gray-300"></div></div>` +
-        `<div class="relative flex justify-center"><span class="bg-gray-50 px-2 text-xl text-gray-500" data-test-id="contactinfo">${t("check_contact")}</span></div></div>` +
-        `<p class="text-center text-xl text-gray-600 font-light mt-8" data-test-id="detailed-message">${apptVariant() ? ed(apptVariant(), T(apptText(apptVariant(), L))) : ""}</p>` +
-        `<p class="text-center text-xl text-gray-600 font-light mt-2 break-all" data-test-id="message" data-ak-fixed="1" title="${esc(FIXED_MSG)}" style="font-style:italic;opacity:.55">Welkomstbericht van de locatie</p>` + nextBtn(t("next_patient")));
-    case "notfound": return header(true) + main(h2(t("not_found_title")) + desk + nextBtn(t("next_patient")));
-    case "toolate": return header(true) + main(h2(t("too_late_title")) + desk + nextBtn(t("next_patient")));
-    case "wid": return header(true) + main(h2(t("wid_title")) + desk + nextBtn(t("next_patient")));
-    case "error": return header(true) + main(h2(t("error_title")) + desk + nextBtn(t("back_button"), "back"));
-  }
-  const welcome = M.welcome[pvLang] || TX.welcome[L];
-  const dirAttr = isExtra(pvLang) ? ' dir="auto"' : "";
-  const nm = $("welcomeNameMode").value, lm = $("welcomeLocationMode").value;
-  const own = k => ((LT[pvLang] || {})[k] || "").trim() || (LT.nl[k] || "").trim();
-  const name = nm === "show" ? SAMPLE.name : nm === "custom" ? own("name") : "";
-  const loc = lm === "show" ? SAMPLE.loc : lm === "custom" ? own("location") : "";
-  const big = `!text-3xl w-96 h-[180px] ${BTN}`;
-  const buttons = $("pvQr").checked
-    ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-12 mt-10"><a data-sim="qr" data-test-id="button-qr" class="${big}">${t("qr_button")}</a>` +
-      `<a data-sim="birthday" data-test-id="button-manual" class="${big}">${t("manual_button")}</a></div>`
-    : `<div class="mt-10"><a data-sim="birthday" data-test-id="button-manual" class="${big}">${t("checkin_button")}</a></div>`;
-  return header(false) + main(`<h2 class="font-display text-5xl tracking-tight text-gray-500 font-normal"${dirAttr}><span data-hl="welcome">${ed("welcome", esc(welcome))}</span>${name ? ` <span data-hl="name">${ed("name", esc(name))}</span>` : ""}</h2>` +
-    `<p data-hl="loc" class="text-3xl text-gray-600 font-light mt-4"${loc ? "" : ' style="display:none"'}>${ed("location", esc(loc || SAMPLE.loc), loc ? "" : "ak-off")}</p>` + buttons);
+  const v = formValues();
+  v.extra = pvExtra();
+  return akEditor.mock.screenHtml(akEditor.config.fromValues(v), {
+    screen: pvScreen, lang: pvLang, cat: CAT, logo: logoCard(),
+    preview: { qr: $("pvQr").checked, contact: $("pvContact").checked, apT: $("pvApT").checked, apW: $("pvApW").checked, apR: $("pvApR").checked },
+  });
 }
 
 // ---- editing texts right in the preview
 let pvEdit = true;
-const FIXED_MSG = "Deze tekst komt uit de instellingen van de aanmeldsite (per locatie). Wijzig hem met de bladwijzer Instellingen aanmeldscherm.";
-const ED_LABEL_KEY = { vrouw: "female", nonbinair: "nonbinary", man: "male" };
-const ED_NL_KEY = { Dag: "day", Maand: "month", Jaar: "year" };
-/** Can this text be set per language? Site texts always; the extra ones only for extra languages (the app translates those). */
-const NL_ONLY = ["female", "nonbinary", "male"];
-function edOk(k) { return !!k && !(pvLang === "en" && NL_ONLY.includes(k)) && (!!TX[k] || k === "name" || k === "location" || (isExtra(pvLang) && !!(CAT && CAT.extra[k]))); }
-function ed(k, html, cls = "") {
-  if (!edOk(k)) return html;
-  const own = ((LT[pvLang] || {})[k] || "").trim();
-  const c = [own ? "ak-own" : "", cls].filter(Boolean).join(" ");
-  return `<span data-ed="${k}"${c ? ` class="${c}"` : ""}>${html}</span>`;
-}
 
 // ---- date of birth: the same typing rules as birthday.js (smart) or the site itself (original)
 function bdYear() {
@@ -1823,8 +1599,6 @@ function pvAttach() {
 }
 
 // ---- inline text editor (popover next to the clicked text)
-const ED_NAV = ["qr", "birthday", "scan", "gender", "continue", "next", "back"];
-const ED_TITLES = { welcome: "Welkomsttekst", name: "Naam administratie", location: "Locatie" };
 let edState = null, hintTimer = 0;
 function pvHint(msg, warn = false) {
   const h = $("pvHint");
@@ -2093,27 +1867,6 @@ $("pvOpts").addEventListener("input", pvFollow);
 
 // ------------------------------------------------------------------ texts per language
 
-function cleanTexts(o) {
-  const out = {};
-  for (const [k, v] of Object.entries(o || {})) if (typeof v === "string" && v.trim()) out[k] = v.trim();
-  return out;
-}
-function langName(code) { return NL_NAMES[code] || (catLang(code) || {}).name || code.toUpperCase(); }
-function langLabel(code) { return code === "nl" || code === "en" ? code.toUpperCase() : (catLang(code) || {}).label || code.toUpperCase(); }
-function langFlag(code) {
-  if (code === "nl") return FLAG_NL;
-  if (code === "en") return FLAG_EN;
-  const L = catLang(code);
-  if (L && L.flag) return svgUrl(L.flag);
-  return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20"><rect width="30" height="20" rx="2" fill="#475467"/><text x="15" y="14" font-size="10" font-family="sans-serif" font-weight="bold" fill="#fff" text-anchor="middle">${code.toUpperCase()}</text></svg>`);
-}
-/** Standard text in a language: own text if given, else built-in translation, else English (like the app). */
-function langDefault(code, key, own) {
-  if (own && own.trim()) return own.trim();
-  if (code === "nl" || code === "en") { const i = code === "en" ? 1 : 0; return TX[key] ? TX[key][i] : ((CAT && CAT.extra[key]) || [])[i] || ""; }
-  const L = catLang(code), bt = (L && L.texts) || {};
-  return bt[key] || (TX[key] ? TX[key][1] : ((CAT && CAT.extra[key]) || [])[1] || "");
-}
 // Which texts there are, per screen; the extra ones only matter for extra languages (the site translates them itself).
 
 function markOwnTabs() {
@@ -2363,70 +2116,36 @@ function setSelect(id, v) {
 /** Fills the form: imported values win, everything else gets the default; unknown keys go to the extra JSON. */
 function fillForm(c) {
   setDefaults();
-  const rest = { ...c };
-  delete rest.v;
-  const take = (k, ok) => { if (k in rest && ok(rest[k])) { const v = rest[k]; delete rest[k]; return v; } return undefined; };
-  const isStr = v => typeof v === "string";
-  const https = v => isStr(v) && /^https:\/\/[^\s/]+/i.test(v);
-
-  let v;
-  if ((v = take("name", v => isStr(v) && v.length <= 60)) !== undefined) $("name").value = v;
-  if ((v = take("url", https)) !== undefined) $("url").value = v;
-  if ((v = take("loginUser", v => isStr(v) && v.length <= 256 && !/\s/.test(v.trim()))) !== undefined) $("loginUser").value = v.trim();
-  if (rest.profile === "aanmeldfunctie") rest.profile = "blazor-aanmelden"; // old id
-  if ("profile" in rest && setSelect("profile", String(rest.profile))) delete rest.profile;
-  if ("orientation" in rest && setSelect("orientation", String(rest.orientation))) { delete rest.orientation; pvOrientFromForm(); }
-  if ((v = take("pin", v => isStr(v) && /^pbkdf2-sha256\$\d+\$[A-Za-z0-9+/=]+\$[0-9a-f]{64}$/i.test(v))) !== undefined) keptPin = v;
-  for (const id of BOOLS) if ((v = take(id, v => typeof v === "boolean")) !== undefined) $(id).checked = v;
-  if ((v = take("nightly", v => isStr(v) && (v === "" || /^([01]?\d|2[0-3]):[0-5]\d$/.test(v)))) !== undefined) {
-    if (v.length === 4) v = "0" + v;
-    if (!setSelect("nightly", v)) {
-      $("nightly").insertAdjacentHTML("beforeend", `<option value="${v}">Elke nacht om ${v}</option>`);
-      $("nightly").value = v;
+  const { values: v, rest, total } = akEditor.config.toValues(c, { has: (id, x) => [...$(id).options].some(o => o.value === x) });
+  if ("name" in v) $("name").value = v.name;
+  if ("url" in v) $("url").value = v.url;
+  if ("loginUser" in v) $("loginUser").value = v.loginUser;
+  if ("profile" in v) $("profile").value = v.profile;
+  if ("orientation" in v) { $("orientation").value = v.orientation; pvOrientFromForm(); }
+  if ("pin" in v) keptPin = v.pin;
+  for (const id of BOOLS) if (id in v) $(id).checked = v[id];
+  if ("nightly" in v) {
+    if (!setSelect("nightly", v.nightly)) {
+      $("nightly").insertAdjacentHTML("beforeend", `<option value="${v.nightly}">Elke nacht om ${v.nightly}</option>`);
+      $("nightly").value = v.nightly;
     }
   }
-  if ((v = take("idleRefreshMin", v => Number.isInteger(v) && v >= 0 && v <= 1440)) !== undefined) keptIdle = v;
-  for (const id of ["style", "premiumVariant", "welcomeNameMode", "welcomeLocationMode"])
-    if (id in rest && setSelect(id, String(rest[id]))) delete rest[id];
-  // Legacy name switch: only a fallback for the mode; it is regenerated from the mode.
-  if (typeof rest.welcomeName === "boolean") {
-    if (!("welcomeNameMode" in c)) $("welcomeNameMode").value = rest.welcomeName ? "show" : "hide";
-    delete rest.welcomeName;
-  }
-  const plainObj = v => v && typeof v === "object" && !Array.isArray(v) && Object.values(v).every(isStr);
-  if ((v = take("texts", plainObj)) !== undefined) LT.nl = { ...v };
-  if ((v = take("textsEn", plainObj)) !== undefined) LT.en = { ...v };
-  if ((v = take("welcomeNameText", v => isStr(v) && v.length <= 200)) !== undefined) LT.nl.name = v;
-  if ((v = take("welcomeLocationText", v => isStr(v) && v.length <= 200)) !== undefined) LT.nl.location = v;
-  if ((v = take("languages", v => Array.isArray(v) && v.every(x => isStr(x) && LANG_CODE.test(x) && x !== "nl" && x !== "en") && new Set(v).size === v.length && v.length <= MAX_LANGS)) !== undefined)
-    langs = v.slice();
-  if ((v = take("langTexts", v => v && typeof v === "object" && !Array.isArray(v) && Object.entries(v).every(([k, o]) => LANG_CODE.test(k) && k !== "nl" && k !== "en" && plainObj(o)))) !== undefined)
-    for (const [k, o] of Object.entries(v)) LT[k] = { ...o };
+  if ("idleRefreshMin" in v) keptIdle = v.idleRefreshMin;
+  for (const id of ["style", "premiumVariant", "welcomeNameMode", "welcomeLocationMode"]) if (id in v) $(id).value = v[id];
+  LT = v.LT;
+  langs = v.languages;
   renderLangUi();
-  const genders = ["vrouw", "nonbinair", "man"];
-  if ((v = take("hideGender", v => Array.isArray(v) && v.length < 3 && v.every(x => genders.includes(x)))) !== undefined)
-    for (const x of document.querySelectorAll(".g")) x.checked = !v.includes(x.value);
+  if (v.hideGender) for (const x of document.querySelectorAll(".g")) x.checked = !v.hideGender.includes(x.value);
   syncGenderChips();
-  const lay = rest.layout;
-  if (lay && typeof lay === "object" && !Array.isArray(lay)) {
-    const pct = x => Number.isInteger(x) && x >= 60 && x <= 160;
-    for (const [k, id] of [["tile", "layTile"], ["logo", "layLogo"], ["buttons", "layButtons"]]) if (pct(lay[k])) $(id).value = lay[k];
-    if (["top", "center", "bottom"].includes(lay.valign)) setValign(lay.valign);
-    delete rest.layout;
-  }
-  const bg = rest.background;
-  if (bg && typeof bg === "object" && !Array.isArray(bg)) {
-    if (bg.color === "" || bg.color === "brand") $("bgMode").value = bg.color;
-    else if (isStr(bg.color) && /^#[0-9a-f]{6}$/i.test(bg.color)) { $("bgMode").value = "custom"; $("bgColor").value = bg.color.toLowerCase(); }
-    if (isStr(bg.pattern)) setSelect("bgPattern", bg.pattern);
-    delete rest.background;
-  }
+  for (const id of ["layTile", "layLogo", "layButtons"]) if (id in v) $(id).value = v[id];
+  if (v.layValign) setValign(v.layValign);
+  for (const id of ["bgMode", "bgColor", "bgPattern"]) if (id in v) $(id).value = v[id];
   const extra = Object.keys(rest).length ? JSON.stringify(rest, null, 2) : "";
   $("extra").value = extra;
   if (extra) { $("advFold").open = true; $("extra").closest("details").open = true; }
   pvScreen = "start";
   update();
-  return { total: Object.keys(c).filter(k => k !== "v").length, extra: Object.keys(rest).length };
+  return { total, extra: Object.keys(rest).length };
 }
 
 function importStatus(msg, ok) {
