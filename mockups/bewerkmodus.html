@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><title>Mockup · Bewerkmodus op de tablet (Chrome-extensie)</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+:root{--ink:#0f172a;--mut:#64748b;--line:#e6e8ec;--acc:#0b6fae;--ed:#7c3aed}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(1200px 700px at 50% 45%,#fff 0,#eef0f3 55%,#e3e6ea 100%)}
+button{font:inherit;color:inherit;cursor:pointer}
+[hidden]{display:none!important}
+
+/* ---------- mockup-navigatie (buiten de tablet) ---------- */
+#steps{position:fixed;inset:0 0 auto;height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:5}
+#steps nav{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.8);box-shadow:0 0 0 1px var(--line),0 6px 18px -10px rgba(15,23,42,.25)}
+#steps nav button{border:0;background:none;padding:7px 15px;border-radius:999px;color:var(--mut);font-weight:500;display:flex;gap:8px;align-items:center}
+#steps nav button b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#e2e8f0;color:#334155;font-size:11.5px}
+#steps nav button[aria-pressed=true]{background:var(--ink);color:#fff}
+#steps nav button[aria-pressed=true] b{background:#fff;color:var(--ink)}
+#cap{max-width:1040px;text-align:center;color:#334155;font-size:14.5px;min-height:22px}
+#cap b{color:var(--ink)}
+#stage{position:fixed;inset:118px 0 18px;display:grid;place-items:center}
+#tablet{background:#111318;border-radius:46px;padding:18px;box-shadow:0 40px 80px -30px rgba(15,23,42,.45)}
+#scr{position:relative;width:1280px;height:800px;overflow:hidden;border-radius:26px;background:#fff;transform-origin:0 0}
+#scrWrap{overflow:hidden;border-radius:26px}
+
+/* ---------- pagina ---------- */
+#page{position:absolute;left:0;top:0;width:1280px;height:800px;transform-origin:0 0;transition:transform .3s cubic-bezier(.2,.8,.2,1),border-radius .3s;overflow:hidden}
+/* bewerkmodus: hele scherm verkleind tussen de balken, zodat alles zichtbaar blijft */
+.editing{background:#e7e4f0!important}
+.editing #page{transform:translate(118px,68px) scale(.81);border-radius:18px;box-shadow:0 20px 50px -20px rgba(30,27,46,.45)}
+.editing.sheet #page{transform:translate(10px,128px) scale(.656)}
+#page .pv{transition:none}
+
+/* tik-zone linksonder (alleen ter uitleg in stap 1) */
+#zone{position:absolute;left:0;bottom:0;width:90px;height:90px;border-radius:0 46px 0 0;border:2.5px dashed rgba(124,58,237,.7);background:rgba(124,58,237,.08);display:grid;place-items:center;color:var(--ed);font-weight:700;font-size:13px;text-align:center;line-height:1.15}
+
+/* ---------- bewerkbare elementen ---------- */
+.editing .edt{position:relative;cursor:pointer;border-radius:10px;outline:2px dashed rgba(124,58,237,.45);outline-offset:6px;transition:outline-color .15s,background .15s}
+.editing .edt:hover{outline-color:var(--ed);background:rgba(124,58,237,.05)}
+.editing .edt.sel{outline:3px solid var(--ed);background:rgba(124,58,237,.07)}
+.editing [contenteditable]{cursor:text}
+.editing .off{opacity:.28;filter:grayscale(1)}
+.editing .off::after{content:"Verborgen";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg);padding:4px 12px;border-radius:8px;background:#334155;color:#fff;font:600 16px "Segoe UI",sans-serif;letter-spacing:.02em;opacity:1}
+.pv .off-pat{display:none}
+.pv-btn.pv-new{border:2px dashed rgba(124,58,237,.55);background:rgba(255,255,255,.5);color:var(--ed);box-shadow:none}
+
+/* ---------- bovenbalk bewerkmodus ---------- */
+#ebar{position:absolute;inset:0 0 auto;height:64px;display:flex;align-items:center;gap:12px;padding:0 14px 0 18px;background:#1e1b2e;color:#fff;z-index:20}
+#ebar .t{display:flex;align-items:center;gap:9px;font-weight:650;font-size:15px;white-space:nowrap}
+#ebar .t i{width:30px;height:30px;border-radius:9px;background:var(--ed);display:grid;place-items:center;font-style:normal}
+#scrs{flex:1;display:flex;gap:3px;justify-content:center;overflow:hidden}
+#scrs button{border:0;background:rgba(255,255,255,.07);color:#cbd5e1;padding:8px 12px;border-radius:10px;font-size:13.5px;white-space:nowrap;display:flex;gap:6px;align-items:center}
+#scrs button[aria-pressed=true]{background:#fff;color:#1e1b2e;font-weight:600}
+#scrs .sep{width:1px;background:rgba(255,255,255,.18);margin:6px 4px}
+#scrs .live{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+.eb{border:0;border-radius:11px;padding:10px 16px;font-weight:600;font-size:14px;white-space:nowrap}
+.eb.ghost{background:rgba(255,255,255,.1);color:#fff}
+.eb.save{background:#fff;color:#1e1b2e;display:flex;gap:8px;align-items:center}
+.eb.save b{min-width:22px;height:22px;border-radius:11px;background:var(--ed);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 6px}
+
+/* ---------- onderbalk bewerkmodus ---------- */
+#edock{position:absolute;inset:auto 0 0 0;height:84px;display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;box-shadow:0 -1px 0 var(--line);z-index:20}
+#edock button{border:0;background:none;border-radius:14px;padding:8px 18px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#475569;font-size:13px;font-weight:500;min-width:96px}
+#edock button svg{width:24px;height:24px}
+#edock button[aria-pressed=true]{background:#f1edfd;color:var(--ed)}
+#edock .sep{width:1px;height:44px;background:var(--line);margin:0 8px}
+#edock .hint{position:absolute;left:20px;color:var(--mut);font-size:12.5px;max-width:250px;line-height:1.35}
+#edock .nav{position:absolute;right:16px;display:flex;gap:6px}
+#edock .nav button{min-width:0;width:52px;height:52px;padding:0;border-radius:14px;background:#f1f5f9;font-size:26px;color:#334155}
+
+/* ---------- zijpaneel ---------- */
+#sheet{position:absolute;top:64px;bottom:84px;right:0;width:420px;background:#fff;box-shadow:-1px 0 0 var(--line),-20px 0 40px -30px rgba(15,23,42,.35);z-index:15;padding:20px 22px;overflow:auto;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.sheet #sheet{transform:none}
+#sheet h2{margin:0 0 4px;font-size:19px}
+#sheet .sub{color:var(--mut);margin:0 0 16px;font-size:13px}
+#sheet h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:20px 0 8px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cards button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px;text-align:left;font-weight:600}
+.cards button i{display:block;height:58px;border-radius:9px;margin-bottom:8px}
+.cards button[aria-pressed=true]{border-color:var(--ed);box-shadow:0 0 0 3px rgba(124,58,237,.15)}
+.sl{display:grid;grid-template-columns:90px 1fr 48px;align-items:center;gap:10px;margin:8px 0}
+.sl input{accent-color:var(--ed)}
+.sl output{text-align:right;color:var(--mut)}
+.seg{display:flex;gap:4px;padding:4px;background:#f1f5f9;border-radius:12px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:9px;font-weight:500}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.15);font-weight:600}
+.row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #f1f5f9}
+.sw{width:46px;height:28px;border-radius:14px;background:#cbd5e1;position:relative;border:0;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw[aria-pressed=true]{background:var(--ed)}.sw[aria-pressed=true]::after{left:21px}
+.txl label{display:block;font-size:12.5px;color:var(--mut);margin:12px 0 4px}
+.txl input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit}
+.big{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:13px 14px;margin:8px 0;font-weight:600}
+.big small{display:block;font-weight:400;color:var(--mut)}
+
+/* ---------- popover bij een element ---------- */
+#pop{position:absolute;z-index:30;width:300px;background:#fff;border-radius:16px;box-shadow:0 24px 50px -16px rgba(15,23,42,.45),0 0 0 1px var(--line);padding:14px 16px}
+#pop h4{margin:0 0 2px;font-size:15px}
+#pop p{margin:0 0 10px;color:var(--mut);font-size:12.5px}
+#pop .seg button{padding:8px 4px;font-size:13px}
+#pop input{width:100%;margin-top:10px;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;font:inherit}
+#pop::before{content:"";position:absolute;top:-7px;left:var(--ax,40px);width:14px;height:14px;background:#fff;transform:rotate(45deg);box-shadow:-1px -1px 0 var(--line)}
+#pop.up::before{top:auto;bottom:-7px;box-shadow:1px 1px 0 var(--line)}
+
+/* ---------- PIN ---------- */
+#pin{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:rgba(15,23,42,.55);backdrop-filter:blur(6px)}
+#pin .box{width:380px;background:#fff;border-radius:26px;padding:26px 28px;text-align:center;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+#pin h2{margin:0;font-size:21px}#pin p{margin:4px 0 16px;color:var(--mut)}
+#pin .dots{display:flex;justify-content:center;gap:12px;margin-bottom:18px}
+#pin .dots i{width:16px;height:16px;border-radius:50%;border:2px solid #94a3b8}#pin .dots i.f{background:var(--ink);border-color:var(--ink)}
+#pin .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#pin .keys button{height:62px;border-radius:16px;border:0;background:#f1f5f9;font-size:24px;font-weight:600}
+#pin .keys button.go{background:var(--ed);color:#fff;font-size:15px}
+#pin .alt{margin-top:14px;font-size:12.5px;color:var(--mut)}
+
+/* ---------- opslaan ---------- */
+#saveDlg{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:rgba(15,23,42,.45)}
+#saveDlg .box{width:520px;background:#fff;border-radius:24px;padding:24px 26px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+#saveDlg h2{margin:0 0 4px;font-size:21px}#saveDlg p{margin:0 0 12px;color:var(--mut)}
+#saveDlg ul{margin:0 0 18px;padding:0;list-style:none;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#saveDlg li{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;gap:10px}#saveDlg li:last-child{border:0}
+#saveDlg li span{color:var(--mut);min-width:120px}
+#saveDlg .acts{display:flex;justify-content:flex-end;gap:10px}
+#saveDlg .acts button{border:0;border-radius:12px;padding:12px 18px;font-weight:600;background:#f1f5f9}
+#saveDlg .acts button.p{background:var(--ed);color:#fff}
+#toast{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);z-index:45;background:#14532d;color:#fff;border-radius:14px;padding:12px 20px;font-weight:600;display:flex;gap:10px;align-items:center;box-shadow:0 16px 30px -12px rgba(0,0,0,.45)}
+
+/* chrome-werkbalk (stap 1, gewone Chrome zonder kioskmodus) */
+#chrome{position:absolute;inset:0 0 auto;height:44px;background:#f1f3f4;display:flex;align-items:center;gap:10px;padding:0 12px;z-index:25;border-bottom:1px solid #dadce0}
+#chrome .url{flex:1;height:30px;border-radius:15px;background:#fff;display:flex;align-items:center;padding:0 14px;color:#3c4043;font-size:13px}
+#chrome .ext{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#ede9fe;box-shadow:0 0 0 2.5px var(--ed)}
+.chromeOn #page{transform:translateY(44px);height:756px}
+</style></head>
+<body>
+<div id="steps">
+  <nav id="stepNav"></nav>
+  <div id="cap"></div>
+</div>
+<div id="stage"><div id="tablet"><div id="scrWrap"><div id="scr">
+  <div id="chrome" hidden><span style="color:#5f6368">‹ › ⟳</span><div class="url">🔒 aanmeldfunctie… /aanmelden</div><div class="ext" title="Aanmeldkiosk">✎</div><span style="color:#5f6368">⋮</span></div>
+  <div id="page"></div>
+  <div id="zone" hidden>5×<br>tikken</div>
+  <div id="ebar" hidden>
+    <div class="t"><i>✎</i>Bewerkmodus</div>
+    <div id="scrs"></div>
+    <button class="eb ghost" id="cancel">Annuleren</button>
+    <button class="eb save" id="save">Opslaan <b id="nChg">0</b></button>
+  </div>
+  <div id="sheet"></div>
+  <div id="edock" hidden>
+    <div class="hint">Tik op een tekst of knop op het scherm om hem aan te passen.</div>
+    <button data-sheet="stijl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9.5" r="1.3" fill="currentColor"/><circle cx="14.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="16" cy="13.5" r="1.3" fill="currentColor"/></svg>Stijl</button>
+    <button data-sheet="indeling"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16M10 10v10"/></svg>Indeling</button>
+    <button data-sheet="talen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3.2 3 13.8 0 17M12 3.5c-3 3.2-3 13.8 0 17"/></svg>Talen</button>
+    <button data-sheet="teksten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 6h14M12 6v13M8.5 19h7"/></svg>Alle teksten</button>
+    <span class="sep"></span>
+    <button data-sheet="meer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>Beheer</button>
+    <div class="nav"><button id="pPrev" title="Vorig scherm">‹</button><button id="pNext" title="Volgend scherm">›</button></div>
+  </div>
+  <div id="pop" hidden></div>
+  <div id="pin" hidden><div class="box">
+    <h2>Beheer-PIN</h2><p>Voer de PIN in om het aanmeldscherm te bewerken.</p>
+    <div class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div>
+    <div class="keys">${keys}</div>
+    <div class="alt">Na 60 seconden zonder aanraking sluit dit venster vanzelf.</div>
+  </div></div>
+  <div id="saveDlg" hidden><div class="box">
+    <h2>Wijzigingen opslaan?</h2><p>Dit wordt meteen de vaste weergave van het aanmeldscherm.</p>
+    <ul id="chgList"></ul>
+    <div class="acts"><button id="sBack">Verder bewerken</button><button class="p" id="sOk">Opslaan en terug naar aanmelden</button></div>
+  </div></div>
+  <div id="toast" hidden>✓ Opgeslagen. Het aanmeldscherm is weer klaar voor patiënten.</div>
+</div></div></div></div>
+
+<script src="shared.js"></script>
+<script>
+(() => {
+const { state, SCREENS, screenHtml, esc } = AK;
+const $ = s => document.querySelector(s);
+const scr = $("#scr");
+Object.assign(state, { showName: true, showLoc: true, extra: false });
+const saved = JSON.parse(JSON.stringify(state));
+const tx = {};            // eigen teksten: "scherm:index" -> tekst
+let mode = "patient", sheet = "", selKey = "";
+
+/* ---------- schalen ---------- */
+function fit() {
+  const st = $("#stage"), k = Math.min((st.clientWidth - 60) / 1316, (st.clientHeight - 20) / 836);
+  scr.style.transform = `scale(${k})`;
+  $("#scrWrap").style.width = 1280 * k + "px"; $("#scrWrap").style.height = 800 * k + "px";
+  $("#tablet").style.padding = 18 * k + "px"; $("#tablet").style.borderRadius = 46 * k + "px";
+}
+addEventListener("resize", fit);
+
+/* ---------- pagina tekenen ---------- */
+function renderPage() {
+  const s = Object.assign({}, state);
+  if (mode === "edit") { s.g_v = s.g_x = s.g_m = true; s.apT = s.apW = s.apR = true; }   // verborgen dingen blijven zichtbaar (grijs)
+  const page = $("#page");
+  page.innerHTML = screenHtml(s);
+  const card = page.querySelector(".pv-card");
+  // Administratie (naam) en locatie
+  const name = card.querySelector(".pv-name"), loc = state.screen === "start" ? card.querySelector(".pv-sub") : null;
+  if (name) { name.dataset.el = "name"; if (!state.showName) name.classList.add(mode === "edit" ? "off" : "off-pat"); }
+  if (loc) { loc.dataset.el = "loc"; if (!state.showLoc) loc.classList.add(mode === "edit" ? "off" : "off-pat"); }
+  // knoppen geslacht
+  if (state.screen === "gender") card.querySelectorAll(".pv-btn").forEach((b, i) => {
+    const k = ["g_v", "g_x", "g_m"][i]; b.dataset.el = k; if (!state[k]) b.classList.add("off");
+  });
+  if (state.screen === "done") card.querySelectorAll(".pv-dl dt").forEach((dt, i) => {
+    const k = ["apT", "apW", "apR"][i]; dt.dataset.el = k; dt.nextElementSibling.dataset.el = k;
+    if (!state[k]) { dt.classList.add("off"); dt.nextElementSibling.classList.add("off"); }
+  });
+  // extra knop "Ik heb een QR-code" op start: in bewerkmodus als lege plek tonen
+  if (state.screen === "start" && mode === "edit" && !state.pvQr) {
+    const bs = card.querySelector(".pv-btns");
+    bs.insertAdjacentHTML("beforeend", `<button class="pv-btn pv-new" data-el="qrbtn"><span style="font-size:44px;line-height:1">+</span><span style="font-size:20px">QR-knop tonen</span></button>`);
+  }
+  // teksten
+  let i = 0;
+  card.querySelectorAll(".pv-h1:not(.pv-name), .pv-sub:not([data-el]), .pv-q, .pv-btn:not(.pv-new) > span").forEach(el => {
+    const key = state.screen + ":" + (i++);
+    if (tx[key] != null) el.textContent = tx[key];
+    el.dataset.tx = key; el.removeAttribute("contenteditable");
+  });
+  if (mode === "edit") {
+    card.querySelectorAll("[data-tx],[data-el]").forEach(el => {
+      const t = el.closest(".pv-btn") || el; t.classList.add("edt");
+      if ((el.dataset.tx && el.dataset.tx === selKey) || (el.dataset.el && el.dataset.el === selKey)) t.classList.add("sel");
+    });
+    page.querySelector(".pv-back")?.addEventListener("click", e => e.stopPropagation(), true);
+  }
+}
+
+/* ---------- bovenbalk schermen ---------- */
+function renderScreens() {
+  $("#scrs").innerHTML = SCREENS.map(([k, l], i) => (i === 5 ? '<span class="sep"></span>' : "") +
+    `<button data-go="${k}" aria-pressed="${state.screen === k}">${l}</button>`).join("");
+}
+
+/* ---------- popovers ---------- */
+const POP = {
+  name: { h: "Administratie", p: "Naam van de praktijk onder de welkomsttekst.", opts: [["Tonen", "show"], ["Weglaten", "hide"], ["Eigen tekst", "own"]], key: "showName" },
+  loc: { h: "Locatie", p: "Naam van de locatie, uit de aanmeldsite.", opts: [["Tonen", "show"], ["Weglaten", "hide"], ["Eigen tekst", "own"]], key: "showLoc" },
+  g_v: { h: "Knop Vrouw", p: "Altijd zichtbaar: de aanmeldsite vraagt dit.", fixed: true },
+  g_m: { h: "Knop Man", p: "Altijd zichtbaar: de aanmeldsite vraagt dit.", fixed: true },
+  g_x: { h: "Knop Non-binair", p: "Verborgen knoppen ziet de patiënt niet.", toggle: "g_x" },
+  apT: { h: "Tijd van de afspraak", toggle: "apT" }, apW: { h: "Behandelaar", toggle: "apW" }, apR: { h: "Kamer", toggle: "apR" },
+  qrbtn: { h: "Knop Ik heb een QR-code", p: "Verschijnt alleen als QR-aanmelding aanstaat in de instellingen van de aanmeldsite.", toggle: "pvQr" }
+};
+function openPop(el) {
+  const pop = $("#pop"), key = el.dataset.el || el.dataset.tx; selKey = key;
+  let h;
+  if (el.dataset.tx) {
+    h = `<h4>Tekst</h4><p>Typ direct op het scherm, of hier. Geldt voor de taal ${state.lang === "nl" ? "Nederlands" : "Engels"}.</p>
+      <input id="popTx" value="${esc(el.textContent)}"><div class="seg" style="margin-top:10px"><button data-reset>Standaardtekst</button><button data-close>Klaar</button></div>`;
+  } else {
+    const d = POP[key];
+    h = `<h4>${d.h}</h4>${d.p ? `<p>${d.p}</p>` : ""}`;
+    if (d.opts) { const on = state[d.key]; h += `<div class="seg">${d.opts.map(([l, v]) => `<button data-mode="${v}" aria-pressed="${(v === "show") === on && v !== "own"}">${l}</button>`).join("")}</div>`; }
+    if (d.toggle) h += `<div class="row" style="border:0;padding-bottom:0"><span>Tonen aan patiënt</span><button class="sw" data-tog="${d.toggle}" aria-pressed="${!!state[d.toggle]}"></button></div>`;
+  }
+  pop.innerHTML = h; pop.hidden = false;
+  renderPage();
+  const target = $("#page").querySelector(`[data-el="${key}"],[data-tx="${key}"]`); const t = target.closest(".pv-btn") || target;
+  const r = t.getBoundingClientRect(), sr = scr.getBoundingClientRect(), k = sr.width / 1280;
+  const x = (r.left - sr.left) / k, y = (r.top - sr.top) / k, w = r.width / k, hh = r.height / k;
+  let left = Math.max(12, Math.min(1280 - 312 - (sheet ? 420 : 0), x + w / 2 - 150)), top = y + hh + 16, up = false;
+  if (top + pop.offsetHeight > 716) { top = y - pop.offsetHeight - 16; up = true; }
+  pop.style.left = left + "px"; pop.style.top = top + "px"; pop.classList.toggle("up", up);
+  pop.style.setProperty("--ax", (x + w / 2 - left - 7) + "px");
+  const inp = $("#popTx"); if (inp) { inp.focus(); inp.select(); }
+}
+function closePop() { $("#pop").hidden = true; selKey = ""; renderPage(); }
+$("#pop").addEventListener("input", e => { if (e.target.id === "popTx") { tx[selKey] = e.target.value; renderPage(); count(); } });
+$("#pop").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.close !== undefined) return closePop();
+  if (b.dataset.reset !== undefined) { delete tx[selKey]; closePop(); count(); return; }
+  if (b.dataset.tog) { state[b.dataset.tog] = !state[b.dataset.tog]; b.setAttribute("aria-pressed", state[b.dataset.tog]); renderPage(); count(); return; }
+  if (b.dataset.mode) { const d = POP[selKey]; state[d.key] = b.dataset.mode === "show"; b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderPage(); count(); }
+});
+
+/* ---------- zijpanelen ---------- */
+const STYLES = [["premium", "Premium", "linear-gradient(135deg,#eaf2fa,#eef7f1)"], ["modern", "Modern", "linear-gradient(#f3f5f8 60%,#0b6fae 60%)"], ["contrast", "Hoog contrast", "linear-gradient(#000 60%,#ffd400 60%)"], ["compact", "Compact", "linear-gradient(135deg,#eaf2fa,#f3f7fb)"], ["uit", "Uit (origineel)", "#fff"]];
+function renderSheet() {
+  const sh = $("#sheet"); let h = "";
+  if (sheet === "stijl") h = `<h2>Stijl</h2><p class="sub">Geldt voor alle schermen.</p>
+    <div class="cards">${STYLES.map(([k, l, bg]) => `<button data-k="style" data-v="${k}" aria-pressed="${state.style === k}"><i style="background:${bg};box-shadow:0 0 0 1px var(--line) inset"></i>${l}</button>`).join("")}</div>
+    <h3>Achtergrond</h3><div class="seg"><button data-k="bg" data-v="" aria-pressed="${state.bg === ""}">Zoals stijl</button><button data-k="bg" data-v="brand" aria-pressed="${state.bg === "brand"}">Praktijkkleur</button><button data-k="bg" data-v="custom" aria-pressed="${state.bg === "custom"}">Eigen kleur</button></div>
+    <h3>Patroon</h3><div class="seg">${[["none", "Geen"], ["dots", "Stippen"], ["grid", "Raster"], ["waves", "Golven"]].map(([k, l]) => `<button data-k="pattern" data-v="${k}" aria-pressed="${state.pattern === k}">${l}</button>`).join("")}</div>`;
+  if (sheet === "indeling") h = `<h2>Indeling</h2><p class="sub">Grootte en plaats van de kaart, het logo en de knoppen.</p>
+    ${[["tile", "Kaart"], ["logo", "Logo"], ["buttons", "Knoppen"]].map(([k, l]) => `<div class="sl"><label>${l}</label><input type="range" min="60" max="160" step="5" data-k="${k}" value="${state[k]}"><output data-out="${k}">${state[k]}%</output></div>`).join("")}
+    <h3>Uitlijning</h3><div class="seg">${[["top", "Boven"], ["center", "Midden"], ["bottom", "Onder"]].map(([k, l]) => `<button data-k="valign" data-v="${k}" aria-pressed="${state.valign === k}">${l}</button>`).join("")}</div>
+    <h3>Schermen</h3>
+    <div class="row"><span>Makkelijke datuminvoer</span><button class="sw" data-k="birthday" data-toggle aria-pressed="${state.birthday}"></button></div>
+    <div class="row"><span>Passend maken</span><button class="sw" data-k="fit" data-toggle aria-pressed="${state.fit}"></button></div>`;
+  if (sheet === "talen") h = `<h2>Talen</h2><p class="sub">Vlaggen op de tablet. Teksten bewerk je per taal: kies de vlag op het scherm.</p>
+    ${[["nl", "Nederlands"], ["en", "Engels"], ["de", "Duits"], ["ar", "Arabisch"]].map(([k, l]) => `<div class="row"><span style="display:flex;gap:10px;align-items:center"><span style="width:30px;height:21px;border-radius:4px;overflow:hidden;display:block">${AK.FLAG[k]}</span>${l}</span><button class="sw" data-lang="${k}" aria-pressed="${state.langs.includes(k)}"></button></div>`).join("")}`;
+  if (sheet === "teksten") {
+    h = `<h2>Alle teksten</h2><p class="sub">Elke tekst van elk scherm in één lijst, ook voor schermen die je niet ziet. Leeg = standaardtekst.</p><div class="txl">`;
+    const L = { start: ["Welkomsttekst", "Locatie", "Knop Aanmelden"], birthday: ["Vraag geboortedatum", "Knop Verder"], gender: ["Vraag geslacht", "Knop Vrouw", "Knop Non-binair", "Knop Man"], done: ["Titel", "Ondertitel"], notfound: ["Titel", "Ondertitel"], toolate: ["Titel", "Ondertitel"], wid: ["Titel", "Ondertitel"], error: ["Titel", "Ondertitel"] };
+    for (const [s, l] of SCREENS) if (L[s]) h += `<h3>${l}</h3>` + L[s].map(n => `<label>${n}</label><input placeholder="Standaardtekst">`).join("");
+    h += "</div>";
+  }
+  if (sheet === "meer") h = `<h2>Beheer</h2><p class="sub">Alles wat geen vormgeving is. Opent het bestaande beheermenu.</p>
+    <button class="big">Pagina herladen<small>Herstelt een vastgelopen scherm</small></button>
+    <button class="big">Herstel en sitegegevens<small>Cache en sitegegevens wissen</small></button>
+    <button class="big">Importeren en exporteren<small>AK1-tekst, setup-link of QR scannen</small></button>
+    <button class="big">PIN wijzigen</button>
+    <button class="big">Logboek en info</button>
+    <button class="big">Openen in generator<small>Op een computer, met QR-code voor de Android-app</small></button>`;
+  sh.innerHTML = h;
+  document.body.classList.toggle("sheet", !!sheet);
+  scr.classList.toggle("sheet", !!sheet);
+  document.querySelectorAll("#edock [data-sheet]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sheet === sheet));
+}
+$("#sheet").addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (!b) return;
+  const l = b.dataset.lang; state.langs = state.langs.includes(l) ? state.langs.filter(x => x !== l) : [...state.langs, l]; renderAll(); count(); });
+
+/* ---------- wijzigingen tellen ---------- */
+const NAMES = { style: "Stijl", bg: "Achtergrond", pattern: "Patroon", tile: "Grootte kaart", logo: "Grootte logo", buttons: "Grootte knoppen", valign: "Uitlijning",
+  showName: "Administratie", showLoc: "Locatie", g_x: "Knop Non-binair", apT: "Tijd afspraak", apW: "Behandelaar", apR: "Kamer", pvQr: "Knop QR-code", birthday: "Datuminvoer", fit: "Passend maken", langs: "Talen" };
+function changes() {
+  const out = [];
+  for (const k in NAMES) if (JSON.stringify(state[k]) !== JSON.stringify(saved[k])) {
+    const v = state[k]; out.push([NAMES[k], typeof v === "boolean" ? (v ? "aan" : "uit") : Array.isArray(v) ? v.join(", ").toUpperCase() : String(v)]);
+  }
+  for (const key in tx) out.push(["Tekst", "“" + tx[key] + "”"]);
+  return out;
+}
+function count() { $("#nChg").textContent = changes().length; }
+
+/* ---------- modi ---------- */
+function renderAll() {
+  scr.classList.toggle("editing", mode === "edit");
+  $("#ebar").hidden = $("#edock").hidden = mode !== "edit";
+  if (mode !== "edit") { sheet = ""; $("#pop").hidden = true; }
+  renderScreens(); renderSheet(); renderPage(); count();
+}
+AK.onChange(() => { renderPage(); renderScreens(); if (sheet) { const a = document.activeElement; if (!(a && a.type === "range")) renderSheet(); } count(); });
+
+scr.addEventListener("click", e => {
+  if (mode !== "edit") return;
+  if (e.target.closest("#pop,#sheet,#ebar,#edock")) return;
+  const go = e.target.closest("[data-pvgo]");
+  const el = e.target.closest("[data-tx],[data-el]") || e.target.closest(".pv-btn")?.querySelector("[data-tx]");
+  if (el) { e.stopImmediatePropagation(); openPop(el); return; }
+  if (go && !e.target.closest(".pv-back")) { e.stopImmediatePropagation(); return; }   // knoppen navigeren niet in bewerkmodus
+  if (!$("#pop").hidden) closePop();
+}, true);
+$("#scrs").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) { $("#pop").hidden = true; selKey = ""; AK.set({ screen: b.dataset.go }); } });
+$("#edock").addEventListener("click", e => { const b = e.target.closest("[data-sheet]"); if (b) { sheet = sheet === b.dataset.sheet ? "" : b.dataset.sheet; $("#pop").hidden = true; renderSheet(); } });
+const step = d => { const i = SCREENS.findIndex(s => s[0] === state.screen); $("#pop").hidden = true; AK.set({ screen: SCREENS[(i + d + SCREENS.length) % SCREENS.length][0] }); };
+$("#pPrev").onclick = () => step(-1); $("#pNext").onclick = () => step(1);
+$("#cancel").onclick = () => { Object.assign(state, JSON.parse(JSON.stringify(saved))); for (const k in tx) delete tx[k]; scene(0); };
+$("#save").onclick = () => scene(5);
+$("#sBack").onclick = () => { $("#saveDlg").hidden = true; mode = "edit"; renderAll(); };
+$("#sOk").onclick = () => scene(6);
+
+/* ---------- PIN-toetsen ---------- */
+$("#pin .keys").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, "⌫", 0, "OK"].map(k => `<button class="${k === "OK" ? "go" : ""}">${k}</button>`).join("");
+$("#pin .keys").addEventListener("click", e => { if (e.target.closest(".go")) scene(2); });
+
+/* ---------- scènes ---------- */
+const SC = [
+  ["Patiëntscherm", "<b>Zo ziet de patiënt het.</b> Het echte aanmeldscherm met de huidige instellingen. In kioskmodus open je de bewerkmodus met <b>5× tikken linksonder</b> (paarse zone)."],
+  ["Extensieknop", "<b>In gewone Chrome (zonder kioskmodus)</b> opent de knop van de extensie in de werkbalk hetzelfde: eerst de PIN, dan de bewerkmodus."],
+  ["PIN", "<b>Eerst de PIN</b> (als die is ingesteld). Zonder PIN gaat de bewerkmodus direct open."],
+  ["Bewerken", "<b>Het scherm wordt bewerkbaar.</b> Tik op een tekst om hem te typen; tik op een knop of regel om hem te tonen of te verbergen. Bovenaan spring je direct naar elk scherm; de pijltjes onderaan lopen ze één voor één door. Knoppen op de pagina navigeren niet zolang je bewerkt."],
+  ["Knop verbergen", "<b>Voorbeeld: Geslacht.</b> Non-binair is verborgen: in de bewerkmodus grijs met ‘Verborgen’, voor de patiënt weg. Op het startscherm zit ‘Administratie’ op dezelfde manier op de praktijknaam."],
+  ["Stijl", "<b>Stijl, indeling, talen en alle teksten</b> staan in het paneel rechts. Het scherm links verandert meteen mee."],
+  ["Opslaan", "<b>Opslaan</b> toont wat er verandert. Na bevestigen is dit de vaste weergave."],
+  ["Klaar", "<b>Terug in het aanmeldscherm.</b> Bewerkmodus dicht, scherm weer op slot voor patiënten."]
+];
+function scene(n) {
+  $("#stepNav").querySelectorAll("button").forEach((b, i) => b.setAttribute("aria-pressed", i === n));
+  $("#cap").innerHTML = SC[n][1];
+  $("#pin").hidden = $("#saveDlg").hidden = $("#toast").hidden = $("#zone").hidden = $("#chrome").hidden = true;
+  scr.classList.remove("chromeOn"); sheet = ""; selKey = ""; $("#pop").hidden = true;
+  mode = n >= 3 && n <= 6 ? "edit" : "patient";
+  if (n === 0 || n === 7) { state.screen = "start"; }
+  if (n === 0) $("#zone").hidden = false;
+  if (n === 1) { $("#chrome").hidden = false; scr.classList.add("chromeOn"); }
+  if (n === 2) $("#pin").hidden = false;
+  if (n === 3) { state.screen = "start"; }
+  if (n === 4) { state.screen = "gender"; state.g_x = false; }
+  if (n === 5) { state.screen = "start"; state.style = "modern"; state.showName = false; sheet = "stijl"; }
+  if (n === 6) { $("#saveDlg").hidden = false; }
+  if (n === 7) { Object.assign(saved, JSON.parse(JSON.stringify(state))); for (const k in tx) delete tx[k]; $("#toast").hidden = false; }
+  renderAll();
+  if (n === 6) { $("#chgList").innerHTML = changes().map(([a, b]) => `<li><span>${a}</span>${esc(b)}</li>`).join("") || "<li>Geen wijzigingen</li>"; }
+  if (n === 4) setTimeout(() => openPop($("#page").querySelector('[data-el="g_x"]')), 350);
+  if (n === 3) setTimeout(() => openPop($("#page").querySelector('[data-tx="start:0"]')), 350);
+  location.hash = n + 1;
+}
+$("#stepNav").innerHTML = SC.map(([l], i) => `<button><b>${i + 1}</b>${l}</button>`).join("");
+$("#stepNav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) scene([...b.parentNode.children].indexOf(b)); });
+$("#chrome .ext").onclick = () => scene(2);
+$("#zone").onclick = () => scene(2);
+
+fit(); scene(Math.max(0, Math.min(7, (+location.hash.slice(1) || 1) - 1)));
+})();
+</script>
+</body></html>

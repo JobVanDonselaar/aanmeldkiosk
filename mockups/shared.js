@@ -184,5 +184,5 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") set({ screen: SCREENS[(i + SCREENS.length - 1) % SCREENS.length][0] });
 });
 
-window.AK = { state, DEF, SCREENS, FLAG, ICON, set, sync, mountPreview, drawQR, payload, onChange: f => subs.push(f), esc };
+window.AK = { state, DEF, SCREENS, FLAG, ICON, screenHtml, set, sync, mountPreview, drawQR, payload, onChange: f => subs.push(f), esc };
 })();
