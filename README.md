@@ -564,12 +564,12 @@ vanzelf naar het scherm waar die instelling over gaat.
   patiënt** (standaard aan), onder het label *Zoals in de aanmeldsite*. Dit zijn de instellingen
   *Bericht* van de aanmeldsite zelf: zet ze gelijk aan wat daar staat, dan klopt het voorbeeld.
   Ze gaan niet mee in de QR-code (aanpassen doe je in de aanmeldsite, via de bladwijzer
-  *★ Instellingen aanmeldsite*);
+  *★ Instellingen aanmeldsite* in de balk onderin);
 - *Geboortedatum*: **Makkelijke geboortedatum-invoer** (standaard aan) – de datum in één keer
   intikken, met controle op fouten;
 - *Geslacht*: **Non-binair tonen** (standaard aan). Vrouw en Man staan altijd aan. Zet je het
-  vinkje uit, dan verdwijnt de knop *Non-binair* van de tablet; in het voorbeeld staat dan
-  *Non-binair verborgen – aanzetten*, waarmee je hem terugzet. Verbergt een oudere QR-code Vrouw of
+  vinkje uit, dan verdwijnt de knop *Non-binair* van de tablet; je kunt het vinkje in de
+  zijbalk later weer aanzetten. Verbergt een oudere QR-code Vrouw of
   Man, dan verschijnt daarvoor ook een vinkje, zodat je dat kunt terugdraaien.
 
 **In het voorbeeld** klik je op een tekst om hem direct aan te passen (zie
@@ -580,8 +580,8 @@ niets; kies het scherm met de tabs. Met de NL/EN-vlag kies je de taal die je bew
 **↺** linksonder brengt je terug naar het startscherm.
 
 Het voorbeeld bootst de aanmeldsite na en is **een indicatie**: lettertypen, afstanden en
-details kunnen afwijken. Het echte resultaat zie je met **Op de echte site bekijken ↗** onder
-het voorbeeld.
+details kunnen afwijken. Het echte resultaat zie je met **Echt bekijken ↗** in de balk
+onderin.
 
 De panelen in het dock:
 
@@ -596,7 +596,7 @@ De panelen in het dock:
     is **geen standaard-PIN**. Laat je het veld leeg, dan staat er *geen PIN*: een nieuwe tablet
     vraagt dan tijdens het instellen zelf om een PIN en start de kiosk pas daarna. Een tablet die
     al is ingesteld, houdt zijn eigen PIN;
-  - **Aanmeldscherm openen ↗** – opent het echte aanmeldscherm in een nieuw tabblad. Log in met
+  - **Aanmeldscherm openen ↗** (balk onderin) – opent het echte aanmeldscherm in een nieuw tabblad. Log in met
     het Microsoft-account van de praktijk en controleer of inloggen en het aanmeldscherm werken;
   - **★ Instellingen aanmeldsite** – een **bladwijzer** voor de instellingen van de
     aanmeldsite zelf (logo, kleur, welkomstbericht, tijdvak, QR-aanmelding). Sleep hem naar de
@@ -606,7 +606,7 @@ De panelen in het dock:
     tablet hem toont**, met de instellingen uit de generator. Zo hoef je niet eerst op de tablet
     te kijken. Zo werkt het:
     1. Sleep **★ Kioskweergave** eenmalig naar de bladwijzerbalk.
-    2. Klik op **Echt bekijken ↗** (of onder het voorbeeld op *Op de echte site bekijken ↗*) en
+    2. Klik op **Echt bekijken ↗** en
        log in op het nieuwe tabblad.
     3. Klik daar op de bladwijzer.
 
@@ -702,8 +702,9 @@ stippellijn en een potloodje. Er opent een klein venster bij de tekst:
 - Een eigen tekst is in het voorbeeld **gestippeld onderstreept**; onder de taaltabs staat
   hoeveel eigen teksten die taal heeft.
 - Bij de **naam van de administratie** en de **locatie** op het startscherm kies je in het
-  venster *Uit de aanmeldsite*, *Weglaten* of *Eigen tekst*. Een weggelaten regel staat in
-  het voorbeeld doorgestreept, zodat je hem terug kunt zetten.
+  venster *Uit de aanmeldsite*, *Weglaten* of *Eigen tekst*. Een weggelaten regel verdwijnt uit
+  het voorbeeld; met de vinkjes *Naam administratie tonen* en *Locatie tonen* in de zijbalk (op
+  het startscherm) zet je hem terug.
 - In sommige teksten staan *{0}*, *{1}* en *{2}*: die worden vervangen door de tijd, de
   behandelaar en de kamer. Bij een extra taal vind je bij de afspraakregel op *Aangemeld*
   ook **Andere varianten van deze regel**.

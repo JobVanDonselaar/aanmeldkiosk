@@ -402,6 +402,9 @@
     #pvFoot { gap:12px; align-items:center; white-space:nowrap; }
     #pvHint { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     #pvInd { display:none; }
+    #pvHint:empty { display:none; }
+    #pvFoot .links { margin:0; gap:2px; flex-wrap:nowrap; }
+    #pvFoot .ghost { padding:5px 9px; font-size:12.5px; }
     .panel[data-panel=stijl] { display:flex; flex-wrap:wrap; align-items:flex-start; gap:12px 26px; }
     .panel[data-panel=stijl] .row { display:contents; }
     .panel[data-panel=stijl] .f { margin:0 !important; gap:6px; }
@@ -450,9 +453,9 @@
   </div>
   <div id="pvOpts">
       <div class="pvOpt" data-for="start">
-        <label class="chip"><input type="checkbox" id="pvQr"><span>Knop “Ik heb een QR-code”</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Alleen voor het voorbeeld: de knop verschijnt als QR-aanmelding in de instellingen van de aanmeldsite aanstaat.</span></span></label></div>
+        <label class="chip"><input type="checkbox" id="pvQr"><span>Knop “Ik heb een QR-code”</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Alleen voor het voorbeeld: de knop verschijnt als QR-aanmelding in de instellingen van de aanmeldsite aanstaat.</span></span></label><label class="chip"><input type="checkbox" id="pvNameShow" data-sel="welcomeNameMode" checked><span>Naam administratie tonen</span></label><label class="chip"><input type="checkbox" id="pvLocShow" data-sel="welcomeLocationMode" checked><span>Locatie tonen</span></label></div>
       <div class="pvOpt" data-for="done">
-        <span class="lbl">Zoals in de aanmeldsite<span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Deze vinkjes zijn de instellingen van de aanmeldsite zelf (<i>Bericht</i>, per locatie). Zet ze hier gelijk aan wat daar staat, dan klopt het voorbeeld. Ze gaan niet mee in de QR-code; aanpassen doe je in de aanmeldsite (★ Instellingen aanmeldsite bij Koppeling).</span></span></span>
+        <span class="lbl">Zoals in de aanmeldsite<span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Deze vinkjes zijn de instellingen van de aanmeldsite zelf (<i>Bericht</i>, per locatie). Zet ze hier gelijk aan wat daar staat, dan klopt het voorbeeld. Ze gaan niet mee in de QR-code; aanpassen doe je in de aanmeldsite (★ Instellingen aanmeldsite, onderin).</span></span></span>
         <label class="chip"><input type="checkbox" id="pvApT" class="pvDone" checked><span>Tijdstip</span></label>
         <label class="chip"><input type="checkbox" id="pvApW" class="pvDone" checked><span>Behandelaar</span></label>
         <label class="chip"><input type="checkbox" id="pvApR" class="pvDone" checked><span>Kamer</span></label>
@@ -506,7 +509,13 @@
     
   </div>
 </aside>
-    <div id="pvFoot"><p id="pvHint">Klik op een tekst in het voorbeeld om hem aan te passen.</p><span id="pvInd" title="Het voorbeeld bootst de aanmeldsite na: lettertypen, afstanden en details kunnen afwijken. Het echte resultaat zie je met Op de echte site bekijken.">Voorbeeld is een indicatie ·</span><button type="button" id="pvLive" title="De echte site met deze instellingen, op de maat van deze tablet">Op de echte site bekijken ↗</button><span id="pvInfo" class="sr">Standaard tablet, liggend (1280 × 800) · nepgegevens</span></div>
+    <div id="pvFoot"><div class="links">
+      <a id="openSite" class="ghost" target="_blank" title="Opent het echte aanmeldscherm in een nieuw tabblad" rel="noopener">Aanmeldscherm openen ↗</a>
+      <span id="bmBox" class="bmBox"><a id="openSettings" class="ghost bmLink" draggable="true" title="Sleep naar de bladwijzerbalk">★ Instellingen aanmeldsite</a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Sleep deze knop naar de bladwijzerbalk. Open daarna het aanmeldscherm en klik op de bladwijzer: je komt bij de instellingen van de aanmeldsite (logo, kleur, velden, QR-aanmelding).</span></span>
+        <span id="bmHelp" class="note" hidden>Sleep de knop naar de bladwijzerbalk, open het aanmeldscherm en klik dan op de bladwijzer.</span></span>
+      <span class="bmBox" id="liveBox"><button type="button" id="liveOpen" class="ghost" title="Opent de echte site in een nieuw tabblad">Echt bekijken ↗</button><a id="openLive" class="ghost bmLink" draggable="true" title="Sleep naar de bladwijzerbalk">★ Kioskweergave</a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Zie de echte site precies zoals de tablet hem toont, met deze instellingen.<br><br>1. Sleep <b>★ Kioskweergave</b> eenmalig naar de bladwijzerbalk.<br>2. Klik op <b>Echt bekijken</b> en log in op het nieuwe tabblad.<br>3. Klik daar op de bladwijzer.<br><br>De site draait dan met hetzelfde script en dezelfde stijl als de app, op de maat van de gekozen tablet. Wat je hier verandert, zie je daar meteen. Er gaat niets naar de tablet.</span></span>
+        <span id="liveStatus" class="note" hidden></span></span>
+    </div><p id="pvHint"></p><span id="pvInd" title="Het voorbeeld bootst de aanmeldsite na: lettertypen, afstanden en details kunnen afwijken. Het echte resultaat zie je met Op de echte site bekijken.">Voorbeeld is een indicatie ·</span><button type="button" id="pvLive" hidden title="De echte site met deze instellingen, op de maat van deze tablet">Op de echte site bekijken ↗</button><span id="pvInfo" class="sr">Standaard tablet, liggend (1280 × 800) · nepgegevens</span></div>
 
 <form id="f" autocomplete="off" onsubmit="return false">
   <!-- Koppeling -->
@@ -522,13 +531,6 @@
       <div class="f" id="pinSection"><label class="lab" for="pin">Beheer-PIN <span id="pinWarn" class="pinWarn">geen PIN</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Met deze PIN open je het beheermenu op de tablet. Er is geen standaard-PIN.<br><br><b>Leeg gelaten?</b> Een nieuwe tablet vraagt dan zelf om een PIN; een ingestelde tablet houdt zijn eigen PIN.<br><br><b>PIN behouden</b> verschijnt als de ingelezen instellingen al een PIN bevatten: die gaat mee, tenzij je een nieuwe invult of "niet meenemen" aanvinkt.<br><br>De PIN gaat versleuteld mee in de QR-code.</span></span></label>
         <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="Leeg = eigen PIN">
         <div id="pinKept">PIN behouden · <label><input type="checkbox" id="pinDrop"> niet meenemen</label></div></div>
-    </div>
-    <div class="links">
-      <a id="openSite" class="ghost" target="_blank" title="Opent het echte aanmeldscherm in een nieuw tabblad" rel="noopener">Aanmeldscherm openen ↗</a>
-      <span id="bmBox" class="bmBox"><a id="openSettings" class="ghost bmLink" draggable="true" title="Sleep naar de bladwijzerbalk">★ Instellingen aanmeldsite</a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Sleep deze knop naar de bladwijzerbalk. Open daarna het aanmeldscherm en klik op de bladwijzer: je komt bij de instellingen van de aanmeldsite (logo, kleur, velden, QR-aanmelding).</span></span>
-        <span id="bmHelp" class="note" hidden>Sleep de knop naar de bladwijzerbalk, open het aanmeldscherm en klik dan op de bladwijzer.</span></span>
-      <span class="bmBox" id="liveBox"><button type="button" id="liveOpen" class="ghost" title="Opent de echte site in een nieuw tabblad">Echt bekijken ↗</button><a id="openLive" class="ghost bmLink" draggable="true" title="Sleep naar de bladwijzerbalk">★ Kioskweergave</a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Zie de echte site precies zoals de tablet hem toont, met deze instellingen.<br><br>1. Sleep <b>★ Kioskweergave</b> eenmalig naar de bladwijzerbalk.<br>2. Klik op <b>Echt bekijken</b> en log in op het nieuwe tabblad.<br>3. Klik daar op de bladwijzer.<br><br>De site draait dan met hetzelfde script en dezelfde stijl als de app, op de maat van de gekozen tablet. Wat je hier verandert, zie je daar meteen. Er gaat niets naar de tablet.</span></span>
-        <span id="liveStatus" class="note" hidden></span></span>
     </div>
   </section>
 
@@ -1402,10 +1404,7 @@ function screenHtml() {
         `<ul role="list" class="grid grid-cols-3 gap-12 max-w-3xl w-full mt-10"${ulStyle}>` +
         list.map(k => `<li data-ak-gender="${k}"><button data-sim="gender" class="flex flex-col items-center !py-6 w-full ${BTN}">` +
           `<svg viewBox="0 0 64 64" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>` +
-          `<p class="capitalize text-3xl">${ed(ED_LABEL_KEY[k], T(LABELS[k]))}</p></button></li>`).join("") + `</ul>` +
-        // Edit mode only: a hidden choice stays findable in the preview itself.
-        (pvEdit && hide.length ? `<div class="ak-ghosts">` + hide.map(k => `<button type="button" class="ak-ghost" data-ak-show="${k}" title="Weer tonen op de tablet">` +
-          `${GENDER_NAMES[k]} verborgen – aanzetten</button>`).join("") + `</div>` : ""));
+          `<p class="capitalize text-3xl">${ed(ED_LABEL_KEY[k], T(LABELS[k]))}</p></button></li>`).join("") + `</ul>`);
     }
     case "done":
       return header(false) + main(h2(t("checked_in_title")) +
@@ -1433,8 +1432,8 @@ function screenHtml() {
     ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-12 mt-10"><a data-sim="qr" data-test-id="button-qr" class="${big}">${t("qr_button")}</a>` +
       `<a data-sim="birthday" data-test-id="button-manual" class="${big}">${t("manual_button")}</a></div>`
     : `<div class="mt-10"><a data-sim="birthday" data-test-id="button-manual" class="${big}">${t("checkin_button")}</a></div>`;
-  return header(false) + main(`<h2 class="font-display text-5xl tracking-tight text-gray-500 font-normal"${dirAttr}><span data-hl="welcome">${ed("welcome", esc(welcome))}</span>${name ? ` <span data-hl="name">${ed("name", esc(name))}</span>` : pvEdit ? ` <span data-hl="name">${ed("name", esc(SAMPLE.name), "ak-off")}</span>` : ""}</h2>` +
-    `<p data-hl="loc" class="text-3xl text-gray-600 font-light mt-4"${loc || pvEdit ? "" : ' style="display:none"'}>${ed("location", esc(loc || SAMPLE.loc), loc ? "" : "ak-off")}</p>` + buttons);
+  return header(false) + main(`<h2 class="font-display text-5xl tracking-tight text-gray-500 font-normal"${dirAttr}><span data-hl="welcome">${ed("welcome", esc(welcome))}</span>${name ? ` <span data-hl="name">${ed("name", esc(name))}</span>` : ""}</h2>` +
+    `<p data-hl="loc" class="text-3xl text-gray-600 font-light mt-4"${loc ? "" : ' style="display:none"'}>${ed("location", esc(loc || SAMPLE.loc), loc ? "" : "ak-off")}</p>` + buttons);
 }
 
 // ---- editing texts right in the preview
@@ -1574,6 +1573,7 @@ function renderPreview() {
   pvFit();
   flashPreview();
   syncLookUi();
+  syncShowChips();
   if (edState) edMark();
   if (!$("pvHint").classList.contains("warn")) $("pvHint").innerHTML = site ? edHintText() : "Een gewone website wordt zonder aanpassingen getoond.";
   for (const b of document.querySelectorAll(".tabs button")) {
@@ -1772,6 +1772,13 @@ document.addEventListener("keydown", e => {
 });
 $("pvRestart").onclick = pvRestart;
 $("pvQr").onchange = () => { pvKey = ""; renderPreview(); };
+for (const c of document.querySelectorAll("#pvOpts [data-sel]")) c.onchange = () => {
+  const sel = $(c.dataset.sel);
+  sel.value = c.checked ? "show" : "hide";
+  sel.dispatchEvent(new Event("change", { bubbles: true }));
+  markDirty(); update();
+};
+function syncShowChips() { for (const c of document.querySelectorAll("#pvOpts [data-sel]")) c.checked = $(c.dataset.sel).value !== "hide"; }
 try { const o = JSON.parse(localStorage.getItem(DONE_KEY) || "{}"); for (const x of document.querySelectorAll(".pvDone")) if (typeof o[x.id] === "boolean") x.checked = o[x.id]; } catch (_) {}
 for (const x of document.querySelectorAll(".pvDone")) x.onchange = () => {
   try { localStorage.setItem(DONE_KEY, JSON.stringify(Object.fromEntries([...document.querySelectorAll(".pvDone")].map(c => [c.id, c.checked])))); } catch (_) {}
@@ -1807,10 +1814,7 @@ function pvHint(msg, warn = false) {
   clearTimeout(hintTimer);
   if (warn) hintTimer = setTimeout(() => pvHint(edHintText()), 4500);
 }
-function edHintText() {
-  return pvEdit ? `Klik op een tekst om hem aan te passen (${esc(langName(pvLang))}). Klik naast de tekst op de kaart, het logo of een knop om de grootte te slepen.`
-    : "Klik door het voorbeeld zoals een patiënt.";
-}
+function edHintText() { return ""; }
 function setPvMode(edit) {
   if (edState) edClose(true);
   pvEdit = edit;
@@ -2553,7 +2557,7 @@ $("f").addEventListener("input", markDirty, true);
 $("f").addEventListener("change", markDirty, true);
 $("f").addEventListener("input", update);
 $("f").addEventListener("change", update);
-for (const t of ["input", "change"]) $("pvOpts").addEventListener(t, e => { if (e.target.id !== "pvQr" && !e.target.classList.contains("pvDone")) { markDirty(); update(); } });
+for (const t of ["input", "change"]) $("pvOpts").addEventListener(t, e => { if (e.target.id !== "pvQr" && !e.target.dataset.sel && !e.target.classList.contains("pvDone")) { markDirty(); update(); } });
 if (!window.isSecureContext || !crypto.subtle) $("pin").disabled = true, $("pin").placeholder = "PIN kan alleen via https worden ingesteld";
 // ------------------------------------------------------------------ studio: dock, panelen, QR-lade, popovers
 let openPanel = null, urlEditing = false;
