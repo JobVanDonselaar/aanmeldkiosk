@@ -84,7 +84,7 @@ Elke stap legt kort uit wat hij doet en markeert de aanbevolen keuze met **Aanbe
 | **Beheer-PIN** | Een PIN van 4 tot 12 cijfers voor het beheermenu. Verplicht. | Schrijf hem op een veilige plek op. |
 | **Als startscherm instellen** | De kiosk start vanzelf na een herstart of stroomstoring en komt terug na Home. | Aan |
 | **Scherm vastzetten** | Patiënten kunnen geen andere apps openen. | Aan |
-| **Schermstand** | *Automatisch* (de tablet draait mee), *Liggend* of *Staand*. | Automatisch |
+| **Schermstand** | *Liggend* of *Staand*: de twee knoppen links in de zijbalk, onder de tabletkeuze. Zolang je er niet op klikt, draait de tablet mee (*automatisch*). | Automatisch |
 | **Camera** | De website mag de camera gebruiken (bijvoorbeeld voor QR-codes). | Uit |
 | **Klaar om te starten** | Controleer je keuzes en tik op *Kiosk starten*. | – |
 
@@ -285,7 +285,7 @@ aanmeldsite vreemd uit? Kijk dan eerst met *Even origineel bekijken* in het behe
 - *Beheer-PIN (4 tot 12 cijfers)* – de PIN voor het beheermenu.
 - *Kioskmodus (scherm vastzetten)* – laat dit aan.
 - *Camera automatisch toestaan (voor de QR-code)* – laat dit aan.
-- *Schermstand* – *Automatisch* (standaard), *Liggend* of *Staand*. De wijziging werkt direct.
+- *Schermstand* – *Automatisch* (standaard, de tablet draait mee), *Liggend* of *Staand*. De wijziging werkt direct.
   Bij *Liggend* en *Staand* draait de tablet nog wel 180°, handig met een standaard waar de
   kabel boven of onder zit.
 
@@ -652,7 +652,7 @@ De panelen in het dock:
   - **Camera toestaan** (standaard **aan**, nodig voor de QR-code van de patiënt);
   - **Updates melden**, **Passend maken** en **Extra robuust** (alle drie aan).
 
-  De **Schermstand** staat links in de zijbalk, boven de tabletkeuze: *Automatisch* (standaard), *Liggend* of *Staand*; het voorbeeld volgt.
+  De **Schermstand** kies je met de knoppen *Liggend* en *Staand* links in de zijbalk, onder de tabletkeuze: het voorbeeld én de tablet volgen.
 
 **Inlezen** (knop met de pijl linksonder) – om een QR-code of bestand van een andere tablet aan
 te passen: **Bestand**, **Webcam** of **Plakken** (AK1-tekst, JSON of setup-link). Je kunt een
