@@ -6,7 +6,7 @@ hetzelfde zelfherstel en dezelfde PIN-beveiliging als in de app. Instellingen do
 zelf: je past het aanmeldscherm aan op het scherm zelf (*bewerkmodus*), of met de generator.
 
 > **Status:** de extensie (id `jaifgeppkfmefpojffmgnkamobaebkbj`) staat in de Chrome Web Store als *niet vermeld*:
-> versie 1.0.2 is gepubliceerd, 1.1.0 (bewerkmodus) is ingediend. Het Chrome-beleid installeert hem via de Web Store.
+> versie 1.1.0 (bewerkmodus) is gepubliceerd. Het Chrome-beleid installeert hem via de Web Store.
 > Uitgepakt laden (zie [Installeren](#installeren)) is alleen bedoeld om te testen.
 
 ## Wat heb je nodig?
