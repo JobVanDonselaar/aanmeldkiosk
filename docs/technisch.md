@@ -241,6 +241,18 @@ Naast de Android-app is er een Manifest V3-extensie voor Chrome op Windows 10 (H
 de praktijk: [chrome-extensie.md](chrome-extensie.md). Ontwerp: [chrome-extensie-plan.md](chrome-extensie-plan.md).
 Berichtencontract: `chrome-extensie/lib/berichten.md`.
 
+- **Bewerkmodus (1.1.0).** `chrome-extensie/pages/bewerk.html/.js/.css`: de beheerder past het aanmeldscherm op de tablet zelf aan.
+  Opent via de extensieknop, het tik-gebaar linksonder (`openMenu`) of Ctrl+Shift+K; `sw.js` (`openEditor`) navigeert de kiosktab naar
+  `pages/bewerk.html?return=<adres>`. Daar eerst de PIN (`AK.pinUi`; 60 s zonder aanraking: terug), dan alle 9 schermen als nabootsing
+  in een iframe, met de editor-kern uit `docs/qr/kiosk/editor/` (`screens.js`, `config.js`, `mock.js`; gedeeld met de generator, door `bouw.ps1`
+  gekopieerd naar `gen/editor/`, samen met `gen/site.css`). De bewerkpagina werkt op een werkkopie van alleen de sleutels die zij beheert; de rest
+  van de configuratie blijft ongemoeid. *Opslaan* stuurt `{t:'action', a:'editSave', doc, summary, ret}`: `sw.js` valideert en past toe met
+  `AK.config.apply(doc, 'bewerkmodus')`, logt de wijzigingen, herconfigureert en navigeert terug (`ret` of startadres). *Annuleren*, inactiviteit
+  (3 min + 30 s aftelling) en de PIN-knop *Terug* sturen `editClose` met `why`. Het tabblad *Vormgeving* in beheer is vervangen door de knop
+  *✎ Aanmeldscherm bewerken*; *Taalinstelling bewaken* en *Altijd originele weergave* staan onder *Herstel*. Beheer is bereikbaar via het paneel *Beheer*
+  in de bewerkmodus (de PIN wordt dan niet opnieuw gevraagd; `sessionStorage` `PASS_KEY`, 15 s geldig). E2E: `node chrome-extensie/sw/e2e-cdp.js`
+  (`ONLY=bewerk`, `SHOTS=<map>` voor schermafbeeldingen).
+
 - **Installatie in onderdelen.** Eén bron van logica: `windows\kiosk-lib.ps1` (per onderdeel `Installeer-<Naam>` en `Verwijder-<Naam>`;
   onderdelen `Accounts`, `Autologon`, `ChromeBeleid`, `Bewaker`, `Beperkingen`, `Energie`, met uitleg en afhankelijkheden in `$script:KioskOnderdelen`).
   Drie voorkanten gebruiken die: de WinForms-wizard `kiosk-wizard.ps1` (gestart vanuit de voorbeeldmodus of door `Verwijderen.cmd`, die zelf om
@@ -285,7 +297,7 @@ Berichtencontract: `chrome-extensie/lib/berichten.md`.
   (`HKLM\SOFTWARE\Google\Chrome\NativeMessagingHosts\nl.aanmeldkiosk.host`), `C:\ProgramData\Aanmeldkiosk\host`,
   `kiosk-starten.cmd` en de snelkoppeling *Kiosk starten*; `verwijder-kiosk.ps1` ruimt ze ook op. `-ExtensionId` staat
   standaard op het store-id; het test-id (`pkjddnmbfigellnjbcgnklnebobolefg`) komt met `-MetTestId` op de toegestane lijst van het beleid.
-- **Rechten (1.0.2).** `storage`, `alarms`, `scripting`, `browsingData`, `power`, `idle` plus de hostrechten voor het ene domein.
+- **Rechten (sinds 1.0.2).** `storage`, `alarms`, `scripting`, `browsingData`, `power`, `idle` plus de hostrechten voor het ene domein.
   Zonder `tabs`/`webNavigation` ziet de extensie alleen adressen op dat domein en van eigen pagina's. Gevolgen: een Chrome-foutpagina op
   het eigen domein wordt herkend doordat `scripting` die weigert (`tabs.onUpdated` status `complete` → `onLoadError("foutpagina")`); het
   paginascript wordt bij het eerste bericht van het contentscript geïnjecteerd (`hello`, document_start) in plaats van bij `onCommitted`;

@@ -3,7 +3,7 @@
 Voor oudere Windows 10-tablets (bijvoorbeeld een Surface) bestaat Aanmeldkiosk ook als
 **Chrome-extensie**. Je ziet dezelfde aanmeldpagina schermvullend, met dezelfde aanpassingen,
 hetzelfde zelfherstel en dezelfde PIN-beveiliging als in de app. Instellingen doe je in de browser
-zelf, met dezelfde generator als voor de app.
+zelf: je past het aanmeldscherm aan op het scherm zelf (*bewerkmodus*), of met de generator.
 
 > **Status:** de extensie (id `jaifgeppkfmefpojffmgnkamobaebkbj`) is ingediend in de Chrome Web Store als *niet vermeld* en wacht op
 > beoordeling. Zodra hij is goedgekeurd, installeert het Chrome-beleid hem via de Web Store. Tot die tijd
@@ -28,7 +28,7 @@ tijd ondersteunen; vervang de tablet op tijd als Chrome dat stopt.
 |---|---|
 | **Windows** (voorbeeldmodus en wizard via `windows\Aanmeldkiosk-Windows.cmd`, of met de hand) | twee lokale accounts, automatisch aanmelden, een bewaker die Chrome binnen ± 3 seconden herstart, sneltoetsen en Taakbeheer uit, scherm altijd aan |
 | **Chrome-beleid** | installeert de extensie vanzelf, camera aan voor de aanmeldsite (alleen via dit beleid; de extensie zelf regelt de camera niet), geen incognito of gastprofiel, geen bestandskiezer |
-| **Extensie** | past de pagina aan, herstelt storingen, beheermenu met PIN, instellingen, logboek |
+| **Extensie** | past de pagina aan, bewerkmodus op het scherm, herstelt storingen, beheermenu met PIN, instellingen, logboek |
 
 ## Installeren
 
@@ -72,8 +72,9 @@ tijd ondersteunen; vervang de tablet op tijd als Chrome dat stopt.
 4. **Handmatig nog:** *Draaivergrendeling* aan, *Tabletmodus* uit, actieve uren voor Windows Update
    (bijvoorbeeld 6:00 tot 22:00) en het aanraaktoetsenbord. Start de tablet opnieuw op: hij meldt
    vanzelf aan als *Kiosk* en Chrome start schermvullend op het startadres.
-5. **Eerste instelling.** Tik in een hoek van de pagina (zoals in de app) of druk Ctrl+Shift+K
-   (met toetsenbord): beheer opent met een wizard. Importeer een configuratie of kies een PIN.
+5. **Eerste instelling.** Tik vijf keer in de hoek linksonder van de pagina (zoals in de app) of druk Ctrl+Shift+K
+   (met toetsenbord): de **bewerkmodus** opent. Is er nog geen PIN, dan opent hij direct; kies dan eerst een PIN in het
+   beheermenu (*Beheer* > *Start en PIN*) of importeer een configuratie. Zie [Instellingen aanpassen](#instellingen-aanpassen).
 
 ### Streng of normaal
 
@@ -87,6 +88,35 @@ De strenge stand is op Windows 10 Home de beste vergrendeling, maar werkt per to
 op de eerste tablet voordat je meer tablets inricht.
 
 ## Instellingen aanpassen
+
+### Bewerkmodus (hoofdroute)
+
+Je past het aanmeldscherm aan op de tablet zelf, op het scherm zelf.
+
+1. **Openen.** Tik vijf keer in de hoek linksonder, druk Ctrl+Shift+K, of kies de extensieknop in de werkbalk (gewone Chrome).
+2. **PIN.** Voer de beheer-PIN in (is er geen PIN ingesteld, dan opent de bewerkmodus direct). Na 60 seconden zonder aanraking
+   op het PIN-scherm gaat de tablet terug naar het aanmeldscherm.
+3. **Scherm kiezen.** Bovenaan staan alle schermen: Startscherm, QR-code, Geboortedatum, Geslacht, Aangemeld, Niet gevonden,
+   Te laat, Niet compleet en Foutpagina. Onderaan lopen pijltjes ze een voor een door. Het zijn nabootsingen: je ziet
+   ze ook zonder echte afspraak, en knoppen op de pagina navigeren niet.
+4. **Tikken om te bewerken.** Tik op een tekst om hem te typen. Tik op een knop of regel om hem te tonen of te verbergen
+   (verborgen onderdelen blijven grijs zichtbaar, met het label *Verborgen*). Het paneel rechts heeft *Stijl*, *Indeling*,
+   *Talen*, *Alle teksten* en *Beheer*.
+5. **Opslaan.** Tik op **Opslaan**: je ziet de lijst met wijzigingen en bevestigt. Dit wordt meteen de vaste weergave; de
+   tablet gaat terug naar het aanmeldscherm. **Annuleren** gooit alles weg (na bevestiging als er wijzigingen zijn).
+
+![Tekst bewerken op het aanmeldscherm](img/bewerkmodus/bewerkmodus-1-bewerken-1280x800.png)
+
+![Stijl kiezen](img/bewerkmodus/bewerkmodus-3-stijl-1280x800.png)
+
+**Inactiviteit.** Na 3 minuten zonder aanraking verschijnt een aftelling van 30 seconden; tik op *Verder bewerken* om door
+te gaan. Anders sluit de bewerkmodus zonder op te slaan.
+
+**Beheermenu.** Alles wat geen vormgeving is (PIN, herladen, cache wissen, Chrome herstarten, importeren, logboek, info)
+staat onder *Beheer* in de bewerkmodus. Niet-opgeslagen wijzigingen gaan verloren als je naar het beheermenu gaat (je krijgt eerst
+een vraag). *Taalinstelling bewaken* en *Altijd originele weergave* staan in beheer onder *Herstel*.
+
+### Tweede route: generator en importeren
 
 - **Direct vanuit de generator.** Open de [generator](https://jobvandonselaar.github.io/aanmeldkiosk/qr/)
   **in Chrome op de tablet**, pas alles aan en kies bij de QR-code op **Toepassen in deze browser**. De
@@ -115,7 +145,7 @@ Er is geen knop meer om de kiosk te verlaten: de extensie heeft daarvoor geen hu
 
 Na *Afmelden* blijft het aanmeldscherm staan tot iemand zich aanmeldt of de tablet opnieuw opstart.
 
-In het beheermenu staat nog **Chrome herstarten**: de extensie sluit alle Chrome-vensters en de bewaker
+In het beheermenu (bewerkmodus > *Beheer*) staat nog **Chrome herstarten**: de extensie sluit alle Chrome-vensters en de bewaker
 start Chrome binnen enkele seconden opnieuw.
 
 ### Terug naar normaal gebruik als je er niet in komt
@@ -145,6 +175,8 @@ Windows 10 Home kent geen echte kiosk-functie. Er blijft dus een rest over:
 |---|---|
 | Chrome start niet | Staat het startadres goed (`HKLM\SOFTWARE\Aanmeldkiosk\StartUrl`)? Kijk in `%LOCALAPPDATA%\Aanmeldkiosk\watchdog.log` van het account *Kiosk* |
 | Extensie niet aanwezig in Chrome | Controleer `chrome://policy` en `chrome://extensions`; het beleid werkt alleen na een herstart van Chrome |
+| De bewerkmodus sluit vanzelf | Na 3 minuten zonder aanraking (met 30 s aftelling). Opnieuw openen en door; niet-opgeslagen wijzigingen zijn dan weg |
+| Ctrl+Shift+K of de hoek opent geen beheermenu meer | Klopt: sinds 1.1.0 opent dat de bewerkmodus. Het beheermenu staat daarin onder *Beheer* |
 | Er is geen knop *Kiosk verlaten* of *Tablet herstarten* | Klopt: sinds 1.0.2 gaat dat via Ctrl+Alt+Del > Afmelden (zie *Kiosk verlaten*) |
 | De camera vraagt om toestemming | Draai het installatiescript opnieuw: het zet het beleid `VideoCaptureAllowedUrls` voor de aanmeldsite |
 | *Toepassen in deze browser* zegt "extensie niet gevonden" | De generator draait niet in dezelfde Chrome als de extensie, of het extensie-id wijkt af |

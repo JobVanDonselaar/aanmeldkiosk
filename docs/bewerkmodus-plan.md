@@ -1,6 +1,6 @@
 # Plan: bewerkmodus op de tablet (Chrome-extensie)
 
-Status: voorstel, nog niets gebouwd. Mockup: [`mockups/bewerkmodus.html`](../mockups/bewerkmodus.html)
+Status: **gebouwd** (stap 1–5 klaar; extensie 1.1.0). Mockup: [`mockups/bewerkmodus.html`](../mockups/bewerkmodus.html)
 (8 stappen, klikbaar; openen via een lokale server, bijvoorbeeld de configuratie *mockups* in `.claude/launch.json`).
 
 ## Doel

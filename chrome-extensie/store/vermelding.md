@@ -1,4 +1,4 @@
-# Chrome Web Store: invulvelden (Aanmeldkiosk 1.0.2)
+# Chrome Web Store: invulvelden (Aanmeldkiosk 1.1.0)
 
 Alles hieronder is bedoeld om te kopiëren in het Developer Dashboard. De tekst volgt `manifest.json`;
 wijzigt het manifest (permissies, hosts), pas dan de onderbouwing hier aan.
@@ -27,10 +27,11 @@ voor een praktijk of wachtkamer. De aanmeldpagina vult het hele scherm en de tab
 
 Wat doet de extensie?
 • Past de aanmeldpagina aan: huisstijl, teksten, talen, een groter toetsenbord en een eenvoudiger geboortedatumveld.
+• Bewerkmodus: de beheerder past het aanmeldscherm op de tablet zelf aan, schermpagina voor schermpagina, en slaat op.
 • Herstelt zichzelf: bij een storing of vastgelopen pagina herlaadt de extensie, wist zo nodig de sitegegevens en toont een duidelijk storingsscherm als niets helpt.
 • Houdt de zuil schoon: na een periode zonder gebruik gaat de pagina terug naar het beginscherm en 's nachts volgt onderhoud.
 • Houdt het scherm aan.
-• Beheer met PIN: sneltoets Ctrl+Shift+K opent het beheermenu met acties, instellingen en een logboek.
+• Beheer met PIN: sneltoets Ctrl+Shift+K opent de bewerkmodus; daarin staat het beheermenu met acties, instellingen en een logboek.
 • Instellingen importeren via een QR-code, tekst of link, of centraal laten beheren via Chrome-beleid.
 
 Voor wie?

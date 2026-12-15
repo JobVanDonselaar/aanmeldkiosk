@@ -51,7 +51,7 @@ niets tot de service worker bevestigt dat deze tab de kiosktab is.
 | `error` | `kind` (`blazor`\|`conn`\|`selector`), `detail` (tekst, ≤ 200) | `{ok}` | Foutmonitor ziet een storing. Sw start of vervolgt de herstelladder. |
 | `healthy` | – | `{ok}` | Foutmonitor ziet geen storing meer (herstel geslaagd; zet de ladder terug na rust). |
 | `online` | – | `{ok}` | `online`-event: sw herlaadt de tab. |
-| `openMenu` | `how` (`tap`\|`hold`\|`key`) | `{ok}` | Tik-gebaar herkend. Sw navigeert deze tab naar `pages/beheer.html?return=<url>` (PIN staat op die pagina). |
+| `openMenu` | `how` (`tap`\|`hold`\|`key`) | `{ok}` | Tik-gebaar herkend. Sw navigeert deze tab naar `pages/bewerk.html?return=<url>` (de bewerkmodus; de PIN staat op die pagina; sinds 1.1.0, eerder beheer). |
 | `siteWarning` | `on` (bool), `reason` | `{ok}` | Vangnet sitewijziging uit `enhancer.js`: aanpassingen tijdelijk uit. |
 
 Service worker → contentscript (`chrome.tabs.sendMessage(tabId, …)`): `{t:'reload'}` (alleen als de sw de tab niet zelf kan
@@ -68,6 +68,8 @@ beheerpagina (afzender = eigen extensie-origin, `sender.url` begint met `chrome.
 
 | `a` | Velden | Doet |
 |---|---|---|
+| `editSave` | `doc` (config-object), `summary` (regels, ≤ 40), `ret` (terugadres) | bewerkmodus: valideert en past toe (`AK.config.apply(doc,'bewerkmodus')`), logt, herconfigureert, navigeert de tab naar `ret` (alleen eigen domein, anders startadres). Antwoord `{ok, changes}` of `{ok:false, error}` |
+| `editClose` | `why` (`cancel`\|`idle`\|`pin`), `ret`, `idleMin` | bewerkmodus: niets opslaan, loggen, tab terug naar `ret`/startadres |
 | `reload` | – | kiosktab herladen |
 | `clearCache` | – | cache wissen + herladen |
 | `clearSite` | – | sitegegevens wissen (bewaart/terugzet licentiesleutels) + herladen |
@@ -85,7 +87,7 @@ sw na 15 min beheer terug naar start), `{t:'online'}` (netwerk terug), `{t:'retr
 aftelling uitgevoerd, antwoord dan `{ok, wait:true}`).
 Verder: `{t:'getState'}` → `{ok, state, version, kioskTabId, locked:bool, cfgSummary:{name, url, profile, hasPin, configUrl, original, managedKeys}}`;
 `{t:'ping'}` → `{ok, version}` (intern; de generator krijgt via de externe `ping` ook `id`).
-Beheer opent met `pages/beheer.html?return=<url>` (terug naar de kiosk na sluiten) of `#welkom` (eerste start) of `#import` (§4).
+Bewerkmodus opent met `pages/bewerk.html?return=<url>` (extensieknop, tik-gebaar, sneltoets; de sw handelt `chrome.action.onClicked` en `commands.open-menu` af). Beheer opent vanuit de bewerkmodus (paneel *Beheer*) met `pages/beheer.html?return=<url>` (terug naar de kiosk na sluiten) of `#welkom` (eerste start) of `#import` (§4).
 Beheer sluiten = `{t:'action', a:'toStart'}`-achtig: tab terug naar `return` (of het startadres).
 Storingsscherm (`pages/storing.html?reason=<tekst>&since=<epoch ms>`): toont melding, knop *Beheer* (zelfde PIN-flow), `online` → `{t:'online'}`.
 
@@ -124,12 +126,14 @@ de watchdog (`windows\watchdog.ps1`) start Chrome opnieuw. De kiosk verlaten en 
 | `gen/pagecfg.js` | kopie van `docs/qr/kiosk/pagecfg.js` (`akPageCfg.buildPageCfg(config, files)`) |
 | `gen/files.json` | `{base, brand, fit, theme:{premium,modern,contrast,compact}, talen}`: invoer van `buildPageCfg` |
 | `gen/page.js` | enhancer + birthday, `__CFG__` vervangen door `window.__akCfg` |
+| `gen/site.css` | opmaak van de aanmeldsite voor de nabootsing in de bewerkmodus |
+| `gen/editor/*.js` | kopie van `docs/qr/kiosk/editor/` (`screens.js`, `config.js`, `mock.js`; gedeeld met de generator) |
 | `gen/jsQR.js` | QR-decoder voor *importeren via camera* (`<script src="../gen/jsQR.js">`, global `jsQR`) |
 
 Direct gebruik na `bouw.ps1`: de map `chrome-extensie/` zelf laden als uitgepakte extensie. De zip in `dist\chrome\` bevat dezelfde bestanden zonder `test/`.
 
 ## 7. Overig
 
-- Sneltoets: `commands.open-menu` (Ctrl+Shift+K) → hetzelfde als `openMenu {how:'key'}`.
+- Sneltoets: `commands.open-menu` (Ctrl+Shift+K) → hetzelfde als `openMenu {how:'key'}`: opent de bewerkmodus.
 - Logregels: Nederlands, kort; schrijven met `AK.log.add`. Geen wachtwoorden of PIN in het logboek.
 - Test zonder Chrome: `node chrome-extensie/test/config.test.js` en (na `bouw.ps1`) `node chrome-extensie/test/gen.test.js`.
