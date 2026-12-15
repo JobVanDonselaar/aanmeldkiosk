@@ -6,7 +6,7 @@ require("../lib/log.js");
 (async () => {
   const { config, pin, log } = AK;
   // AK1 rondje
-  const doc = { v: 1, url: "https://praktijk.example/aanmelden", profile: "aanmeldfunctie", style: "modern", home: true, orientation: "portrait", layout: { tile: 120 } };
+  const doc = { v: 1, url: "https://aanmeldfunctie.exquise.nl/aanmelden", profile: "aanmeldfunctie", style: "modern", home: true, orientation: "portrait", layout: { tile: 120 } };
   const text = await config.encode(doc);
   assert(text.startsWith("AK1:"));
   assert.deepStrictEqual(await config.decode(text), doc);
@@ -19,8 +19,10 @@ require("../lib/log.js");
   // validatie
   let r = config.validate(doc);
   assert(r.ok && r.patch.profile === "blazor-aanmelden" && r.ignored.map(i => i.key).sort().join() === "home,orientation");
-  assert(!config.validate({ v: 1, url: "http://evil.example" }).ok);
-  assert(config.validate({ v: 1, url: "http://localhost:8080/" }).ok);
+  // het site-adres ligt vast: een "url" in een import wordt stil genegeerd
+  { const r1 = config.validate({ v: 1, url: "https://andere.example/", camera: false }); assert(r1.ok && !("url" in r1.patch) && r1.patch.camera === false); }
+  assert.strictEqual(config.SITE_URL, "https://aanmeldfunctie.exquise.nl/");
+  assert(config.validate({ v: 1, loginUser: "a@b.nl" }).ignored.some(i => i.key === "loginUser"));
   assert(!config.validate({ v: 2 }).ok && !config.validate({}).ok);
   assert(!config.validate({ v: 1, layout: { tile: 10 } }).ok);
   assert(!config.validate({ v: 1, pin: "1234" }).ok);
@@ -32,11 +34,11 @@ require("../lib/log.js");
   assert.strictEqual(require("crypto").pbkdf2Sync("1234", salt, 20000, 32, "sha256").toString("hex"), h.split("$")[3]);
   // import + lockout
   assert(await config.needsPin());
-  r = await config.apply({ v: 1, pin: h, url: "https://praktijk.example/", nightly: "" }, "test");
+  r = await config.apply({ v: 1, pin: h, url: "https://andere.example/", nightly: "" }, "test");
   assert(r.ok && r.changes.includes("pin") && r.changes.includes("nightly"), JSON.stringify(r));
   assert(!await config.needsPin());
   const c = await config.load();
-  assert.strictEqual(c.url, "https://praktijk.example/"); assert.strictEqual(c.escalationMin, 10);
+  assert.strictEqual(c.url, "https://aanmeldfunctie.exquise.nl/"); assert.strictEqual(c.escalationMin, 10);
   const t0 = 1_000_000;
   for (let i = 1; i <= 4; i++) assert.deepStrictEqual(await pin.check("0000", t0), { ok: false, wrong: true, attemptsLeft: 5 - i });
   let l = await pin.check("0000", t0); assert(l.locked && l.seconds === 60);
@@ -45,16 +47,16 @@ require("../lib/log.js");
   assert((await pin.check("1234", t0 + 61000 + 121000)).ok);
   // export
   const ex = await config.exportDoc();
-  assert(ex.v === 1 && ex.pin === h && ex.url === "https://praktijk.example/");
+  assert(ex.v === 1 && ex.pin === h && !("url" in ex));
   // beleid (storage.managed): alle schemasleutels, met validatie per sleutel
-  const mm = config.mapManagedDetail({ start_url: "https://beleid.example/", admin_pin: h, config_name: "Balie", login_user: "a@b.nl", site_profile: "geen",
+  const mm = config.mapManagedDetail({ start_url: "https://andere.example/", admin_pin: h, config_name: "Balie", site_profile: "geen",
     config_url: "https://x.example/c", error_selector: ".fout", camera: false, nightly: "", idleRefreshMin: 5, style: "contrast", fit: false, bogus: 1 });
-  assert.strictEqual(mm.patch.url, "https://beleid.example/"); assert.strictEqual(mm.patch.pin, h); assert.strictEqual(mm.patch.name, "Balie");
-  assert.strictEqual(mm.patch.loginUser, "a@b.nl"); assert.strictEqual(mm.patch.configUrl, "https://x.example/c"); assert.strictEqual(mm.patch.errorSelector, ".fout");
+  assert(!("url" in mm.patch)); assert.strictEqual(mm.patch.pin, h); assert.strictEqual(mm.patch.name, "Balie");
+  assert.strictEqual(mm.patch.configUrl, "https://x.example/c"); assert.strictEqual(mm.patch.errorSelector, ".fout");
   assert.strictEqual(mm.patch.camera, false); assert.strictEqual(mm.patch.nightly, ""); assert.strictEqual(mm.patch.idleRefreshMin, 5); assert.strictEqual(mm.patch.style, "contrast");
   assert(!("bogus" in mm.patch) && mm.rejected.length === 0);
-  const bad = config.mapManagedDetail({ start_url: "http://evil.example", admin_pin: "1234", idleRefreshMin: 99999, style: "x", camera: false });
-  assert.deepStrictEqual(Object.keys(bad.patch), ["camera"]); assert.strictEqual(bad.rejected.length, 4);
+  const bad = config.mapManagedDetail({ admin_pin: "1234", idleRefreshMin: 99999, style: "x", camera: false });
+  assert.deepStrictEqual(Object.keys(bad.patch), ["camera"]); assert.strictEqual(bad.rejected.length, 3);
   // log
   for (let i = 0; i < 350; i++) await log.add("regel " + i);
   const lines = (await log.read()).split("\n");

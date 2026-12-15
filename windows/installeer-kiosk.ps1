@@ -3,7 +3,7 @@
   Richt een Windows 10 Home-tablet in als kiosk voor de Chrome-extensie Aanmeldkiosk.
 .DESCRIPTION
   Draai dit als Beheer (administrator), in PowerShell, vanuit de map windows\ van het pakket:
-    .\installeer-kiosk.ps1 -StartUrl https://aanmelden.voorbeeld.nl -AutologonPath C:\tools\Autologon.exe
+    .\installeer-kiosk.ps1 -AutologonPath C:\tools\Autologon.exe
   Wat het doet (zie docs/chrome-extensie.md en docs/chrome-extensie-plan.md par. 2a):
     1. lokale accounts Beheer (administrator) en Kiosk (standaardgebruiker), met automatisch aanmelden (Sysinternals Autologon)
     2. Chrome-beleid in het register (extensie geforceerd, camera, geen incognito/gast, geen bestandskiezer, ...)
@@ -12,7 +12,7 @@
     5. Streng: de watchdog is de shell van Kiosk (geen Verkenner). Normaal: Verkenner blijft, watchdog start bij aanmelden.
     6. energie-instellingen (scherm aan, geen slaapstand, aan/uit-knop doet niets)
   Met -DryRun wordt niets gewijzigd: het script toont alleen wat het zou doen.
-.PARAMETER StartUrl         Adres van de aanmeldfunctie (https). Komt op de opdrachtregel van Chrome.
+.PARAMETER StartUrl         Adres van de aanmeldfunctie; standaard https://aanmeldfunctie.exquise.nl/ (de extensie werkt alleen daar). Komt op de opdrachtregel van Chrome.
 .PARAMETER ExtensionId      Id van de extensie (standaard: het Web Store-id jaifgeppkfmefpojffmgnkamobaebkbj).
 .PARAMETER MetTestId        Laat naast het Web Store-id ook het test-id (uitgepakte extensie, pkjddnmbfigellnjbcgnklnebobolefg) toe in beleid en native host.
 .PARAMETER Mode             streng (standaard) of normaal.
@@ -23,7 +23,7 @@
 #>
 [CmdletBinding()]
 param(
-  [Parameter(Mandatory)][string]$StartUrl,
+  [string]$StartUrl = 'https://aanmeldfunctie.exquise.nl/',
   [ValidatePattern('^[a-p]{32}$')][string]$ExtensionId = 'jaifgeppkfmefpojffmgnkamobaebkbj',
   [switch]$MetTestId,
   [ValidateSet('streng','normaal')][string]$Mode = 'streng',

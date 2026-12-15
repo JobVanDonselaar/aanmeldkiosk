@@ -215,6 +215,9 @@ function startServiceWorker() {
     try { const w = await chrome.windows.get(tab.windowId); return w.state === "fullscreen"; } catch (_) { return false; }
   }
 
+  /** Startpagina: de aanmeldfunctie, of het welkomstscherm zolang er nog geen PIN is. */
+  const startTarget = cfg => cfg.pin ? cfg.url : BEHEER + "#welkom";
+
   /** Zoekt of maakt de kiosktab (bij opstarten). Op een testpc wordt alleen een bestaande sitetab overgenomen. */
   async function ensureKioskTab(reason) {
     const cfg = await loadCfg(), origin = SW.originOf(cfg.url);
@@ -225,7 +228,7 @@ function startServiceWorker() {
       tab = tabs.find(t => origin && SW.originOf(t.url || t.pendingUrl) === origin) || null;
       if (!tab && locked) tab = tabs.find(t => t.active) || tabs[0] || null;
       if (!tab && locked) {
-        const w = await chrome.windows.create({ url: cfg.url || BEHEER + "#welkom", state: "fullscreen" });
+        const w = await chrome.windows.create({ url: startTarget(cfg), state: "fullscreen" });
         tab = w.tabs && w.tabs[0];
         if (tab) await log("Kiosktab geopend (" + reason + ")");
       }
@@ -235,7 +238,7 @@ function startServiceWorker() {
     await prepareTab(tab.id);
     if (locked) {
       const kind = SW.classify(tab.pendingUrl || tab.url, origin, EXT);
-      if (!cfg.url) {
+      if (!cfg.pin) {
         if (kind !== "ext") await chrome.tabs.update(tab.id, { url: BEHEER + "#welkom" });
       } else if (kind === "blank" || kind === "foreign" || kind === "forbidden") {
         await log("Kiosktab naar het startadres (" + reason + ")");
@@ -252,7 +255,7 @@ function startServiceWorker() {
     if (id == null) return;
     await setSess({ loadStartAt: now() });
     if (reason) console.log("Laden (" + reason + "): " + cfg.url);
-    await chrome.tabs.update(id, { url: cfg.url || BEHEER + "#welkom" });
+    await chrome.tabs.update(id, { url: startTarget(cfg) });
   }
   async function reloadKiosk() {
     const id = await getKioskTabId(); if (id == null) return;
@@ -845,11 +848,6 @@ function startServiceWorker() {
       if (kiosk) await setSess({ hbAt: now() });
       return { ok: true, kiosk, tabId: tab.id, cfg: await helloCfg(cfg) };
     }
-    if (msg.t === "getLoginUser") {
-      // Alleen op het inlogdomein en alleen de gebruikersnaam (nooit een wachtwoord).
-      if (!SW.isLoginHost(sender.url)) return { ok: false, error: "niet toegestaan" };
-      return { ok: true, user: cfg.loginUser || "" };
-    }
     if (tab.id !== kid) return { ok: true, ignored: true };   // alleen de kiosktab telt
     switch (msg.t) {
       case "heartbeat":
@@ -972,7 +970,7 @@ function startServiceWorker() {
       kioskTabId: await getKioskTabId(), locked: await isLocked(),
       cfgSummary: {
         name: cfg.name || "", url: cfg.url || "", profile: cfg.profile, hasPin: !!(self.AK && AK.pin && AK.pin.isValidHash(cfg.pin)),
-        loginUser: cfg.loginUser || "", configUrl: cfg.configUrl || "", original: !!cfg.original, managedKeys: Object.keys(managed),
+        configUrl: cfg.configUrl || "", original: !!cfg.original, managedKeys: Object.keys(managed),
       },
     };
   }

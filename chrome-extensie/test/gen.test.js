@@ -14,8 +14,7 @@ assert.strictEqual(bundled.buildPageCfg({ original: true }, files), null);
 const src = fs.readFileSync(path.join(gen, "page.js"), "utf8");
 assert(!src.includes("__CFG__") && !src.includes("__BIRTHDAY__") && src.includes("window.__akCfg"));
 new vm.Script(src);
-for (const f of ["loginfill.js", "jsQR.js", "pagecfg.js"]) new vm.Script(fs.readFileSync(path.join(gen, f), "utf8"));
-assert(!fs.readFileSync(path.join(gen, "loginfill.js"), "utf8").includes("__AK_LOGIN_USER__"));
+for (const f of ["jsQR.js", "pagecfg.js"]) new vm.Script(fs.readFileSync(path.join(gen, f), "utf8"));
 // zelfde uitkomst als de generator: cfg-object in enhancer.js = buildPageScript
 const gScript = buildPageScript(c, Object.assign({}, files, { enhancer: fs.readFileSync(path.join(__dirname, "../../docs/qr/kiosk/enhancer.js"), "utf8"), birthday: fs.readFileSync(path.join(__dirname, "../../docs/qr/kiosk/birthday.js"), "utf8") }));
 assert(gScript.includes(JSON.stringify(cfg).replace(/<\//g, "<\\/")));

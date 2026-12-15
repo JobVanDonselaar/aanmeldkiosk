@@ -34,7 +34,7 @@
 
   /** Standaardwaarden (de app: KioskPrefs). Elke sleutel van het schema staat hier. */
   const DEFAULTS = Object.freeze({
-    v: VERSION, name: "", url: "", loginUser: "", profile: "geen", pin: "",
+    v: VERSION, name: "", profile: "geen", pin: "",
     camera: true, autoUpdate: false, updateUrl: UPDATE_URL, nightly: "03:00",
     idleRefreshMin: 0, wakeReloadMin: 30, reloadAttempts: 1, softCleanAttempts: 2, autoFullWipe: true, escalationMin: 10,
     errorSelector: "", customCss: "", style: "premium", premiumVariant: "auto", fit: true, practiceBrand: true,
@@ -82,6 +82,18 @@
       if (x.protocol === "https:") return true;
       return x.protocol === "http:" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(x.hostname);
     } catch (_) { return false; }
+  }
+  /**
+   * Het adres van de aanmeldfunctie ligt vast: er is geen instelling voor. Een "url" in een import of beleid wordt genegeerd.
+   * Alleen voor tests: TEST_OVERRIDE (bouw.ps1 zet dit in de store-zip op false) laat storage.local "testUrl" (alleen localhost) het adres vervangen.
+   */
+  const SITE_URL = "https://aanmeldfunctie.exquise.nl/";
+  const TEST_OVERRIDE = true;
+  const isLocalUrl = u => { try { const x = new URL(u); return x.protocol === "http:" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(x.hostname); } catch (_) { return false; } };
+  async function siteUrl() {
+    if (!TEST_OVERRIDE) return SITE_URL;
+    const t = await store.get("testUrl");
+    return typeof t === "string" && isLocalUrl(t) ? t : SITE_URL;
   }
   function originOf(u) { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.origin : ""; } catch (_) { return ""; } }
   const isValidPin = p => typeof p === "string" && /^[0-9]{4,12}$/.test(p);
@@ -168,7 +180,9 @@
   /** Standaard + lokaal + beleid (beleid wint). Geeft altijd een volledig object met alle sleutels. */
   async function load() {
     const local = (await store.get("cfg")) || {}, managed = await store.managed();
-    return merge(merge(clone(DEFAULTS), local), mapManaged(managed));
+    const c = merge(merge(clone(DEFAULTS), local), mapManaged(managed));
+    c.url = await siteUrl();   // vast; een oude "url" in de opslag telt niet
+    return c;
   }
   /** Alleen wat lokaal is opgeslagen (voor export en vergelijken). */
   async function loadLocal() { return (await store.get("cfg")) || {}; }
@@ -180,7 +194,7 @@
     return base;
   }
   /** Sleutelnamen van storage.managed (schema.json) naar de interne namen; wat gelijk is blijft gelijk. */
-  const MANAGED_ALIAS = Object.freeze({ start_url: "url", admin_pin: "pin", config_name: "name", login_user: "loginUser", site_profile: "profile", config_url: "configUrl", error_selector: "errorSelector" });
+  const MANAGED_ALIAS = Object.freeze({ admin_pin: "pin", config_name: "name", site_profile: "profile", config_url: "configUrl", error_selector: "errorSelector" });
   /**
    * Beleid (storage.managed) omzetten naar een patch: elke sleutel apart door validate() (dus dezelfde regels als
    * een import); een ongeldige waarde wordt overgeslagen (de rest van het beleid blijft gelden). Onbekende sleutels
@@ -191,7 +205,7 @@
     for (const k of Object.keys(m || {})) {
       const key = MANAGED_ALIAS[k] || k, val = m[k];
       if (!Object.prototype.hasOwnProperty.call(DEFAULTS, key) || key === "v") continue;
-      if (val === null || val === undefined || (val === "" && ["url", "pin", "profile"].includes(key))) continue;
+      if (val === null || val === undefined || (val === "" && ["pin", "profile"].includes(key))) continue;
       const r = validate({ v: VERSION, [key]: val }, "beleid");
       if (r.ok && Object.prototype.hasOwnProperty.call(r.patch, key)) patch[key] = r.patch[key];
       else rejected.push({ key: k, error: r.error || "niet toegestaan" });
@@ -219,18 +233,12 @@
     for (const k of Object.keys(IGNORED)) if (has(k)) ignored.push({ key: k, reason: IGNORED[k] });
 
     let s;
-    if ((s = optStr("url")) !== null) { if (!isValidUrl(s)) return err("Ongeldig startadres (alleen https)"); patch.url = s; }
     if ((s = optStr("profile")) !== null) {
       const p = s.toLowerCase() === "aanmeldfunctie" ? "blazor-aanmelden" : s.toLowerCase();
       if (p !== "blazor-aanmelden" && p !== "geen") return err("Onbekend siteprofiel: " + s);
       patch.profile = p;
     }
-    if (has("loginUser")) {
-      if (typeof json.loginUser !== "string") return err("loginUser moet tekst zijn");
-      const u = json.loginUser.trim();
-      if (u.length > 256 || /[\s\u0000-\u001f\u007f]/.test(u)) return err("Ongeldige gebruikersnaam voor inloggen");
-      patch.loginUser = u;
-    }
+    if (has("loginUser")) ignored.push({ key: "loginUser", reason: "De extensie vult geen gebruikersnaam in" });
     if ((s = optStr("pin")) !== null) { if (!isValidPinHash(s)) return err("Ongeldige PIN in de instellingen (alleen als hash toegestaan)"); patch.pin = s; }
     if ((s = optStr("updateUrl")) !== null) {
       if (s && !isValidUrl(s)) return err("Ongeldig update-adres");
@@ -351,12 +359,12 @@
   /** Huidige instellingen als document voor export (AK1 / .akcfg / QR). De PIN gaat alleen als hash mee. */
   async function exportDoc({ includeTexts = true } = {}) {
     const c = await load(), j = { v: VERSION };
-    const keep = ["name", "url", "loginUser", "profile", "pin", "camera", "updateUrl", "nightly", "idleRefreshMin", "wakeReloadMin", "reloadAttempts",
+    const keep = ["name", "profile", "pin", "camera", "updateUrl", "nightly", "idleRefreshMin", "wakeReloadMin", "reloadAttempts",
       "softCleanAttempts", "autoFullWipe", "escalationMin", "errorSelector", "customCss", "style", "premiumVariant", "fit", "practiceBrand", "birthday",
       "welcomeNameMode", "welcomeNameText", "welcomeLocationMode", "welcomeLocationText", "cultureGuard", "hideGender", "layout", "background", "languages"];
     for (const k of keep) {
       const empty = c[k] === "" || (Array.isArray(c[k]) && !c[k].length);
-      if (!empty || ["url", "profile", "nightly", "updateUrl", "style"].includes(k)) j[k] = clone(c[k]);
+      if (!empty || ["profile", "nightly", "updateUrl", "style"].includes(k)) j[k] = clone(c[k]);
     }
     j.nightly = c.nightly || "";
     j.original = c.original;
@@ -403,7 +411,7 @@
   AK.config = {
     VERSION, PREFIX, MAX_QR_CHARS, DEFAULTS, IGNORED, THEME_STYLES, SITE_KEYS, UPDATE_URL,
     decode, encode, looksLikeConfig, validate, apply, load, mapManaged, mapManagedDetail, loadLocal, exportDoc, needsPin,
-    isValidUrl, originOf, normalizeUrl, isValidPin, store,
+    isValidUrl, SITE_URL, siteUrl, originOf, normalizeUrl, isValidPin, store,
   };
   AK.pin = { PIN_ITERATIONS, hash: hashPin, verify: verifyPin, isValidHash: isValidPinHash, isValidPin, check: checkPin, lockedSeconds, message: pinMessage };
   if (typeof module === "object" && module && module.exports) module.exports = AK;

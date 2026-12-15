@@ -125,11 +125,12 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     check("manifest heeft iconen", manifest.icons && ["16", "32", "48", "128"].every(k => manifest.icons[k]), JSON.stringify(manifest.icons));
     check("geen config: PIN nodig", await sw("AK.config.needsPin()"));
 
+    await sw(`chrome.storage.local.set({ testUrl: ${JSON.stringify(SITE)} })`);   // testoverride: alleen in de ontwikkelversie
     // ---------------------------------------------------------------- 1. eerste start + PIN
     const beheer = await openTab("beheer", `chrome-extension://${ID}/pages/beheer.html#welkom`);
     await waitFor(async () => (await ev(beheer, "!document.getElementById('v-setup').hidden")), 8000);
     check("eerste start: welkom-scherm (PIN kiezen)", await ev(beheer, "!document.getElementById('v-setup').hidden"));
-    await ev(beheer, `s1=document.getElementById('s-pin1');s1.value='${PIN}';document.getElementById('s-pin2').value='9999';document.getElementById('s-url').value='${SITE}';true`);
+    await ev(beheer, `s1=document.getElementById('s-pin1');s1.value='${PIN}';document.getElementById('s-pin2').value='9999';true`);
     await click(beheer, "#s-ok"); await sleep(400);
     check("eerste start: ongelijke PIN's geweigerd", /niet gelijk/.test(await text(beheer, "#s-msg")), await text(beheer, "#s-msg"));
     await ev(beheer, `document.getElementById('s-pin2').value='${PIN}';true`);
@@ -197,7 +198,7 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     await waitFor(async () => ev(g, "!!document.getElementById('extApply')"), 15000);
     await sleep(1500);
     // De generator eist https; 127.0.0.1:1 weigert direct (nooit de echte aanmeldsite). Na de import zetten we het testadres terug.
-    await ev(g, `(()=>{for (const [id,v] of [['name','Balie E2E'],['url','https://127.0.0.1:1/']]) { const n=document.getElementById(id); n.value=v; n.dispatchEvent(new Event('input',{bubbles:true})); } return true})()`);
+    await ev(g, `(()=>{for (const [id,v] of [['name','Balie E2E'],['url','https://aanmeldfunctie.exquise.nl/e2e']]) { const n=document.getElementById(id); n.value=v; n.dispatchEvent(new Event('input',{bubbles:true})); } return true})()`);
     await sleep(1500);
     await shot(g, "generator-toepassen.png");
     await click(g, "#extApply");
@@ -219,9 +220,8 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     const cfg2 = await sw("AK.config.load()");
     check("import toegepast; PIN ongewijzigd", cfg2.name === "Balie E2E" && cfg2.pin === cfg1.pin, cfg2.name);
     check("pendingImport opgeruimd", await sw("chrome.storage.local.get('pendingImport').then(x=>!x.pendingImport)"));
-    check("import: startadres uit de generator overgenomen", cfg2.url === "https://127.0.0.1:1/", cfg2.url);
+    check("import: adres uit de generator genegeerd (adres ligt vast)", cfg2.url === SITE, cfg2.url);
     await send("Target.closeTarget", { targetId: g.targetId }); await send("Target.closeTarget", { targetId: imp.targetId });
-    await sw(`AK.config.apply({v:1, url:${JSON.stringify(SITE)}}, 'e2e')`);   // testadres terug (het adres uit de generator was een weigerpoort)
 
     // ---------------------------------------------------------------- 5. herstel met echte foutdetectie
     await sw("AK.config.apply({v:1, reloadAttempts:1, softCleanAttempts:1, escalationMin:10, errorSelector:'', idleRefreshMin:0}, 'e2e')");

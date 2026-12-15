@@ -114,7 +114,7 @@ test("generator-origins gelijk aan externally_connectable", () => {
 test("schema.json: geldig en dekt de aliassen van lib/config.js", () => {
   const s = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "schema.json"), "utf8"));
   const AK = require("../lib/config.js");
-  for (const k of ["start_url", "admin_pin", "config_name", "login_user", "site_profile", "config_url", "error_selector"]) assert.ok(s.properties[k], k);
+  for (const k of ["admin_pin", "config_name", "site_profile", "config_url", "error_selector"]) assert.ok(s.properties[k], k);
   for (const [k, v] of Object.entries(s.properties)) {
     assert.ok(["string", "boolean", "integer", "number", "array", "object"].includes(v.type), k);
     if (/^[a-z]+[A-Z]/.test(k) || !k.includes("_")) assert.ok(k in AK.config.DEFAULTS, "onbekende sleutel " + k);

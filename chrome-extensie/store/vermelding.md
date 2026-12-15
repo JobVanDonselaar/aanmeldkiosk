@@ -1,4 +1,4 @@
-# Chrome Web Store: invulvelden (Aanmeldkiosk 1.0.0)
+# Chrome Web Store: invulvelden (Aanmeldkiosk 1.0.1)
 
 Alles hieronder is bedoeld om te kopiëren in het Developer Dashboard. De tekst volgt `manifest.json`;
 wijzigt het manifest (permissies, hosts), pas dan de onderbouwing hier aan.
@@ -73,11 +73,9 @@ bij storingen automatisch herstellen en het beheer met een PIN beveiligen.
 
 | Host | Onderbouwing |
 |---|---|
-| `https://*/*` | Het adres van de aanmeldpagina verschilt per praktijk en is vooraf niet bekend. De extensie moet op dat ene, door de beheerder ingestelde adres de pagina kunnen aanpassen en herstellen, de camera toestaan en sitegegevens wissen. Het inhoudsscript doet niets tot de service worker meldt dat dit de kiosktab is; in andere tabs blijft het inactief. Ook nodig om periodiek een door de praktijk opgegeven instellingenbestand op te halen. |
+| `https://aanmeldfunctie.exquise.nl/*` | Het vaste domein van de aanmeldfunctie, de enige site waarop de extensie werkt. De extensie moet op dat domein de pagina kunnen aanpassen en herstellen, de camera toestaan en sitegegevens wissen. Het inhoudsscript doet niets tot de service worker meldt dat dit de kiosktab is; in andere tabs blijft het inactief. Het adres is vast in de code en niet instelbaar. |
 
-Bijbehorende contentscripts: `https://*/*` (kioskscript, blijft inactief tot de service worker de tab als kiosktab aanwijst) en
-`https://login.microsoftonline.com/*` (optioneel vooraf invullen van de gebruikersnaam als de aanmeldpagina
-via die inlogpagina loopt; er wordt geen wachtwoord ingevuld of gelezen).
+Bijbehorend contentscript: `https://aanmeldfunctie.exquise.nl/*` (kioskscript, blijft inactief tot de service worker de tab als kiosktab aanwijst). Er is geen contentscript op inlogpagina's; de extensie vult nooit een gebruikersnaam of wachtwoord in.
 
 `externally_connectable` (`jobvandonselaar.github.io`, `qr.vandonselaar.nl`): de instelpagina
 (generator) kan instellingen naar de extensie sturen met de knop *Toepassen in deze browser*.
@@ -112,7 +110,7 @@ Alle drie de verklaringen onderaan aanvinken:
 
 | Bestand | Gebruik |
 |---|---|
-| `screenshot-1-beheer.png` (1280×800) | Screenshot: eerste start (PIN kiezen, startadres) |
+| `screenshot-1-beheer.png` (1280×800) | Screenshot: eerste start (PIN kiezen) |
 | `screenshot-2-instellingen.png` (1280×800) | Screenshot: beheermenu met acties |
 | `screenshot-3-aanmeldpagina.png` (1280×800) | Screenshot: testpagina in kioskweergave (nagebouwde pagina, geen echte site) |
 | `promotegel-440x280.png` | Kleine promotietegel (verplicht) |
@@ -129,6 +127,6 @@ promotietegel (1400×560) is optioneel en niet gemaakt.
 5. Tabblad **Privacy**: enig doel, permissie-onderbouwing, externe code *nee*, gegevensgebruik en de privacy-URL hierboven.
 6. Tabblad **Distributie**: Zichtbaarheid **Niet vermeld**, prijs gratis, regio's naar keuze.
 7. Optioneel: *Handmatig publiceren* aanzetten, zodat je na goedkeuring zelf op publiceren drukt.
-8. *Indienen voor beoordeling*. Beoordeling duurt meestal enkele dagen; breed hostbereik (`https://*/*`) kan een extra controle geven, dus de onderbouwing hierboven moet kloppen.
+8. *Indienen voor beoordeling*. Beoordeling duurt meestal enkele dagen; het hostbereik is beperkt tot één vast domein, dus een extra controle op breed hostbereik is niet te verwachten.
 9. Na goedkeuring: kopieer de directe link en het id. Het id staat al in het Chrome-beleid (`ExtensionInstallForcelist`) in de Windows-scripts; de update-URL is die van de Web Store.
 10. Documentatie bijwerken: in `docs/chrome-extensie.md` de regel "staat nog niet in de Chrome Web Store" aanpassen.

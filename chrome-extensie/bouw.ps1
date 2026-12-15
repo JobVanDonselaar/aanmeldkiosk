@@ -2,8 +2,8 @@
 .SYNOPSIS
   Bouwt de Chrome-extensie: kopieert de gedeelde bestanden naar gen\ en maakt een zip.
 .DESCRIPTION
-  Geen node nodig. Bron blijft docs\qr\kiosk\*, docs\qr\lang\talen.json, docs\qr\jsQR.js en
-  app\src\main\assets\loginfill.js. Na dit script is deze map zelf als 'Uitgepakte extensie' te laden
+  Geen node nodig. Bron blijft docs\qr\kiosk\*, docs\qr\lang\talen.json, docs\qr\jsQR.js.
+  Na dit script is deze map zelf als 'Uitgepakte extensie' te laden
   (chrome://extensions, ontwikkelaarsmodus), en staat de zip in dist\chrome\.
 .PARAMETER ZonderZip
   Alleen gen\ vullen.
@@ -40,16 +40,13 @@ $files = '{{"base":{0},"brand":{1},"fit":{2},"theme":{{{3}}},"talen":{4}}}' -f `
 $null = $files | ConvertFrom-Json   # controle: geldige JSON
 Schrijf (Join-Path $gen 'files.json') $files
 
-# 4. jsQR (QR scannen in beheer) en loginfill (alleen gebruikersnaam, nooit wachtwoord)
+# 4. jsQR (QR scannen in beheer)
 Copy-Item (Join-Path $root 'docs\qr\jsQR.js') (Join-Path $gen 'jsQR.js')
-$lf = Lees (Join-Path $root 'app\src\main\assets\loginfill.js')
-if (-not $lf.Contains('__AK_LOGIN_USER__')) { throw 'loginfill.js mist __AK_LOGIN_USER__' }
-Schrijf (Join-Path $gen 'loginfill.js') ("window.__akLoginFillRun = function () {`n" + $lf.Replace('__AK_LOGIN_USER__', '(window.__akLoginUser || "")') + "`n};`n")
 
 # 5. controle: de extensie is compleet
 $manifest = Get-Content (Join-Path $ext 'manifest.json') -Raw | ConvertFrom-Json
 $versie = $manifest.version
-foreach ($f in @('sw.js', 'schema.json', 'content\kiosk.js', 'content\loginuser.js', 'pages\beheer.html', 'pages\storing.html', 'lib\config.js', 'lib\log.js', 'lib\page.js')) {
+foreach ($f in @('sw.js', 'schema.json', 'content\kiosk.js', 'pages\beheer.html', 'pages\storing.html', 'lib\config.js', 'lib\log.js', 'lib\page.js')) {
   if (-not (Test-Path (Join-Path $ext $f))) { throw "ontbreekt: $f" }
 }
 Write-Host "gen\ gevuld (versie $versie)"
@@ -66,6 +63,11 @@ foreach ($i in @('sw.js', 'schema.json', 'content', 'pages', 'gen', 'icons')) {
 }
 New-Item -ItemType Directory -Path (Join-Path $map 'lib') | Out-Null
 Get-ChildItem (Join-Path $ext 'lib') -Filter *.js | Copy-Item -Destination (Join-Path $map 'lib')
+# Testoverride van het adres (alleen voor lokale tests) uitzetten in de store-versie.
+$cf = Join-Path $map 'lib\config.js'
+$ct = [IO.File]::ReadAllText($cf)
+if ($ct -notmatch 'const TEST_OVERRIDE = true;') { throw 'TEST_OVERRIDE ontbreekt in lib\config.js' }
+[IO.File]::WriteAllText($cf, $ct.Replace('const TEST_OVERRIDE = true;', 'const TEST_OVERRIDE = false;'), (New-Object Text.UTF8Encoding($false)))
 $mf = Lees (Join-Path $ext 'manifest.json')
 $mf = [regex]::Replace($mf, '(?m)^\s*"key"\s*:\s*"[^"]*",?\r?\n', '')
 # Store-versie: geen localhost/127.0.0.1 (alleen voor testen) in host_permissions, externally_connectable en content-script-matches.
@@ -101,7 +103,9 @@ try {
   $m = $manifest
   $zm = [IO.StreamReader]::new(($za.GetEntry('manifest.json')).Open()).ReadToEnd()
   if ($zm -match 'localhost|127\.0\.0\.1|"key"') { throw 'manifest in de zip bevat localhost of key' }
-  $verplicht = @('sw.js', 'schema.json', 'gen/page.js', 'gen/pagecfg.js', 'gen/files.json', 'gen/jsQR.js', 'gen/loginfill.js', 'pages/beheer.html', 'pages/storing.html') + @($m.icons.PSObject.Properties.Value)
+  $verplicht = @('sw.js', 'schema.json', 'gen/page.js', 'gen/pagecfg.js', 'gen/files.json', 'gen/jsQR.js', 'pages/beheer.html', 'pages/storing.html') + @($m.icons.PSObject.Properties.Value)
+  $zc = [IO.StreamReader]::new(($za.GetEntry('lib/config.js')).Open()).ReadToEnd()
+  if ($zc -notmatch 'const TEST_OVERRIDE = false;') { throw 'testoverride staat aan in de zip' }
   foreach ($v in $verplicht) { if ($namen -notcontains $v) { throw "ontbreekt in de zip: $v" } }
   Write-Host ("zip: {0} bestanden, {1:N0} bytes, sha256 {2}" -f $namen.Count, (Get-Item $zip).Length, (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower())
 } finally { $za.Dispose() }

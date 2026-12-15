@@ -53,7 +53,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     const shot = async f => { const r = await send("Page.captureScreenshot", { format: "png" }, S); const p = path.join(SHOTS, f); fs.writeFileSync(p, Buffer.from(r.data, "base64")); console.log("     schermafbeelding: " + p); };
 
     // bewerken
-    const NAME = "E2E Balie 1", URL_ = "https://praktijk.example/aanmelden";
+    const NAME = "E2E Balie 1", URL_ = "https://aanmeldfunctie.exquise.nl/aanmelden";
     await ev(`(()=>{for (const [id,v] of [['name','${NAME}'],['url','${URL_}'],['nightly','04:15']]) { const n=document.getElementById(id); if(!n) continue; n.value=v; n.dispatchEvent(new Event('input',{bubbles:true})); n.dispatchEvent(new Event('change',{bubbles:true})); } return true})()`);
     await sleep(1800);
     await shot("generator-1920x1080.png");

@@ -53,7 +53,6 @@ niets tot de service worker bevestigt dat deze tab de kiosktab is.
 | `online` | – | `{ok}` | `online`-event: sw herlaadt de tab. |
 | `openMenu` | `how` (`tap`\|`hold`\|`key`) | `{ok}` | Tik-gebaar herkend. Sw navigeert deze tab naar `pages/beheer.html?return=<url>` (PIN staat op die pagina). |
 | `siteWarning` | `on` (bool), `reason` | `{ok}` | Vangnet sitewijziging uit `enhancer.js`: aanpassingen tijdelijk uit. |
-| `getLoginUser` | – | `{ok, user}` | Alleen `content/loginuser.js` op `login.microsoftonline.com`; `user` = `loginUser` uit de config (nooit een wachtwoord). Daarna: `window.__akLoginUser = user; window.__akLoginFillRun()`. |
 
 Service worker → contentscript (`chrome.tabs.sendMessage(tabId, …)`): `{t:'reload'}` (alleen als de sw de tab niet zelf kan
 herladen), `{t:'cfg', cfg:{…}}` (zelfde vorm als bij `hello`, na een config-wijziging), `{t:'hold', on:bool}`.
@@ -85,7 +84,7 @@ beheerpagina (afzender = eigen extensie-origin, `sender.url` begint met `chrome.
 Overige berichten van eigen pagina's (`pages/*`, geen contentscripts): `{t:'touch'}` (beheer/storingsscherm: aanraking; zonder aanraking gaat de
 sw na 15 min beheer terug naar start), `{t:'online'}` (netwerk terug), `{t:'retry', source:'auto'|'knop'}` (storingsscherm: opnieuw proberen; `auto` wordt pas na de
 aftelling uitgevoerd, antwoord dan `{ok, wait:true}`).
-Verder: `{t:'getState'}` → `{ok, state, host:bool, hostMode, version, kioskTabId, locked:bool, cfgSummary:{name, url, profile, hasPin, loginUser, configUrl, original, managedKeys}}`;
+Verder: `{t:'getState'}` → `{ok, state, host:bool, hostMode, version, kioskTabId, locked:bool, cfgSummary:{name, url, profile, hasPin, configUrl, original, managedKeys}}`;
 `{t:'ping'}` → `{ok, version}` (intern; de generator krijgt via de externe `ping` ook `id`).
 Beheer opent met `pages/beheer.html?return=<url>` (terug naar de kiosk na sluiten) of `#welkom` (eerste start) of `#import` (§4).
 Beheer sluiten = `{t:'action', a:'toStart'}`-achtig: tab terug naar `return` (of het startadres).
@@ -135,7 +134,6 @@ De host accepteert alleen de extensie-id (`allowed_origins` in `windows/host/kio
 | `gen/pagecfg.js` | kopie van `docs/qr/kiosk/pagecfg.js` (`akPageCfg.buildPageCfg(config, files)`) |
 | `gen/files.json` | `{base, brand, fit, theme:{premium,modern,contrast,compact}, talen}`: invoer van `buildPageCfg` |
 | `gen/page.js` | enhancer + birthday, `__CFG__` vervangen door `window.__akCfg` |
-| `gen/loginfill.js` | `loginfill.js` verpakt in `window.__akLoginFillRun = function(){…}`, gebruikersnaam uit `window.__akLoginUser` |
 | `gen/jsQR.js` | QR-decoder voor *importeren via camera* (`<script src="../gen/jsQR.js">`, global `jsQR`) |
 
 Direct gebruik na `bouw.ps1`: de map `chrome-extensie/` zelf laden als uitgepakte extensie. De zip in `dist\chrome\` bevat dezelfde bestanden zonder `test/`.

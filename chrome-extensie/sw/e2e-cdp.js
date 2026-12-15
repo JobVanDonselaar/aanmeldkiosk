@@ -73,7 +73,7 @@ const logText = () => sw("AK.log.read()");
     check("service worker geladen", await sw("typeof AK === 'object' && !!AK.config && !!AK.page && typeof SW === 'object'"));
 
     // configuratie
-    const r = await sw(`AK.config.apply({v:1, url:${JSON.stringify(SITE)}, profile:'blazor-aanmelden', reloadAttempts:1, softCleanAttempts:1, autoFullWipe:true, escalationMin:10, nightly:'03:00'}, 'test')`);
+    const r = await sw(`chrome.storage.local.set({ testUrl: ${JSON.stringify(SITE)} }).then(() => AK.pin.hash('1234')).then(h => AK.config.apply({v:1, pin:h, profile:'blazor-aanmelden', reloadAttempts:1, softCleanAttempts:1, autoFullWipe:true, escalationMin:10, nightly:'03:00'}, 'test'))`);
     check("config toegepast", r && r.ok, JSON.stringify(r && r.changes));
     await sleep(800);
     check("idle-alarm gezet", await sw("chrome.alarms.getAll().then(a => a.map(x => x.name).join(','))").then(x => /idle/.test(x)), await sw("chrome.alarms.getAll().then(a => a.map(x => x.name + ':' + x.periodInMinutes).join(','))"));

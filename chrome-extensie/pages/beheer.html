@@ -16,9 +16,6 @@
     <p id="setup-import" class="note" hidden></p>
     <label>Nieuwe PIN (4 tot 12 cijfers)<input id="s-pin1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label>
     <label>Herhaal de PIN<input id="s-pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label>
-    <div id="setup-extra">
-      <label>Startadres van de aanmeldpagina<input id="s-url" type="url" placeholder="https://…" inputmode="url"></label>
-    </div>
     <p id="s-msg" class="msg" role="alert"></p>
     <button id="s-ok" class="big primary" type="button">PIN opslaan</button>
   </main>
@@ -65,8 +62,6 @@
       <h2>Start</h2>
       <div class="form">
         <label>Naam van deze instelling<input data-k="name" type="text"></label>
-        <label>Startadres (https)<input data-k="url" type="url" inputmode="url" placeholder="https://…"></label>
-        <label>Gebruikersnaam voor inloggen<input data-k="loginUser" type="text" autocomplete="off"><small>Alleen de gebruikersnaam; een wachtwoord wordt nooit bewaard.</small></label>
         <label>Siteprofiel
           <select data-k="profile"><option value="geen">Geen</option><option value="blazor-aanmelden">Aanmeldfunctie</option></select>
         </label>

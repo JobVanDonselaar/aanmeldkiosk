@@ -73,8 +73,6 @@
   async function showSetup() {
     show("v-setup");
     const cur = await AK.config.load();
-    $("s-url").value = cur.url || "";
-    $("setup-extra").hidden = !!pendingDoc;
     const note = $("setup-import");
     note.hidden = !pendingDoc;
     if (pendingDoc) note.textContent = "Er staan instellingen klaar om te importeren. Kies eerst een PIN; daarna ziet u wat er verandert.";
@@ -85,10 +83,6 @@
       if (!AK.pin.isValidPin(p1)) return void (msg.textContent = "De PIN moet uit 4 tot 12 cijfers bestaan.");
       if (p1 !== p2) return void (msg.textContent = "De twee PIN-codes zijn niet gelijk.");
       const doc = { v: AK.config.VERSION, pin: await AK.pin.hash(p1) };
-      if (!pendingDoc) {
-        const u = AK.config.normalizeUrl($("s-url").value);
-        if (u) { if (!AK.config.isValidUrl(u)) return void (msg.textContent = "Het startadres moet met https:// beginnen."); doc.url = u; }
-      }
       const r = await AK.config.apply(doc, "eerste start");
       if (!r.ok) return void (msg.textContent = r.error || "Opslaan is niet gelukt.");
       await send({ t: "action", a: "applyConfig" });
@@ -286,7 +280,7 @@
     dl.textContent = "";
     const rows = [
       ["Versie extensie", s && s.version || "onbekend"],
-      ["Startadres", cfg.url || "(niet ingesteld)"],
+      ["Adres aanmeldfunctie", cfg.url],
       ["PIN ingesteld", AK.pin.isValidHash(cfg.pin) ? "ja" : "nee"],
       ["Kiosktab", s && s.kioskTabId != null ? String(s.kioskTabId) : "geen"],
       ["Windows-hulpmodule", hostAvailable ? "gevonden" : "niet gevonden"],

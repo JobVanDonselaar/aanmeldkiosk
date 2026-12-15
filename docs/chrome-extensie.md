@@ -15,7 +15,7 @@ zelf, met dezelfde generator als voor de app.
 - **Geen S-modus.** Een tablet in S-modus draait geen Chrome. Schakel eerst uit S-modus (gratis,
   eenmalig, via de Microsoft Store: zoek *Uit S-modus overschakelen*).
 - **Google Chrome**, voor alle gebruikers geïnstalleerd.
-- Het adres van de aanmeldfunctie van de praktijk en een beheer-PIN (4 tot 12 cijfers).
+- Een beheer-PIN (4 tot 12 cijfers). Het adres van de aanmeldfunctie ligt vast (`https://aanmeldfunctie.exquise.nl/`); de extensie werkt nergens anders en heeft er geen instelling voor.
 - Het pakket met de map `windows` (scripts) en, om automatisch aan te melden, het gratis
   programma *Autologon* van Microsoft Sysinternals.
 
@@ -45,7 +45,7 @@ tijd ondersteunen; vervang de tablet op tijd als Chrome dat stopt.
 3. **Script draaien.** Open PowerShell **als administrator** in de map `windows` en draai:
 
    ```powershell
-   .\installeer-kiosk.ps1 -StartUrl https://adres-van-de-aanmeldfunctie -AutologonPath C:\Tools\Autologon.exe
+   .\installeer-kiosk.ps1 -AutologonPath C:\Tools\Autologon.exe
    ```
 
    Voeg `-Mode normaal` toe voor de normale stand (zie hieronder). Met `-DryRun` wordt niets
