@@ -10,6 +10,11 @@ param([switch]$Verwijderen, [switch]$Proefdraai, [string]$Schermafbeeldingen)
 
 $ErrorActionPreference = 'Stop'
 trap { Add-Type -AssemblyName System.Windows.Forms; [void][Windows.Forms.MessageBox]::Show("De wizard stopt door een fout:`r`n$($_.Exception.Message)", 'Aanmeldkiosk'); exit 1 }
+# Geen beheerder (en geen bewuste proefdraai): stappenmodus. Die leest de installatielogica niet eens in en wijzigt nooit iets.
+if (-not $Verwijderen -and -not $Proefdraai -and -not $Schermafbeeldingen) {
+  $isBeheerder = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+  if (-not $isBeheerder) { & (Join-Path $PSScriptRoot 'kiosk-stappen.ps1'); return }
+}
 . (Join-Path $PSScriptRoot 'kiosk-lib.ps1')
 $script:Cfg = Nieuw-KioskConfig
 $verw = [bool]$Verwijderen
@@ -94,6 +99,14 @@ function Nieuwe-Pagina { $p = New-Object Windows.Forms.Panel; $p.Dock = 'Fill'; 
 $pgWelkom = Nieuwe-Pagina
 $lblWelkom = Nieuw-Label $welkomTekst 0 8 880 360 $fNormaal; $lblWelkom.Anchor = 'Top,Left,Right'
 $pgWelkom.Controls.Add($lblWelkom)
+$btnStappen = New-Object Windows.Forms.Button; $btnStappen.Text = 'Alleen stappen tonen (niets aanpassen)'; $btnStappen.Size = New-Object Drawing.Size(340, 40); $btnStappen.FlatStyle = 'System'
+$btnStappen.Location = New-Object Drawing.Point(0, 340); $btnStappen.Anchor = 'Top,Left'; $btnStappen.Visible = (-not $verw)
+$btnStappen.Add_Click({
+  # Eigen proces: de stappenmodus leest de installatielogica niet in en wijzigt nooit iets.
+  Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', ('"' + (Join-Path $PSScriptRoot 'kiosk-stappen.ps1') + '"')
+  $form.Close()
+})
+$pgWelkom.Controls.Add($btnStappen)
 
 # ---- pagina 1: onderdelen -----------------------------------------------------------------------------------------
 $pgOnd = Nieuwe-Pagina

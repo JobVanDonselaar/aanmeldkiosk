@@ -250,6 +250,9 @@ Berichtencontract: `chrome-extensie/lib/berichten.md`.
   in `HKLM\SOFTWARE\Aanmeldkiosk\Geinstalleerd`; `Verwijder-*` ruimt dat op (zonder die administratie, bij een oude installatie: alles;
   het Kiosk-account alleen met `-AccountsVerwijderen` of als `Accounts` expliciet wordt gekozen). Handmatige variant zonder scripts:
   [windows-handmatig.md](windows-handmatig.md), met `windows\chrome-beleid.reg` (en `chrome-beleid-verwijderen.reg`) voor het beleid.
+- **Stappenmodus.** `windows\kiosk-stappen.ps1` (via `Stappen-tonen.cmd`, zonder UAC; `Installeren.cmd` valt erop terug als UAC wordt geweigerd, `kiosk-wizard.ps1` start hem
+  als de gebruiker geen beheerder is of via de knop *Alleen stappen tonen*) leest `kiosk-lib.ps1` bewust **niet** in en roept dus nooit een installatiefunctie aan; het schrijft alleen
+  een tekstbestand als de gebruiker daarom vraagt en zet tekst op het klembord. De stappen komen uit `docs\windows-handmatig.md` (secties `## 1.` t/m `## 6.` en `## Controleren`; naast het script of in `..\docs`). `-Schermafbeeldingen <map>` bewaart PNG's (via `PrintWindow`).
 - **Rolverdeling.** Een extensie kan Chrome niet (her)starten en Windows niet vergrendelen. Daarom
   de onderdelen hierboven (accounts, Chrome-beleid, register, energie), `windows\watchdog.ps1`
   (herstart Chrome binnen ± 3 s met `--kiosk <startadres>`; na 5 herstarts in 2 min een minuut
@@ -307,7 +310,7 @@ Berichtencontract: `chrome-extensie/lib/berichten.md`.
 - **Scripts testen zonder het systeem te wijzigen:** `installeer-kiosk.ps1 -DryRun`, `verwijder-kiosk.ps1 -DryRun`,
   `watchdog.ps1 -Controle`, `kiosk-wizard.ps1 -Proefdraai`. `kiosk-wizard.ps1 [-Verwijderen] -Schermafbeeldingen <map>` doorloopt alle schermen in
   proefdraai en bewaart per scherm een PNG (`docs/img/wizard-installeer-*.png`, `wizard-verwijder-*.png`; schermopname, de wizard moet dus zichtbaar zijn).
-  Syntaxcontrole: `[Management.Automation.Language.Parser]::ParseFile(...)` op elk `.ps1` in Windows PowerShell 5.1. De scripts bevatten alleen ASCII (Windows PowerShell 5.1 leest ze anders als ANSI).
+  Zelftest zonder zichtbaar venster: `kiosk-stappen.ps1 -Test` (buiten beeld, klikt zelf door alle schermen en slaat op in %TEMP%; fouten in `%TEMP%\kiosk-stappen-test.log`, nooit een MessageBox; stopt binnen een minuut). Syntaxcontrole: `[Management.Automation.Language.Parser]::ParseFile(...)` op elk `.ps1` in Windows PowerShell 5.1. De scripts bevatten alleen ASCII (Windows PowerShell 5.1 leest ze anders als ANSI).
 
 ## Beperkingen
 

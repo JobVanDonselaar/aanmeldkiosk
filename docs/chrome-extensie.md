@@ -36,6 +36,11 @@ tijd ondersteunen; vervang de tablet op tijd als Chrome dat stopt.
    **`Installeren.cmd`**. Windows vraagt om beheerdersrechten; de wizard draait PowerShell alleen voor dit ene
    proces met `-ExecutionPolicy Bypass`. (Staat er een melding dat het bestand is geblokkeerd: rechtsklik op het zip-bestand >
    Eigenschappen > *Deblokkeren* en pak opnieuw uit.)
+   **Geen beheerder, UAC geweigerd, of alleen willen kijken?** Dan start de wizard (of `Stappen-tonen.cmd`, zonder UAC) in de
+   **stappenmodus**: bovenaan staat *Er wordt niets aangepast*, en per onderdeel krijg je een scherm met de handmatige stappen
+   (waar je klikt, registerwaarden, commando's) met een knop *Kopieer*, en aan het eind een overzicht dat je als `.md`/`.txt` opslaat
+   (bijvoorbeeld op het bureaublad) om aan je systeembeheerder te geven. Die modus leest de installatielogica niet in en wijzigt nooit
+   iets op de pc. De inhoud komt uit [windows-handmatig.md](windows-handmatig.md).
 2. **Onderdelen kiezen.** De wizard toont een vinkje per onderdeel, met korte uitleg en wat je systeembeheerder het anders
    zelf kan regelen: accounts *Beheer* en *Kiosk*, automatisch aanmelden (met Autologon van Sysinternals; download het zelf), Chrome-beleid,
    bewaker (streng of normaal), beperkingen van het Kiosk-account en energie-instellingen. Alles staat standaard aan; de bewaker,

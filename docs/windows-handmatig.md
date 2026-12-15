@@ -5,6 +5,10 @@ regelen (Groepsbeleid, Intune, een vaste Windows-image). Hier staat per onderdee
 (`windows\Installeren.cmd`) of `installeer-kiosk.ps1` doet, zodat je het ook met de hand of via je eigen beheer
 kunt instellen. De gewone route staat in [chrome-extensie.md](chrome-extensie.md).
 
+> **Stap voor stap in de wizard:** `windows\Stappen-tonen.cmd` (ook de installatiewizard zelf, als je geen beheerder bent) toont deze
+> stappen per onderdeel, met knoppen om commando's te kopiëren, en laat je ze opslaan als bestand. Het past niets aan. Het leest de
+> secties 1 tot 6 en *Controleren* uit dit bestand; houd die kopjes (`## 1. ...`) dus in deze vorm.
+
 Alle voorbeelden gaan uit van het standaardadres `https://aanmeldfunctie.exquise.nl/`, de extensie
 `jaifgeppkfmefpojffmgnkamobaebkbj` en een account **Kiosk** (standaardgebruiker) naast **Beheer** (administrator).
 
