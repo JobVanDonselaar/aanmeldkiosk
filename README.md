@@ -516,13 +516,13 @@ de samenvatting ter controle. Logo, kleuren en teksten pas je later aan met de v
 <p align="center"><img src="docs/img/qr-generator.png" width="85%" alt="De QR-generator: zijbalk met de schermen links, het tabletvoorbeeld groot in beeld, eronder een lage balk met het paneel en de knoppen"></p>
 
 **Zo ziet de generator eruit.** Links staat een **zijbalk** met de schermen (Startscherm, QR-code, Geboortedatum…),
-de opties die bij het gekozen scherm horen, de keuze van de tablet, de stand, opnieuw beginnen, inlezen en help.
-Het **tabletvoorbeeld** staat groot in het midden en verandert meteen mee. Onderin staat een lage balk met de hint
-en een **dock** met vijf onderdelen: **Koppeling**, **Stijl**, **Indeling**, **Teksten** en **Tablet**. Een klik opent
+de opties die bij het gekozen scherm horen, de snelkoppelingen naar de echte site, de keuze van de tablet, de stand, opnieuw beginnen, inlezen en help.
+Het **tabletvoorbeeld** staat groot in het midden en verandert meteen mee. Onderin staat, in het midden, een lage balk
+met vijf onderdelen: **Koppeling**, **Stijl**, **Indeling**, **Teksten** en **Tablet**. Een klik opent
 het paneel van dat onderdeel boven de balk; nog een klik (of **Esc**) sluit het. Beweeg over een **(i)** voor een
 korte uitleg.
 
-- **QR-code** (rechts in de balk onderin) – toont de actuele code in het klein met het aantal tekens.
+- **QR-code** (midden in de balk onderin, naast de vijf onderdelen) – toont de actuele code in het klein met het aantal tekens.
   Een klik opent de lade met de instel-QR-code, **PNG**, **Afdrukken** en **Bestand**. Scan hem
   in de app met *Scan instel-QR-code*. Bij afdrukken komt alleen de instel-QR-code op papier.
 - **App op een nieuwe tablet** (knop met titel en downloadicoon linksboven; staat bij het openen uitgeklapt en verdwijnt zodra je iets anders doet) – een QR-code naar de app, drie korte stappen
@@ -564,7 +564,7 @@ vanzelf naar het scherm waar die instelling over gaat.
   patiënt** (standaard aan), onder het label *Zoals in de aanmeldsite*. Dit zijn de instellingen
   *Bericht* van de aanmeldsite zelf: zet ze gelijk aan wat daar staat, dan klopt het voorbeeld.
   Ze gaan niet mee in de QR-code (aanpassen doe je in de aanmeldsite, via de bladwijzer
-  *★ Instellingen aanmeldsite* in de balk onderin);
+  *★ Instellingen aanmeldsite* in de zijbalk);
 - *Geboortedatum*: **Makkelijke geboortedatum-invoer** (standaard aan) – de datum in één keer
   intikken, met controle op fouten;
 - *Geslacht*: **Non-binair tonen** (standaard aan). Vrouw en Man staan altijd aan. Zet je het
@@ -580,8 +580,7 @@ niets; kies het scherm met de tabs. Met de NL/EN-vlag kies je de taal die je bew
 **↺** linksonder brengt je terug naar het startscherm.
 
 Het voorbeeld bootst de aanmeldsite na en is **een indicatie**: lettertypen, afstanden en
-details kunnen afwijken. Het echte resultaat zie je met **Echt bekijken ↗** in de balk
-onderin.
+details kunnen afwijken. Het echte resultaat zie je met **Echt bekijken ↗** in de zijbalk.
 
 De panelen in het dock:
 
@@ -596,7 +595,7 @@ De panelen in het dock:
     is **geen standaard-PIN**. Laat je het veld leeg, dan staat er *geen PIN*: een nieuwe tablet
     vraagt dan tijdens het instellen zelf om een PIN en start de kiosk pas daarna. Een tablet die
     al is ingesteld, houdt zijn eigen PIN;
-  - **Aanmeldscherm openen ↗** (balk onderin) – opent het echte aanmeldscherm in een nieuw tabblad. Log in met
+  - **Aanmeldscherm openen ↗** (zijbalk) – opent het echte aanmeldscherm in een nieuw tabblad. Log in met
     het Microsoft-account van de praktijk en controleer of inloggen en het aanmeldscherm werken;
   - **★ Instellingen aanmeldsite** – een **bladwijzer** voor de instellingen van de
     aanmeldsite zelf (logo, kleur, welkomstbericht, tijdvak, QR-aanmelding). Sleep hem naar de

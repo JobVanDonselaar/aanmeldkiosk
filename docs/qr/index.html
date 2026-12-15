@@ -385,7 +385,7 @@
     #pvOpts .chip { white-space:normal; }
     #pvFoot { position:fixed; left:calc(var(--side) + 18px); bottom:0; height:var(--dockH); max-width:calc(100vw - var(--side) - 640px); padding:0; min-height:0; align-items:center; justify-content:flex-start; z-index:13; }
     #pvHint { text-align:left; font-size:12px; line-height:1.3; }
-    .dock { left:var(--side); right:0; bottom:0; transform:none; height:var(--dockH); justify-content:flex-end; padding:0 14px; border-radius:0; backdrop-filter:blur(14px);
+    .dock { left:var(--side); right:0; bottom:0; transform:none; height:var(--dockH); justify-content:center; padding:0 14px; border-radius:0; backdrop-filter:blur(14px);
       background:rgba(255,255,255,.9); box-shadow:0 -1px 0 var(--line); }
     .dock > button { height:40px; padding:0 13px; border-radius:12px; }
     .dock .dsep { height:24px; }
@@ -403,8 +403,9 @@
     #pvHint { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     #pvInd { display:none; }
     #pvHint:empty { display:none; }
-    #pvFoot .links { margin:0; gap:2px; flex-wrap:nowrap; }
-    #pvFoot .ghost { padding:5px 9px; font-size:12.5px; }
+    #bar .links { margin:0; flex-direction:column; align-items:stretch; gap:1px; padding-top:10px; border-top:1px solid var(--line); }
+    #bar .links .ghost { padding:5px 6px; font-size:12.5px; }
+    #bar .links .bmBox { flex-wrap:nowrap; }
     .panel[data-panel=stijl] { display:flex; flex-wrap:wrap; align-items:flex-start; gap:12px 26px; }
     .panel[data-panel=stijl] .row { display:contents; }
     .panel[data-panel=stijl] .f { margin:0 !important; gap:6px; }
@@ -468,6 +469,13 @@
         <label class="chip gOld" hidden><input type="checkbox" class="g" form="f" value="vrouw" checked data-screen="gender"><span>Vrouw tonen</span></label>
         <label class="chip gOld" hidden><input type="checkbox" class="g" form="f" value="man" checked data-screen="gender"><span>Man tonen</span></label></div>
     </div>
+  <div class="links">
+      <a id="openSite" class="ghost" target="_blank" title="Opent het echte aanmeldscherm in een nieuw tabblad" rel="noopener">Aanmeldscherm openen ↗</a>
+      <span id="bmBox" class="bmBox"><a id="openSettings" class="ghost bmLink" draggable="true" title="Sleep naar de bladwijzerbalk">★ Instellingen aanmeldsite</a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Sleep deze knop naar de bladwijzerbalk. Open daarna het aanmeldscherm en klik op de bladwijzer: je komt bij de instellingen van de aanmeldsite (logo, kleur, velden, QR-aanmelding).</span></span>
+        <span id="bmHelp" class="note" hidden>Sleep de knop naar de bladwijzerbalk, open het aanmeldscherm en klik dan op de bladwijzer.</span></span>
+      <span class="bmBox" id="liveBox"><button type="button" id="liveOpen" class="ghost" title="Opent de echte site in een nieuw tabblad">Echt bekijken ↗</button><a id="openLive" class="ghost bmLink" draggable="true" title="Sleep naar de bladwijzerbalk">★ Kioskweergave</a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Zie de echte site precies zoals de tablet hem toont, met deze instellingen.<br><br>1. Sleep <b>★ Kioskweergave</b> eenmalig naar de bladwijzerbalk.<br>2. Klik op <b>Echt bekijken</b> en log in op het nieuwe tabblad.<br>3. Klik daar op de bladwijzer.<br><br>De site draait dan met hetzelfde script en dezelfde stijl als de app, op de maat van de gekozen tablet. Wat je hier verandert, zie je daar meteen. Er gaat niets naar de tablet.</span></span>
+        <span id="liveStatus" class="note" hidden></span></span>
+    </div>
   <div class="right">
     <div hidden>
       <select id="orientation" class="hid" tabindex="-1" aria-hidden="true"><option value="auto">Automatisch</option><option value="landscape">Liggend</option><option value="portrait">Staand</option></select>
@@ -514,13 +522,7 @@
     
   </div>
 </aside>
-    <div id="pvFoot"><div class="links">
-      <a id="openSite" class="ghost" target="_blank" title="Opent het echte aanmeldscherm in een nieuw tabblad" rel="noopener">Aanmeldscherm openen ↗</a>
-      <span id="bmBox" class="bmBox"><a id="openSettings" class="ghost bmLink" draggable="true" title="Sleep naar de bladwijzerbalk">★ Instellingen aanmeldsite</a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Sleep deze knop naar de bladwijzerbalk. Open daarna het aanmeldscherm en klik op de bladwijzer: je komt bij de instellingen van de aanmeldsite (logo, kleur, velden, QR-aanmelding).</span></span>
-        <span id="bmHelp" class="note" hidden>Sleep de knop naar de bladwijzerbalk, open het aanmeldscherm en klik dan op de bladwijzer.</span></span>
-      <span class="bmBox" id="liveBox"><button type="button" id="liveOpen" class="ghost" title="Opent de echte site in een nieuw tabblad">Echt bekijken ↗</button><a id="openLive" class="ghost bmLink" draggable="true" title="Sleep naar de bladwijzerbalk">★ Kioskweergave</a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Zie de echte site precies zoals de tablet hem toont, met deze instellingen.<br><br>1. Sleep <b>★ Kioskweergave</b> eenmalig naar de bladwijzerbalk.<br>2. Klik op <b>Echt bekijken</b> en log in op het nieuwe tabblad.<br>3. Klik daar op de bladwijzer.<br><br>De site draait dan met hetzelfde script en dezelfde stijl als de app, op de maat van de gekozen tablet. Wat je hier verandert, zie je daar meteen. Er gaat niets naar de tablet.</span></span>
-        <span id="liveStatus" class="note" hidden></span></span>
-    </div><p id="pvHint"></p><span id="pvInd" title="Het voorbeeld bootst de aanmeldsite na: lettertypen, afstanden en details kunnen afwijken. Het echte resultaat zie je met Op de echte site bekijken.">Voorbeeld is een indicatie ·</span><button type="button" id="pvLive" hidden title="De echte site met deze instellingen, op de maat van deze tablet">Op de echte site bekijken ↗</button><span id="pvInfo" class="sr">Standaard tablet, liggend (1280 × 800) · nepgegevens</span></div>
+    <div id="pvFoot"><p id="pvHint"></p><span id="pvInd" title="Het voorbeeld bootst de aanmeldsite na: lettertypen, afstanden en details kunnen afwijken. Het echte resultaat zie je met Op de echte site bekijken.">Voorbeeld is een indicatie ·</span><button type="button" id="pvLive" hidden title="De echte site met deze instellingen, op de maat van deze tablet">Op de echte site bekijken ↗</button><span id="pvInfo" class="sr">Standaard tablet, liggend (1280 × 800) · nepgegevens</span></div>
 
 <form id="f" autocomplete="off" onsubmit="return false">
   <!-- Koppeling -->
