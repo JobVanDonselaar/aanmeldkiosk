@@ -111,7 +111,7 @@ function bdRender() {
   } else if (r.state === 'invalid') { msg = L.invalid; cls = 'err'; }
   else if (r.state === 'future') { msg = L.future; cls = 'err'; }
   else if (bd.y.length === 3) { msg = L.last; }
-  else { msg = L.example; }
+  else { msg = ''; }
   bd.preview.textContent = msg;
   bd.preview.className = 'ak-bd-preview ' + cls;
   bdSyncSoon(r);

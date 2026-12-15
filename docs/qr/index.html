@@ -1500,7 +1500,7 @@ function bdShow(doc) {
     } else if (r.state === "invalid") { msg = B.invalid; cls = "err"; }
     else if (r.state === "future") { msg = B.future; cls = "err"; }
     else if (bdS.y.length === 3) msg = B.last;
-    else msg = B.example;
+    else msg = "";
     p.textContent = msg;
     p.className = "ak-bd-preview " + cls;
     ok = r.state === "ok";
