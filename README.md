@@ -652,7 +652,7 @@ De panelen in het dock:
   - **Camera toestaan** (standaard **aan**, nodig voor de QR-code van de patiënt);
   - **Updates melden**, **Passend maken** en **Extra robuust** (alle drie aan).
 
-  Daaronder de **Schermstand**: *Automatisch* (standaard), *Liggend* of *Staand*; het voorbeeld volgt.
+  De **Schermstand** staat links in de zijbalk, boven de tabletkeuze: *Automatisch* (standaard), *Liggend* of *Staand*; het voorbeeld volgt.
 
 **Inlezen** (knop met de pijl linksonder) – om een QR-code of bestand van een andere tablet aan
 te passen: **Bestand**, **Webcam** of **Plakken** (AK1-tekst, JSON of setup-link). Je kunt een

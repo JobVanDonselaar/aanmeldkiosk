@@ -377,6 +377,9 @@
     .tabNav { display:none !important; }
     .right { margin:auto 0 0; flex-wrap:wrap; gap:6px; }
     .right .vsep { display:none; }
+    #bar .row.mid { flex:1 0 100%; flex-direction:column; align-items:flex-start; gap:5px; margin:0; padding:0; border:0; }
+    #bar .row.mid .seg { display:flex; width:100%; }
+    #bar .row.mid .seg button { flex:1; justify-content:center; padding:5px 4px; font-size:12px; }
     #pvDevice { flex:1 0 100%; max-width:none; width:100%; }
     #aside { left:var(--side); top:0; }
     #tabletBox { padding-top:10px; }
@@ -469,6 +472,13 @@
         <label class="chip gOld" hidden><input type="checkbox" class="g" form="f" value="man" checked data-screen="gender"><span>Man tonen</span></label></div>
     </div>
   <div class="right">
+    <div class="row mid">
+      <span class="lab">Schermstand <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Automatisch</b>: de tablet draait mee. <b>Liggend</b> of <b>Staand</b>: de app blijft in die stand, ook als de tablet gedraaid wordt. Het voorbeeld volgt de keuze.</span></span></span>
+      <select id="orientation" class="hid" tabindex="-1" aria-hidden="true"><option value="auto">Automatisch</option><option value="landscape">Liggend</option><option value="portrait">Staand</option></select>
+      <div class="seg" data-for="orientation"><button type="button" data-v="auto">Automatisch</button><button type="button" data-v="landscape">Liggend</button><button type="button" data-v="portrait">Staand</button></div>
+      <div hidden><select id="profile"><option value="blazor-aanmelden">Aanmeldfunctie</option><option value="geen">Gewone website</option></select></div>
+      <div hidden><select id="nightly"><option value="">Uit</option></select></div>
+    </div>
     <span id="pvName" hidden></span>
     <select id="pvDevice" aria-label="Tablet in het voorbeeld"></select>
     <div class="seg2" id="pvOrient" role="group" aria-label="Stand van de tablet">
@@ -626,13 +636,6 @@
       <label class="tg"><input type="checkbox" id="autoUpdate" data-bool checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg><b>Updates melden <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De app zoekt 's nachts of op rustige momenten naar nieuwe versies en toont dan een klein icoon. Bijwerken doet de praktijk zelf, na de PIN.</span></span></b></label>
       <label class="tg"><input type="checkbox" id="fit" data-bool checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><b>Passend maken <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Verkleint de pagina op kleine schermen als die niet past, zodat patiënten niet hoeven te scrollen.</span></span></b></label>
       <label class="tg"><input type="checkbox" id="cultureGuard" data-bool checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg><b>Extra robuust <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Vangt bekende problemen van de aanmeldpagina op, zoals bij het wisselen van taal, zodat het aanmeldscherm altijd blijft werken.</span></span></b></label>
-    </div>
-    <div class="row mid">
-      <span class="lab">Schermstand <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Automatisch</b>: de tablet draait mee. <b>Liggend</b> of <b>Staand</b>: de app blijft in die stand, ook als de tablet gedraaid wordt. Het voorbeeld volgt de keuze.</span></span></span>
-      <select id="orientation" class="hid" tabindex="-1" aria-hidden="true"><option value="auto">Automatisch</option><option value="landscape">Liggend</option><option value="portrait">Staand</option></select>
-      <div class="seg" data-for="orientation"><button type="button" data-v="auto">Automatisch</button><button type="button" data-v="landscape">Liggend</button><button type="button" data-v="portrait">Staand</button></div>
-      <div hidden><select id="profile"><option value="blazor-aanmelden">Aanmeldfunctie</option><option value="geen">Gewone website</option></select></div>
-      <div hidden><select id="nightly"><option value="">Uit</option></select></div>
     </div>
     <details class="sub" hidden><summary>Extra instellingen</summary><textarea id="extra" spellcheck="false"></textarea></details>
   </section>
@@ -2613,6 +2616,7 @@ function setField(id, v) {
   el.value = v;
   el.dispatchEvent(new Event("input", { bubbles: true }));
   el.dispatchEvent(new Event("change", { bubbles: true }));
+  studioSync();
 }
 for (const b of document.querySelectorAll("#styleTiles [data-style]")) { b.setAttribute("role", "radio"); b.onclick = () => setField("style", b.dataset.style); }
 for (const seg of document.querySelectorAll(".seg[data-for]"))
