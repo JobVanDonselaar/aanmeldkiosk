@@ -3,7 +3,7 @@
  * Live view: the real check-in site in a separate window, with exactly the page script and theme
  * the app injects (kiosk/enhancer.js, kiosk/birthday.js, kiosk/theme/*.css: the same files the
  * APK is built from). Flow:
- *  1. "Echt bekijken" opens the site in a popup at the tablet's CSS size; you sign in there.
+ *  1. "Echte site" opens the site in a popup at the tablet's CSS size; you sign in there.
  *  2. The bookmarklet "★ Kioskweergave" (clicked in that popup) says hello to this page (window.opener).
  *  3. This page answers with the loader (pageLoader below) and the page script built from the
  *     current settings; on every change it sends a new script.
@@ -139,7 +139,7 @@
   function bookmarklet() {
     const gen = JSON.stringify(location.origin);
     return "javascript:(function(){var G=" + gen + ",o=window.opener;" +
-      "if(!o||o.closed){alert('Open de site met de knop Echt bekijken in de generator, log in en klik dan op deze bladwijzer.');return}" +
+      "if(!o||o.closed){alert('Open de site met de knop Echte site in de generator, log in en klik dan op deze bladwijzer.');return}" +
       "function h(e){if(e.source!==o||e.origin!==G||!e.data||e.data.ak!=='live-boot')return;removeEventListener('message',h);(0,eval)('('+e.data.loader+')')(o,G)}" +
       "addEventListener('message',h);o.postMessage({ak:'live-hello'},G)})()";
   }

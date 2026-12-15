@@ -366,7 +366,7 @@
 
   /* ---------- Brede schermen: zijbalk links, lage balk onder het voorbeeld ---------- */
   @media (min-width:901px) {
-    :root { --side:248px; --dockH:56px; }
+    :root { --side:268px; --dockH:56px; }
     #bar { inset:0 auto 0 0; width:var(--side); height:auto; flex-direction:column; align-items:stretch; gap:12px; padding:14px 10px; overflow-y:auto;
       background:rgba(255,255,255,.62); box-shadow:1px 0 0 var(--line); }
     .brand h1 { display:block; }
@@ -403,16 +403,21 @@
     #pvHint { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     #pvInd { display:none; }
     #pvHint:empty { display:none; }
-    #bar { gap:10px; padding:14px 14px; }
+    #bar { gap:10px; padding:14px 14px; overflow-x:hidden; }
     #pvOpts .chip { width:100%; border-radius:10px; padding:7px 10px; font-size:12.5px; background:rgba(255,255,255,.7); }
     #pvOpts .chip .info { margin-left:auto; }
-    #bar .links { margin:auto 0 0; flex-direction:column; align-items:stretch; gap:2px; padding-top:10px; border-top:1px solid var(--line); }
-    #bar .links .bmBox { position:relative; display:flex; flex-direction:column; align-items:stretch; gap:2px; }
-    #bar .links .ghost { padding:6px 28px 6px 8px; font-size:12.5px; width:100%; }
+    #bar .links { margin:auto 0 0; display:flex; flex-direction:column; align-items:stretch; gap:8px; }
+    #bar .kaart { counter-reset:st; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.7); padding:8px 6px 6px; }
+    #bar .kaart h3 { margin:0 0 4px 4px; font-size:11.5px; font-weight:650; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+    #bar .st { counter-increment:st; position:relative; display:flex; flex-direction:column; align-items:stretch; padding-left:24px; margin-top:2px; }
+    #bar .st::before { content:counter(st); position:absolute; left:3px; top:7px; width:17px; height:17px; border-radius:50%; background:var(--ink); color:#fff; font-size:10.5px; font-weight:650; display:grid; place-items:center; }
+    #bar .st[hidden] { display:none; }
+    #bar .links .ghost { padding:5px 26px 5px 6px; font-size:12.5px; width:100%; white-space:nowrap; }
+    #bar .links .ghost::before { content:attr(data-m); display:inline-block; width:1.5em; text-align:center; margin-right:2px; color:var(--muted); }
+    #bar .links .bmLink { border:1px dashed var(--line-2); background:rgba(255,255,255,.6); }
+    #bar .st { min-width:0; }
     #bar .links .info { position:absolute; right:6px; top:8px; }
-    #bar .links #liveBox .info { top:auto; bottom:8px; }
-    #bar .links .ghost::before { content:attr(data-m); display:inline-block; width:1.5em; text-align:center; margin-right:4px; color:var(--muted); }
-    #bar .links .note { padding:0 8px 4px; font-size:11.5px; white-space:normal; }
+    #bar .links .note { display:block; margin:2px 4px 2px 24px; font-size:11.5px; white-space:normal; }
     .panel[data-panel=stijl] { display:flex; flex-wrap:wrap; align-items:flex-start; gap:12px 26px; }
     .panel[data-panel=stijl] .row { display:contents; }
     .panel[data-panel=stijl] .f { margin:0 !important; gap:6px; }
@@ -477,12 +482,19 @@
         <label class="chip gOld" hidden><input type="checkbox" class="g" form="f" value="man" checked data-screen="gender"><span>Man tonen</span></label></div>
     </div>
   <div class="links">
-      <a id="openSite" class="ghost" target="_blank" title="Opent het echte aanmeldscherm in een nieuw tabblad" rel="noopener" data-m="↗">Aanmeldscherm</a>
-      <span id="bmBox" class="bmBox"><a id="openSettings" class="ghost bmLink" data-m="★" draggable="true" title="Sleep naar de bladwijzerbalk">Instellingen aanmeldsite</a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Sleep deze knop naar de bladwijzerbalk. Open daarna het aanmeldscherm en klik op de bladwijzer: je komt bij de instellingen van de aanmeldsite (logo, kleur, velden, QR-aanmelding).</span></span>
+    <section class="kaart" aria-label="Instellingen van de aanmeldsite openen">
+      <h3>Site-instellingen openen</h3>
+      <span id="bmBox" class="st bmBox"><a id="openSettings" class="ghost bmLink" data-m="★" draggable="true" title="Sleep naar de bladwijzerbalk">Instellingen aanmeldsite</a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Stap 1:</b> sleep deze knop eenmalig naar de bladwijzerbalk. <br><b>Stap 2:</b> open het aanmeldscherm, log in en klik op de bladwijzer: je komt bij de instellingen van de aanmeldsite (logo, kleur, velden, QR-aanmelding).</span></span>
         <span id="bmHelp" class="note" hidden>Sleep de knop naar de bladwijzerbalk, open het aanmeldscherm en klik dan op de bladwijzer.</span></span>
-      <span class="bmBox" id="liveBox"><button type="button" id="liveOpen" class="ghost" data-m="↗" title="Opent de echte site in een nieuw tabblad">Echt bekijken</button><a id="openLive" class="ghost bmLink" data-m="★" draggable="true" title="Sleep naar de bladwijzerbalk">Kioskweergave</a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Zie de echte site precies zoals de tablet hem toont, met deze instellingen.<br><br>1. Sleep <b>★ Kioskweergave</b> eenmalig naar de bladwijzerbalk.<br>2. Klik op <b>Echt bekijken</b> en log in op het nieuwe tabblad.<br>3. Klik daar op de bladwijzer.<br><br>De site draait dan met hetzelfde script en dezelfde stijl als de app, op de maat van de gekozen tablet. Wat je hier verandert, zie je daar meteen. Er gaat niets naar de tablet.</span></span>
-        <span id="liveStatus" class="note" hidden></span></span>
-    </div>
+      <span class="st"><a id="openSite" class="ghost" target="_blank" title="Opent het echte aanmeldscherm in een nieuw tabblad" rel="noopener" data-m="↗">Aanmeldscherm</a></span>
+    </section>
+    <section class="kaart" aria-label="De echte site met jouw stijl">
+      <h3>Echte site met jouw stijl</h3>
+      <span class="st bmBox" id="liveBox"><a id="openLive" class="ghost bmLink" data-m="★" draggable="true" title="Sleep naar de bladwijzerbalk">Kioskweergave</a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Zie de echte site precies zoals de tablet hem toont, met deze instellingen.<br><br>1. Sleep <b>★ Kioskweergave</b> eenmalig naar de bladwijzerbalk.<br>2. Klik op <b>Echte site</b> en log in op het nieuwe tabblad.<br>3. Klik daar op de bladwijzer.<br><br>De site draait dan met hetzelfde script en dezelfde stijl als de app, op de maat van de gekozen tablet. Wat je hier verandert, zie je daar meteen. Er gaat niets naar de tablet.</span></span></span>
+      <span class="st"><button type="button" id="liveOpen" class="ghost" data-m="↗" title="Opent de echte site in een nieuw tabblad">Echte site</button></span>
+      <span id="liveStatus" class="note" hidden></span>
+    </section>
+  </div>
   <div class="right">
     <div hidden>
       <select id="orientation" class="hid" tabindex="-1" aria-hidden="true"><option value="auto">Automatisch</option><option value="landscape">Liggend</option><option value="portrait">Staand</option></select>

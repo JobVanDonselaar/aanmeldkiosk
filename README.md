@@ -580,7 +580,7 @@ niets; kies het scherm met de tabs. Met de NL/EN-vlag kies je de taal die je bew
 **↺** linksonder brengt je terug naar het startscherm.
 
 Het voorbeeld bootst de aanmeldsite na en is **een indicatie**: lettertypen, afstanden en
-details kunnen afwijken. Het echte resultaat zie je met **↗ Echt bekijken** in de zijbalk.
+details kunnen afwijken. Het echte resultaat zie je met **Kioskweergave** (zie hieronder).
 
 De panelen in het dock:
 
@@ -595,19 +595,18 @@ De panelen in het dock:
     is **geen standaard-PIN**. Laat je het veld leeg, dan staat er *geen PIN*: een nieuwe tablet
     vraagt dan tijdens het instellen zelf om een PIN en start de kiosk pas daarna. Een tablet die
     al is ingesteld, houdt zijn eigen PIN;
-  - **↗ Aanmeldscherm** (zijbalk) – opent het echte aanmeldscherm in een nieuw tabblad. Log in met
-    het Microsoft-account van de praktijk en controleer of inloggen en het aanmeldscherm werken;
-  - **★ Instellingen aanmeldsite** – een **bladwijzer** voor de instellingen van de
-    aanmeldsite zelf (logo, kleur, welkomstbericht, tijdvak, QR-aanmelding). Sleep hem naar de
-    bladwijzerbalk, open het aanmeldscherm en log in, en klik dan op de bladwijzer. Het
-    adres `/Settings` direct openen werkt niet;
-  - **↗ Echt bekijken** en de bladwijzer **★ Kioskweergave** – de **echte site precies zoals de
-    tablet hem toont**, met de instellingen uit de generator. Zo hoef je niet eerst op de tablet
-    te kijken. Zo werkt het:
-    1. Sleep **★ Kioskweergave** eenmalig naar de bladwijzerbalk.
-    2. Klik op **↗ Echt bekijken** en
-       log in op het nieuwe tabblad.
-    3. Klik daar op de bladwijzer.
+  - Onderaan de zijbalk staan twee kaartjes, elk met twee stappen:
+    - **Site-instellingen openen** – de instellingen van de aanmeldsite zelf (logo, kleur,
+      welkomstbericht, tijdvak, QR-aanmelding):
+      1. Sleep **★ Instellingen aanmeldsite** eenmalig naar de bladwijzerbalk.
+      2. Klik op **↗ Aanmeldscherm** (opent het echte aanmeldscherm in een nieuw tabblad), log in met
+         het Microsoft-account van de praktijk en klik daar op de bladwijzer. Het adres `/Settings`
+         direct openen werkt niet.
+    - **Echte site met jouw stijl** – de **echte site precies zoals de tablet hem toont**, met de
+      instellingen uit de generator. Zo hoef je niet eerst op de tablet te kijken:
+      1. Sleep **★ Kioskweergave** eenmalig naar de bladwijzerbalk.
+      2. Klik op **↗ Echte site** en log in op het nieuwe tabblad.
+      3. Klik daar op de bladwijzer.
 
     Het tabblad toont de site dan op de maat van de gekozen tablet (liggend of staand), met
     hetzelfde script en dezelfde stijl als de app. Wat je in de generator verandert, zie je daar
