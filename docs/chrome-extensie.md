@@ -5,9 +5,9 @@ Voor oudere Windows 10-tablets (bijvoorbeeld een Surface) bestaat Aanmeldkiosk o
 hetzelfde zelfherstel en dezelfde PIN-beveiliging als in de app. Instellingen doe je in de browser
 zelf: je past het aanmeldscherm aan op het scherm zelf (*bewerkmodus*), of met de generator.
 
-> **Status:** de extensie (id `jaifgeppkfmefpojffmgnkamobaebkbj`) is ingediend in de Chrome Web Store als *niet vermeld* en wacht op
-> beoordeling. Zodra hij is goedgekeurd, installeert het Chrome-beleid hem via de Web Store. Tot die tijd
-> laad je hem uitgepakt (zie [Installeren](#installeren)); dat is alleen bedoeld om te testen.
+> **Status:** de extensie (id `jaifgeppkfmefpojffmgnkamobaebkbj`) staat in de Chrome Web Store als *niet vermeld*:
+> versie 1.0.2 is gepubliceerd, 1.1.0 (bewerkmodus) is ingediend. Het Chrome-beleid installeert hem via de Web Store.
+> Uitgepakt laden (zie [Installeren](#installeren)) is alleen bedoeld om te testen.
 
 ## Wat heb je nodig?
 
