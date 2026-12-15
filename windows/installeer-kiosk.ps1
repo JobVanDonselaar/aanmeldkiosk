@@ -2,7 +2,7 @@
 .SYNOPSIS
   Richt een Windows 10 Home-tablet in als kiosk voor de Chrome-extensie Aanmeldkiosk (opdrachtregel, zonder menu).
 .DESCRIPTION
-  Liever een menu? Start dan Installeren.cmd (wizard). Dit script doet hetzelfde zonder vragen en is bedoeld voor automatisch uitrollen.
+  Liever een menu? Start dan Aanmeldkiosk-Windows.cmd (voorbeeldmodus, daarin de wizard). Dit script doet hetzelfde zonder vragen en is bedoeld voor automatisch uitrollen.
   Draai het als Beheer (administrator), in PowerShell, vanuit de map windows\ van het pakket:
     .\installeer-kiosk.ps1 -AutologonPath C:\tools\Autologon.exe
     .\installeer-kiosk.ps1 -Onderdelen Accounts,ChromeBeleid -Stil

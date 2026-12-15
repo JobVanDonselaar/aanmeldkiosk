@@ -1,4 +1,4 @@
-# Gedeelde logica van de kiosk-installatie (wizard Installeren.cmd, installeer-kiosk.ps1 en verwijder-kiosk.ps1).
+# Gedeelde logica van de kiosk-installatie (wizard via Aanmeldkiosk-Windows.cmd, installeer-kiosk.ps1 en verwijder-kiosk.ps1).
 # Wordt met  . .\kiosk-lib.ps1  ingelezen; niet los te draaien. Alleen ASCII (Windows PowerShell 5.1 leest UTF-8 zonder BOM verkeerd).
 #
 # Een onderdeel = een functie Installeer-<Naam> en Verwijder-<Naam>. De instellingen staan in $script:Cfg (zie Nieuw-KioskConfig).

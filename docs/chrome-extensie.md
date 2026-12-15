@@ -26,21 +26,24 @@ tijd ondersteunen; vervang de tablet op tijd als Chrome dat stopt.
 
 | Laag | Doet |
 |---|---|
-| **Windows** (wizard `windows\Installeren.cmd`, of met de hand) | twee lokale accounts, automatisch aanmelden, een bewaker die Chrome binnen ± 3 seconden herstart, sneltoetsen en Taakbeheer uit, scherm altijd aan |
+| **Windows** (voorbeeldmodus en wizard via `windows\Aanmeldkiosk-Windows.cmd`, of met de hand) | twee lokale accounts, automatisch aanmelden, een bewaker die Chrome binnen ± 3 seconden herstart, sneltoetsen en Taakbeheer uit, scherm altijd aan |
 | **Chrome-beleid** | installeert de extensie vanzelf, camera aan voor de aanmeldsite (alleen via dit beleid; de extensie zelf regelt de camera niet), geen incognito of gastprofiel, geen bestandskiezer |
 | **Extensie** | past de pagina aan, herstelt storingen, beheermenu met PIN, instellingen, logboek |
 
 ## Installeren
 
-1. **Wizard starten.** Meld je aan als beheerder, pak het pakket uit en dubbelklik in de map `windows` op
-   **`Installeren.cmd`**. Windows vraagt om beheerdersrechten; de wizard draait PowerShell alleen voor dit ene
-   proces met `-ExecutionPolicy Bypass`. (Staat er een melding dat het bestand is geblokkeerd: rechtsklik op het zip-bestand >
-   Eigenschappen > *Deblokkeren* en pak opnieuw uit.)
-   **Geen beheerder, UAC geweigerd, of alleen willen kijken?** Dan start de wizard (of `Stappen-tonen.cmd`, zonder UAC) in de
-   **stappenmodus**: bovenaan staat *Er wordt niets aangepast*, en per onderdeel krijg je een scherm met de handmatige stappen
-   (waar je klikt, registerwaarden, commando's) met een knop *Kopieer*, en aan het eind een overzicht dat je als `.md`/`.txt` opslaat
-   (bijvoorbeeld op het bureaublad) om aan je systeembeheerder te geven. Die modus leest de installatielogica niet in en wijzigt nooit
-   iets op de pc. De inhoud komt uit [windows-handmatig.md](windows-handmatig.md).
+1. **Voorbeeldmodus starten.** Dubbelklik in de map `windows` op **`Aanmeldkiosk-Windows.cmd`**. Dat vraagt **geen** beheerdersrechten en
+   start de **voorbeeldmodus**: een uitleg dat dit suggesties zijn voor wat een systeembeheerder op de tablet kan aanpassen, wat de extensie
+   zelf al doet, en per onderdeel de handmatige stappen (waar je klikt, registerwaarden, commando's) met een knop *Kopieer*. Aan het eind
+   sla je het overzicht op als `.md`/`.txt` (bijvoorbeeld op het bureaublad) om aan je systeembeheerder te geven. In deze modus staat bovenaan
+   *Er wordt niets aangepast*; hij leest de installatielogica niet in en wijzigt niets op de pc. De inhoud komt uit
+   [windows-handmatig.md](windows-handmatig.md). (PowerShell draait alleen voor dit ene proces met `-ExecutionPolicy Bypass`. Staat er een
+   melding dat het bestand is geblokkeerd: rechtsklik op het zip-bestand > Eigenschappen > *Deblokkeren* en pak opnieuw uit.)
+
+   **Automatisch laten toepassen (niet prominent, liever door een systeembeheerder):** kies in de voorbeeldmodus
+   **Herstarten met beheerdersrechten...**. Je krijgt eerst een waarschuwing dat dit niet is getest op echte tablets en je moet
+   bevestigen; pas daarna vraagt Windows om beheerdersrechten (UAC) en start de installatiewizard, met bovenaan dezelfde waarschuwing.
+   Weiger je UAC, dan blijft de voorbeeldmodus open.
 2. **Onderdelen kiezen.** De wizard toont een vinkje per onderdeel, met korte uitleg en wat je systeembeheerder het anders
    zelf kan regelen: accounts *Beheer* en *Kiosk*, automatisch aanmelden (met Autologon van Sysinternals; download het zelf), Chrome-beleid,
    bewaker (streng of normaal), beperkingen van het Kiosk-account en energie-instellingen. Alles staat standaard aan; de bewaker,

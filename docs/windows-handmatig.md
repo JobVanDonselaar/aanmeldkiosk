@@ -2,12 +2,12 @@
 
 Voor systeembeheerders die **geen PowerShell-script mogen draaien**, of die een deel van de kiosk al zelf
 regelen (Groepsbeleid, Intune, een vaste Windows-image). Hier staat per onderdeel wat de wizard
-(`windows\Installeren.cmd`) of `installeer-kiosk.ps1` doet, zodat je het ook met de hand of via je eigen beheer
+(`windows\Aanmeldkiosk-Windows.cmd`, knop *Herstarten met beheerdersrechten*) of `installeer-kiosk.ps1` doet, zodat je het ook met de hand of via je eigen beheer
 kunt instellen. De gewone route staat in [chrome-extensie.md](chrome-extensie.md).
 
-> **Stap voor stap in de wizard:** `windows\Stappen-tonen.cmd` (ook de installatiewizard zelf, als je geen beheerder bent) toont deze
-> stappen per onderdeel, met knoppen om commando's te kopiëren, en laat je ze opslaan als bestand. Het past niets aan. Het leest de
-> secties 1 tot 6 en *Controleren* uit dit bestand; houd die kopjes (`## 1. ...`) dus in deze vorm.
+> **Stap voor stap, zonder beheerdersrechten:** `windows\Aanmeldkiosk-Windows.cmd` start de voorbeeldmodus. Die toont deze
+> stappen per onderdeel als suggesties, met knoppen om commando's te kopieren, en laat je ze opslaan als bestand. Het past niets aan en vraagt
+> geen UAC. Het leest de secties 1 tot 6 en *Controleren* uit dit bestand; houd die kopjes (`## 1. ...`) dus in deze vorm.
 
 Alle voorbeelden gaan uit van het standaardadres `https://aanmeldfunctie.exquise.nl/`, de extensie
 `jaifgeppkfmefpojffmgnkamobaebkbj` en een account **Kiosk** (standaardgebruiker) naast **Beheer** (administrator).

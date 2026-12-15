@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Wizard (menu) om de kiosk te installeren of te verwijderen. Start met Installeren.cmd of Verwijderen.cmd.
+  Wizard (menu) om de kiosk te installeren of te verwijderen. Start via Aanmeldkiosk-Windows.cmd (knop Herstarten met beheerdersrechten) of Verwijderen.cmd.
 .PARAMETER Verwijderen          Verwijder-wizard in plaats van de installatie-wizard.
 .PARAMETER Proefdraai           Begin met "alleen tonen" aan (er wordt niets gewijzigd).
 .PARAMETER Schermafbeeldingen   Map: doorloopt alle schermen in proefdraai en slaat per scherm een PNG op (voor documentatie en tests).
@@ -22,7 +22,7 @@ $foto = [bool]$Schermafbeeldingen
 
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
-Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public class KioskDpi { [DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); }'
+Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public class KioskDpi { [DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); [DllImport("user32.dll")] public static extern bool PrintWindow(System.IntPtr h, System.IntPtr dc, uint f); }'
 [void][KioskDpi]::SetProcessDPIAware()
 [Windows.Forms.Application]::EnableVisualStyles()
 
@@ -38,7 +38,7 @@ $fLog     = New-Object Drawing.Font('Consolas', 9.5)
 
 function Nieuw-Label([string]$t, [int]$x, [int]$y, [int]$w, [int]$h, $font = $fNormaal, $kleur = [Drawing.Color]::Black) {
   $l = New-Object Windows.Forms.Label
-  $l.Text = $t; $l.Location = New-Object Drawing.Point($x, $y); $l.Size = New-Object Drawing.Size($w, $h); $l.Font = $font; $l.ForeColor = $kleur
+  $l.Text = $t; $l.Location = New-Object Drawing.Point($x, $y); $l.Size = New-Object Drawing.Size($w, $h); $l.Font = $font; $l.ForeColor = $kleur; $l.AutoSize = $false
   $l
 }
 
@@ -78,6 +78,9 @@ $lblTitel = Nieuw-Label '' 24 10 700 36 $fTitel $kBlauw
 $lblSub   = Nieuw-Label '' 26 48 800 22 $fKlein $kGrijs
 $lblStap  = Nieuw-Label '' 760 14 190 22 $fKlein $kGrijs; $lblStap.TextAlign = 'MiddleRight'; $lblStap.Anchor = 'Top,Right'
 $pnlKop.Controls.AddRange(@($lblTitel, $lblSub, $lblStap))
+$pnlWaarsch = New-Object Windows.Forms.Panel; $pnlWaarsch.Dock = 'Top'; $pnlWaarsch.Height = 34; $pnlWaarsch.BackColor = [Drawing.Color]::FromArgb(255, 244, 206)
+$lblWaarsch = Nieuw-Label 'Niet getest op tablets; laat dit bij voorkeur doen door een systeembeheerder.' 24 0 900 34 $fKlein ([Drawing.Color]::FromArgb(110, 70, 0)); $lblWaarsch.TextAlign = 'MiddleLeft'; $lblWaarsch.Anchor = 'Top,Left,Right'
+$pnlWaarsch.Controls.Add($lblWaarsch)
 $lijn = New-Object Windows.Forms.Panel; $lijn.Dock = 'Top'; $lijn.Height = 1; $lijn.BackColor = [Drawing.Color]::FromArgb(220, 220, 220)
 
 $pnlVoet = New-Object Windows.Forms.FlowLayoutPanel
@@ -90,23 +93,24 @@ $btnHerstart = Nieuw-Knop 'Nu herstarten'; $btnHerstart.Visible = $false; $btnHe
 $pnlVoet.Controls.AddRange(@($btnAnnuleer, $btnVolgende, $btnTerug, $btnHerstart))
 
 $pnlBody = New-Object Windows.Forms.Panel; $pnlBody.Dock = 'Fill'; $pnlBody.Padding = New-Object Windows.Forms.Padding(24, 16, 24, 8)
-$form.Controls.Add($pnlBody); $form.Controls.Add($lijn); $form.Controls.Add($pnlKop); $form.Controls.Add($pnlVoet)
+$form.Controls.Add($pnlBody); $form.Controls.Add($pnlWaarsch); $form.Controls.Add($lijn); $form.Controls.Add($pnlKop); $form.Controls.Add($pnlVoet)
 $pnlBody.BringToFront()
 
 function Nieuwe-Pagina { $p = New-Object Windows.Forms.Panel; $p.Dock = 'Fill'; $p.Visible = $false; $pnlBody.Controls.Add($p); $p }
 
 # ---- pagina 0: welkom -------------------------------------------------------------------------------------------
 $pgWelkom = Nieuwe-Pagina
-$lblWelkom = Nieuw-Label $welkomTekst 0 8 880 360 $fNormaal; $lblWelkom.Anchor = 'Top,Left,Right'
+$lblWelkom = Nieuw-Label $welkomTekst 0 8 880 300 $fNormaal
 $pgWelkom.Controls.Add($lblWelkom)
 $btnStappen = New-Object Windows.Forms.Button; $btnStappen.Text = 'Alleen stappen tonen (niets aanpassen)'; $btnStappen.Size = New-Object Drawing.Size(340, 40); $btnStappen.FlatStyle = 'System'
-$btnStappen.Location = New-Object Drawing.Point(0, 340); $btnStappen.Anchor = 'Top,Left'; $btnStappen.Visible = (-not $verw)
+$btnStappen.Location = New-Object Drawing.Point(0, 330); $btnStappen.Anchor = 'Top,Left'; $btnStappen.Visible = (-not $verw)
 $btnStappen.Add_Click({
   # Eigen proces: de stappenmodus leest de installatielogica niet in en wijzigt nooit iets.
   Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', ('"' + (Join-Path $PSScriptRoot 'kiosk-stappen.ps1') + '"')
   $form.Close()
 })
 $pgWelkom.Controls.Add($btnStappen)
+$pgWelkom.Add_Resize({ $lblWelkom.Width = $pgWelkom.ClientSize.Width })
 
 # ---- pagina 1: onderdelen -----------------------------------------------------------------------------------------
 $pgOnd = Nieuwe-Pagina
@@ -324,7 +328,7 @@ function Toon-Pagina([int]$n) {
     3 {
       $btnVolgende.Text = $(if ($verw) { 'Verwijderen' } else { 'Installeren' })
       $beheer = Test-Beheerder
-      if (-not $beheer -and -not $foto) { $chkProef.Checked = $true; $lblProef.Text = 'Niet als beheerder gestart: alleen tonen is mogelijk. Start Installeren.cmd voor een echte installatie.' }
+      if (-not $beheer -and -not $foto) { $chkProef.Checked = $true; $lblProef.Text = 'Niet als beheerder gestart: alleen tonen is mogelijk. Start Aanmeldkiosk-Windows.cmd en kies Herstarten met beheerdersrechten.' }
       else { $lblProef.Text = '' }
       $script:Cfg = Lees-Cfg
       $tbSam.Text = Bouw-Samenvatting
@@ -413,8 +417,8 @@ Toon-Pagina 0
 if ($foto) {
   # Test- en documentatiemodus: alle schermen in proefdraai doorlopen en als PNG opslaan.
   New-Item -ItemType Directory -Force -Path $Schermafbeeldingen | Out-Null
-  $form.Height = 860
-  $form.Show(); [Windows.Forms.Application]::DoEvents()
+  $form.Height = 860; $form.StartPosition = 'Manual'; $form.ShowInTaskbar = $false
+  $form.Show(); $form.Location = New-Object Drawing.Point(-32000, -32000); [Windows.Forms.Application]::DoEvents()
   if (-not $verw) {
     $veld['AdminPw'].Text = 'voorbeeld'; $veld['AdminPw2'].Text = 'voorbeeld'; $veld['Autologon'].Text = 'C:\tools\Autologon.exe'
   }
@@ -422,9 +426,8 @@ if ($foto) {
   $namen = 'welkom', 'onderdelen', 'instellingen', 'samenvatting', 'voortgang', 'klaar'
   function Maak-Foto([string]$naam) {
     $form.Refresh(); [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 300; [Windows.Forms.Application]::DoEvents()
-    $form.Activate(); $form.TopMost = $true; [Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 300
-    $bmp = New-Object Drawing.Bitmap($form.Width, $form.Height)   # schermopname (DrawToBitmap tekent de logvak niet)
-    $g = [Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($form.Location, [Drawing.Point]::Empty, $form.Size); $g.Dispose()
+    $bmp = New-Object Drawing.Bitmap($form.Width, $form.Height)   # PrintWindow: ook buiten beeld en met het logvak
+    $g = [Drawing.Graphics]::FromImage($bmp); $hdc = $g.GetHdc(); [void][KioskDpi]::PrintWindow($form.Handle, $hdc, 2); $g.ReleaseHdc($hdc); $g.Dispose()
     $pad = Join-Path $Schermafbeeldingen "wizard-$prefix-$naam.png"; $bmp.Save($pad, [Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose(); Write-Host "opgeslagen: $pad"
   }
   foreach ($i in 0..3) { Toon-Pagina $i; if ($i -eq 2) { $lblInstFout.Text = '' }; Maak-Foto $namen[$i] }

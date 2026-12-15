@@ -243,16 +243,19 @@ Berichtencontract: `chrome-extensie/lib/berichten.md`.
 
 - **Installatie in onderdelen.** Eén bron van logica: `windows\kiosk-lib.ps1` (per onderdeel `Installeer-<Naam>` en `Verwijder-<Naam>`;
   onderdelen `Accounts`, `Autologon`, `ChromeBeleid`, `Bewaker`, `Beperkingen`, `Energie`, met uitleg en afhankelijkheden in `$script:KioskOnderdelen`).
-  Drie voorkanten gebruiken die: de WinForms-wizard `kiosk-wizard.ps1` (gestart door `Installeren.cmd` / `Verwijderen.cmd`, die zelf om
+  Drie voorkanten gebruiken die: de WinForms-wizard `kiosk-wizard.ps1` (gestart vanuit de voorbeeldmodus of door `Verwijderen.cmd`, die zelf om
   beheerdersrechten vragen en PowerShell met `-ExecutionPolicy Bypass` starten; high-DPI via `SetProcessDPIAware`), `installeer-kiosk.ps1` en
   `verwijder-kiosk.ps1` (opdrachtregel: `-Onderdelen A,B`, `-Stil`, `-DryRun`, `-Lijst`; zonder `-Onderdelen` alles, zoals voorheen).
   Bewaker, Beperkingen en Autologon hebben het Kiosk-account nodig (`Controleer-Keuze`). Wat is gezet staat als waarde per onderdeel
   in `HKLM\SOFTWARE\Aanmeldkiosk\Geinstalleerd`; `Verwijder-*` ruimt dat op (zonder die administratie, bij een oude installatie: alles;
   het Kiosk-account alleen met `-AccountsVerwijderen` of als `Accounts` expliciet wordt gekozen). Handmatige variant zonder scripts:
   [windows-handmatig.md](windows-handmatig.md), met `windows\chrome-beleid.reg` (en `chrome-beleid-verwijderen.reg`) voor het beleid.
-- **Stappenmodus.** `windows\kiosk-stappen.ps1` (via `Stappen-tonen.cmd`, zonder UAC; `Installeren.cmd` valt erop terug als UAC wordt geweigerd, `kiosk-wizard.ps1` start hem
-  als de gebruiker geen beheerder is of via de knop *Alleen stappen tonen*) leest `kiosk-lib.ps1` bewust **niet** in en roept dus nooit een installatiefunctie aan; het schrijft alleen
-  een tekstbestand als de gebruiker daarom vraagt en zet tekst op het klembord. De stappen komen uit `docs\windows-handmatig.md` (secties `## 1.` t/m `## 6.` en `## Controleren`; naast het script of in `..\docs`). `-Schermafbeeldingen <map>` bewaart PNG's (via `PrintWindow`).
+- **Voorbeeldmodus (stappenmodus).** Enige ingang: `windows\Aanmeldkiosk-Windows.cmd`, zonder UAC, start `windows\kiosk-stappen.ps1`. Die leest `kiosk-lib.ps1` bewust **niet** in en roept dus nooit
+  een installatiefunctie aan; hij schrijft alleen een tekstbestand als de gebruiker daarom vraagt en zet tekst op het klembord. De stappen komen uit `docs\windows-handmatig.md`
+  (secties `## 1.` t/m `## 6.` en `## Controleren`; naast het script of in `..\docs`). De knop *Herstarten met beheerdersrechten...* (welkomstscherm en overzicht, niet prominent) toont eerst een
+  waarschuwing (niet getest op echte tablets, liever een systeembeheerder; Enter = annuleren) en start na bevestiging met `Start-Process -Verb RunAs` de `kiosk-wizard.ps1`; weigert iemand UAC, dan blijft de voorbeeldmodus open.
+  De wizard toont bovenaan dezelfde waarschuwing en delegeert zelf naar de voorbeeldmodus als hij zonder beheerder start (behalve met `-Proefdraai`). De stille modus (`installeer-kiosk.ps1 -Stil -Onderdelen`) is ongewijzigd.
+  `-Schermafbeeldingen <map>` bewaart PNG's (via `PrintWindow`, buiten beeld).
 - **Rolverdeling.** Een extensie kan Chrome niet (her)starten en Windows niet vergrendelen. Daarom
   de onderdelen hierboven (accounts, Chrome-beleid, register, energie), `windows\watchdog.ps1`
   (herstart Chrome binnen ± 3 s met `--kiosk <startadres>`; na 5 herstarts in 2 min een minuut
