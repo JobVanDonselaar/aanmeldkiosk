@@ -102,6 +102,10 @@ try {
   if ($fout.Count) { throw ('onverwachte bestanden in de zip: ' + ($fout -join ', ')) }
   $m = $manifest
   $zm = [IO.StreamReader]::new(($za.GetEntry('manifest.json')).Open()).ReadToEnd()
+  # Alleen de bedoelde rechten (zonder installatiewaarschuwing): geen tabs, webNavigation, contentSettings of nativeMessaging.
+  $toegestaan = @('alarms', 'browsingData', 'idle', 'power', 'scripting', 'storage')
+  $rechten = @(($zm | ConvertFrom-Json).permissions | Sort-Object)
+  if (($rechten -join ',') -ne ($toegestaan -join ',')) { throw ('onverwachte rechten in de manifest van de zip: ' + ($rechten -join ', ')) }
   if ($zm -match 'localhost|127\.0\.0\.1|"key"') { throw 'manifest in de zip bevat localhost of key' }
   $verplicht = @('sw.js', 'schema.json', 'gen/page.js', 'gen/pagecfg.js', 'gen/files.json', 'gen/jsQR.js', 'pages/beheer.html', 'pages/storing.html') + @($m.icons.PSObject.Properties.Value)
   $zc = [IO.StreamReader]::new(($za.GetEntry('lib/config.js')).Open()).ReadToEnd()

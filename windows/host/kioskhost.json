@@ -1,7 +1,0 @@
-{
-  "name": "nl.aanmeldkiosk.host",
-  "description": "Aanmeldkiosk host",
-  "path": "kioskhost.cmd",
-  "type": "stdio",
-  "allowed_origins": ["chrome-extension://jaifgeppkfmefpojffmgnkamobaebkbj/"]
-}

@@ -78,8 +78,8 @@ const logText = () => sw("AK.log.read()");
     await sleep(800);
     check("idle-alarm gezet", await sw("chrome.alarms.getAll().then(a => a.map(x => x.name).join(','))").then(x => /idle/.test(x)), await sw("chrome.alarms.getAll().then(a => a.map(x => x.name + ':' + x.periodInMinutes).join(','))"));
     check("nightly-alarm", await sw("chrome.alarms.get('nightly').then(a => !!a && a.scheduledTime > Date.now())"));
-    const cam = await sw(`chrome.contentSettings.camera.get({primaryUrl:${JSON.stringify(SITE)}}).then(x => x.setting)`);
-    check("camera toegestaan voor de site", cam === "allow", cam);
+    const perms = await sw("chrome.runtime.getManifest().permissions.slice().sort().join(',')");
+    check("manifest: alleen de bedoelde rechten (geen tabs, webNavigation, contentSettings, nativeMessaging)", perms === "alarms,browsingData,idle,power,scripting,storage", perms);
 
     // kiosktab
     const { targetId } = await send("Target.createTarget", { url: SITE }); pageTarget = targetId;
@@ -153,9 +153,9 @@ const logText = () => sw("AK.log.read()");
     // vanaf de (eigen) beheerpagina: getState, leaveKiosk zonder host, toStart
     await attachPage(impT.targetId); await sleep(800);
     const gs = await page("new Promise(r => chrome.runtime.sendMessage({t:'getState'}, x => r(x)))");
-    check("getState vanaf beheer", gs && gs.ok && gs.host === false && gs.cfgSummary.url === SITE, JSON.stringify(gs).slice(0, 160));
+    check("getState vanaf beheer", gs && gs.ok && gs.cfgSummary.url === SITE && !("host" in gs), JSON.stringify(gs).slice(0, 160));
     const lk = await page("new Promise(r => chrome.runtime.sendMessage({t:'action', a:'leaveKiosk'}, x => r(x)))");
-    check("leaveKiosk zonder host → geen host", lk && lk.ok === false && lk.error === "geen host", JSON.stringify(lk));
+    check("leaveKiosk bestaat niet meer", lk && lk.ok === false && /onbekende actie/.test(lk.error), JSON.stringify(lk));
     const cu = await page("new Promise(r => chrome.runtime.sendMessage({t:'action', a:'checkUpdate'}, x => r(x)))");
     check("checkUpdate zonder adres: uit, store regelt het", cu && cu.ok === true && cu.disabled === true, JSON.stringify(cu).slice(0, 200));
     await page("chrome.runtime.sendMessage({t:'action', a:'toStart'}); true");

@@ -50,12 +50,10 @@
         <button class="big" id="b-gen" type="button">Openen in generator</button>
       </div>
       <h2>Windows</h2>
-      <p id="nohost" class="note" hidden>De Windows-hulpmodule is niet gevonden. Kiosk verlaten en herstarten zijn op dit apparaat niet beschikbaar.</p>
-      <div class="grid" id="hostbtns">
-        <button class="big warn" data-act="leaveKiosk" type="button" data-ask="Kiosk 10 minuten verlaten? Chrome sluit en de kiosk start daarna vanzelf weer.">Kiosk verlaten (10 min)</button>
-        <button class="big" data-act="restartChrome" type="button" data-ask="Chrome nu herstarten?">Chrome herstarten</button>
-        <button class="big warn" data-act="restartTablet" type="button" data-ask="De tablet nu herstarten?">Tablet herstarten</button>
+      <div class="grid">
+        <button class="big" data-act="restartChrome" type="button" data-ask="Chrome nu herstarten? De kiosk start binnen enkele seconden vanzelf weer.">Chrome herstarten</button>
       </div>
+      <p class="note">De kiosk verlaten of de tablet opnieuw opstarten doet u via Windows: druk op Ctrl+Alt+Del en kies <b>Afmelden</b>. Meld u daarna aan op het beheeraccount. Opnieuw opstarten kan daar ook, via de aan/uit-knop rechtsonder.</p>
     </section>
 
     <section id="t-start" class="panel" hidden>
@@ -67,7 +65,6 @@
         </label>
         <label>Online instellingenbestand (https, leeg = uit)<input data-k="configUrl" type="url" inputmode="url"></label>
         <label>Online controleren om de (minuten)<input data-k="configRefreshMin" type="number" min="15" max="10080"></label>
-        <label class="check"><input data-k="camera" type="checkbox"> Camera toestaan (QR-code scannen)</label>
       </div>
       <h3>PIN wijzigen</h3>
       <div class="form">

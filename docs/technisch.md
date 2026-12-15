@@ -244,27 +244,39 @@ Berichtencontract: `chrome-extensie/lib/berichten.md`.
 - **Rolverdeling.** Een extensie kan Chrome niet (her)starten en Windows niet vergrendelen. Daarom
   `windows\installeer-kiosk.ps1` (accounts, Chrome-beleid, register, energie), `windows\watchdog.ps1`
   (herstart Chrome binnen ± 3 s met `--kiosk <startadres>`; na 5 herstarts in 2 min een minuut
-  wachten) en de native host `nl.aanmeldkiosk.host`.
+  wachten). Sinds 1.0.2 is er geen native host meer (geen `nativeMessaging`): *Chrome herstarten* in beheer sluit alle
+  vensters (`chrome.windows`) en de watchdog start Chrome opnieuw. De beheerder verlaat de kiosk via Ctrl+Alt+Del >
+  Afmelden en meldt zich aan op *Beheer*; opnieuw opstarten gaat via Windows. Er is geen pauzebestand of Verkenner-start meer.
 - **Standen.** *Streng* (standaard): `HKCU\…\Winlogon\Shell` van *Kiosk* = de watchdog, dus geen Verkenner.
   *Normaal*: Verkenner blijft; een geplande taak start `start-verborgen.vbs` bij aanmelden. De hive van *Kiosk* wordt
   met `reg load` bewerkt (het profiel wordt zo nodig eerst aangemaakt).
 - **Chrome-beleid** (`HKLM\SOFTWARE\Policies\Google\Chrome`): `ExtensionInstallForcelist` (store-id +
-  update-URL), blokkeerlijst `*` met alleen de extensie op de toegestane lijst, `VideoCaptureAllowedUrls`,
+  update-URL), blokkeerlijst `*` met alleen de extensie op de toegestane lijst, `VideoCaptureAllowedUrls` en
+  `AudioCaptureAllowedUrls` (= `https://aanmeldfunctie.exquise.nl`; de camera wordt alleen hiermee toegestaan, de extensie heeft geen `contentSettings`),
   `IncognitoModeAvailability=1`, `BrowserGuestModeEnabled=0`, `BrowserAddPersonEnabled=0`,
   `DeveloperToolsAvailability=2`, `PrintingEnabled=0`, `DownloadRestrictions=3`,
   `AllowFileSelectionDialogs=0`, `BackgroundModeEnabled=0`, `PasswordManagerEnabled=0`. Beschermde
   beleidsregels (`RestoreOnStartupURLs`, `HomepageLocation`) worden op Home genegeerd; daarom staat het
   startadres op de opdrachtregel en in `HKLM\SOFTWARE\Aanmeldkiosk\StartUrl`.
 - **Windows-beperkingen:** `NoWinKeys`, `DisableTaskMgr`, `DisableLockWorkstation`, `DisableChangePassword` (per
-  gebruiker van *Kiosk*), `HideFastUserSwitching`, `AllowEdgeSwipe=0`, `DisableNotificationCenter`; `powercfg` voor
-  scherm/slaapstand/aan-uitknop. Automatisch aanmelden: Sysinternals Autologon (wachtwoord als LSA-geheim,
-  `ForceAutoLogon=1`). Niet te blokkeren op Home: Alt+F4/Ctrl+W (watchdog), Ctrl+Alt+Del.
-- **Native host.** Registratie `HKLM\SOFTWARE\Google\Chrome\NativeMessagingHosts\nl.aanmeldkiosk.host` →
-  `C:\ProgramData\Aanmeldkiosk\host\kioskhost.json` (`allowed_origins` = alleen het store-id `jaifgeppkfmefpojffmgnkamobaebkbj`, plus het test-id alleen met `-MetTestId`; de host controleert dat ook
-  zelf). `kioskhost.cmd` start `kioskhost.ps1`. Opdrachten: `ping`, `pause` (schrijft
-  `%LOCALAPPDATA%\Aanmeldkiosk\pauze.txt` met eindtijd UTC, max. 60 min, standaard 10; in streng
-  start de host Verkenner en schrijft `verkenner.txt`, waarna de watchdog na afloop afmeldt), `restartChrome`,
-  `restartTablet` (`shutdown /r /t 5`). `-ExtensionId` staat standaard op het store-id; het test-id (`pkjddnmbfigellnjbcgnklnebobolefg`, uitgepakt via de manifest-`key`) wordt alleen met `-MetTestId` toegevoegd aan allowlist en `allowed_origins`.
+  gebruiker van *Kiosk*), `AllowEdgeSwipe=0`, `DisableNotificationCenter`; `powercfg` voor
+  scherm/slaapstand/aan-uitknop. Automatisch aanmelden: Sysinternals Autologon (wachtwoord als LSA-geheim).
+  Bewust *niet* gezet: `HideFastUserSwitching` (haalt Gebruiker wisselen uit het Ctrl+Alt+Del-scherm) en `ForceAutoLogon`
+  (zou na Afmelden *Kiosk* meteen weer aanmelden, zodat de beheerder niet bij *Beheer* kan); het installatiescript haalt beide weg als een
+  oudere versie ze zette. Ctrl+Alt+Del met *Afmelden* en *Gebruiker wisselen* werkt dus ook in streng (de bewaker als shell
+  speelt daarbij geen rol; `NoWinKeys`, uitgeschakeld Taakbeheer en `DisableLockWorkstation` raken die twee niet). Niet te blokkeren
+  op Home: Alt+F4/Ctrl+W (watchdog), Ctrl+Alt+Del. Na een crash van de shell blijft het aanmeldscherm staan tot de tablet opnieuw opstart.
+- **Oude native host (1.0.1).** Bestaat niet meer. `installeer-kiosk.ps1` verwijdert een eerdere registratie
+  (`HKLM\SOFTWARE\Google\Chrome\NativeMessagingHosts\nl.aanmeldkiosk.host`), `C:\ProgramData\Aanmeldkiosk\host`,
+  `kiosk-starten.cmd` en de snelkoppeling *Kiosk starten*; `verwijder-kiosk.ps1` ruimt ze ook op. `-ExtensionId` staat
+  standaard op het store-id; het test-id (`pkjddnmbfigellnjbcgnklnebobolefg`) komt met `-MetTestId` op de toegestane lijst van het beleid.
+- **Rechten (1.0.2).** `storage`, `alarms`, `scripting`, `browsingData`, `power`, `idle` plus de hostrechten voor het ene domein.
+  Zonder `tabs`/`webNavigation` ziet de extensie alleen adressen op dat domein en van eigen pagina's. Gevolgen: een Chrome-foutpagina op
+  het eigen domein wordt herkend doordat `scripting` die weigert (`tabs.onUpdated` status `complete` → `onLoadError("foutpagina")`); het
+  paginascript wordt bij het eerste bericht van het contentscript geïnjecteerd (`hello`, document_start) in plaats van bij `onCommitted`;
+  een tab op een andere site (inlog, buitenaf) heeft geen zichtbaar adres en telt als "blank" (na 5 min rust terug naar start);
+  vastlopers worden nog via de hartslag (30 s) herkend. Een inlogvenster dat de kiosktab opent mag, omdat het adres onzichtbaar is, hooguit 5 min blijven staan
+  (ook als het geen inlogpagina is); andere nieuwe tabs en vensters gaan nog steeds dicht.
 - **Distributie.** Alleen Chrome Web Store ‘niet vermeld’ + forcelist werkt op Home (eigen `.crx` niet; uitgepakt
   laden alleen om te testen). Updates komen via de store; de extensie heeft **geen eigen updatecontrole** (`updateUrl` is
   standaard leeg, *Controleren* in beheer meldt dan dat de store bijwerkt). Een `chrome-version.json` is dus niet nodig en
@@ -276,7 +288,7 @@ Berichtencontract: `chrome-extensie/lib/berichten.md`.
   testbestanden). Iconen: `node chrome-extensie/tools/maak-iconen.js`. Controles: `node chrome-extensie/test/config.test.js`,
   `gen.test.js`, `chrome-extensie/sw/sw.test.js`; E2E met Chromium van Playwright (uitgepakt, verse profielmap, lokale
   testsite via `test\serve.ps1`): `node chrome-extensie/test/e2e-integratie.js` (eerste start/PIN, tik-gebaar, generator-import,
-  herstelladder, storingsscherm, idle-reset), `node chrome-extensie/sw/e2e-cdp.js` (service worker) en
+  herstelladder, storingsscherm, idle-reset, Chrome-foutpagina, vastloper, Chrome herstarten), `node chrome-extensie/sw/e2e-cdp.js` (service worker) en
   `node chrome-extensie/test/e2e-generator.js` (generator 1920×1080, QR → decoderen). `SHOTS=<map>` bewaart schermafbeeldingen.
   Beleid (`storage.managed`) wordt per sleutel gevalideerd (`AK.config.mapManaged`); een ongeldige waarde wordt overgeslagen.
 - **Generator-koppeling.** `docs/qr/index.html`: *Toepassen in deze browser* stuurt `ping` en daarna
@@ -284,7 +296,7 @@ Berichtencontract: `chrome-extensie/lib/berichten.md`.
   localhost). De extensie vraagt zelf om de PIN. De generator leest bij laden `#ak=<AK1>` (*Openen in generator*).
   De generator probeert eerst het store-id en dan het test-id; een eigen id in het veld wordt onthouden in `localStorage` (de twee standaard-ids worden nooit bewaard, zodat een oud bewaard id het store-id niet blokkeert).
 - **Scripts testen zonder het systeem te wijzigen:** `installeer-kiosk.ps1 -DryRun`, `verwijder-kiosk.ps1 -DryRun`,
-  `watchdog.ps1 -Controle`, `kioskhost.ps1 -Controle`. De scripts bevatten alleen ASCII (Windows PowerShell 5.1 leest ze anders als ANSI).
+  `watchdog.ps1 -Controle`. De scripts bevatten alleen ASCII (Windows PowerShell 5.1 leest ze anders als ANSI).
 
 ## Beperkingen
 

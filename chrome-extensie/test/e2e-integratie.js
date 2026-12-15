@@ -122,6 +122,7 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     SWS = await swSession();
     check("service worker geladen (verse profielmap)", await sw("typeof AK === 'object' && !!AK.config && typeof SW === 'object'"));
     const manifest = await sw("chrome.runtime.getManifest()");
+    check("manifest: alleen de bedoelde rechten (geen tabs, webNavigation, contentSettings, nativeMessaging)", manifest.permissions.slice().sort().join(",") === "alarms,browsingData,idle,power,scripting,storage", manifest.permissions.join(","));
     check("manifest heeft iconen", manifest.icons && ["16", "32", "48", "128"].every(k => manifest.icons[k]), JSON.stringify(manifest.icons));
     check("geen config: PIN nodig", await sw("AK.config.needsPin()"));
 
@@ -273,14 +274,46 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     await typePin(site, PIN); await waitFor(async () => (await ev(site, "!document.getElementById('v-main').hidden")), 6000);
     await click(site, '#tabs button[data-tab="menu"]');
     const btns = await ev(site, "[...document.querySelectorAll('#t-menu button')].map(b=>b.textContent.trim()).join(' | ')");
-    check("beheermenu: acties zichtbaar, geen hostknoppen zonder host", /herladen|Herladen/i.test(btns) && (await ev(site, "document.getElementById('hostbtns').hidden")), btns);
+    const uitleg = await text(site, "#t-menu .note");
+    check("beheermenu: acties zichtbaar; Chrome herstarten blijft; geen Kiosk verlaten/Tablet herstarten; uitleg Ctrl+Alt+Del",
+      /herladen|Herladen/i.test(btns) && /Chrome herstarten/.test(btns) && !/Kiosk verlaten|Tablet herstarten/.test(btns) && /Ctrl\+Alt\+Del/.test(uitleg) && /Afmelden/.test(uitleg), btns + " || " + uitleg.slice(0, 80));
     await shot(site, "beheer-menu-acties.png");
+    await sw("AK.config.apply({v:1, idleRefreshMin:0}, 'e2e')"); await sleep(800);
+    await click(site, "#close"); await waitUrl(site, /^http:\/\/localhost:8099\/site\.html/, 8000);
+    await reattach(site); await waitFor(() => isoCtx(site), 8000); await sleep(1500);
 
+    // ---------------------------------------------------------------- 8. foutpagina (zonder tabs/webNavigation) en vastloper
+    await sw("chrome.storage.local.get('state').then(x=>chrome.storage.local.set({state:Object.assign(x.state||{}, {recoveryStep:0,lastReloadAt:0,fault:null})}))");
+    await send("Page.navigate", { url: "http://localhost:1/" }, site.sid);   // verbinding geweigerd = Chrome-foutpagina op het eigen domein
+    const uW = await waitUrl(site, /storing\.html\?wait=1/, 15000);
+    check("Chrome-foutpagina → wachtscherm met nieuwe poging", !!uW, uW);
+    check("foutpagina staat in het logboek (Laadfout: foutpagina)", /Laadfout: foutpagina/.test(await sw("AK.log.read()")));
+    const uW2 = await waitUrl(site, /^http:\/\/localhost:8099\/site\.html/, 15000);
+    check("na de wachttijd weer op de site", !!uW2, await turl(site));
+    await reattach(site); await waitFor(() => isoCtx(site), 8000); await sleep(2500);
+    await ev(site, "window.__mark = 7; true");
+    const hbT = (await sw("chrome.storage.session.get('hbAt')")).hbAt || 0;
+    check("hartslag bekend voor de vastloper-test", hbT > 0, String(hbT));
+    await sw("chrome.storage.session.set({hbAt: Date.now() - 60000, committedAt: Date.now() - 120000}).then(() => chrome.alarms.create('idle', {when: Date.now() + 500, periodInMinutes: 1}))");
+    const vl = await waitFor(async () => { try { return await ev(site, "window.__mark === undefined"); } catch (_) { return false; } }, 15000);
+    check("vastloper (geen hartslag > 30 s) → pagina herladen", !!vl && /Geen hartslag/.test(await sw("AK.log.read()")));
+    await reattach(site); await waitFor(() => isoCtx(site), 8000); await sleep(1500);
+
+    // ---------------------------------------------------------------- 9. Chrome herstarten = alle vensters sluiten
+    await send("Page.navigate", { url: `chrome-extension://${ID}/pages/beheer.html?return=${encodeURIComponent(SITE)}` }, site.sid);
+    await reattach(site); await waitFor(async () => (await ev(site, "!document.getElementById('v-pin').hidden")), 6000);
+    await typePin(site, PIN); await waitFor(async () => (await ev(site, "!document.getElementById('v-main').hidden")), 6000);
     console.log("\n--- logboek ---\n" + await loginfo());
+    const closed = new Promise(r => proc.once("exit", () => r(true)));
+    const r9 = await iso(site, "new Promise(r => chrome.runtime.sendMessage({t:'action', a:'restartChrome'}, x => r(x)))");
+    check("restartChrome: antwoord ok", r9 && r9.ok === true, JSON.stringify(r9));
+    const exited = await Promise.race([closed, sleep(10000).then(() => false)]);
+    check("restartChrome: Chrome sluit alle vensters en stopt (de watchdog start het opnieuw)", exited === true);
+
   } catch (e) {
     check("onverwachte fout", false, String(e && e.stack || e));
   } finally {
-    try { await send("Browser.close"); } catch (_) { proc.kill(); }
+    if (proc.exitCode === null) { try { await Promise.race([send("Browser.close"), sleep(5000)]); } catch (_) { /* */ } proc.kill(); }   // na restartChrome is Chrome al weg
     gen.close();
     const fails = results.filter(r => !r).length;
     console.log("\n" + (results.length - fails) + " goed, " + fails + " fout");

@@ -5,8 +5,10 @@
  * Doet: kiosktab bewaken, herstelladder (gelijk aan de app: herladen → cache+sessie wissen →
  * sitegegevens wissen met bewaren/terugzetten → storingsscherm), laadfouten met nieuwe pogingen,
  * vastgelopen pagina (geen hartslag), idle-reset, nachtonderhoud, online instellingen, updatecontrole,
- * camera, scherm aan, zoom uit, paginascript injecteren, berichten (contentscript, pagina's,
- * generator), native host (kiosk verlaten, herstarten), logboek.
+ * scherm aan, zoom uit, paginascript injecteren, berichten (contentscript, pagina's,
+ * generator), Chrome herstarten (alle vensters sluiten; de watchdog start Chrome opnieuw), logboek.
+ * Rechten: geen tabs/webNavigation (adressen buiten het ene domein zijn onzichtbaar), geen native host,
+ * geen contentSettings (de camera staat via Chrome-beleid toe, zie windows\installeer-kiosk.ps1).
  *
  * Alle bestanden staan in dit ene script, omdat bouw.ps1 alleen vaste mappen in de zip zet.
  * Het pure rekenwerk (onderaan in SW) is ook in node te laden: zie sw/sw.test.js.
@@ -26,7 +28,6 @@ const SW = (function () {
   const CONFIG_APPLY_IDLE_MS = 60000;       // online instellingen toepassen na 60 s rust
   const RECOVERY_DELAY_MS = 1500;           // app: delayMs
   const POPUP_MAX_MS = 5 * MIN;             // inlogvenster (opener = kiosktab) hooguit 5 min
-  const HOST = "nl.aanmeldkiosk.host";
   const LOGIN_HOSTS = ["login.microsoftonline.com", "login.live.com", "login.windows.net", "account.live.com", "login.microsoft.com"];
 
   const ACTIONS = { RELOAD: "reload", SOFT_CLEAN: "softClean", SITE_RESET: "siteReset", FULL_WIPE: "fullWipe" };
@@ -136,8 +137,6 @@ const SW = (function () {
     if (url && !/^https:/.test(url)) url = "";
     return { version: version.replace(/^v/i, ""), url, notes: typeof j.notes === "string" ? j.notes.slice(0, 2000) : "" };
   }
-  /** Content-setting-patroon voor de camera: "https://host:poort/*". */
-  function cameraPattern(origin) { return origin ? origin + "/*" : ""; }
   /** Pas een externe afzender (generator) toe? Zelfde lijst als externally_connectable. */
   function isGeneratorOrigin(o) {
     return /^https:\/\/jobvandonselaar\.github\.io$/i.test(o) || /^https:\/\/qr\.vandonselaar\.nl$/i.test(o) ||
@@ -146,9 +145,9 @@ const SW = (function () {
 
   return {
     MIN, LOAD_TIMEOUT_MS, MAX_LOAD_RETRIES, FAULT_RETRY_MS, HEARTBEAT_LOST_MS, SITE_ADMIN_IDLE_MS, FOREIGN_IDLE_MS,
-    ADMIN_PAGE_IDLE_MS, AUTO_ORIGINAL_IDLE_MS, CONFIG_APPLY_IDLE_MS, RECOVERY_DELAY_MS, POPUP_MAX_MS, HOST, LOGIN_HOSTS,
+    ADMIN_PAGE_IDLE_MS, AUTO_ORIGINAL_IDLE_MS, CONFIG_APPLY_IDLE_MS, RECOVERY_DELAY_MS, POPUP_MAX_MS, LOGIN_HOSTS,
     ACTIONS, LABELS, decideRecovery, loadRetryDelaySec, parseHhmm, nextNightly, nightlyDue, dateKey, originOf, hostOf,
-    isSiteAdminPage, isLoginHost, classify, skipKeepKey, filterKeep, compareVersions, parseUpdateInfo, cameraPattern,
+    isSiteAdminPage, isLoginHost, classify, skipKeepKey, filterKeep, compareVersions, parseUpdateInfo,
     isGeneratorOrigin,
   };
 })();
@@ -204,12 +203,11 @@ function startServiceWorker() {
   async function kioskTab() { const id = await getKioskTabId(); if (id == null) return null; try { return await chrome.tabs.get(id); } catch (_) { return null; } }
 
   /**
-   * Vergrendeld = echte kioskopstelling: de native host bestaat, of het kioskvenster is schermvullend
-   * (chrome --kiosk). Alleen dan sluit de sw andere tabs/vensters en stuurt hij een tab op eigen houtje
-   * naar het startadres; op een gewone (test)pc blijft Chrome bruikbaar.
+   * Vergrendeld = echte kioskopstelling: het kioskvenster is schermvullend (chrome --kiosk). Alleen dan sluit
+   * de sw andere tabs/vensters en stuurt hij een tab op eigen houtje naar het startadres; op een gewone
+   * (test)pc blijft Chrome bruikbaar.
    */
   async function isLocked() {
-    if (await hostAvailable()) return true;
     const tab = await kioskTab();
     if (!tab) { try { const w = await chrome.windows.getLastFocused(); return w && w.state === "fullscreen"; } catch (_) { return false; } }
     try { const w = await chrome.windows.get(tab.windowId); return w.state === "fullscreen"; } catch (_) { return false; }
@@ -265,39 +263,10 @@ function startServiceWorker() {
     await setSess({ loadStartAt: now() });
     await chrome.tabs.reload(id, { bypassCache: false });
   }
-  /** Beheer of pauze actief: niets automatisch doen in de kiosktab. */
+  /** Beheer actief: niets automatisch doen in de kiosktab. */
   async function onAdminPage() { const t = await kioskTab(); return !!(t && (t.url || t.pendingUrl || "").startsWith(PAGES) && !(t.url || "").startsWith(STORING)); }
   async function onStoringPage() { const t = await kioskTab(); return !!(t && (t.url || t.pendingUrl || "").startsWith(STORING)); }
-  async function held() {
-    const st = await getState();
-    if ((st.kioskLeftUntil || 0) > now()) return true;
-    return onAdminPage();
-  }
-
-  // ------------------------------------------------------------------ native host
-  let hostCache = null;
-  async function hostAvailable() {
-    if (hostCache !== null) return hostCache;
-    const s = await sess("host");
-    if (typeof s === "boolean") return (hostCache = s);
-    const r = await callHost({ cmd: "ping" }, 3000);
-    hostCache = !!(r && r.ok);
-    await setSess({ host: hostCache, hostMode: (r && r.mode) || "" });
-    return hostCache;
-  }
-  function callHost(msg, timeoutMs) {
-    return new Promise(resolve => {
-      let done = false;
-      const fin = v => { if (!done) { done = true; resolve(v); } };
-      if (timeoutMs) setTimeout(() => fin({ ok: false, error: "geen antwoord van de host" }), timeoutMs);
-      try {
-        chrome.runtime.sendNativeMessage(SW.HOST, msg, r => {
-          if (chrome.runtime.lastError) return fin({ ok: false, error: "geen host", detail: chrome.runtime.lastError.message });
-          fin(r && typeof r === "object" ? r : { ok: false, error: "ongeldig antwoord van de host" });
-        });
-      } catch (e) { fin({ ok: false, error: "geen host", detail: String(e && e.message || e) }); }
-    });
-  }
+  async function held() { return onAdminPage(); }
 
   // ------------------------------------------------------------------ herstel
   let recoveryPending = false;  // in geheugen; de sw kan herstarten, dan telt state.pendingUntil
@@ -500,52 +469,32 @@ function startServiceWorker() {
   }
 
   // ------------------------------------------------------------------ navigatie
+  // Zonder tabs/webNavigation zien we alleen adressen op het ene domein en van eigen pagina's. Een tab op een
+  // andere site (inlog, buitenaf) of op een Chrome-foutpagina heeft dus geen zichtbaar adres (classify: "blank").
   async function isKiosk(tabId) { return tabId === await getKioskTabId(); }
 
-  chrome.webNavigation.onBeforeNavigate.addListener(async d => {
-    if (d.frameId !== 0 || !(await isKiosk(d.tabId))) return;
-    await setSess({ loadStartAt: now() });
-  });
-  chrome.webNavigation.onCommitted.addListener(async d => {
-    if (d.frameId !== 0 || !(await isKiosk(d.tabId))) return;
-    const cfg = await loadCfg(), origin = SW.originOf(cfg.url), kind = SW.classify(d.url, origin, EXT);
-    // hbAt = 0: de hartslagbewaking telt pas als het contentscript van deze pagina zich gemeld heeft (hello/heartbeat).
-    await setSess({ hbAt: 0, committedAt: now(), committedKind: kind, foreignSince: kind === "foreign" ? now() : 0 });
-    if (kind === "site") {
-      if (await restoreIfNeeded(d.tabId, d.url)) return;
-      await injectPage(d.tabId);
-    } else if (kind === "ext" || kind === "login") {
-      await setSess({ loadStartAt: 0 });
-    } else if (kind === "forbidden" && await isLocked()) {
-      await log("Adres niet toegestaan in de kiosk: " + String(d.url).split(/[?#]/)[0].slice(0, 80) + " – terug naar start");
-      await loadStart("niet toegestaan adres");
-    }
-  });
-  chrome.webNavigation.onCompleted.addListener(async d => {
-    if (d.frameId !== 0 || !(await isKiosk(d.tabId))) return;
-    await setSess({ loadStartAt: 0 });
-    const cfg = await loadCfg();
-    if (SW.classify(d.url, SW.originOf(cfg.url), EXT) !== "site") return;
-    // HTTP-status van de pagina zelf (webRequest is niet nodig): 5xx telt als laadfout, zoals in de app.
-    let status = 0;
-    try {
-      const [r] = await chrome.scripting.executeScript({ target: { tabId: d.tabId }, func: () => { try { const n = performance.getEntriesByType("navigation")[0]; return n && n.responseStatus || 0; } catch (e) { return 0; } } });
-      status = r && r.result || 0;
-    } catch (_) { /* */ }
-    if (status >= 500) return onLoadError("HTTP " + status);
-    await setSess({ loadRetry: 0 });
-  });
-  chrome.webNavigation.onErrorOccurred.addListener(async d => {
-    if (d.frameId !== 0 || !(await isKiosk(d.tabId))) return;
-    const e = String(d.error || "");
-    if (/ERR_ABORTED/.test(e)) return;                         // andere navigatie onderbrak deze
-    if (/ERR_BLOCKED_BY_(ADMINISTRATOR|CLIENT)/.test(e)) {
-      await log("Adres geblokkeerd door beleid: " + String(d.url).split(/[?#]/)[0].slice(0, 80));
-      if (await isLocked()) await loadStart("geblokkeerd adres");
+  chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
+    if (!info.status || !(await isKiosk(tabId))) return;
+    const cfg = await loadCfg(), kind = SW.classify(tab.url, SW.originOf(cfg.url), EXT);
+    if (info.status === "loading") {
+      // hbAt = 0: de hartslagbewaking telt pas als het contentscript van deze pagina zich gemeld heeft (hello/heartbeat).
+      await setSess({ loadStartAt: kind === "ext" ? 0 : now(), hbAt: 0, committedAt: now(), committedKind: kind });
       return;
     }
-    const cfg = await loadCfg(), kind = SW.classify(d.url, SW.originOf(cfg.url), EXT);
-    if (kind === "site" || kind === "login") await onLoadError(e.replace(/^net::/, ""));
+    if (info.status !== "complete") return;
+    await setSess({ loadStartAt: 0 });
+    if (kind === "ext") return;
+    // Wat is er geladen? Op het eigen domein lukt scripting, en geeft de pagina zijn HTTP-status. Een Chrome-foutpagina
+    // (geen verbinding, crash) weigert scripting met een eigen melding. Een andere site (inlog) weigert met "geen toegang".
+    let status = 0, errorPage = false;
+    try {
+      const [r] = await chrome.scripting.executeScript({ target: { tabId }, func: () => { try { const n = performance.getEntriesByType("navigation")[0]; return n && n.responseStatus || 0; } catch (e) { return 0; } } });
+      status = r && r.result || 0;
+    } catch (e) { errorPage = /error page/i.test(String(e && e.message || e)); }
+    if (errorPage) return onLoadError("foutpagina");
+    if (kind !== "site") return;
+    if (status >= 500) return onLoadError("HTTP " + status);   // HTTP-status van de pagina zelf, zoals in de app
+    await setSess({ loadRetry: 0 });
   });
 
   // ------------------------------------------------------------------ tabs en vensters bewaken
@@ -571,9 +520,7 @@ function startServiceWorker() {
     if (tabId !== kid && kid != null) return;
     if (tabId === (await sess("kioskTabId"))) {
       await setSess({ kioskTabId: null });
-      if (await hostAvailable()) {     // echte kiosk: meteen een nieuwe kiosktab (Chrome zelf sluiten = watchdog)
-        const st = await getState();
-        if ((st.kioskLeftUntil || 0) > now()) return;
+      if (await isLocked()) {     // echte kiosk: meteen een nieuwe kiosktab (Chrome zelf sluiten = watchdog)
         await log("Kiosktab gesloten – opnieuw geopend");
         setTimeout(() => ensureKioskTab("tab gesloten").catch(() => {}), 500);
       }
@@ -616,9 +563,8 @@ function startServiceWorker() {
     const last = (await sess("lastTickAt")) || 0;
     await setSess({ lastTickAt: t });
     const st = await getState();
-    if ((st.kioskLeftUntil || 0) > t) return;
     const tab = await kioskTab();
-    if (!tab) { if (await isLocked() || await hostAvailable()) await ensureKioskTab("geen kiosktab"); return; }
+    if (!tab) { if (await isLocked()) await ensureKioskTab("geen kiosktab"); return; }
     const kind = SW.classify(tab.url, origin, EXT);
     const lastTouch = Math.max((await sess("lastTouchAt")) || 0, (await sess("committedAt")) || 0);
     const quiet = t - lastTouch;
@@ -662,7 +608,6 @@ function startServiceWorker() {
         return reloadKiosk();
       }
     }
-    if (kind === "error") return onLoadError("foutpagina");
 
     // Tijdelijk originele weergave voorbij.
     if (st.originalUntil && st.originalUntil <= t) {
@@ -768,19 +713,10 @@ function startServiceWorker() {
   }
 
   // ------------------------------------------------------------------ instellingen toepassen
-  async function applyCamera(cfg) {
-    if (!chrome.contentSettings || !chrome.contentSettings.camera) return;
-    try {
-      await chrome.contentSettings.camera.clear({});
-      const o = SW.originOf(cfg.url);
-      if (o && cfg.camera) await chrome.contentSettings.camera.set({ primaryPattern: SW.cameraPattern(o), setting: "allow" });
-    } catch (e) { await log("Camera-instelling mislukt: " + (e && e.message || e)); }
-  }
-  /** Na elke configwijziging: alarms, camera, contentscript bijwerken. */
+  /** Na elke configwijziging: alarms en contentscript bijwerken. (De camera staat via Chrome-beleid toe.) */
   async function reconfigure() {
     const cfg = await loadCfg();
     await scheduleAlarms();
-    await applyCamera(cfg);
     const id = await getKioskTabId();
     if (id != null) {
       try { await chrome.tabs.sendMessage(id, { t: "cfg", cfg: await helloCfg(cfg) }); } catch (_) { /* geen contentscript */ }
@@ -809,8 +745,7 @@ function startServiceWorker() {
   });
 
   async function helloCfg(cfg) {
-    const st = await getState();
-    return { errorSelector: cfg.errorSelector || "", idleRefreshMin: cfg.idleRefreshMin || 0, cultureGuard: cfg.cultureGuard !== false, hold: (st.kioskLeftUntil || 0) > now() };
+    return { errorSelector: cfg.errorSelector || "", idleRefreshMin: cfg.idleRefreshMin || 0, cultureGuard: cfg.cultureGuard !== false, hold: false };
   }
 
   // ------------------------------------------------------------------ berichten: contentscript + pagina's
@@ -832,6 +767,7 @@ function startServiceWorker() {
     return handleContent(msg, sender);
   }
 
+  let injectedDoc = "";   // documentId waarvoor het paginascript al is geïnjecteerd
   async function handleContent(msg, sender) {
     const tab = sender.tab, frame0 = sender.frameId === 0;
     if (!tab) return { ok: false, error: "geen tab" };
@@ -845,7 +781,15 @@ function startServiceWorker() {
         await log("Kiosktab gevonden");
       }
       const kiosk = onSite && frame0 && tab.id === kid;
-      if (kiosk) await setSess({ hbAt: now() });
+      if (kiosk) {
+        await setSess({ hbAt: now() });
+        // Het paginascript komt hier, bij het eerste bericht van het contentscript (document_start), eenmaal per document.
+        const doc = sender.documentId || (tab.id + ":" + (msg.url || sender.url));
+        if (doc !== injectedDoc) {
+          injectedDoc = doc;
+          if (!(await restoreIfNeeded(tab.id, msg.url || sender.url))) await injectPage(tab.id);
+        }
+      }
       return { ok: true, kiosk, tabId: tab.id, cfg: await helloCfg(cfg) };
     }
     if (tab.id !== kid) return { ok: true, ignored: true };   // alleen de kiosktab telt
@@ -939,21 +883,12 @@ function startServiceWorker() {
         await chrome.tabs.update(id != null ? id : sender.tab.id, { url: origin + "/Maintenance/Info" });
         return { ok: true };
       }
-      case "leaveKiosk": {
-        if (!(await hostAvailable())) return { ok: false, error: "geen host" };
-        const until = now() + 10 * MIN;
-        await patchState({ kioskLeftUntil: until });
-        await log("Kiosk verlaten (10 min)");
-        const r = await callHost({ cmd: "pause", min: 10 }, 10000);
-        if (!r.ok) { await patchState({ kioskLeftUntil: 0 }); await log("Kiosk verlaten mislukt: " + (r.error || "?")); }
-        return r.ok ? { ok: true, until } : { ok: false, error: r.error || "host weigert" };
-      }
-      case "restartChrome":
-      case "restartTablet": {
-        if (!(await hostAvailable())) return { ok: false, error: "geen host" };
-        await log(msg.a === "restartChrome" ? "Chrome herstarten (beheer)" : "Tablet herstarten (beheer)");
-        const r = await callHost({ cmd: msg.a }, 10000);
-        return r.ok ? { ok: true } : { ok: false, error: r.error || "host weigert" };
+      case "restartChrome": {
+        // Alle vensters sluiten: Chrome stopt en de watchdog (windows\\watchdog.ps1) start het binnen enkele seconden opnieuw.
+        await log("Chrome herstarten (beheer)");
+        const ws = await chrome.windows.getAll();
+        setTimeout(() => { ws.forEach(w => chrome.windows.remove(w.id).catch(() => {})); }, 300);
+        return { ok: true };
       }
       case "applyConfig": await applyConfigChange("instellingen toegepast"); return { ok: true };
       case "checkUpdate": return checkUpdate(true);
@@ -966,7 +901,7 @@ function startServiceWorker() {
     let managed = {};
     try { managed = (await chrome.storage.managed.get(null)) || {}; } catch (_) { /* */ }
     return {
-      ok: true, state: st, host: await hostAvailable(), hostMode: (await sess("hostMode")) || "", version: VERSION,
+      ok: true, state: st, version: VERSION,
       kioskTabId: await getKioskTabId(), locked: await isLocked(),
       cfgSummary: {
         name: cfg.name || "", url: cfg.url || "", profile: cfg.profile, hasPin: !!(self.AK && AK.pin && AK.pin.isValidHash(cfg.pin)),
@@ -1031,7 +966,6 @@ function startServiceWorker() {
   async function boot(reason) {
     try { chrome.power.requestKeepAwake("display"); } catch (_) { /* */ }
     const st = await getState();
-    if (st.kioskLeftUntil && st.kioskLeftUntil <= now()) await patchState({ kioskLeftUntil: 0 });
     if (st.pendingUntil) await patchState({ pendingUntil: 0 });
     await reconfigure();
     await ensureKioskTab(reason);

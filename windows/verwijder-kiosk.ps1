@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Zet een kiosktablet terug: haalt beleid, native host, watchdog en beperkingen weg.
+  Zet een kiosktablet terug: haalt beleid, watchdog en beperkingen weg (ook een oude native host uit versie 1.0.1).
 .DESCRIPTION
   Draai als Beheer in PowerShell:  .\verwijder-kiosk.ps1  [-AccountsVerwijderen] [-DryRun]
   Laat Chrome, Windows-updates en de accounts zelf staan (tenzij -AccountsVerwijderen: dan verdwijnt het Kiosk-account met profiel).
@@ -23,7 +23,7 @@ if (-not $DryRun) {
   }
 }
 
-Stap 'processen stoppen (watchdog, host)' {
+Stap 'processen stoppen (watchdog, oude host)' {
   Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -match 'watchdog\.ps1|kioskhost\.ps1' -and $_.ProcessId -ne $PID } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 }
@@ -40,7 +40,7 @@ Stap 'Chrome-beleid van Aanmeldkiosk verwijderen' {
     Remove-Item -Path "$ChromePol\$k" -Recurse -Force -ErrorAction SilentlyContinue
   }
 }
-Stap 'native host en instellingen uit het register' {
+Stap 'oude native host en instellingen uit het register' {
   Remove-Item -Path 'HKLM:\SOFTWARE\Google\Chrome\NativeMessagingHosts\nl.aanmeldkiosk.host' -Recurse -Force -ErrorAction SilentlyContinue
   Remove-Item -Path 'HKLM:\SOFTWARE\Aanmeldkiosk' -Recurse -Force -ErrorAction SilentlyContinue
 }

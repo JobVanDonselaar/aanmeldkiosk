@@ -8,7 +8,7 @@
     "error_selector": { "title": "CSS-selector die een storing aangeeft", "type": "string" },
 
     "updateUrl": { "title": "Adres van chrome-version.json (updatecontrole)", "type": "string" },
-    "camera": { "title": "Camera automatisch toestaan voor de site", "type": "boolean" },
+    "camera": { "title": "Camera (sinds 1.0.2 geregeld door Chrome-beleid van de installatie; deze instelling heeft geen effect)", "type": "boolean" },
     "nightly": { "title": "Tijdstip nachtelijk onderhoud (UU:MM, leeg = uit)", "type": "string" },
     "idleRefreshMin": { "title": "Terug naar start na zoveel minuten zonder aanraking (0 = uit)", "type": "integer" },
     "wakeReloadMin": { "title": "Herladen na zoveel minuten slaapstand of vergrendeld scherm (0 = uit)", "type": "integer" },

@@ -1,4 +1,4 @@
-# Chrome Web Store: invulvelden (Aanmeldkiosk 1.0.1)
+# Chrome Web Store: invulvelden (Aanmeldkiosk 1.0.2)
 
 Alles hieronder is bedoeld om te kopiëren in het Developer Dashboard. De tekst volgt `manifest.json`;
 wijzigt het manifest (permissies, hosts), pas dan de onderbouwing hier aan.
@@ -29,7 +29,7 @@ Wat doet de extensie?
 • Past de aanmeldpagina aan: huisstijl, teksten, talen, een groter toetsenbord en een eenvoudiger geboortedatumveld.
 • Herstelt zichzelf: bij een storing of vastgelopen pagina herlaadt de extensie, wist zo nodig de sitegegevens en toont een duidelijk storingsscherm als niets helpt.
 • Houdt de zuil schoon: na een periode zonder gebruik gaat de pagina terug naar het beginscherm en 's nachts volgt onderhoud.
-• Houdt het scherm aan en laat de camera alleen toe voor de ingestelde aanmeldpagina.
+• Houdt het scherm aan.
 • Beheer met PIN: sneltoets Ctrl+Shift+K opent het beheermenu met acties, instellingen en een logboek.
 • Instellingen importeren via een QR-code, tekst of link, of centraal laten beheren via Chrome-beleid.
 
@@ -61,19 +61,15 @@ bij storingen automatisch herstellen en het beheer met een PIN beveiligen.
 | `storage` | Bewaart de instellingen, de PIN-hash en het logboek lokaal op de tablet, en leest instellingen uit het beheerbeleid van Chrome (managed schema). |
 | `alarms` | Plant periodieke taken: nachtonderhoud, terugkeren naar het beginscherm na inactiviteit, het periodiek ophalen van online instellingen en de updatecontrole. |
 | `scripting` | Voert op de aanmeldpagina de aanpassingen uit (stijl, teksten, talen) en wist bij herstel de sessieopslag van die pagina. |
-| `tabs` | Houdt de kiosktab in de gaten: herladen, terugbrengen naar het startadres en opnieuw aanmaken als de tab vastloopt of weggaat. |
-| `webNavigation` | Herkent mislukte navigaties en Chrome-foutpagina's (bijvoorbeeld geen verbinding of een crash) zodat de herstelstappen automatisch starten. |
 | `browsingData` | Wist bij een storing de cache en de sitegegevens van uitsluitend de aanmeldsite (en bij een beheeractie desgewenst alles), als stap in het zelfherstel. |
-| `contentSettings` | Zet de camera toe voor alleen het adres van de aanmeldpagina, zodat er op de zuil geen toestemmingsvraag verschijnt. |
 | `power` | Houdt het scherm aan zodat de zuil niet in slaapstand gaat. |
 | `idle` | Herkent dat de tablet na een vergrendeling of slaapstand weer actief is, zodat de pagina vers wordt geladen. |
-| `nativeMessaging` | Praat met een klein lokaal hulpscript van de beheerder op dezelfde tablet voor *Kiosk verlaten*, *Chrome herstarten* en *Tablet herstarten*. Alleen deze extensie mag dat script aanroepen. |
 
 ### Onderbouwing host-permissies
 
 | Host | Onderbouwing |
 |---|---|
-| `https://aanmeldfunctie.exquise.nl/*` | Het vaste domein van de aanmeldfunctie, de enige site waarop de extensie werkt. De extensie moet op dat domein de pagina kunnen aanpassen en herstellen, de camera toestaan en sitegegevens wissen. Het inhoudsscript doet niets tot de service worker meldt dat dit de kiosktab is; in andere tabs blijft het inactief. Het adres is vast in de code en niet instelbaar. |
+| `https://aanmeldfunctie.exquise.nl/*` | Het vaste domein van de aanmeldfunctie, de enige site waarop de extensie werkt. De extensie moet op dat domein de pagina kunnen aanpassen en herstellen, de kiosktab kunnen herladen of naar het startadres sturen, een Chrome-foutpagina op dat domein herkennen en sitegegevens wissen. Het inhoudsscript doet niets tot de service worker meldt dat dit de kiosktab is; in andere tabs blijft het inactief. Het adres is vast in de code en niet instelbaar. |
 
 Bijbehorend contentscript: `https://aanmeldfunctie.exquise.nl/*` (kioskscript, blijft inactief tot de service worker de tab als kiosktab aanwijst). Er is geen contentscript op inlogpagina's; de extensie vult nooit een gebruikersnaam of wachtwoord in.
 

@@ -11,7 +11,6 @@
   const params = new URLSearchParams(location.search);
   const hash = location.hash.replace(/^#/, "");
   const ret = (() => { const r = params.get("return") || ""; return AK.config.isValidUrl(r) ? r : ""; })();
-  let hostAvailable = false;
   let toastTimer = 0;
 
   // ------------------------------------------------------------ hulpfuncties
@@ -111,8 +110,6 @@
 
   async function refreshState() {
     const s = await send({ t: "getState" });
-    hostAvailable = !!(s && s.ok && s.host);
-    $("hostbtns").hidden = !hostAvailable; $("nohost").hidden = hostAvailable;
     $("ver").textContent = s && s.version ? "v" + s.version : "";
     $("upd").hidden = !(s && s.state && s.state.updateAvailable);
     return s;
@@ -283,10 +280,8 @@
       ["Adres aanmeldfunctie", cfg.url],
       ["PIN ingesteld", AK.pin.isValidHash(cfg.pin) ? "ja" : "nee"],
       ["Kiosktab", s && s.kioskTabId != null ? String(s.kioskTabId) : "geen"],
-      ["Windows-hulpmodule", hostAvailable ? "gevonden" : "niet gevonden"],
       ["Herstelstap", st.recoveryStep != null ? String(st.recoveryStep) : "0"],
       ["Waarschuwing sitewijziging", st.siteWarning ? "ja: aanpassingen tijdelijk uit" : "nee"],
-      ["Kiosk verlaten tot", st.kioskLeftUntil && st.kioskLeftUntil > Date.now() ? new Date(st.kioskLeftUntil).toLocaleTimeString("nl-NL") : "–"],
       ["Instellingen online voor het laatst opgehaald", st.configLastFetch ? new Date(st.configLastFetch).toLocaleString("nl-NL") : "nooit"],
       ["Update beschikbaar", st.updateAvailable ? "ja" : "nee"],
     ];

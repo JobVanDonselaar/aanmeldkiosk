@@ -1,12 +1,12 @@
 # Berichtenafspraken (contract)
 
 Vaste afspraken tussen service worker (sw.js, S1), contentscripts en beheerpagina's (S2), de
-generator en de native host (S3). Wie hiervan afwijkt, past eerst dit bestand aan (en meldt dat aan de
+generator. (Een native host bestaat sinds 1.0.2 niet meer.) Wie hiervan afwijkt, past eerst dit bestand aan (en meldt dat aan de
 andere sessies). Taal van gebruikersteksten: Nederlands; sleutels en berichttypes: zoals hieronder.
 
 Algemeen: elk bericht is een object met `t` (type). Antwoorden zijn objecten met `ok: true|false`
 (bij `false` ook `error`: korte tekst). Berichten gaan via `chrome.runtime.sendMessage` (naar de service
-worker) of `chrome.tabs.sendMessage` (naar één tab). De service worker antwoordt altijd, ook als hij
+worker) of `chrome.tabs.sendMessage` (naar één tab; werkt zonder `tabs`-recht). De service worker antwoordt altijd, ook als hij
 net is gestart (gebruik `return true` voor async antwoorden).
 
 ## 0. Gedeelde bibliotheek (global `AK`, klassieke scripts, geen modules)
@@ -45,7 +45,7 @@ niets tot de service worker bevestigt dat deze tab de kiosktab is.
 
 | `t` | Extra velden | Antwoord | Betekenis |
 |---|---|---|---|
-| `hello` | `url`, `top` (bool, alleen frame 0) | `{ok, kiosk:bool, tabId, cfg:{errorSelector, idleRefreshMin, cultureGuard, hold:bool}}` | Eerste bericht na laden. `kiosk:true` als de tab op de origin van `url` uit de config staat en het de hoofdtab is. `hold:true` = beheer is open / pauze: monitor niet starten. |
+| `hello` | `url`, `top` (bool, alleen frame 0) | `{ok, kiosk:bool, tabId, cfg:{errorSelector, idleRefreshMin, cultureGuard, hold:bool}}` | Eerste bericht na laden. `kiosk:true` als de tab op de origin van `url` uit de config staat en het de hoofdtab is. `hold:true` = monitor niet starten (nu altijd onwaar). De sw injecteert hier ook het paginascript (§1). |
 | `heartbeat` | `ts`, `touches` (aantal aanrakingen sinds vorige) | `{ok}` | Elke 10 s. Ontbreekt > 30 s → sw herlaadt de tab (vastgelopen renderer). |
 | `touch` | – | `{ok}` | Eerste aanraking na ≥ 1 s rust (reset de idle-timer). Ook toegestaan vanaf eigen pagina's (§2). `heartbeat.touches > 0` telt ook als aanraking. |
 | `error` | `kind` (`blazor`\|`conn`\|`selector`), `detail` (tekst, ≤ 200) | `{ok}` | Foutmonitor ziet een storing. Sw start of vervolgt de herstelladder. |
@@ -57,8 +57,8 @@ niets tot de service worker bevestigt dat deze tab de kiosktab is.
 Service worker → contentscript (`chrome.tabs.sendMessage(tabId, …)`): `{t:'reload'}` (alleen als de sw de tab niet zelf kan
 herladen), `{t:'cfg', cfg:{…}}` (zelfde vorm als bij `hello`, na een config-wijziging), `{t:'hold', on:bool}`.
 
-**Injectie van het paginascript** doet de service worker (`AK.page.inject`) bij `webNavigation.onCommitted`/`onDOMContentLoaded`
-voor de kiosktab: eerst `window.__akCfg = <paginaconfig>` in de MAIN-wereld, dan `gen/page.js`. Contentscripts doen dit niet.
+**Injectie van het paginascript** doet de service worker (`injectPage`) bij het eerste `hello` van de kiosktab (eenmaal per document; er is geen
+`webNavigation` meer): eerst `window.__akCfg = <paginaconfig>` in de MAIN-wereld, dan `gen/page.js`. Contentscripts doen dit niet.
 Het pagina-script (`enhancer.js`) praat niet met de extensie; het tik-gebaar in de pagina zelf is `content/kiosk.js`.
 
 ## 2. Pagina's (beheer, storing) → service worker
@@ -75,8 +75,7 @@ beheerpagina (afzender = eigen extensie-origin, `sender.url` begint met `chrome.
 | `toStart` | – | tab naar het startadres |
 | `original` | `min` (10) | tijdelijk originele weergave (aanpassingen uit), daarna automatisch terug |
 | `siteMenu` | – | menu van de aanmeldsite openen (zoals de app) |
-| `leaveKiosk` | – | native host `{cmd:'pause', min:10}` (§5), dan Chrome sluiten. Antwoord `{ok:false, error:'geen host'}` als de host ontbreekt; beheer verbergt de knop als `hostAvailable` onwaar is. |
-| `restartChrome` / `restartTablet` | – | native host (§5) |
+| `restartChrome` | – | alle Chrome-vensters sluiten (`chrome.windows.remove`); de watchdog start Chrome binnen ± 3 s opnieuw. (`leaveKiosk` en `restartTablet` bestaan niet meer: Ctrl+Alt+Del > Afmelden.) |
 | `adjustmentsOn` | – | aanpassingen weer aan na ‘aanpassingen tijdelijk uit’ (vangnet `siteWarning`) of na tijdelijke originele weergave; herlaadt |
 | `applyConfig` | – | gebruikt na `apply`: sw past nieuwe config toe (herlaadt, alarms opnieuw). Mag ook vervallen als sw op `storage.onChanged` reageert. |
 | `checkUpdate` | – | `chrome-version.json` ophalen; antwoord `{ok, current, latest, url, newer:bool}`. Zonder `updateUrl` (standaard): `{ok:true, disabled:true, current, newer:false}`; beheer meldt dan dat de store bijwerkt |
@@ -84,7 +83,7 @@ beheerpagina (afzender = eigen extensie-origin, `sender.url` begint met `chrome.
 Overige berichten van eigen pagina's (`pages/*`, geen contentscripts): `{t:'touch'}` (beheer/storingsscherm: aanraking; zonder aanraking gaat de
 sw na 15 min beheer terug naar start), `{t:'online'}` (netwerk terug), `{t:'retry', source:'auto'|'knop'}` (storingsscherm: opnieuw proberen; `auto` wordt pas na de
 aftelling uitgevoerd, antwoord dan `{ok, wait:true}`).
-Verder: `{t:'getState'}` → `{ok, state, host:bool, hostMode, version, kioskTabId, locked:bool, cfgSummary:{name, url, profile, hasPin, configUrl, original, managedKeys}}`;
+Verder: `{t:'getState'}` → `{ok, state, version, kioskTabId, locked:bool, cfgSummary:{name, url, profile, hasPin, configUrl, original, managedKeys}}`;
 `{t:'ping'}` → `{ok, version}` (intern; de generator krijgt via de externe `ping` ook `id`).
 Beheer opent met `pages/beheer.html?return=<url>` (terug naar de kiosk na sluiten) of `#welkom` (eerste start) of `#import` (§4).
 Beheer sluiten = `{t:'action', a:'toStart'}`-achtig: tab terug naar `return` (of het startadres).
@@ -113,19 +112,10 @@ bestaande config én in het document vraagt beheer een nieuwe PIN.
 `#ak=` (zelfde parser als *Instellingen importeren*). Generator-url staat in `AK.config` niet vast; beheer gebruikt
 `https://jobvandonselaar.github.io/aanmeldkiosk/qr/` (S2/S3 stemmen af als dat verandert).
 
-## 5. Native host (`nl.aanmeldkiosk.host`, S3 bouwt hem, S1 roept hem aan)
+## 5. Geen native host meer
 
-`chrome.runtime.sendNativeMessage('nl.aanmeldkiosk.host', msg)`, JSON, antwoord altijd `{ok, …}`:
-
-| `cmd` | Velden | Antwoord / effect |
-|---|---|---|
-| `ping` | – | `{ok:true, version, mode:'streng'\|'normaal'}`; bestaan van de host = `hostAvailable` |
-| `pause` | `min` (altijd 10; de host begrenst op ≤ 60) | schrijft `%LOCALAPPDATA%\Aanmeldkiosk\pauze.txt` (eindtijd), sluit Chrome; in strenge stand start de host Verkenner |
-| `restartChrome` | – | sluit Chrome; de watchdog start hem binnen ±3 s |
-| `restartTablet` | – | `shutdown /r /t 5` |
-
-De host accepteert alleen de extensie-id (`allowed_origins` in `windows/host/kioskhost.json`; dev-id uit de manifest-`key`:
-`pkjddnmbfigellnjbcgnklnebobolefg`; store-id `jaifgeppkfmefpojffmgnkamobaebkbj`; beide kunnen in `allowed_origins`, zie handleiding).
+Sinds 1.0.2 praat de extensie niet meer met een native host (`nativeMessaging` is uit het manifest). *Chrome herstarten* sluit alle vensters;
+de watchdog (`windows\watchdog.ps1`) start Chrome opnieuw. De kiosk verlaten en de tablet herstarten gaat via Windows (Ctrl+Alt+Del).
 
 ## 6. Bouwuitvoer `gen/` (door `bouw.ps1`, niet in git)
 

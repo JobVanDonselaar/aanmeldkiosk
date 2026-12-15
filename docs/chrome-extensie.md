@@ -27,9 +27,8 @@ tijd ondersteunen; vervang de tablet op tijd als Chrome dat stopt.
 | Laag | Doet |
 |---|---|
 | **Windows** (scripts in `windows\`) | twee lokale accounts, automatisch aanmelden, een bewaker die Chrome binnen ± 3 seconden herstart, sneltoetsen en Taakbeheer uit, scherm altijd aan |
-| **Chrome-beleid** | installeert de extensie vanzelf, camera aan voor de aanmeldsite, geen incognito of gastprofiel, geen bestandskiezer |
+| **Chrome-beleid** | installeert de extensie vanzelf, camera aan voor de aanmeldsite (alleen via dit beleid; de extensie zelf regelt de camera niet), geen incognito of gastprofiel, geen bestandskiezer |
 | **Extensie** | past de pagina aan, herstelt storingen, beheermenu met PIN, instellingen, logboek |
-| **Native host** (klein script) | laat de extensie *Kiosk verlaten*, *Chrome herstarten* en *Tablet herstarten* uitvoeren; alleen de extensie mag dat |
 
 ## Installeren
 
@@ -86,12 +85,18 @@ met Alt+F4), dan start de bewaker hem binnen ± 3 seconden opnieuw.
 
 ### Kiosk verlaten (beheer)
 
-Tik het gebaar, voer de PIN in en kies **Kiosk verlaten (10 min)**. Chrome sluit en de bewaker
-wacht 10 minuten. In de strenge stand verschijnt een bureaublad; je kunt dan werken. Daarna (of
-eerder via de snelkoppeling *Kiosk starten* op het bureaublad) start de kiosk weer. In de
-strenge stand wordt *Kiosk* na de pauze afgemeld voor een schone start.
+Er is geen knop meer om de kiosk te verlaten: de extensie heeft daarvoor geen hulpscript meer.
 
-Ook in het beheermenu: **Chrome herstarten** en **Tablet herstarten**.
+1. Druk **Ctrl+Alt+Del** (met een toetsenbord; op een tablet: Windows-knop + aan/uit).
+2. Kies **Afmelden** en meld je aan op het account **Beheer**. (**Gebruiker wisselen** werkt ook; de kiosk
+   blijft dan op de achtergrond draaien.)
+3. Klaar met werken? Start de tablet opnieuw op via Windows (Start of het aanmeldscherm, rechtsonder de aan/uit-knop).
+   Dan meldt Windows *Kiosk* vanzelf weer aan en start de kiosk.
+
+Na *Afmelden* blijft het aanmeldscherm staan tot iemand zich aanmeldt of de tablet opnieuw opstart.
+
+In het beheermenu staat nog **Chrome herstarten**: de extensie sluit alle Chrome-vensters en de bewaker
+start Chrome binnen enkele seconden opnieuw.
 
 ### Terug naar normaal gebruik als je er niet in komt
 
@@ -107,7 +112,7 @@ Meld je aan als *Beheer*, open PowerShell als administrator in de map `windows` 
 Windows 10 Home kent geen echte kiosk-functie. Er blijft dus een rest over:
 
 - **Alt+F4, Ctrl+W:** sluiten van Chrome kan niet worden geblokkeerd; de bewaker start hem binnen ± 3 s weer.
-- **Ctrl+Alt+Del** (op een tablet: Windows-knop + aan/uit): blijft werken, met alleen *Afmelden* en *Uitschakelen*.
+- **Ctrl+Alt+Del** (op een tablet: Windows-knop + aan/uit): blijft werken; *Afmelden* en *Gebruiker wisselen* kunnen. Taakbeheer, vergrendelen en wachtwoord wijzigen zijn uit.
 - **Aan/uit-knop:** gedrag ingesteld op *niets doen*, de tablet is wel uit te zetten door ingedrukt te houden.
 - **Schermstand:** de instelling `orientation` werkt niet; gebruik de Windows-draaivergrendeling.
 - **Bestandskiezer uit:** importeren gaat via plakken, QR-camera of de generator.
@@ -118,5 +123,6 @@ Windows 10 Home kent geen echte kiosk-functie. Er blijft dus een rest over:
 |---|---|
 | Chrome start niet | Staat het startadres goed (`HKLM\SOFTWARE\Aanmeldkiosk\StartUrl`)? Kijk in `%LOCALAPPDATA%\Aanmeldkiosk\watchdog.log` van het account *Kiosk* |
 | Extensie niet aanwezig in Chrome | Controleer `chrome://policy` en `chrome://extensions`; het beleid werkt alleen na een herstart van Chrome |
-| De knop *Kiosk verlaten* ontbreekt | De native host is niet gevonden: draai het installatiescript opnieuw en controleer of het extensie-id klopt |
+| Er is geen knop *Kiosk verlaten* of *Tablet herstarten* | Klopt: sinds 1.0.2 gaat dat via Ctrl+Alt+Del > Afmelden (zie *Kiosk verlaten*) |
+| De camera vraagt om toestemming | Draai het installatiescript opnieuw: het zet het beleid `VideoCaptureAllowedUrls` voor de aanmeldsite |
 | *Toepassen in deze browser* zegt "extensie niet gevonden" | De generator draait niet in dezelfde Chrome als de extensie, of het extensie-id wijkt af |

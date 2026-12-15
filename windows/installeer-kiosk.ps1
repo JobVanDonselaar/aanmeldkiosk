@@ -6,15 +6,15 @@
     .\installeer-kiosk.ps1 -AutologonPath C:\tools\Autologon.exe
   Wat het doet (zie docs/chrome-extensie.md en docs/chrome-extensie-plan.md par. 2a):
     1. lokale accounts Beheer (administrator) en Kiosk (standaardgebruiker), met automatisch aanmelden (Sysinternals Autologon)
-    2. Chrome-beleid in het register (extensie geforceerd, camera, geen incognito/gast, geen bestandskiezer, ...)
-    3. kioskbestanden naar C:\ProgramData\Aanmeldkiosk (watchdog, native host) + registratie van de host
-    4. beperkingen voor het Kiosk-account (sneltoetsen, Taakbeheer, ...)
+    2. Chrome-beleid in het register (extensie geforceerd, camera voor de aanmeldsite, geen incognito/gast, geen bestandskiezer, ...)
+    3. kioskbestanden naar C:\ProgramData\Aanmeldkiosk (watchdog); een oude native host uit versie 1.0.1 wordt opgeruimd
+    4. beperkingen voor het Kiosk-account (sneltoetsen, Taakbeheer, ...); Ctrl+Alt+Del met Afmelden en Gebruiker wisselen blijft werken
     5. Streng: de watchdog is de shell van Kiosk (geen Verkenner). Normaal: Verkenner blijft, watchdog start bij aanmelden.
     6. energie-instellingen (scherm aan, geen slaapstand, aan/uit-knop doet niets)
   Met -DryRun wordt niets gewijzigd: het script toont alleen wat het zou doen.
 .PARAMETER StartUrl         Adres van de aanmeldfunctie; standaard https://aanmeldfunctie.exquise.nl/ (de extensie werkt alleen daar). Komt op de opdrachtregel van Chrome.
 .PARAMETER ExtensionId      Id van de extensie (standaard: het Web Store-id jaifgeppkfmefpojffmgnkamobaebkbj).
-.PARAMETER MetTestId        Laat naast het Web Store-id ook het test-id (uitgepakte extensie, pkjddnmbfigellnjbcgnklnebobolefg) toe in beleid en native host.
+.PARAMETER MetTestId        Laat naast het Web Store-id ook het test-id (uitgepakte extensie, pkjddnmbfigellnjbcgnklnebobolefg) toe in het beleid.
 .PARAMETER Mode             streng (standaard) of normaal.
 .PARAMETER AutologonPath    Pad naar Autologon.exe (Sysinternals, zelf gedownload). Zonder dit pad wordt automatisch aanmelden overgeslagen.
 .PARAMETER KioskPassword    Wachtwoord voor Kiosk (SecureString). Zonder: er wordt een willekeurig wachtwoord gemaakt (niet getoond, wel door Autologon opgeslagen).
@@ -38,7 +38,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $InstallDir = Join-Path $env:ProgramData 'Aanmeldkiosk'
-$HostName   = 'nl.aanmeldkiosk.host'
+$OudeHost   = 'nl.aanmeldkiosk.host'   # native host uit 1.0.1, alleen nog om op te ruimen
 $ChromePol  = 'HKLM:\SOFTWARE\Policies\Google\Chrome'
 $AppKey     = 'HKLM:\SOFTWARE\Aanmeldkiosk'
 $TaskName   = 'Aanmeldkiosk watchdog'
@@ -113,6 +113,7 @@ $beleid = [ordered]@{
 foreach ($k in $beleid.Keys) { Zet-Reg $ChromePol $k $beleid[$k] }
 Zet-Reg "$ChromePol\ExtensionInstallForcelist" '1' "$ExtensionId;$UpdateUrl" 'String'
 if ($MetTestId) { Write-Warning 'Test-id toegestaan: laad de uitgepakte extensie zelf (die wordt niet geforceerd).' }
+# Camera: sinds extensie 1.0.2 staat die alleen via dit beleid toe (de extensie heeft geen contentSettings-recht meer).
 Zet-Reg "$ChromePol\VideoCaptureAllowedUrls" '1' $origin 'String'
 Zet-Reg "$ChromePol\AudioCaptureAllowedUrls" '1' $origin 'String'   # niet nodig, maar voorkomt een vraag
 # Geen andere extensies: blokkeerlijst * met alleen deze extensie op de toegestane lijst.
@@ -120,37 +121,30 @@ Zet-Reg "$ChromePol\ExtensionInstallBlocklist" '1' '*' 'String'
 for ($i = 0; $i -lt $Ids.Count; $i++) { Zet-Reg "$ChromePol\ExtensionInstallAllowlist" "$($i + 1)" $Ids[$i] 'String' }
 
 # --- 3. bestanden en native host ----------------------------------------------------------
-Write-Host 'Bestanden en native host' -ForegroundColor Cyan
-Stap "kopieer watchdog, vbs en host naar $InstallDir" {
-  New-Item -ItemType Directory -Force -Path "$InstallDir\host" | Out-Null
+Write-Host 'Bestanden' -ForegroundColor Cyan
+Stap 'oude native host (versie 1.0.1), pauzehulp en snelkoppeling opruimen' {
+  Remove-Item -Path "HKLM:\SOFTWARE\Google\Chrome\NativeMessagingHosts\$OudeHost" -Recurse -Force -ErrorAction SilentlyContinue
+  Remove-Item -LiteralPath "$InstallDir\host", "$InstallDir\kiosk-starten.cmd" -Recurse -Force -ErrorAction SilentlyContinue
+  Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'Kiosk starten.lnk') -Force -ErrorAction SilentlyContinue
+}
+Stap "kopieer watchdog en vbs naar $InstallDir" {
+  New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
   Copy-Item (Join-Path $PSScriptRoot 'watchdog.ps1'), (Join-Path $PSScriptRoot 'start-verborgen.vbs') $InstallDir -Force
-  Copy-Item (Join-Path $PSScriptRoot 'host\kioskhost.cmd'), (Join-Path $PSScriptRoot 'host\kioskhost.ps1') "$InstallDir\host" -Force
-  Set-Content -LiteralPath "$InstallDir\kiosk-starten.cmd" -Encoding ASCII -Value "@echo off`r`ndel `"%LOCALAPPDATA%\Aanmeldkiosk\pauze.txt`" 2>nul`r`nexit /b 0"
   # De map is alleen schrijfbaar voor Beheer/SYSTEM: Kiosk mag lezen en uitvoeren.
   & icacls.exe $InstallDir /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' | Out-Null
 }
-Stap 'schrijf kioskhost.json (alleen deze extensie mag de host aanroepen)' {
-  $manifest = [ordered]@{
-    name = $HostName; description = 'Aanmeldkiosk host'; path = "$InstallDir\host\kioskhost.cmd"; type = 'stdio'
-    allowed_origins = @($Ids | ForEach-Object { "chrome-extension://$_/" })
-  }
-  ($manifest | ConvertTo-Json) | Set-Content -LiteralPath "$InstallDir\host\kioskhost.json" -Encoding ASCII
-}
-Zet-Reg "HKLM:\SOFTWARE\Google\Chrome\NativeMessagingHosts\$HostName" '(default)' "$InstallDir\host\kioskhost.json" 'String'
 Zet-Reg $AppKey 'StartUrl' $StartUrl 'String'
 Zet-Reg $AppKey 'Mode' $Mode 'String'
 Zet-Reg $AppKey 'ChromePath' $chrome 'String'
 Zet-Reg $AppKey 'InstallDir' $InstallDir 'String'
 Zet-Reg $AppKey 'KioskUser' $KioskUser 'String'
-Stap 'snelkoppeling "Kiosk starten" op het openbare bureaublad' {
-  $ws = New-Object -ComObject WScript.Shell
-  $lnk = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath('CommonDesktopDirectory')) 'Kiosk starten.lnk'))
-  $lnk.TargetPath = "$InstallDir\kiosk-starten.cmd"; $lnk.WindowStyle = 7; $lnk.Save()
-}
 
 # --- 4. Windows-beperkingen (machinebreed) --------------------------------------------------
 Write-Host 'Windows-beperkingen' -ForegroundColor Cyan
-Zet-Reg 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' 'HideFastUserSwitching' 1
+# Geen HideFastUserSwitching: die haalt Gebruiker wisselen weg uit het Ctrl+Alt+Del-scherm, waar de beheerder het nodig heeft.
+Stap 'oude instelling HideFastUserSwitching weghalen (Gebruiker wisselen moet werken)' {
+  Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' -Name HideFastUserSwitching -ErrorAction SilentlyContinue
+}
 Zet-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\EdgeUI' 'AllowEdgeSwipe' 0
 Zet-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer' 'DisableNotificationCenter' 1
 
@@ -217,7 +211,9 @@ if ($AutologonPath -and ($DryRun -or (Test-Path $AutologonPath))) {
     & $AutologonPath $KioskUser $env:COMPUTERNAME $plain /accepteula | Out-Null
     $plain = $null
   }
-  Zet-Reg 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' 'ForceAutoLogon' '1' 'String'   # ook na afmelden weer aanmelden
+  # Geen ForceAutoLogon: na Afmelden (Ctrl+Alt+Del) moet het aanmeldscherm komen, zodat de beheerder zich als Beheer aanmeldt.
+  # Na opnieuw opstarten meldt Autologon Kiosk weer vanzelf aan.
+  Stap 'oude instelling ForceAutoLogon weghalen' { Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' -Name ForceAutoLogon -ErrorAction SilentlyContinue }
 } else {
   Write-Warning 'Automatisch aanmelden is niet ingesteld: geef -AutologonPath op (Autologon.exe van Sysinternals, zelf downloaden) of stel het later in met Autologon.exe.'
 }
