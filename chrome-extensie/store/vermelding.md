@@ -1,4 +1,4 @@
-# Chrome Web Store: invulvelden (Aanmeldkiosk 1.1.0)
+# Chrome Web Store: invulvelden (Aanmeldkiosk 1.2.0)
 
 Alles hieronder is bedoeld om te kopiëren in het Developer Dashboard. De tekst volgt `manifest.json`;
 wijzigt het manifest (permissies, hosts), pas dan de onderbouwing hier aan.
@@ -106,9 +106,9 @@ Alle drie de verklaringen onderaan aanvinken:
 
 | Bestand | Gebruik |
 |---|---|
-| `screenshot-1-beheer.png` (1280×800) | Screenshot: eerste start (PIN kiezen) |
-| `screenshot-2-instellingen.png` (1280×800) | Screenshot: beheermenu met acties |
-| `screenshot-3-aanmeldpagina.png` (1280×800) | Screenshot: testpagina in kioskweergave (nagebouwde pagina, geen echte site) |
+| `screenshot-1-menu.png` (1280×800) | Screenshot: het menu (na de PIN) |
+| `screenshot-2-toepassen.png` (1280×800) | Screenshot: instellingen toepassen (generator of QR) |
+| `screenshot-3-pin.png` (1280×800) | Screenshot: PIN invoeren |
 | `promotegel-440x280.png` | Kleine promotietegel (verplicht) |
 
 Het pictogram van 128×128 komt uit het pakket zelf (`icons/`, door de integratiesessie). De grote
@@ -127,4 +127,3 @@ promotietegel (1400×560) is optioneel en niet gemaakt.
 9. Na goedkeuring: kopieer de directe link en het id. Het id staat al in het Chrome-beleid (`ExtensionInstallForcelist`) in de Windows-scripts; de update-URL is die van de Web Store.
 10. Documentatie bijwerken: in `docs/chrome-extensie.md` de regel "staat nog niet in de Chrome Web Store" aanpassen.
 
-> **Verouderd sinds 1.2.0:** `screenshot-1-beheer.png`, `screenshot-2-instellingen.png` en `screenshot-3-aanmeldpagina.png` tonen het oude beheerscherm of de bewerkmodus; maak nieuwe van het menu (zie `docs/img/menu-extensie/`). `promotegel-440x280.png` is niet afhankelijk van de UI.
