@@ -508,7 +508,7 @@
       <button type="button" class="ic" data-o="portrait" aria-pressed="false" title="Staand: ook de stand van de tablet" aria-label="Staand"><svg width="13" height="18" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="11" height="17" rx="2"/></svg></button>
     </div>
     <span class="sizeNote" id="pvSizeNote" hidden></span>
-    <button type="button" class="ic" id="pvRestart" title="Opnieuw beginnen: terug naar het startscherm, in het Nederlands" aria-label="Opnieuw beginnen"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg></button>
+    <button type="button" class="ic" id="pvRestart" title="Opnieuw beginnen: alles wissen, zoals bij een eerste bezoek" aria-label="Opnieuw beginnen"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg></button>
     <button type="button" id="pvToggle" hidden>Verbergen</button>
     <span class="vsep"></span>
     <button type="button" class="ic" id="bImp" aria-haspopup="dialog" aria-label="Bestaande instellingen inlezen" title="Bestaande instellingen inlezen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>
@@ -1317,7 +1317,6 @@ const BD_EN = { ph: ["dd", "mm", "yy"], more: "(or keep typing for 19.. / 20..)"
   months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] };
 
 function pvGo(s) { if (s !== pvScreen && lsel && lsel !== "tile") lsel = null; pvScreen = s; renderPreview(); }
-function pvRestart() { bdS.d = bdS.m = bdS.y = bdS.raw = ""; pvLang = "nl"; pvGo("start"); }
 function onSimClick(e) {
   const el = e.target.closest && e.target.closest("[data-sim]");
   if (!el) return;
@@ -1565,7 +1564,14 @@ document.addEventListener("keydown", e => {
   e.preventDefault();
   tabStep(e.key === "ArrowLeft" ? -1 : 1);
 });
-$("pvRestart").onclick = pvRestart;
+// Opnieuw beginnen: alles wat deze pagina in deze browser onthoudt wissen en herladen, zoals bij een eerste bezoek.
+$("pvRestart").onclick = () => {
+  if (!confirm("Opnieuw beginnen?\n\nAlle instellingen, het logo, de vinkjes en de weergavekeuze worden gewist, alsof je de pagina voor het eerst opent.")) return;
+  clearTimeout(stateTimer); stateDirty = false;
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith("akQrGenerator.") || k === "akExtId") localStorage.removeItem(k); } catch (_) {}
+  try { sessionStorage.clear(); } catch (_) {}
+  location.replace(location.pathname + location.search);
+};
 $("pvQr").onchange = () => { pvKey = ""; renderPreview(); };
 for (const c of document.querySelectorAll("#pvOpts [data-sel]")) c.onchange = () => {
   const sel = $(c.dataset.sel);
