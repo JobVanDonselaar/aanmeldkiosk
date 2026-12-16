@@ -582,6 +582,9 @@ niets; kies het scherm met de tabs. Met de NL/EN-vlag kies je de taal die je bew
 Het voorbeeld bootst de aanmeldsite na en is **een indicatie**: lettertypen, afstanden en
 details kunnen afwijken. Het echte resultaat zie je met **Kioskweergave** (zie hieronder).
 
+De panelen in het dock zijn allemaal even hoog; wat niet past, scrolt in het paneel. De tablet opent altijd
+de standaard aanmeldfunctie; dat adres stel je niet in de generator in.
+
 De panelen in het dock:
 
 - **Koppeling** (staat open bij de eerste keer):
@@ -589,8 +592,6 @@ De panelen in het dock:
     Beheermenu > Info);
   - **Microsoft-account** (bijv. naam@organisatie.nl): de kiosk vult dat in op de inlogpagina
     (zie [Eenmalig inloggen](#4-eenmalig-inloggen-op-de-aanmeldpagina)); het wachtwoord nooit;
-  - **Aanmeldscherm** – het adres dat de tablet opent. Staat het standaardadres erin, dan zie je
-    **✓ Standaard aanmeldfunctie**; klik erop om een ander adres in te vullen voor een andere dienst;
   - **Beheer-PIN** (*4–12 cijfers*) – de PIN waarmee je het beheermenu op de tablet opent. Er
     is **geen standaard-PIN**. Laat je het veld leeg, dan staat er *geen PIN*: een nieuwe tablet
     vraagt dan tijdens het instellen zelf om een PIN en start de kiosk pas daarna. Een tablet die

@@ -105,7 +105,8 @@
   .hint { color:var(--muted); font-size:13px; margin:0; line-height:1.45; }
   .hint.box { display:flex; align-items:center; gap:9px; padding:10px 13px; border-radius:13px; background:var(--soft); color:#334155; }
   .warnTxt { color:#92400e; }
-  .grid4 { display:grid; grid-template-columns:1fr 1.2fr 1.3fr .9fr; gap:16px; }
+  .grid4 { display:grid; grid-template-columns:1fr 1.2fr 1fr; gap:16px; }
+  #siteLinks[hidden] { display:none; }
   .panel input[type=text], .panel input[type=email], .panel input[type=url], .panel input[type=password], textarea {
     width:100%; height:40px; border:0; border-radius:11px; padding:0 12px; background:#fff; box-shadow:inset 0 0 0 1px var(--line); transition:box-shadow .15s; }
   .panel input:hover, textarea:hover { box-shadow:inset 0 0 0 1px var(--line-2); }
@@ -430,7 +431,7 @@
     .panel[data-panel=stijl] .pat button { width:28px; height:26px; }
     .panel[data-panel=stijl] .logo { width:44px; height:44px; }
     .pop, .pop.popL { left:calc(var(--side) + 10px); right:auto; top:14px; transform-origin:top left; }
-    .panel { left:calc(50% + var(--side) / 2); bottom:calc(var(--dockH) + 10px); width:min(1400px,calc(100vw - var(--side) - 32px)); max-height:calc(100vh - var(--dockH) - 30px); padding:14px 22px; border-radius:18px; }
+    .panel { left:calc(50% + var(--side) / 2); bottom:calc(var(--dockH) + 10px); width:min(1400px,calc(100vw - var(--side) - 32px)); max-height:calc(100vh - var(--dockH) - 30px); padding:14px 22px; border-radius:18px; height:130px; }
   }
 
   @media print {
@@ -551,7 +552,7 @@
         <input id="name" type="text" maxlength="60" placeholder="Wachtkamer 1"></div>
       <div class="f"><label class="lab" for="loginUser">Microsoft-account <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De tablet vult deze gebruikersnaam in bij de Microsoft-aanmelding. Wachtwoord en Authenticator blijven handwerk.</span></span></label>
         <input id="loginUser" type="email" autocomplete="off" spellcheck="false" maxlength="256" placeholder="naam@organisatie.nl"></div>
-      <div class="f" id="siteLinks"><label class="lab" for="url">Aanmeldscherm <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Het adres dat de tablet opent. Laat dit staan voor de aanmeldfunctie; vul een ander adres in voor een andere dienst.</span></span></label>
+      <div class="f" id="siteLinks" hidden><label class="lab" for="url">Aanmeldscherm <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Het adres dat de tablet opent. Laat dit staan voor de aanmeldfunctie; vul een ander adres in voor een andere dienst.</span></span></label>
         <div class="urlWrap"><input id="url" type="url" placeholder="https://">
           <button type="button" class="urlChip" id="urlChip" title="Ander adres invullen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Standaard aanmeldfunctie<svg class="pen" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div></div>
       <div class="f" id="pinSection"><label class="lab" for="pin">Beheer-PIN <span id="pinWarn" class="pinWarn">geen PIN</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Met deze PIN open je het beheermenu op de tablet. Er is geen standaard-PIN.<br><br><b>Leeg gelaten?</b> Een nieuwe tablet vraagt dan zelf om een PIN; een ingestelde tablet houdt zijn eigen PIN.<br><br><b>PIN behouden</b> verschijnt als de ingelezen instellingen al een PIN bevatten: die gaat mee, tenzij je een nieuwe invult of "niet meenemen" aanvinkt.<br><br>De PIN gaat versleuteld mee in de QR-code.</span></span></label>
@@ -782,7 +783,7 @@
 <script src="kiosk/editor/screens.js?v=1"></script>
 <script src="kiosk/editor/config.js?v=1"></script>
 <script src="kiosk/editor/mock.js?v=1"></script>
-<script src="live.js?v=2"></script>
+<script src="live.js?v=3"></script>
 <script>
 // TIJDELIJK: APK-download (zie blok bovenaan). Haalt de echte downloadlinks van de nieuwste release op;
 // lukt dat niet, dan blijven de knoppen en de QR-code naar de releasepagina wijzen.

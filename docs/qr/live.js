@@ -173,7 +173,7 @@
   window.addEventListener("message", e => {
     if (!win || e.source !== win || !e.data) return;
     if (e.origin !== siteOrigin) {
-      if (e.data.ak === "live-hello") status("De bladwijzer werkt alleen op " + siteOrigin + " (het adres bij Aanmeldscherm).", "err");
+      if (e.data.ak === "live-hello") status("De bladwijzer werkt alleen op " + siteOrigin + " (het adres van de aanmeldfunctie).", "err");
       return;
     }
     if (e.data.ak === "live-hello") {
@@ -189,7 +189,7 @@
   function open() {
     const url = config && config.url;
     const origin = originOf(url || "");
-    if (!origin) { status("Vul eerst een geldig adres in bij Aanmeldscherm.", "err"); return; }
+    if (!origin) { status("Het adres van de aanmeldfunctie is geen geldig https-adres.", "err"); return; }
     if (win && !win.closed && siteOrigin === origin) { win.focus(); if (!ready) status(WAIT, ""); return; }
     siteOrigin = origin; ready = false; lastSent = null;
     // A normal tab, not a popup: a popup window has no bookmarks bar. The loader sizes the frame itself.
