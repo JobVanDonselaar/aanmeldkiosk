@@ -7,7 +7,7 @@
  * Draaien:  node chrome-extensie/test/e2e-integratie.js [map-met-extensie]
  * Schermafbeeldingen: map in env SHOTS (standaard: tijdelijke map). De generator (docs/qr) serveert dit script zelf op poort 8100.
  * Loopt: eerste start + PIN, tik-gebaar, foute PIN, import vanuit de generator, echte foutdetectie + herstel,
- * hartslag, idle-reset, storingsscherm, beheer-acties.
+ * hartslag, idle-reset, storingsscherm, menu-acties (pagina en pop-down).
  */
 const { spawn } = require("child_process");
 const path = require("path"), fs = require("fs"), http = require("http"), os = require("os");
@@ -77,7 +77,7 @@ async function attach(name, targetId) {
   return (tabs[name] = { name, targetId, sid: sessionId });
 }
 async function reattach(t) { const x = await attach(t.name, t.targetId); await sleep(400); return x; }
-// Hoofdframe (frameId = targetId); niet de iframe van de bewerkmodus.
+// Hoofdframe (frameId = targetId); niet een iframe.
 const mainCtx = t => { for (const c of [...ctxs.get(t.sid).values()].reverse()) if (c.auxData && c.auxData.isDefault && c.auxData.frameId === t.targetId) return c.id; return null; };
 const isoCtx = t => { for (const c of [...ctxs.get(t.sid).values()].reverse()) if (c.origin.startsWith("chrome-extension://" + ID) && c.auxData && c.auxData.type !== "default") return c.id; return null; };
 const ev = (t, expr) => evalIn(t.sid, expr, mainCtx(t));
@@ -129,22 +129,22 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
 
     await sw(`chrome.storage.local.set({ testUrl: ${JSON.stringify(SITE)} })`);   // testoverride: alleen in de ontwikkelversie
     // ---------------------------------------------------------------- 1. eerste start + PIN
-    const beheer = await openTab("beheer", `chrome-extension://${ID}/pages/beheer.html#welkom`);
-    await waitFor(async () => (await ev(beheer, "!document.getElementById('v-setup').hidden")), 8000);
-    check("eerste start: welkom-scherm (PIN kiezen)", await ev(beheer, "!document.getElementById('v-setup').hidden"));
-    await ev(beheer, `s1=document.getElementById('s-pin1');s1.value='${PIN}';document.getElementById('s-pin2').value='9999';true`);
-    await click(beheer, "#s-ok"); await sleep(400);
-    check("eerste start: ongelijke PIN's geweigerd", /niet gelijk/.test(await text(beheer, "#s-msg")), await text(beheer, "#s-msg"));
-    await ev(beheer, `document.getElementById('s-pin2').value='${PIN}';true`);
-    await click(beheer, "#s-ok");
-    await waitFor(async () => (await ev(beheer, "!document.getElementById('v-main').hidden")), 8000);
-    check("eerste start: beheer open na PIN + startadres", await ev(beheer, "!document.getElementById('v-main').hidden"));
+    const beheer = await openTab("menu", `chrome-extension://${ID}/pages/menu.html`);
+    await waitFor(async () => (await ev(beheer, "!document.getElementById('s-pin').hidden")), 8000);
+    check("eerste start: meteen het menu, met de opdracht een PIN in te stellen", await ev(beheer, "!document.getElementById('v-main').hidden && !document.getElementById('s-pin').hidden && !document.getElementById('first').hidden"));
+    await shot(beheer, "menu-eerste-start.png");
+    await ev(beheer, `document.getElementById('np1').value='${PIN}';document.getElementById('np2').value='9999';true`);
+    await click(beheer, "#pin-save"); await sleep(400);
+    check("eerste start: ongelijke PIN's geweigerd", /niet gelijk/.test(await text(beheer, "#pin-msg")), await text(beheer, "#pin-msg"));
+    await ev(beheer, `document.getElementById('np2').value='${PIN}';true`);
+    await click(beheer, "#pin-save");
+    await waitFor(async () => (await ev(beheer, "!document.getElementById('s-menu').hidden")), 8000);
+    check("eerste start: hoofdmenu na PIN", await ev(beheer, "!document.getElementById('s-menu').hidden && document.getElementById('first').hidden"));
     const cfg1 = await sw("AK.config.load()");
     check("PIN-hash en startadres bewaard (nooit de PIN zelf)", cfg1.url === SITE && /^pbkdf2-sha256\$/.test(cfg1.pin) && !JSON.stringify(await sw("chrome.storage.local.get(null)")).includes(`"${PIN}"`));
-    await shot(beheer, "beheer-hoofdmenu.png");
-    await click(beheer, '#tabs button[data-tab="herstel"]'); await sleep(200);
-    await shot(beheer, "beheer-herstel.png");
-    check("beheer: tabblad Vormgeving vervangen door Aanmeldscherm bewerken", await ev(beheer, "!document.querySelector('[data-tab=vorm]') && !!document.getElementById('b-edit')"));
+    await shot(beheer, "menu-pagina.png");
+    await click(beheer, "#go-pin"); await sleep(200);
+    check("PIN aanpassen: scherm met terugknop", await ev(beheer, "!document.getElementById('s-pin').hidden && !document.querySelector('#s-pin [data-back]').hidden"));
     await send("Target.closeTarget", { targetId: beheer.targetId });
 
     // ---------------------------------------------------------------- 2. kiosktab + hartslag
@@ -162,31 +162,25 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     const hb1 = await waitFor(async () => { const h = (await sw("chrome.storage.session.get('hbAt')")).hbAt || 0; return h > hb0 && h; }, 16000);
     check("hartslag van het contentscript komt aan (≤ 10 s)", !!hb1);
 
-    // ---------------------------------------------------------------- 3. tik-gebaar → bewerkmodus → PIN → beheer
+    // ---------------------------------------------------------------- 3. tik-gebaar → menu → PIN
     const dim = await ev(site, "({w:innerWidth,h:innerHeight})");
     for (let i = 0; i < 5; i++) { await realTap(site, 20, dim.h - 20); await sleep(120); }
-    const u3 = await waitUrl(site, /pages\/bewerk\.html\?return=/, 6000);
-    check("5 tikken linksonder → bewerk.html?return=…", !!u3, u3);
+    const u3 = await waitUrl(site, /pages\/menu\.html\?return=/, 6000);
+    check("5 tikken linksonder → menu.html?return=…", !!u3, u3);
     await reattach(site); await waitFor(async () => (await ev(site, "!document.getElementById('v-pin').hidden")), 6000);
-    check("PIN-scherm getoond", await ev(site, "!document.getElementById('v-pin').hidden"));
-    await shot(site, "beheer-pinscherm.png");
+    check("PIN-scherm getoond", await ev(site, "!document.getElementById('v-pin').hidden && document.getElementById('v-main').hidden"));
+    await shot(site, "menu-pinscherm.png");
     await typePin(site, "1111"); await sleep(1200);
     check("foute PIN: melding", /Onjuiste PIN/.test(await text(site, ".akpin-msg")), await text(site, ".akpin-msg"));
-    check("foute PIN: bewerkmodus blijft dicht", await ev(site, "document.body.classList.contains('pin')"));
+    check("foute PIN: menu blijft dicht", await ev(site, "document.getElementById('v-main').hidden"));
     await typePin(site, PIN);
-    await waitFor(async () => (await ev(site, "!document.body.classList.contains('pin') && !!document.querySelector('#scrs [data-go]')")), 6000);
-    check("juiste PIN: bewerkmodus open", await ev(site, "document.getElementById('v-pin').hidden && document.getElementById('fatal').hidden"));
-    await shot(site, "bewerkmodus.png");
-    await ev(site, "document.querySelector('#edock [data-sheet=beheer]').click(); true"); await sleep(300);
-    await ev(site, "document.querySelector('#sheet [data-beheer=menu]').click(); true");
-    await waitUrl(site, /pages\/beheer\.html\?return=/, 6000);
-    await reattach(site);
     await waitFor(async () => (await ev(site, "!document.getElementById('v-main').hidden")), 6000);
-    check("bewerkmodus → Beheer: beheer open zonder tweede PIN", await ev(site, "!document.getElementById('v-main').hidden"));
-    await click(site, '#tabs button[data-tab="info"]'); await sleep(600);
+    check("juiste PIN: menu open", await ev(site, "!document.getElementById('s-menu').hidden"));
+    await click(site, "#go-info"); await sleep(600);
     check("info: updatecontrole uit (store regelt het)", await (async () => { await click(site, "#chk-upd"); await sleep(800); return /Chrome Web Store/.test(await text(site, "#upd-msg")); })(), await text(site, "#upd-msg"));
-    await shot(site, "beheer-info.png");
-    await click(site, "#close");   // terug naar de kiosk (return=)
+    check("info: logboek getoond", /Menu geopend/.test(await text(site, "#log-text")));
+    await shot(site, "menu-info.png");
+    await click(site, "[data-back]"); await click(site, "#close");   // terug naar de kiosk (return=)
     await waitUrl(site, /^http:\/\/localhost:8099\/site\.html/, 6000);
     await reattach(site); await waitFor(() => isoCtx(site), 6000); await sleep(1000);
 
@@ -214,7 +208,7 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     const status = await waitFor(async () => { const s = await text(g, "#extStatus"); return /Verstuurd|weigerde|niet gevonden/.test(s) ? s : false; }, 12000);
     check("generator: ‘Toepassen in deze browser’ → verstuurd", /Verstuurd/.test(status || ""), status);
     check("generator: config NIET meteen toegepast (wacht op PIN)", (await sw("AK.config.load()")).name !== "Balie E2E");
-    const impT = await waitFor(async () => (await send("Target.getTargets")).targetInfos.find(t => t.type === "page" && t.url.includes("beheer.html#import")), 6000);
+    const impT = await waitFor(async () => (await send("Target.getTargets")).targetInfos.find(t => t.type === "page" && t.url.includes("menu.html#import")), 6000);
     check("import opent in een nieuw tabblad (generator blijft open)", !!impT && /Verstuurd/.test(await text(g, "#extStatus")));
     const imp = await attach("imp", impT.targetId); await sleep(500);
     await waitFor(async () => (await ev(imp, "!document.getElementById('v-pin').hidden")), 6000);
@@ -223,7 +217,7 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     await waitFor(async () => /Dit verandert er/.test(await text(imp, "#imp-result")), 6000);
     const diff = await text(imp, "#imp-result");
     check("import toont wat er verandert (name)", /Dit verandert er/.test(diff) && /name/.test(diff), diff.replace(/\s+/g, " ").slice(0, 160));
-    await shot(imp, "beheer-import-diff.png");
+    await shot(imp, "menu-import-diff.png");
     await ev(imp, `[...document.querySelectorAll('#imp-result button')].find(b=>/Toepassen/.test(b.textContent)).click()`);
     await waitFor(async () => (await sw("AK.config.load()")).name === "Balie E2E", 6000);
     const cfg2 = await sw("AK.config.load()");
@@ -273,21 +267,37 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     check("idle-reset: na rust terug naar het startadres", !!uI, await turl(site));
     check("idle-reset staat in het logboek", /zonder aanraking/.test(await sw("AK.log.read()")));
 
-    // ---------------------------------------------------------------- 7. beheer-acties
+    // ---------------------------------------------------------------- 7. menu-acties (pagina en pop-down)
     await reattach(site); await waitFor(() => isoCtx(site), 8000);
     await realTap(site, 5, 5);   // ook een gewone aanraking meetellen
-    const lic = await ev(site, "localStorage.setItem('LicenseKey','lic-1'); true");
-    await send("Page.navigate", { url: `chrome-extension://${ID}/pages/beheer.html?return=${encodeURIComponent(SITE)}` }, site.sid);
+    await ev(site, "localStorage.setItem('LicenseKey','lic-1'); true");
+    await send("Page.navigate", { url: `chrome-extension://${ID}/pages/menu.html?return=${encodeURIComponent(SITE)}` }, site.sid);
     await reattach(site); await waitFor(async () => (await ev(site, "!document.getElementById('v-pin').hidden")), 6000);
     await typePin(site, PIN); await waitFor(async () => (await ev(site, "!document.getElementById('v-main').hidden")), 6000);
-    await click(site, '#tabs button[data-tab="menu"]');
-    const btns = await ev(site, "[...document.querySelectorAll('#t-menu button')].map(b=>b.textContent.trim()).join(' | ')");
-    const uitleg = await text(site, "#t-menu .note");
-    check("beheermenu: acties zichtbaar; Chrome herstarten blijft; geen Kiosk verlaten/Tablet herstarten; uitleg Ctrl+Alt+Del",
-      /herladen|Herladen/i.test(btns) && /Chrome herstarten/.test(btns) && !/Kiosk verlaten|Tablet herstarten/.test(btns) && /Ctrl\+Alt\+Del/.test(uitleg) && /Afmelden/.test(uitleg), btns + " || " + uitleg.slice(0, 80));
-    await shot(site, "beheer-menu-acties.png");
+    const btns = await ev(site, "[...document.querySelectorAll('#s-menu button')].map(b=>b.textContent.trim()).join(' | ')");
+    check("menu: PIN aanpassen, toepassen, generator, 6 acties, info; geen Alles wissen/Naar het startadres/Importeren-plakken",
+      ["PIN aanpassen", "Instellingen toepassen", "Openen in generator", "Originele weergave", "Cache wissen", "Sitegegevens wissen", "Menu van de aanmeldsite", "Pagina herladen", "Chrome herstarten", "Info en logboek"].every(x => btns.includes(x))
+      && !/Alles wissen|Naar het startadres|Plakken|Exporteren/.test(btns), btns);
+    await shot(site, "menu-pagina-acties.png");
+    await click(site, "#go-apply"); await sleep(300);
+    check("Instellingen toepassen: uitleg + QR scannen, geen plakvak", await ev(site, "!document.getElementById('s-apply').hidden && !!document.getElementById('imp-scan') && !document.getElementById('imp-text') && /Toepassen in deze browser/.test(document.getElementById('s-apply').textContent)"));
+    await shot(site, "menu-toepassen.png");
+    // pop-down: dezelfde pagina met ?popup=1, 380 px breed
+    const pop = await openTab("pop", `chrome-extension://${ID}/pages/menu.html?popup=1`);
+    await send("Emulation.setDeviceMetricsOverride", { width: 380, height: 640, deviceScaleFactor: 1, mobile: false }, pop.sid);
+    await waitFor(async () => (await ev(pop, "!document.getElementById('v-pin').hidden")), 6000); await sleep(300);
+    check("pop-down: eerst de PIN, zonder Terugknop", await ev(pop, "document.body.classList.contains('popup') && !document.querySelector('.akpin-cancel')"));
+    await shot(pop, "menu-popup-pin.png");
+    await typePin(pop, PIN); await waitFor(async () => (await ev(pop, "!document.getElementById('v-main').hidden")), 6000); await sleep(300);
+    check("pop-down: menu past in 380 px (geen horizontaal scrollen)", await ev(pop, "document.documentElement.scrollWidth <= 380"));
+    await shot(pop, "menu-popup.png");
+    await send("Target.closeTarget", { targetId: pop.targetId });
     await sw("AK.config.apply({v:1, idleRefreshMin:0}, 'e2e')"); await sleep(800);
-    await click(site, "#close"); await waitUrl(site, /^http:\/\/localhost:8099\/site\.html/, 8000);
+    await send("Target.activateTarget", { targetId: site.targetId });
+    // 'Cache wissen' via het menu herlaadt de kiosktab (het menu verdwijnt dus): terug op de site en een logregel
+    await click(site, "[data-back]"); await click(site, '[data-act="clearCache"]');
+    await waitUrl(site, /^http:\/\/localhost:8099\/site\.html/, 12000);
+    check("menu: Cache wissen werkt (terug op de site, in het logboek)", /Cache wissen/.test(await sw("AK.log.read()")) && /localhost:8099\/site\.html/.test(await turl(site)));
     await reattach(site); await waitFor(() => isoCtx(site), 8000); await sleep(1500);
 
     // ---------------------------------------------------------------- 8. foutpagina (zonder tabs/webNavigation) en vastloper
@@ -308,7 +318,7 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     await reattach(site); await waitFor(() => isoCtx(site), 8000); await sleep(1500);
 
     // ---------------------------------------------------------------- 9. Chrome herstarten = alle vensters sluiten
-    await send("Page.navigate", { url: `chrome-extension://${ID}/pages/beheer.html?return=${encodeURIComponent(SITE)}` }, site.sid);
+    await send("Page.navigate", { url: `chrome-extension://${ID}/pages/menu.html?return=${encodeURIComponent(SITE)}` }, site.sid);
     await reattach(site); await waitFor(async () => (await ev(site, "!document.getElementById('v-pin').hidden")), 6000);
     await typePin(site, PIN); await waitFor(async () => (await ev(site, "!document.getElementById('v-main').hidden")), 6000);
     console.log("\n--- logboek ---\n" + await loginfo());

@@ -40,19 +40,13 @@ $files = '{{"base":{0},"brand":{1},"fit":{2},"theme":{{{3}}},"talen":{4}}}' -f `
 $null = $files | ConvertFrom-Json   # controle: geldige JSON
 Schrijf (Join-Path $gen 'files.json') $files
 
-# 4. jsQR (QR scannen in beheer)
+# 4. jsQR (QR scannen in het menu)
 Copy-Item (Join-Path $root 'docs\qr\jsQR.js') (Join-Path $gen 'jsQR.js')
-
-# 4b. editor-kern (schermnabootsing, tekstentabel en configuratie-omzetting; gedeeld met de generator) + de opmaak van de nabootsing
-$editor = Join-Path $gen 'editor'
-New-Item -ItemType Directory -Path $editor | Out-Null
-Copy-Item (Join-Path $kiosk 'editor\*.js') $editor
-Copy-Item (Join-Path $root 'docs\qr\preview\site.css') (Join-Path $gen 'site.css')
 
 # 5. controle: de extensie is compleet
 $manifest = Get-Content (Join-Path $ext 'manifest.json') -Raw | ConvertFrom-Json
 $versie = $manifest.version
-foreach ($f in @('sw.js', 'schema.json', 'content\kiosk.js', 'pages\beheer.html', 'pages\bewerk.html', 'pages\bewerk.js', 'pages\storing.html', 'lib\config.js', 'lib\log.js', 'lib\page.js')) {
+foreach ($f in @('sw.js', 'schema.json', 'content\kiosk.js', 'pages\menu.html', 'pages\menu.js', 'pages\storing.html', 'lib\config.js', 'lib\log.js', 'lib\page.js')) {
   if (-not (Test-Path (Join-Path $ext $f))) { throw "ontbreekt: $f" }
 }
 Write-Host "gen\ gevuld (versie $versie)"
@@ -113,7 +107,7 @@ try {
   $rechten = @(($zm | ConvertFrom-Json).permissions | Sort-Object)
   if (($rechten -join ',') -ne ($toegestaan -join ',')) { throw ('onverwachte rechten in de manifest van de zip: ' + ($rechten -join ', ')) }
   if ($zm -match 'localhost|127\.0\.0\.1|"key"') { throw 'manifest in de zip bevat localhost of key' }
-  $verplicht = @('sw.js', 'schema.json', 'gen/page.js', 'gen/pagecfg.js', 'gen/files.json', 'gen/jsQR.js', 'gen/site.css', 'gen/editor/screens.js', 'gen/editor/config.js', 'gen/editor/mock.js', 'pages/beheer.html', 'pages/bewerk.html', 'pages/bewerk.js', 'pages/bewerk.css', 'pages/storing.html') + @($m.icons.PSObject.Properties.Value)
+  $verplicht = @('sw.js', 'schema.json', 'gen/page.js', 'gen/pagecfg.js', 'gen/files.json', 'gen/jsQR.js', 'pages/menu.html', 'pages/menu.js', 'pages/menu.css', 'pages/storing.html') + @($m.icons.PSObject.Properties.Value)
   $zc = [IO.StreamReader]::new(($za.GetEntry('lib/config.js')).Open()).ReadToEnd()
   if ($zc -notmatch 'const TEST_OVERRIDE = false;') { throw 'testoverride staat aan in de zip' }
   foreach ($v in $verplicht) { if ($namen -notcontains $v) { throw "ontbreekt in de zip: $v" } }

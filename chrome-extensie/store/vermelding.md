@@ -10,7 +10,7 @@ wijzigt het manifest (permissies, hosts), pas dan de onderbouwing hier aan.
 | Naam | Aanmeldkiosk |
 | Taal | Nederlands (nl) |
 | Categorie | Tools |
-| Korte beschrijving (≤ 132 tekens) | `Kioskmodus voor een aanmeldscherm op een tablet: pagina-aanpassingen, zelfherstel bij storingen en beheer met PIN.` (116 tekens) |
+| Korte beschrijving (≤ 132 tekens) | `Kioskmodus voor een aanmeldscherm op een tablet: pagina-aanpassingen, zelfherstel bij storingen en een klein beheermenu met PIN.` (116 tekens) |
 | Privacybeleid-URL | https://jobvandonselaar.github.io/aanmeldkiosk/privacy-extensie.html |
 | Zichtbaarheid | **Niet vermeld** (Unlisted): alleen bereikbaar via de directe link; wordt geïnstalleerd via Chrome-beleid (`ExtensionInstallForcelist`) |
 | Regio's | Alle regio's (of alleen Nederland; maakt voor een niet-vermelde extensie niet uit) |
@@ -27,12 +27,11 @@ voor een praktijk of wachtkamer. De aanmeldpagina vult het hele scherm en de tab
 
 Wat doet de extensie?
 • Past de aanmeldpagina aan: huisstijl, teksten, talen, een groter toetsenbord en een eenvoudiger geboortedatumveld.
-• Bewerkmodus: de beheerder past het aanmeldscherm op de tablet zelf aan, schermpagina voor schermpagina, en slaat op.
 • Herstelt zichzelf: bij een storing of vastgelopen pagina herlaadt de extensie, wist zo nodig de sitegegevens en toont een duidelijk storingsscherm als niets helpt.
 • Houdt de zuil schoon: na een periode zonder gebruik gaat de pagina terug naar het beginscherm en 's nachts volgt onderhoud.
 • Houdt het scherm aan.
-• Beheer met PIN: sneltoets Ctrl+Shift+K opent de bewerkmodus; daarin staat het beheermenu met acties, instellingen en een logboek.
-• Instellingen importeren via een QR-code, tekst of link, of centraal laten beheren via Chrome-beleid.
+• Menu met PIN: onder de extensieknop (of met Ctrl+Shift+K, of vijf keer tikken in de hoek) staat een klein menu met acties, instellingen toepassen en een logboek.
+• Instellingen komen uit de online generator ("Toepassen in deze browser") of via een QR-code, of worden centraal beheerd via Chrome-beleid.
 
 Voor wie?
 Voor beheerders van tablets die een vaste aanmeldpagina tonen. De extensie is bedoeld om samen met de
@@ -127,3 +126,5 @@ promotietegel (1400×560) is optioneel en niet gemaakt.
 8. *Indienen voor beoordeling*. Beoordeling duurt meestal enkele dagen; het hostbereik is beperkt tot één vast domein, dus een extra controle op breed hostbereik is niet te verwachten.
 9. Na goedkeuring: kopieer de directe link en het id. Het id staat al in het Chrome-beleid (`ExtensionInstallForcelist`) in de Windows-scripts; de update-URL is die van de Web Store.
 10. Documentatie bijwerken: in `docs/chrome-extensie.md` de regel "staat nog niet in de Chrome Web Store" aanpassen.
+
+> **Verouderd sinds 1.2.0:** `screenshot-1-beheer.png`, `screenshot-2-instellingen.png` en `screenshot-3-aanmeldpagina.png` tonen het oude beheerscherm of de bewerkmodus; maak nieuwe van het menu (zie `docs/img/menu-extensie/`). `promotegel-440x280.png` is niet afhankelijk van de UI.

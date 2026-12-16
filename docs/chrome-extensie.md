@@ -2,11 +2,12 @@
 
 Voor oudere Windows 10-tablets (bijvoorbeeld een Surface) bestaat Aanmeldkiosk ook als
 **Chrome-extensie**. Je ziet dezelfde aanmeldpagina schermvullend, met dezelfde aanpassingen,
-hetzelfde zelfherstel en dezelfde PIN-beveiliging als in de app. Instellingen doe je in de browser
-zelf: je past het aanmeldscherm aan op het scherm zelf (*bewerkmodus*), of met de generator.
+hetzelfde zelfherstel en dezelfde PIN-beveiliging als in de app. Alle instellingen maak je in de
+[generator](https://jobvandonselaar.github.io/aanmeldkiosk/qr/), net als bij Android. Op de tablet zelf staat
+alleen een klein menu met PIN: instellingen toepassen, een paar acties en het logboek.
 
 > **Status:** de extensie (id `jaifgeppkfmefpojffmgnkamobaebkbj`) staat in de Chrome Web Store als *niet vermeld*:
-> versie 1.1.0 (bewerkmodus) is gepubliceerd. Het Chrome-beleid installeert hem via de Web Store.
+> versie 1.1.0 is gepubliceerd; 1.2.0 (klein menu, geen bewerkmodus meer) volgt. Het Chrome-beleid installeert hem via de Web Store.
 > Uitgepakt laden (zie [Installeren](#installeren)) is alleen bedoeld om te testen.
 
 ## Wat heb je nodig?
@@ -28,7 +29,7 @@ tijd ondersteunen; vervang de tablet op tijd als Chrome dat stopt.
 |---|---|
 | **Windows** (voorbeeldmodus en wizard via `windows\Aanmeldkiosk-Windows.cmd`, of met de hand) | twee lokale accounts, automatisch aanmelden, een bewaker die Chrome binnen ± 3 seconden herstart, sneltoetsen en Taakbeheer uit, scherm altijd aan |
 | **Chrome-beleid** | installeert de extensie vanzelf, camera aan voor de aanmeldsite (alleen via dit beleid; de extensie zelf regelt de camera niet), geen incognito of gastprofiel, geen bestandskiezer |
-| **Extensie** | past de pagina aan, bewerkmodus op het scherm, herstelt storingen, beheermenu met PIN, instellingen, logboek |
+| **Extensie** | past de pagina aan, herstelt storingen, klein menu met PIN (instellingen toepassen, acties, logboek) |
 
 ## Installeren
 
@@ -72,9 +73,9 @@ tijd ondersteunen; vervang de tablet op tijd als Chrome dat stopt.
 4. **Handmatig nog:** *Draaivergrendeling* aan, *Tabletmodus* uit, actieve uren voor Windows Update
    (bijvoorbeeld 6:00 tot 22:00) en het aanraaktoetsenbord. Start de tablet opnieuw op: hij meldt
    vanzelf aan als *Kiosk* en Chrome start schermvullend op het startadres.
-5. **Eerste instelling.** Tik vijf keer in de hoek linksonder van de pagina (zoals in de app) of druk Ctrl+Shift+K
-   (met toetsenbord): de **bewerkmodus** opent. Is er nog geen PIN, dan opent hij direct; kies dan eerst een PIN in het
-   beheermenu (*Beheer* > *Start en PIN*) of importeer een configuratie. Zie [Instellingen aanpassen](#instellingen-aanpassen).
+5. **Eerste instelling.** Maak de instellingen in de generator en kies **Toepassen in deze browser** (zie
+   [Instellingen aanpassen](#instellingen-aanpassen)). Of tik vijf keer in de hoek linksonder van de pagina of druk Ctrl+Shift+K:
+   het **menu** opent. Is er nog geen PIN, dan vraagt het menu eerst om een PIN.
 
 ### Streng of normaal
 
@@ -89,43 +90,44 @@ op de eerste tablet voordat je meer tablets inricht.
 
 ## Instellingen aanpassen
 
-### Bewerkmodus (hoofdroute)
+Je maakt de instellingen in de generator, niet op de tablet. Op de tablet staat alleen het menu.
 
-Je past het aanmeldscherm aan op de tablet zelf, op het scherm zelf.
+### Het menu openen
 
-1. **Openen.** Tik vijf keer in de hoek linksonder, druk Ctrl+Shift+K, of kies de extensieknop in de werkbalk (gewone Chrome).
-2. **PIN.** Voer de beheer-PIN in (is er geen PIN ingesteld, dan opent de bewerkmodus direct). Na 60 seconden zonder aanraking
-   op het PIN-scherm gaat de tablet terug naar het aanmeldscherm.
-3. **Scherm kiezen.** Bovenaan staan alle schermen: Startscherm, QR-code, Geboortedatum, Geslacht, Aangemeld, Niet gevonden,
-   Te laat, Niet compleet en Foutpagina. Onderaan lopen pijltjes ze een voor een door. Het zijn nabootsingen: je ziet
-   ze ook zonder echte afspraak, en knoppen op de pagina navigeren niet.
-4. **Tikken om te bewerken.** Tik op een tekst om hem te typen. Tik op een knop of regel om hem te tonen of te verbergen
-   (verborgen onderdelen blijven grijs zichtbaar, met het label *Verborgen*). Het paneel rechts heeft *Stijl*, *Indeling*,
-   *Talen*, *Alle teksten* en *Beheer*.
-5. **Opslaan.** Tik op **Opslaan**: je ziet de lijst met wijzigingen en bevestigt. Dit wordt meteen de vaste weergave; de
-   tablet gaat terug naar het aanmeldscherm. **Annuleren** gooit alles weg (na bevestiging als er wijzigingen zijn).
+- **Extensieknop** in de werkbalk van Chrome (gewone Chrome): het menu klapt open onder de knop.
+- **Kioskmodus** (schermvullend, geen werkbalk): tik vijf keer in de hoek linksonder of druk Ctrl+Shift+K. Het menu opent
+  dan als pagina in de kiosktab, met grote knoppen. *Sluiten* of na 3 minuten zonder aanraking gaat de tablet terug naar het aanmeldscherm.
 
-![Tekst bewerken op het aanmeldscherm](img/bewerkmodus/bewerkmodus-1-bewerken-1280x800.png)
+Eerst vraagt het menu de **PIN** (met een pauze na te veel foute pogingen). Is er nog geen PIN, dan opent het menu direct en vraagt om er een in te stellen.
 
-![Stijl kiezen](img/bewerkmodus/bewerkmodus-3-stijl-1280x800.png)
+![Menu onder de extensieknop](img/menu-extensie/menu-popup.png)
 
-**Inactiviteit.** Na 3 minuten zonder aanraking verschijnt een aftelling van 30 seconden; tik op *Verder bewerken* om door
-te gaan. Anders sluit de bewerkmodus zonder op te slaan.
+![Menu als pagina in de kiosktab](img/menu-extensie/menu-pagina-acties.png)
 
-**Beheermenu.** Alles wat geen vormgeving is (PIN, herladen, cache wissen, Chrome herstarten, importeren, logboek, info)
-staat onder *Beheer* in de bewerkmodus. Niet-opgeslagen wijzigingen gaan verloren als je naar het beheermenu gaat (je krijgt eerst
-een vraag). *Taalinstelling bewaken* en *Altijd originele weergave* staan in beheer onder *Herstel*.
+### Wat staat er in het menu?
 
-### Tweede route: generator en importeren
+| Onderdeel | Doet |
+|---|---|
+| **PIN aanpassen** | nieuwe PIN van 4 tot 12 cijfers |
+| **Instellingen toepassen** | toont wat de generator heeft doorgestuurd (*Toepassen in deze browser*) en wat er verandert; jij bevestigt. Ook **QR-code scannen** met de camera, voor een QR die elders is gemaakt of geprint. Onder de extensieknop opent scannen een tabblad (de camera past niet in de uitklapper) |
+| **Originele weergave (10 min)** | de aanmeldsite zonder aanpassingen, daarna vanzelf terug |
+| **Cache wissen**, **Sitegegevens wissen** | licentie en locatie blijven bewaard |
+| **Menu van de aanmeldsite** | opent het menu van de aanmeldsite zelf |
+| **Pagina herladen**, **Chrome herstarten** | herstarten sluit alle Chrome-vensters; de bewaker start Chrome binnen enkele seconden opnieuw |
+| **Openen in generator** | de huidige instellingen in de generator |
+| **Info en logboek** | versie, op updates controleren, logboek lezen of wissen |
+
+### Instellingen toepassen
 
 - **Direct vanuit de generator.** Open de [generator](https://jobvandonselaar.github.io/aanmeldkiosk/qr/)
   **in Chrome op de tablet**, pas alles aan en kies bij de QR-code op **Toepassen in deze browser**. De
-  extensie vraagt daarna op de kiosktab om de PIN en laat zien wat er verandert. Staat de
-  extensie niet in die browser, dan meldt de generator dat. De generator probeert eerst het Web Store-id en daarna het test-id; onder *Extensie-id* kun je een ander id invullen.
-- **Importeren in beheer:** plak de AK1-tekst of de setup-link, of scan de QR-code met de camera.
-  Een bestand kiezen kan niet (de bestandskiezer staat uit).
-- **Omgekeerd:** in beheer opent *Openen in generator* de huidige instellingen in de generator.
+  extensie zet een **1** op de knop en opent het menu (in de kiosk meteen in de kiosktab). Na de PIN zie je wat er verandert en
+  kies je *Toepassen*. Staat de extensie niet in die browser, dan meldt de generator dat. De generator probeert eerst het Web Store-id en daarna het test-id; onder *Extensie-id* kun je een ander id invullen.
+- **QR-code scannen** in het menu, voor een code die elders is gemaakt.
 - Instellingen die op Windows niet gelden (`home`, `lockTask`, `orientation`) worden genegeerd, met melding.
+- Plakken, tekst exporteren of de instellingen op de tablet zelf wijzigen kan niet meer: gebruik de generator.
+
+![Instellingen toepassen: wat verandert er](img/menu-extensie/menu-import-diff.png)
 
 ## Dagelijks gebruik
 
@@ -145,7 +147,7 @@ Er is geen knop meer om de kiosk te verlaten: de extensie heeft daarvoor geen hu
 
 Na *Afmelden* blijft het aanmeldscherm staan tot iemand zich aanmeldt of de tablet opnieuw opstart.
 
-In het beheermenu (bewerkmodus > *Beheer*) staat nog **Chrome herstarten**: de extensie sluit alle Chrome-vensters en de bewaker
+In het menu staat **Chrome herstarten**: de extensie sluit alle Chrome-vensters en de bewaker
 start Chrome binnen enkele seconden opnieuw.
 
 ### Terug naar normaal gebruik als je er niet in komt
@@ -167,7 +169,7 @@ Windows 10 Home kent geen echte kiosk-functie. Er blijft dus een rest over:
 - **Ctrl+Alt+Del** (op een tablet: Windows-knop + aan/uit): blijft werken; *Afmelden* en *Gebruiker wisselen* kunnen. Taakbeheer, vergrendelen en wachtwoord wijzigen zijn uit.
 - **Aan/uit-knop:** gedrag ingesteld op *niets doen*, de tablet is wel uit te zetten door ingedrukt te houden.
 - **Schermstand:** de instelling `orientation` werkt niet; gebruik de Windows-draaivergrendeling.
-- **Bestandskiezer uit:** importeren gaat via plakken, QR-camera of de generator.
+- **Bestandskiezer uit:** instellingen komen via de generator of de QR-camera, niet uit een bestand.
 
 ## Problemen
 
@@ -175,8 +177,10 @@ Windows 10 Home kent geen echte kiosk-functie. Er blijft dus een rest over:
 |---|---|
 | Chrome start niet | Staat het startadres goed (`HKLM\SOFTWARE\Aanmeldkiosk\StartUrl`)? Kijk in `%LOCALAPPDATA%\Aanmeldkiosk\watchdog.log` van het account *Kiosk* |
 | Extensie niet aanwezig in Chrome | Controleer `chrome://policy` en `chrome://extensions`; het beleid werkt alleen na een herstart van Chrome |
-| De bewerkmodus sluit vanzelf | Na 3 minuten zonder aanraking (met 30 s aftelling). Opnieuw openen en door; niet-opgeslagen wijzigingen zijn dan weg |
-| Ctrl+Shift+K of de hoek opent geen beheermenu meer | Klopt: sinds 1.1.0 opent dat de bewerkmodus. Het beheermenu staat daarin onder *Beheer* |
+| Het menu sluit vanzelf | Als pagina in de kiosktab gaat het na 3 minuten zonder aanraking terug naar het aanmeldscherm. Opnieuw openen |
+| Waar is de bewerkmodus (aanmeldscherm aanpassen op de tablet)? | Weg sinds 1.2.0. Pas de instellingen aan in de generator en kies *Toepassen in deze browser* of scan de QR in het menu |
+| Er staat een **1** op de extensieknop | Er wachten instellingen van de generator. Open het menu, voer de PIN in en kies *Instellingen toepassen* |
+| Plakken of tekst exporteren ontbreekt in het menu | Klopt: sinds 1.2.0 gaan instellingen alleen via de generator of QR |
 | Er is geen knop *Kiosk verlaten* of *Tablet herstarten* | Klopt: sinds 1.0.2 gaat dat via Ctrl+Alt+Del > Afmelden (zie *Kiosk verlaten*) |
 | De camera vraagt om toestemming | Draai het installatiescript opnieuw: het zet het beleid `VideoCaptureAllowedUrls` voor de aanmeldsite |
 | *Toepassen in deze browser* zegt "extensie niet gevonden" | De generator draait niet in dezelfde Chrome als de extensie, of het extensie-id wijkt af |

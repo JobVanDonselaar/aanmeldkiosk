@@ -65,7 +65,7 @@ test("adressen indelen", () => {
   const o = "https://kiosk.example.nl", ext = "chrome-extension://abc/";
   assert.strictEqual(SW.classify(o + "/", o, ext), "site");
   assert.strictEqual(SW.classify("https://login.microsoftonline.com/x", o, ext), "login");
-  assert.strictEqual(SW.classify(ext + "pages/beheer.html", o, ext), "ext");
+  assert.strictEqual(SW.classify(ext + "pages/menu.html", o, ext), "ext");
   assert.strictEqual(SW.classify("https://elders.nl/", o, ext), "foreign");
   assert.strictEqual(SW.classify("chrome://settings", o, ext), "forbidden");
   assert.strictEqual(SW.classify("file:///c:/", o, ext), "forbidden");

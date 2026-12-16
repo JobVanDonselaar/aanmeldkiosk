@@ -1,7 +1,9 @@
 # Plan: Aanmeldkiosk als Chrome-extensie (Windows-tablet, bijv. Surface)
 
+> **Bijgewerkt voor 1.2.0:** de bewerkmodus en de uitgebreide beheerpagina (`beheer.html`) zijn vervangen door één klein menu (`pages/menu.html`, pop-down of pagina in de kiosktab). Instellingen gaan alleen nog via de generator. Zie `docs/chrome-extensie.md`; de tekst hieronder is het oorspronkelijke ontwerp.
+
 Status: S0–S3 staan; S4 (integratie, E2E, zip) is gedaan (§6). Doel: dezelfde functies als de APK, maar dan als Manifest V3-extensie
-in Chrome op een Windows-tablet. Instellingen doe je in de browser zelf (beheerpagina van de
+in Chrome op een Windows-tablet. Instellingen maak je in de generator; op de tablet staat een klein menu (voorheen: beheerpagina van de
 extensie, met PIN). Merkregel en de regels voor de echte aanmeldsite uit `AGENTS.md` gelden ook hier.
 
 **Besloten (gebruiker):** Chrome eerst, Edge later (zelfde MV3-code). Uitgaan van **Windows 10 Home**

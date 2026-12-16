@@ -241,17 +241,16 @@ Naast de Android-app is er een Manifest V3-extensie voor Chrome op Windows 10 (H
 de praktijk: [chrome-extensie.md](chrome-extensie.md). Ontwerp: [chrome-extensie-plan.md](chrome-extensie-plan.md).
 Berichtencontract: `chrome-extensie/lib/berichten.md`.
 
-- **Bewerkmodus (1.1.0).** `chrome-extensie/pages/bewerk.html/.js/.css`: de beheerder past het aanmeldscherm op de tablet zelf aan.
-  Opent via de extensieknop, het tik-gebaar linksonder (`openMenu`) of Ctrl+Shift+K; `sw.js` (`openEditor`) navigeert de kiosktab naar
-  `pages/bewerk.html?return=<adres>`. Daar eerst de PIN (`AK.pinUi`; 60 s zonder aanraking: terug), dan alle 9 schermen als nabootsing
-  in een iframe, met de editor-kern uit `docs/qr/kiosk/editor/` (`screens.js`, `config.js`, `mock.js`; gedeeld met de generator, door `bouw.ps1`
-  gekopieerd naar `gen/editor/`, samen met `gen/site.css`). De bewerkpagina werkt op een werkkopie van alleen de sleutels die zij beheert; de rest
-  van de configuratie blijft ongemoeid. *Opslaan* stuurt `{t:'action', a:'editSave', doc, summary, ret}`: `sw.js` valideert en past toe met
-  `AK.config.apply(doc, 'bewerkmodus')`, logt de wijzigingen, herconfigureert en navigeert terug (`ret` of startadres). *Annuleren*, inactiviteit
-  (3 min + 30 s aftelling) en de PIN-knop *Terug* sturen `editClose` met `why`. Het tabblad *Vormgeving* in beheer is vervangen door de knop
-  *✎ Aanmeldscherm bewerken*; *Taalinstelling bewaken* en *Altijd originele weergave* staan onder *Herstel*. Beheer is bereikbaar via het paneel *Beheer*
-  in de bewerkmodus (de PIN wordt dan niet opnieuw gevraagd; `sessionStorage` `PASS_KEY`, 15 s geldig). E2E: `node chrome-extensie/sw/e2e-cdp.js`
-  (`ONLY=bewerk`, `SHOTS=<map>` voor schermafbeeldingen).
+- **Menu (1.2.0).** `chrome-extensie/pages/menu.html/.js/.css` is het enige beheerscherm (de bewerkmodus en `pages/beheer.*` zijn vervallen; instellingen
+  komen alleen nog uit de generator). Eén implementatie, twee vormen: `action.default_popup` = `pages/menu.html?popup=1` (pop-down, ± 380 px) en als pagina
+  in de kiosktab (`?return=<adres>`) via het tik-gebaar of Ctrl+Shift+K (`openMenu` in `sw.js`; er is geen `action.onClicked` meer). Eerst de PIN
+  (`AK.pinUi`, `AK.pin.check` met lockout); zonder PIN direct het menu met *PIN instellen*. Daarna: PIN aanpassen, *Instellingen toepassen*
+  (`pendingImport` van de generator, met diff en bevestiging; QR scannen met jsQR), acties (`original`, `clearCache`, `clearSite`, `siteMenu`,
+  `reload`, `restartChrome`), *Openen in generator* en info/logboek. Als pagina: terug naar `return` of startadres na *Sluiten* of 3 min zonder aanraking
+  (de sw heeft 15 min als vangnet). Camera werkt niet in de pop-down: *QR scannen* opent `menu.html?scan=1` in een tabblad, met een eenmalige
+  PIN-pas in `storage.session` (`menuPass`, 15 s). De sw zet een badge `1` op de knop zolang `pendingImport` bestaat. Verwijderd: Start/Herstel-tabbladen,
+  plakken en exporteren als tekst, *Naar het startadres*, *Alles wissen* (de sw-actie `clearAll` bestaat nog, de UI niet). `bouw.ps1` kopieert
+  `gen/editor` en `gen/site.css` niet meer. E2E: `node chrome-extensie/sw/e2e-cdp.js` en `node chrome-extensie/test/e2e-integratie.js` (`SHOTS=<map>`).
 
 - **Installatie in onderdelen.** Eén bron van logica: `windows\kiosk-lib.ps1` (per onderdeel `Installeer-<Naam>` en `Verwijder-<Naam>`;
   onderdelen `Accounts`, `Autologon`, `ChromeBeleid`, `Bewaker`, `Beperkingen`, `Energie`, met uitleg en afhankelijkheden in `$script:KioskOnderdelen`).
@@ -271,7 +270,7 @@ Berichtencontract: `chrome-extensie/lib/berichten.md`.
 - **Rolverdeling.** Een extensie kan Chrome niet (her)starten en Windows niet vergrendelen. Daarom
   de onderdelen hierboven (accounts, Chrome-beleid, register, energie), `windows\watchdog.ps1`
   (herstart Chrome binnen ± 3 s met `--kiosk <startadres>`; na 5 herstarts in 2 min een minuut
-  wachten). Sinds 1.0.2 is er geen native host meer (geen `nativeMessaging`): *Chrome herstarten* in beheer sluit alle
+  wachten). Sinds 1.0.2 is er geen native host meer (geen `nativeMessaging`): *Chrome herstarten* in het menu sluit alle
   vensters (`chrome.windows`) en de watchdog start Chrome opnieuw. De beheerder verlaat de kiosk via Ctrl+Alt+Del >
   Afmelden en meldt zich aan op *Beheer*; opnieuw opstarten gaat via Windows. Er is geen pauzebestand of Verkenner-start meer.
 - **Standen.** *Streng* (standaard): `HKCU\…\Winlogon\Shell` van *Kiosk* = de watchdog, dus geen Verkenner.
@@ -306,7 +305,7 @@ Berichtencontract: `chrome-extensie/lib/berichten.md`.
   (ook als het geen inlogpagina is); andere nieuwe tabs en vensters gaan nog steeds dicht.
 - **Distributie.** Alleen Chrome Web Store ‘niet vermeld’ + forcelist werkt op Home (eigen `.crx` niet; uitgepakt
   laden alleen om te testen). Updates komen via de store; de extensie heeft **geen eigen updatecontrole** (`updateUrl` is
-  standaard leeg, *Controleren* in beheer meldt dan dat de store bijwerkt). Een `chrome-version.json` is dus niet nodig en
+  standaard leeg, *Info en logboek > Op updates controleren* meldt dan dat de store bijwerkt). Een `chrome-version.json` is dus niet nodig en
   `publiceer-update.ps1` maakt er geen (de GitHub-release *latest* is bovendien die van de APK). Wie toch een uitgepakte
   testopstelling wil laten controleren, vult `updateUrl` in met een eigen `{version, url, notes}`-bestand.
 - **Beperkt tot het domein van de aanmeldfunctie.** Sinds 1.0.1 vraagt het manifest alleen hostrechten voor `https://aanmeldfunctie.exquise.nl/*` (plus localhost/127.0.0.1 om te testen; `bouw.ps1` haalt die uit de store-zip). Het adres is een vaste constante (`SITE_URL` in `lib/config.js`); er is geen instelling meer (niet in config, `schema.json`, beheer of beleid) en een `url` in een import of oud AK1 wordt stil genegeerd. Voor tests kan `storage.local.testUrl` (alleen localhost) het adres vervangen; dat werkt alleen als `TEST_OVERRIDE` aan staat, en `bouw.ps1` zet die in de store-zip uit en controleert dat. De extensie vult nooit een gebruikersnaam of wachtwoord in (geen contentscript op de Microsoft-inlogpagina); `loginUser` uit een generatorconfig wordt genegeerd. Een online instellingenbestand (`configUrl`) werkt alleen als dat adres de extensie CORS toestaat.

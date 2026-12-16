@@ -1,6 +1,6 @@
 # Berichtenafspraken (contract)
 
-Vaste afspraken tussen service worker (sw.js, S1), contentscripts en beheerpagina's (S2), de
+Vaste afspraken tussen service worker (sw.js, S1), contentscripts en het menu (`pages/menu.*`, S2), de
 generator. (Een native host bestaat sinds 1.0.2 niet meer.) Wie hiervan afwijkt, past eerst dit bestand aan (en meldt dat aan de
 andere sessies). Taal van gebruikersteksten: Nederlands; sleutels en berichttypes: zoals hieronder.
 
@@ -34,7 +34,7 @@ komen terug in `result.ignored` en moeten in de UI als melding getoond worden.
 | `log` | ringbuffer `[{t, m}]`, 300 regels | `AK.log` |
 | `state` | `{recoveryStep, lastReloadAt, escalationSince, fault:{since,reason}\|null, siteWarning, autoOriginalSince, originalUntil, nightlyLastDate, configLastFetch, configLastHash, kioskLeftUntil, updateAvailable:{version,url,notes,at}\|null, lastSiteRestoreAt, pendingUntil}` (+ enkele interne vlaggen) | alleen sw (S1); pagina's lezen |
 | `siteKeep` | bewaarde licentie/administratie/locatie-sleutels van de site-origin | alleen sw |
-| `pendingImport` | `{doc, source, at}` wacht op PIN in beheer (§4) | sw schrijft, beheer wist |
+| `pendingImport` | `{doc, source, at}` wacht op PIN in het menu (§4); de sw zet er een badge `1` op de extensieknop voor | sw schrijft, menu wist |
 
 `chrome.storage.session` mag voor vluchtige dingen (heartbeat-tijden per tab), niets dat bij een herstart nodig is.
 
@@ -51,7 +51,7 @@ niets tot de service worker bevestigt dat deze tab de kiosktab is.
 | `error` | `kind` (`blazor`\|`conn`\|`selector`), `detail` (tekst, ≤ 200) | `{ok}` | Foutmonitor ziet een storing. Sw start of vervolgt de herstelladder. |
 | `healthy` | – | `{ok}` | Foutmonitor ziet geen storing meer (herstel geslaagd; zet de ladder terug na rust). |
 | `online` | – | `{ok}` | `online`-event: sw herlaadt de tab. |
-| `openMenu` | `how` (`tap`\|`hold`\|`key`) | `{ok}` | Tik-gebaar herkend. Sw navigeert deze tab naar `pages/bewerk.html?return=<url>` (de bewerkmodus; de PIN staat op die pagina; sinds 1.1.0, eerder beheer). |
+| `openMenu` | `how` (`tap`\|`hold`\|`key`) | `{ok}` | Tik-gebaar herkend. Sw navigeert deze tab naar `pages/menu.html?return=<url>` (het menu als pagina; de PIN staat op die pagina; sinds 1.2.0, in 1.1.0 was dit de bewerkmodus). |
 | `siteWarning` | `on` (bool), `reason` | `{ok}` | Vangnet sitewijziging uit `enhancer.js`: aanpassingen tijdelijk uit. |
 
 Service worker → contentscript (`chrome.tabs.sendMessage(tabId, …)`): `{t:'reload'}` (alleen als de sw de tab niet zelf kan
@@ -61,35 +61,32 @@ herladen), `{t:'cfg', cfg:{…}}` (zelfde vorm als bij `hello`, na een config-wi
 `webNavigation` meer): eerst `window.__akCfg = <paginaconfig>` in de MAIN-wereld, dan `gen/page.js`. Contentscripts doen dit niet.
 Het pagina-script (`enhancer.js`) praat niet met de extensie; het tik-gebaar in de pagina zelf is `content/kiosk.js`.
 
-## 2. Pagina's (beheer, storing) → service worker
+## 2. Pagina's (menu, storing) → service worker
 
 `t:'action'` met `a` en eventuele velden. De pagina vraagt eerst zelf de PIN (`AK.pin.check`); de sw vertrouwt een
-beheerpagina (afzender = eigen extensie-origin, `sender.url` begint met `chrome.runtime.getURL('pages/')`).
+eigen pagina (afzender = eigen extensie-origin, `sender.url` begint met `chrome.runtime.getURL('pages/')`).
 
 | `a` | Velden | Doet |
 |---|---|---|
-| `editSave` | `doc` (config-object), `summary` (regels, ≤ 40), `ret` (terugadres) | bewerkmodus: valideert en past toe (`AK.config.apply(doc,'bewerkmodus')`), logt, herconfigureert, navigeert de tab naar `ret` (alleen eigen domein, anders startadres). Antwoord `{ok, changes}` of `{ok:false, error}` |
-| `editClose` | `why` (`cancel`\|`idle`\|`pin`), `ret`, `idleMin` | bewerkmodus: niets opslaan, loggen, tab terug naar `ret`/startadres |
 | `reload` | – | kiosktab herladen |
 | `clearCache` | – | cache wissen + herladen |
 | `clearSite` | – | sitegegevens wissen (bewaart/terugzet licentiesleutels) + herladen |
-| `clearAll` | – | alles wissen incl. inlog van de site (na bevestiging in de UI) |
-| `toStart` | – | tab naar het startadres |
+| `clearAll` | – | alles wissen incl. inlog van de site. Sinds 1.2.0 staat er geen knop meer voor in het menu (alleen herstelladder en sw) |
+| `toStart` | – | tab naar het startadres (het menu gebruikt dit om te sluiten als er geen geldig `return` is) |
 | `original` | `min` (10) | tijdelijk originele weergave (aanpassingen uit), daarna automatisch terug |
 | `siteMenu` | – | menu van de aanmeldsite openen (zoals de app) |
 | `restartChrome` | – | alle Chrome-vensters sluiten (`chrome.windows.remove`); de watchdog start Chrome binnen ± 3 s opnieuw. (`leaveKiosk` en `restartTablet` bestaan niet meer: Ctrl+Alt+Del > Afmelden.) |
 | `adjustmentsOn` | – | aanpassingen weer aan na ‘aanpassingen tijdelijk uit’ (vangnet `siteWarning`) of na tijdelijke originele weergave; herlaadt |
 | `applyConfig` | – | gebruikt na `apply`: sw past nieuwe config toe (herlaadt, alarms opnieuw). Mag ook vervallen als sw op `storage.onChanged` reageert. |
-| `checkUpdate` | – | `chrome-version.json` ophalen; antwoord `{ok, current, latest, url, newer:bool}`. Zonder `updateUrl` (standaard): `{ok:true, disabled:true, current, newer:false}`; beheer meldt dan dat de store bijwerkt |
+| `checkUpdate` | – | `chrome-version.json` ophalen; antwoord `{ok, current, latest, url, newer:bool}`. Zonder `updateUrl` (standaard): `{ok:true, disabled:true, current, newer:false}`; het menu meldt dan dat de store bijwerkt |
 
-Overige berichten van eigen pagina's (`pages/*`, geen contentscripts): `{t:'touch'}` (beheer/storingsscherm: aanraking; zonder aanraking gaat de
-sw na 15 min beheer terug naar start), `{t:'online'}` (netwerk terug), `{t:'retry', source:'auto'|'knop'}` (storingsscherm: opnieuw proberen; `auto` wordt pas na de
+Overige berichten van eigen pagina's (`pages/*`, geen contentscripts): `{t:'touch'}` (menu/storingsscherm: aanraking; zonder aanraking gaat de
+sw na 15 min menu terug naar start), `{t:'online'}` (netwerk terug), `{t:'retry', source:'auto'|'knop'}` (storingsscherm: opnieuw proberen; `auto` wordt pas na de
 aftelling uitgevoerd, antwoord dan `{ok, wait:true}`).
 Verder: `{t:'getState'}` → `{ok, state, version, kioskTabId, locked:bool, cfgSummary:{name, url, profile, hasPin, configUrl, original, managedKeys}}`;
 `{t:'ping'}` → `{ok, version}` (intern; de generator krijgt via de externe `ping` ook `id`).
-Bewerkmodus opent met `pages/bewerk.html?return=<url>` (extensieknop, tik-gebaar, sneltoets; de sw handelt `chrome.action.onClicked` en `commands.open-menu` af). Beheer opent vanuit de bewerkmodus (paneel *Beheer*) met `pages/beheer.html?return=<url>` (terug naar de kiosk na sluiten) of `#welkom` (eerste start) of `#import` (§4).
-Beheer sluiten = `{t:'action', a:'toStart'}`-achtig: tab terug naar `return` (of het startadres).
-Storingsscherm (`pages/storing.html?reason=<tekst>&since=<epoch ms>`): toont melding, knop *Beheer* (zelfde PIN-flow), `online` → `{t:'online'}`.
+Het menu opent in twee vormen: als pop-down onder de extensieknop (`action.default_popup` = `pages/menu.html?popup=1`; geen `action.onClicked`) en als pagina in de kiosktab (`pages/menu.html?return=<url>`: tik-gebaar, sneltoets `commands.open-menu`, of `#import` na de generator). Eén code (`menu.js`); de pagina-vorm sluit met *Sluiten* of na 3 min zonder aanraking (terug naar `return` of `toStart`). *QR scannen* in de pop-down opent `menu.html?scan=1` in een tabblad, met een eenmalige PIN-pas (`storage.session.menuPass`, 15 s).
+Storingsscherm (`pages/storing.html?reason=<tekst>&since=<epoch ms>`): toont melding, knop *Menu* (`menu.html?return=…`, zelfde PIN-flow), `online` → `{t:'online'}`.
 
 ## 3. Alarms (service worker, namen vast)
 
@@ -106,12 +103,12 @@ GitHub Pages, `qr.vandonselaar.nl`, localhost):
 | `ping` | – | `{ok, version, id}` (generator weet dan dat de extensie er is) |
 | `applyConfig` | `config` (JSON-object, schema 1) **of** `text` (AK1/JSON/link) | `{ok:true, pending:true}`; of `{ok:false, error}` als `validate` faalt |
 
-`applyConfig` past **niets** toe: sw valideert, bewaart `pendingImport`, opent `pages/beheer.html#import` in de kiosktab (vergrendelde opstelling) of anders in een nieuw tabblad (de generator blijft open); daar
+`applyConfig` past **niets** toe: sw valideert, bewaart `pendingImport`, opent `pages/menu.html#import` in de kiosktab (vergrendelde opstelling) of anders in een nieuw tabblad (de generator blijft open); daar
 vraagt de extensie de PIN en toont wat er verandert (`AK.config.validate` → patch/ignored) en past dan toe. Zonder PIN-hash in de
-bestaande config én in het document vraagt beheer een nieuwe PIN.
+bestaande config én in het document vraagt het menu een nieuwe PIN.
 
-**Extensie → generator** (knop *Openen in generator* in beheer): opent `<generator-url>#ak=<AK1-tekst>`; de generator leest bij laden `location.hash`
-`#ak=` (zelfde parser als *Instellingen importeren*). Generator-url staat in `AK.config` niet vast; beheer gebruikt
+**Extensie → generator** (knop *Openen in generator* in het menu): opent `<generator-url>#ak=<AK1-tekst>`; de generator leest bij laden `location.hash`
+`#ak=` (zelfde parser als *Instellingen importeren*). Generator-url staat in `AK.config` niet vast; het menu gebruikt
 `https://jobvandonselaar.github.io/aanmeldkiosk/qr/` (S2/S3 stemmen af als dat verandert).
 
 ## 5. Geen native host meer
@@ -126,14 +123,12 @@ de watchdog (`windows\watchdog.ps1`) start Chrome opnieuw. De kiosk verlaten en 
 | `gen/pagecfg.js` | kopie van `docs/qr/kiosk/pagecfg.js` (`akPageCfg.buildPageCfg(config, files)`) |
 | `gen/files.json` | `{base, brand, fit, theme:{premium,modern,contrast,compact}, talen}`: invoer van `buildPageCfg` |
 | `gen/page.js` | enhancer + birthday, `__CFG__` vervangen door `window.__akCfg` |
-| `gen/site.css` | opmaak van de aanmeldsite voor de nabootsing in de bewerkmodus |
-| `gen/editor/*.js` | kopie van `docs/qr/kiosk/editor/` (`screens.js`, `config.js`, `mock.js`; gedeeld met de generator) |
-| `gen/jsQR.js` | QR-decoder voor *importeren via camera* (`<script src="../gen/jsQR.js">`, global `jsQR`) |
+| `gen/jsQR.js` | QR-decoder voor *QR-code scannen* in het menu (`<script src="../gen/jsQR.js">`, global `jsQR`) |
 
 Direct gebruik na `bouw.ps1`: de map `chrome-extensie/` zelf laden als uitgepakte extensie. De zip in `dist\chrome\` bevat dezelfde bestanden zonder `test/`.
 
 ## 7. Overig
 
-- Sneltoets: `commands.open-menu` (Ctrl+Shift+K) → hetzelfde als `openMenu {how:'key'}`: opent de bewerkmodus.
+- Sneltoets: `commands.open-menu` (Ctrl+Shift+K) → hetzelfde als `openMenu {how:'key'}`: opent het menu als pagina.
 - Logregels: Nederlands, kort; schrijven met `AK.log.add`. Geen wachtwoorden of PIN in het logboek.
 - Test zonder Chrome: `node chrome-extensie/test/config.test.js` en (na `bouw.ps1`) `node chrome-extensie/test/gen.test.js`.

@@ -4,7 +4,7 @@
  *   storing.html?reason=<tekst>&since=<epoch ms>&retry=<epoch ms>         storing: herstel lukte niet (zoals de app)
  *   storing.html?wait=1&reason=<tekst>&retry=<epoch ms>                    laadfout: wacht op de volgende poging
  * Berichten naar de sw: {t:'retry', source:'auto'|'knop'}, {t:'online'}, {t:'touch'} (zie sw.js).
- * Knop Beheer opent pages/beheer.html?return=<startadres> (PIN staat daar).
+ * Knop Beheer opent pages/menu.html?return=<startadres> (PIN staat daar).
  */
 (function () {
   const q = new URLSearchParams(location.search);
@@ -46,7 +46,7 @@
   $("admin").addEventListener("click", async () => {
     const r = await send({ t: "getState" });
     const back = (r && r.cfgSummary && r.cfgSummary.url) || "";
-    location.href = "beheer.html" + (back ? "?return=" + encodeURIComponent(back) : "");
+    location.href = "menu.html" + (back ? "?return=" + encodeURIComponent(back) : "");
   });
   window.addEventListener("online", () => send({ t: "online" }));
   let lastTouch = 0;

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <title>Aanmeldkiosk: menu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="menu.css">
+</head>
+<body>
+  <!-- Eén menu, twee vormen: pop-down onder de extensieknop (?popup=1) en pagina in de kiosktab. Afspraken: ../lib/berichten.md -->
+  <main id="v-pin" class="view" hidden></main>
+
+  <div id="v-main" class="view" hidden>
+    <div id="toast" class="toast" role="status" hidden></div>
+
+    <section id="s-menu" class="screen">
+      <header class="top">
+        <h1>Aanmeldkiosk <span class="muted" id="ver"></span></h1>
+        <span id="upd" class="badge" hidden>Update beschikbaar</span>
+      </header>
+      <p id="first" class="note" hidden>Er is nog geen PIN. Stel er eerst een in; de rest van de instellingen komt uit de generator.</p>
+
+      <h2>Instellingen</h2>
+      <div class="list">
+        <button class="item" id="go-pin" type="button">PIN aanpassen</button>
+        <button class="item" id="go-apply" type="button">Instellingen toepassen <span id="pend" class="pill" hidden>klaar</span></button>
+        <button class="item" id="b-gen" type="button">Openen in generator</button>
+      </div>
+
+      <h2>Acties</h2>
+      <div class="list two">
+        <button class="item" data-act="original" data-min="10" type="button">Originele weergave (10 min)</button>
+        <button class="item" data-act="clearCache" type="button">Cache wissen</button>
+        <button class="item" data-act="clearSite" type="button" data-ask="Sitegegevens wissen? Licentie en locatie blijven bewaard.">Sitegegevens wissen</button>
+        <button class="item" data-act="siteMenu" type="button">Menu van de aanmeldsite</button>
+        <button class="item" data-act="reload" type="button">Pagina herladen</button>
+        <button class="item" data-act="restartChrome" type="button" data-ask="Chrome nu herstarten? De kiosk start binnen enkele seconden vanzelf weer.">Chrome herstarten</button>
+      </div>
+
+      <div class="list">
+        <button class="item" id="go-info" type="button">Info en logboek</button>
+        <button class="item close" id="close" type="button">Sluiten</button>
+      </div>
+    </section>
+
+    <section id="s-pin" class="screen" hidden>
+      <button class="back" type="button" data-back>← Menu</button>
+      <h2 id="pin-title">PIN aanpassen</h2>
+      <p id="pin-lead" class="lead">Kies een nieuwe PIN van 4 tot 12 cijfers.</p>
+      <label>Nieuwe PIN<input id="np1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label>
+      <label>Herhaal de PIN<input id="np2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label>
+      <p id="pin-msg" class="msg" role="alert"></p>
+      <button class="item primary" id="pin-save" type="button">PIN opslaan</button>
+    </section>
+
+    <section id="s-apply" class="screen" hidden>
+      <button class="back" type="button" data-back>← Menu</button>
+      <h2>Instellingen toepassen</h2>
+      <p class="lead">Maak de instellingen in de generator en kies daar <b>Toepassen in deze browser</b>. Of scan een QR-code die elders is gemaakt of geprint.</p>
+      <div class="list">
+        <button class="item" id="imp-scan" type="button">QR-code scannen</button>
+      </div>
+      <div id="scan" hidden>
+        <video id="scan-video" playsinline muted></video>
+        <p id="scan-msg" class="note">Houd de QR-code voor de camera…</p>
+        <button class="item" id="scan-stop" type="button">Stoppen</button>
+      </div>
+      <div id="imp-result" class="result" hidden></div>
+    </section>
+
+    <section id="s-info" class="screen" hidden>
+      <button class="back" type="button" data-back>← Menu</button>
+      <h2>Info</h2>
+      <dl id="info"></dl>
+      <button class="item" id="chk-upd" type="button">Op updates controleren</button>
+      <p id="upd-msg" class="note" hidden></p>
+      <h2>Logboek</h2>
+      <div class="list two">
+        <button class="item" id="log-refresh" type="button">Vernieuwen</button>
+        <button class="item warn" id="log-clear" type="button">Logboek wissen</button>
+      </div>
+      <pre id="log-text" class="log"></pre>
+    </section>
+  </div>
+
+  <div id="dlg" class="dlg" hidden>
+    <div class="dlg-box" role="dialog" aria-modal="true">
+      <p id="dlg-text"></p>
+      <div class="list two"><button class="item" id="dlg-no" type="button">Annuleren</button><button class="item primary" id="dlg-yes" type="button">Doorgaan</button></div>
+    </div>
+  </div>
+
+  <script src="../lib/config.js"></script>
+  <script src="../lib/log.js"></script>
+  <script src="pin.js"></script>
+  <script src="menu.js"></script>
+</body>
+</html>
