@@ -14,3 +14,4 @@ local.secrets.properties
 
 # Chrome-extensie: door bouw.ps1 gemaakt
 chrome-extensie/gen/
+.dev-chrome-profile/
