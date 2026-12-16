@@ -7,7 +7,7 @@ hetzelfde zelfherstel en dezelfde PIN-beveiliging als in de app. Alle instelling
 alleen een klein menu met PIN: instellingen toepassen, een paar acties en het logboek.
 
 > **Status:** de extensie (id `jaifgeppkfmefpojffmgnkamobaebkbj`) staat in de Chrome Web Store als *niet vermeld*:
-> versie 1.1.0 is gepubliceerd; 1.2.0 (klein menu, geen bewerkmodus meer) volgt. Het Chrome-beleid installeert hem via de Web Store.
+> versie 1.1.0 is gepubliceerd; 1.2.0 (klein menu, geen bewerkmodus meer) is ingediend ter beoordeling en wordt na goedkeuring automatisch gepubliceerd. Het Chrome-beleid installeert hem via de Web Store.
 > Uitgepakt laden (zie [Installeren](#installeren)) is alleen bedoeld om te testen.
 
 ## Wat heb je nodig?
