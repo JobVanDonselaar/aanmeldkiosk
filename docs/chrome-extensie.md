@@ -122,6 +122,14 @@ Dit geldt per tabblad: sluit je het tabblad, dan vraagt de generator de PIN opni
 - **Het logo van de aanmeldsite** vult het voorbeeldlogo, alleen voor het voorbeeld (niet in de QR). Heb je zelf een voorbeeldlogo gekozen, dan overschrijft de generator dat niet maar biedt **Logo van de aanmeldsite gebruiken** aan.
 - **Instellingen aanmeldsite** (links onderin) opent met de extensie direct de instellingenpagina van de aanmeldsite in het tabblad van de aanmeldsite; een bladwijzer is niet nodig (de knop heeft dan een groen label *extensie*). Zonder extensie blijft het de bladwijzer.
 
+### Site-instellingen bijwerken in de generator
+
+Pas je iets aan in de instellingen van de aanmeldsite (logo, kleur, tijdvak, welkomstbericht), dan leest de generator dat vanzelf opnieuw uit zodra je terugkeert naar het generator-tabblad (hooguit eens per 5 seconden). Er staat dan "Bijgewerkt om hh:mm" en wat er gewijzigd is. Met *Opnieuw uitlezen* doe je het zelf. Lukt uitlezen niet, dan staat er waarom, met een knop: aanmeldsite niet open (*Aanmeldsite openen*), nog niet ingelogd of geen licentie gekozen (*Naar de aanmeldsite*).
+
+Het icoon van de extensie is groen als de eigen instellingen actief zijn. Is het blauw, dan zegt de tekst bij het icoon (muis erboven) waarom: nog geen PIN, aanmeldsite niet open, of originele weergave.
+
+Het siteprofiel van de extensie is standaard de aanmeldfunctie. Een oude opgeslagen waarde "Gewone website" van vóór deze versie telt ook als aanmeldfunctie, tenzij het Chrome-beleid iets anders zegt. De generator zet een binnenkomend profiel "Gewone website" op de aanmeldfunctie terug zolang het adres de aanmeldfunctie is.
+
 ### Instellingen van de aanmeldsite overnemen
 
 De aanmeldsite heeft eigen instellingen (kleur, logo, tijdvak, wat na het aanmelden in beeld komt, welkomstbericht). Die lees je uit als beginpunt voor je eigen instellingen. De extensie doet dat zelf, **alleen lezen**.

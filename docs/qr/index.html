@@ -503,7 +503,7 @@
     <div id="extDetail" hidden>
       <div id="extStat" role="status">Uitlezen…</div>
       <div id="siteSum"></div>
-      <div class="acts"><button type="button" id="siteRead" title="Leest de instellingen van de aanmeldsite opnieuw uit (alleen lezen)">Opnieuw uitlezen</button><button type="button" id="logoUseSiteD" hidden>Logo van de aanmeldsite gebruiken</button></div>
+      <div class="acts"><button type="button" id="siteRead" title="Leest de instellingen van de aanmeldsite opnieuw uit (alleen lezen)">Opnieuw uitlezen</button><button type="button" id="siteGo" hidden></button><button type="button" id="logoUseSiteD" hidden>Logo van de aanmeldsite gebruiken</button></div>
     </div>
   </section>
   <div id="pvTabs">
@@ -2214,6 +2214,8 @@ function fillForm(c) {
   if ("url" in v) $("url").value = v.url;
   if ("loginUser" in v) $("loginUser").value = v.loginUser;
   if ("profile" in v) $("profile").value = v.profile;
+  // De aanmeldfunctie met profiel "Gewone website" is nooit de bedoeling (verse extensie of oude bewaarde stand): herstellen.
+  if ($("profile").value === "geen" && (!$("url").value.trim() || /^https:\/\/aanmeldfunctie\.exquise\.nl(\/|$)/i.test($("url").value.trim()))) $("profile").value = "blazor-aanmelden";
   if ("orientation" in v) { $("orientation").value = v.orientation; pvOrientFromForm(); }
   if ("pin" in v) keptPin = v.pin;
   for (const id of BOOLS) if (id in v) $(id).checked = v[id];
@@ -2564,10 +2566,11 @@ $("pinGateOk").onclick = async () => {
 };
 $("pinGateIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("pinGateOk").click(); } });
 const SITE_ERR = {
-  "geen-tab": "Open eerst de aanmeldsite (https://aanmeldfunctie.exquise.nl/) in deze browser. Log in en kies licentie en locatie.",
-  "niet-ingelogd": "Log in op de aanmeldsite en kies licentie en locatie.",
-  "geen-licentie": "Log in op de aanmeldsite en kies licentie en locatie.",
-  "geen-pagina": "De aanmeldsite is nog niet klaar met laden. Probeer het zo nog eens.",
+  "geen-tab": ["De aanmeldsite is niet open in deze browser.", "Aanmeldsite openen"],
+  "inlogpagina": ["De aanmeldsite toont de inlogpagina. Log eerst in.", "Naar de aanmeldsite"],
+  "niet-ingelogd": ["Log in op de aanmeldsite.", "Naar de aanmeldsite"],
+  "geen-licentie": ["Kies licentie, administratie en locatie op de aanmeldsite.", "Naar de aanmeldsite"],
+  "geen-pagina": ["De aanmeldsite is nog niet klaar met laden. Probeer het zo nog eens.", ""],
 };
 function siteRows(r) {
   const s = r.settings, yn = b => b ? "ja" : "nee", rows = [];
@@ -2599,14 +2602,20 @@ function handleSiteLogo(b64) {
   if (!userLogo || logoSig(userLogo) === last) useSiteLogo(); else offerSiteLogo();
 }
 $("logoUseSite").onclick = $("logoUseSiteD").onclick = useSiteLogo;
+let lastSiteSnap = null;
+function siteSnap(r) { const o = {}; for (const [k, v] of siteRows(r)) o[k] = v; o["Kleur"] = r.settings.color || ""; o["Logo"] = r.settings.logo ? r.settings.logo.length + ":" + r.settings.logo.slice(-48) : ""; return o; }
 function renderSite(r, auto) {
-  const stat = $("extStat"), sum = $("siteSum"); sum.textContent = ""; stat.className = "";
+  const stat = $("extStat"), sum = $("siteSum"), go = $("siteGo"); sum.textContent = ""; stat.className = ""; go.hidden = true;
   if (!r || !r.ok) {
     stat.className = "err";
-    stat.textContent = SITE_ERR[r && r.error] || "Uitlezen is niet gelukt" + (r && r.error ? " (" + r.error + ")" : "") + ". Log in op de aanmeldsite en kies licentie en locatie.";
+    const e = SITE_ERR[r && r.error];
+    stat.textContent = e ? e[0] : "Uitlezen is niet gelukt" + (r && r.error ? " (" + r.error + ")" : "") + ". Log in op de aanmeldsite en kies licentie en locatie.";
+    if (e && e[1]) { go.textContent = e[1]; go.hidden = false; go.dataset.act = r.error === "geen-tab" ? "open" : "show"; }
     return;
   }
-  stat.textContent = "Uitgelezen om " + hhmm() + " (alleen lezen)";
+  const snap = siteSnap(r), had = !!lastSiteSnap, changed = lastSiteSnap ? Object.keys(snap).filter(k => snap[k] !== lastSiteSnap[k]) : [];
+  lastSiteSnap = snap;
+  stat.textContent = (auto && had ? "Bijgewerkt om " : "Uitgelezen om ") + hhmm() + (changed.length ? " · gewijzigd: " + changed.map(k => k.toLowerCase()).slice(0, 5).join(", ") + (changed.length > 5 ? " en meer" : "") : "") + " (alleen lezen)";
   const head = document.createElement("div"); head.className = "head";
   if (r.settings.logo && /^[A-Za-z0-9+\/=]+$/.test(r.settings.logo)) { const im = document.createElement("img"); im.alt = "Logo van de aanmeldsite"; im.src = "data:image/png;base64," + r.settings.logo; head.appendChild(im); }
   const col = document.createElement("div"), sw = document.createElement("span"); sw.className = "sw"; sw.style.background = r.settings.color || "#fff";
@@ -2616,7 +2625,14 @@ function renderSite(r, auto) {
   sum.appendChild(grid);
   handleSiteLogo(r.settings.logo);
 }
+let siteLoadAt = 0, siteLoading = false;
 async function siteLoad(auto) {
+  if (siteLoading) return;
+  if (auto === "refresh") { if (Date.now() - siteLoadAt < 5000) return; auto = true; }
+  siteLoading = true; siteLoadAt = Date.now();
+  try { await siteLoadNow(auto); } finally { siteLoading = false; }
+}
+async function siteLoadNow(auto) {
   $("extStat").className = ""; $("extStat").textContent = "Uitlezen…";
   try {
     const id = await extConnect(), r = await extSendTo(id, { t: "getSiteSettings", token: extTok });
@@ -2625,6 +2641,9 @@ async function siteLoad(auto) {
   } catch (e) { renderSite({ ok: false, error: "", message: e.message }, auto); $("extStat").textContent = e.message; }
 }
 $("siteRead").onclick = () => siteLoad(false);
+$("siteGo").onclick = async () => {
+  try { const id = await extConnect(), r = await extSendTo(id, { t: "showSite", token: extTok }); if (r && r.needPin) { setExtTok(""); pinGateAsk("Voer de PIN opnieuw in."); } } catch (e) { $("extStat").textContent = e.message; }
+};
 $("extBar").onclick = () => { const open = $("extDetail").hidden; $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); };
 // Extensie aanwezig? Zo niet: groot installatieblok; zo ja: klein groen regeltje. Bij terugkomen in dit tabblad opnieuw kijken.
 function extRender() {
@@ -2651,8 +2670,10 @@ async function extProbe() {
   extProbing = false;
 }
 extProbe();
-addEventListener("focus", () => { if (!extState.ok) extProbe(); });
-document.addEventListener("visibilitychange", () => { if (!document.hidden && !extState.ok) extProbe(); });
+// Terug in dit tabblad: extensie opnieuw zoeken, of de instellingen van de aanmeldsite opnieuw uitlezen (hooguit eens per 5 s).
+function onBack() { if (!extState.ok) extProbe(); else if (extTok || !extState.hasPin) siteLoad("refresh"); }
+addEventListener("focus", onBack);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) onBack(); });
 
 // "Openen in generator" vanuit de extensie: #ak=<AK1-tekst>
 (async function openFromHash() {

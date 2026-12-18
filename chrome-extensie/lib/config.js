@@ -34,7 +34,7 @@
 
   /** Standaardwaarden (de app: KioskPrefs). Elke sleutel van het schema staat hier. */
   const DEFAULTS = Object.freeze({
-    v: VERSION, name: "", profile: "geen", pin: "",
+    v: VERSION, name: "", profile: "blazor-aanmelden", pin: "",
     camera: true, autoUpdate: false, updateUrl: UPDATE_URL, nightly: "03:00",
     idleRefreshMin: 0, wakeReloadMin: 30, reloadAttempts: 1, softCleanAttempts: 2, autoFullWipe: true, escalationMin: 10,
     errorSelector: "", customCss: "", style: "premium", premiumVariant: "auto", fit: true, practiceBrand: true,
@@ -180,7 +180,9 @@
   /** Standaard + lokaal + beleid (beleid wint). Geeft altijd een volledig object met alle sleutels. */
   async function load() {
     const local = (await store.get("cfg")) || {}, managed = await store.managed();
-    const c = merge(merge(clone(DEFAULTS), local), mapManaged(managed));
+    // De extensie werkt alleen op de aanmeldfunctie: een "geen" van vóór deze versie (zonder profileSet) telt als de standaard.
+    const loc = local.profile === "geen" && !local.profileSet ? Object.assign({}, local, { profile: DEFAULTS.profile }) : local;
+    const c = merge(merge(clone(DEFAULTS), loc), mapManaged(managed));
     c.url = await siteUrl();   // vast; een oude "url" in de opslag telt niet
     return c;
   }
@@ -349,6 +351,7 @@
     }
     if (changes.length) {
       local.v = VERSION;
+      if (changes.includes("profile")) local.profileSet = true;
       await store.set("cfg", local);
       if (AK.log) await AK.log.add("Instellingen geïmporteerd (" + (source || "?") + "): " + changes.join(", ").slice(0, 300));
     }

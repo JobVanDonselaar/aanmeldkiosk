@@ -159,7 +159,8 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     await sw("chrome.storage.session.set({ kioskTabId: null })");
 
     // ---------------------------------------------------------------- 2. kiosktab + hartslag
-    await sw("AK.config.apply({v:1, profile:'blazor-aanmelden'}, 'e2e')"); await sleep(600);
+    // Verse extensie + PIN: profiel is de aanmeldfunctie (niet "Gewone website"), ook in de export naar de generator.
+    check("verse extensie: profiel = blazor-aanmelden (config en export)", (await sw("AK.config.load().then(c=>c.profile)")) === "blazor-aanmelden" && (await sw("AK.config.exportDoc().then(d=>d.profile)")) === "blazor-aanmelden");
     let site = await openTab("site", SITE);
     await waitFor(() => isoCtx(site), 8000); await sleep(1500);
     const st1 = await sw("chrome.storage.session.get(['kioskTabId','hbAt']).then(x=>x)");
@@ -332,7 +333,9 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     // ---------------------------------------------------------------- 8b. icoon en vanzelf heropenen (1.3.0)
     check("icoon groen: eigen instellingen actief op de aanmeldsite", await waitFor(() => sw("self.akIconOn()"), 4000) === true);
     const kid0 = await sw("chrome.storage.session.get('kioskTabId').then(x=>x.kioskTabId)");
+    check("tooltip groen: eigen instellingen actief", /eigen instellingen actief/.test(await sw("self.akIconTitle()")), await sw("self.akIconTitle()"));
     await sw("AK.config.apply({v:1, original:true}, 'e2e')"); await sleep(2500);
+    check("tooltip blauw: originele weergave genoemd", /originele weergave/.test(await sw("self.akIconTitle()")), await sw("self.akIconTitle()"));
     check("icoon blauw bij originele weergave", await waitFor(async () => (await sw("self.akIconOn()")) === false, 5000));
     await sw("AK.config.apply({v:1, original:false}, 'e2e')"); await sleep(2500);
     check("icoon weer groen na terug naar aangepast", await waitFor(() => sw("self.akIconOn()"), 5000) === true);

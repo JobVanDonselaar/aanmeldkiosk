@@ -145,6 +145,13 @@ const SW = (function () {
 
   /** Icoon groen = eigen instellingen actief op de aanmeldsite (paginascript geïnjecteerd, niet in originele weergave). */
   function iconActive(injected, original, autoOriginal) { return !!injected && !original && !autoOriginal; }
+  /** Waarom het icoon blauw of groen is (tooltip). */
+  function iconReason(needsPin, injected, original, autoOriginal) {
+    if (needsPin) return "Aanmeldkiosk: nog geen PIN ingesteld (open het menu om er een te kiezen)";
+    if (original || autoOriginal) return "Aanmeldkiosk: originele weergave van de aanmeldsite (menu, PIN)";
+    if (!injected) return "Aanmeldkiosk: aanmeldsite niet open (of nog aan het laden)";
+    return "Aanmeldkiosk: eigen instellingen actief (menu, PIN)";
+  }
   const ICONS = {
     blue: { 16: "icons/icon-16.png", 32: "icons/icon-32.png", 48: "icons/icon-48.png", 128: "icons/icon-128.png" },
     green: { 16: "icons/icon-16-groen.png", 32: "icons/icon-32-groen.png", 48: "icons/icon-48-groen.png", 128: "icons/icon-128-groen.png" },
@@ -227,7 +234,7 @@ const SW = (function () {
   }
 
   return {
-    openSettingsInPage, iconActive, ICONS, onlyAutoOpenChanged, TOKEN_MS, pruneTokens, tokenValid, readSiteInPage,
+    openSettingsInPage, iconActive, iconReason, ICONS, onlyAutoOpenChanged, TOKEN_MS, pruneTokens, tokenValid, readSiteInPage,
     MIN, LOAD_TIMEOUT_MS, MAX_LOAD_RETRIES, FAULT_RETRY_MS, HEARTBEAT_LOST_MS, SITE_ADMIN_IDLE_MS, FOREIGN_IDLE_MS,
     ADMIN_PAGE_IDLE_MS, AUTO_ORIGINAL_IDLE_MS, CONFIG_APPLY_IDLE_MS, RECOVERY_DELAY_MS, POPUP_MAX_MS, LOGIN_HOSTS,
     ACTIONS, LABELS, decideRecovery, loadRetryDelaySec, parseHhmm, nextNightly, nightlyDue, dateKey, originOf, hostOf,
@@ -562,17 +569,17 @@ function startServiceWorker() {
   }
 
   // ------------------------------------------------------------------ icoon (blauw = standaard, groen = eigen instellingen actief)
-  let iconOn = null;
+  let iconOn = null, iconTitle = null;
   async function updateIcon() {
     try {
       const cfg = await loadCfg(), st = await getState(), id = await sess("pageTabId");
       let live = false;
       if (typeof id === "number") { try { await chrome.tabs.get(id); live = true; } catch (_) { /* tab weg */ } }
-      const on = SW.iconActive(live, await originalActive(cfg), (st.autoOriginalSince || 0) > 0);
-      if (on === iconOn) return;
-      iconOn = on;
-      await chrome.action.setIcon({ path: on ? SW.ICONS.green : SW.ICONS.blue });
-      await chrome.action.setTitle({ title: on ? "Aanmeldkiosk: eigen instellingen actief (menu, PIN)" : "Aanmeldkiosk: menu (PIN)" });
+      const orig = await originalActive(cfg), auto = (st.autoOriginalSince || 0) > 0;
+      const on = SW.iconActive(live, orig, auto);
+      const title = SW.iconReason(await AK.config.needsPin(), live, orig, auto);
+      if (on !== iconOn) { iconOn = on; await chrome.action.setIcon({ path: on ? SW.ICONS.green : SW.ICONS.blue }); }
+      if (title !== iconTitle) { iconTitle = title; await chrome.action.setTitle({ title }); }
     } catch (_) { /* icoon is een extraatje */ }
   }
 
@@ -1039,6 +1046,10 @@ function startServiceWorker() {
       if (hasPin && !(await tokenOk(msg.token))) return { ok: false, needPin: true, error: "PIN nodig" };
       return openSiteSettings();
     }
+    if (msg.t === "showSite") {
+      if (hasPin && !(await tokenOk(msg.token))) return { ok: false, needPin: true, error: "PIN nodig" };
+      return showSite();
+    }
     if (msg.t === "getSiteSettings") {
       if (hasPin && !(await tokenOk(msg.token))) return { ok: false, needPin: true, error: "PIN nodig" };
       return readSite();
@@ -1079,30 +1090,41 @@ function startServiceWorker() {
   }
 
   /** Instellingen van de aanmeldsite uitlezen (alleen lezen) in de tab van de aanmeldsite. */
-  async function readSite() {
+  /** De sitetab: de kiosktab, of een tab op het adres van de aanmeldsite. Tab op de inlogpagina van Microsoft (adres niet leesbaar): de kiosktab telt dan ook. */
+  async function siteTab() {
     const cfg = await loadCfg(), origin = SW.originOf(cfg.url);
-    let tab = await kioskTab();
-    if (!tab || SW.originOf(tab.url) !== origin) {
-      const tabs = origin ? await chrome.tabs.query({ url: origin + "/*" }) : [];
-      tab = tabs[0] || null;
-    }
+    const kt = await kioskTab();
+    if (kt && (SW.originOf(kt.url) === origin || !kt.url)) return { tab: kt, onSite: SW.originOf(kt.url) === origin };
+    const tabs = origin ? await chrome.tabs.query({ url: origin + "/*" }) : [];
+    if (tabs[0]) return { tab: tabs[0], onSite: true };
+    // Kiosktab op een andere (leesbare) pagina, bijvoorbeeld het menu: geen sitetab.
+    return { tab: null, onSite: false };
+  }
+  async function readSite() {
+    const { tab, onSite } = await siteTab();
     if (!tab) return { ok: false, error: "geen-tab" };
+    if (!onSite) return { ok: false, error: "inlogpagina", tabId: tab.id };   // Microsoft-inlogpagina: wel een tab, nog niet ingelogd
     try {
       const [r] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, world: "MAIN", func: SW.readSiteInPage });
       const res = r && r.result;
       if (!res) return { ok: false, error: "fout" };
-      return res.ok ? res : Object.assign({}, res, { ok: false });
-    } catch (e) { return { ok: false, error: "geen-tab" }; }
+      return res.ok ? res : Object.assign({}, res, { ok: false, tabId: tab.id });
+    } catch (e) { return { ok: false, error: "inlogpagina", tabId: tab.id }; }
+  }
+
+  /** Generator: de tab van de aanmeldsite naar voren halen (of openen als die er niet is). */
+  async function showSite() {
+    const cfg = await loadCfg();
+    const { tab } = await siteTab();
+    if (!tab) { await chrome.tabs.create({ url: cfg.url, active: true }); await log("Generator: aanmeldsite geopend"); return { ok: true, opened: true }; }
+    await chrome.tabs.update(tab.id, { active: true });
+    try { await chrome.windows.update(tab.windowId, { focused: true }); } catch (_) { /* */ }
+    return { ok: true };
   }
 
   /** Generator: de instellingenpagina van de aanmeldsite openen in de sitetab (die wordt actief). Is er geen sitetab, dan wordt die geopend. */
   async function openSiteSettings() {
-    const cfg = await loadCfg(), origin = SW.originOf(cfg.url);
-    let tab = await kioskTab();
-    if (!tab || SW.originOf(tab.url) !== origin) {
-      const tabs = origin ? await chrome.tabs.query({ url: origin + "/*" }) : [];
-      tab = tabs[0] || null;
-    }
+    const cfg = await loadCfg(), st = await siteTab(), tab = st.tab;
     if (!tab) {
       await chrome.tabs.create({ url: cfg.url, active: true });
       await log("Generator: aanmeldsite geopend (geen sitetab)");
@@ -1116,7 +1138,7 @@ function startServiceWorker() {
       try { await chrome.windows.update(tab.windowId, { focused: true }); } catch (_) { /* */ }
       await log("Generator: instellingenpagina van de aanmeldsite geopend");
       return { ok: true };
-    } catch (e) { return { ok: false, error: "geen-tab" }; }
+    } catch (e) { return { ok: false, error: "inlogpagina", tabId: tab.id }; }
   }
 
   // ------------------------------------------------------------------ menu (pages/menu.html)
@@ -1131,7 +1153,8 @@ function startServiceWorker() {
     await chrome.tabs.update(tabId, { url: MENU + "?return=" + encodeURIComponent(back || ""), active: true });
   }
   self.akOpenMenu = openMenu;   // voor de E2E-test
-  self.akIconOn = () => iconOn;   // voor de E2E-test
+  self.akIconOn = () => iconOn;
+  self.akIconTitle = () => iconTitle;   // voor de E2E-test
 
   // Badge op de extensieknop zolang er instellingen van de generator wachten.
   async function updateBadge() {

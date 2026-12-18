@@ -118,6 +118,7 @@ GitHub Pages, `qr.vandonselaar.nl`, localhost):
 | `ping` | – | `{ok, version, id, hasPin}` (`hasPin` sinds 1.3.0: de generator toont dan eerst een PIN-scherm) |
 | `checkPin` (1.3.0) | `pin` | Zonder PIN op de extensie: `{ok:true, noPin:true}`. Goed: `{ok:true, token}` (tijdelijk bewijs, 2 uur). Fout: `{ok:false, wrong:true, attemptsLeft}` of `{ok:false, locked:true, seconds}` (zelfde lockout als `AK.pin.check` in het menu). **PIN en hash gaan nooit naar de generator.** |
 | `openSiteSettings` (1.3.0) | `token` (verplicht als er een PIN is) | De sw zoekt de sitetab (kiosktab, anders een tab op de site-origin; is die er niet: opent hij de aanmeldsite en antwoordt `{ok:false, error:'geen-tab', opened:true}`), draait in de MAIN-wereld `SW.openSettingsInPage` (`Blazor.navigateTo('/Settings')`, alleen navigeren) en maakt de tab actief. `{ok:true}` of `{ok:false, error}` (`niet-ingelogd`, `geen-licentie`, `geen-pagina`, `geen-tab`); zonder geldig token `{ok:false, needPin:true}` |
+| `showSite` (na 1.3.0) | `token` (verplicht als er een PIN is) | Haalt de sitetab naar voren (ook als die op de inlogpagina staat); is er geen sitetab, dan opent de sw de aanmeldsite. `{ok:true, opened?}` of `{ok:false, needPin:true}` |
 | `getSiteSettings` (1.3.0) | `token` (verplicht als er een PIN is) | Zie hieronder. Zonder geldig token: `{ok:false, needPin:true, error}` |
 | `applyConfig` | `config` (JSON-object, schema 1) **of** `text` (AK1/JSON/link) | `{ok:true, pending:true}`; of `{ok:false, error}` als `validate` faalt |
 
@@ -134,7 +135,7 @@ bestaande config én in het document vraagt het menu een nieuwe PIN.
 tokens worden niet gelogd en niet doorgegeven. Antwoord:
 `{ok:true, location:{id,name}|null, administration, licence, colors, settings:{color, logo (base64 PNG), before, after, widCheck, useQrCode,
 showAppointmentTime, showDoctorName, showRoomName, showContactInfo, secondsOnScreen}, welcome:{locationName, message}|null}` (welkomstbericht van de
-gekozen locatie), of `{ok:false, error}` met `error` = `geen-tab` (aanmeldsite niet open), `niet-ingelogd`, `geen-licentie`, `geen-adres`,
+gekozen locatie), of `{ok:false, error}` met `error` = `geen-tab` (aanmeldsite niet open), `inlogpagina` (de tab staat op de inlogpagina van Microsoft; de sw herkent die als kiosktab, ook al is het adres niet leesbaar), `niet-ingelogd`, `geen-licentie`, `geen-adres`,
 `http-<n>`, `fout`. Bij de drie eerste melden menu en generator: ‘Log in op de aanmeldsite en kies licentie en locatie’.
 
 **Extensie → generator** (knop *Openen in generator* in het menu): opent `<generator-url>#ak=<AK1-tekst>`; de generator leest bij laden `location.hash`

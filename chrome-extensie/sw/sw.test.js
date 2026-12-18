@@ -128,6 +128,11 @@ test("icoon: groen alleen met paginascript en zonder originele weergave", () => 
   assert.strictEqual(SW.iconActive(false, false, false), false);
   assert.strictEqual(SW.iconActive(true, true, false), false);
   assert.strictEqual(SW.iconActive(true, false, true), false);
+  assert.ok(/geen PIN/.test(SW.iconReason(true, true, false, false)));
+  assert.ok(/niet open/.test(SW.iconReason(false, false, false, false)));
+  assert.ok(/originele/.test(SW.iconReason(false, true, true, false)));
+  assert.ok(/originele/.test(SW.iconReason(false, true, false, true)));
+  assert.ok(/eigen instellingen actief/.test(SW.iconReason(false, true, false, false)));
   for (const set of Object.values(SW.ICONS)) for (const f of Object.values(set)) assert.ok(fs.existsSync(path.join(__dirname, "..", f)), f);
 });
 

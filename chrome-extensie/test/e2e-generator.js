@@ -90,14 +90,27 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await send("Page.reload", {}, S); await sleep(3000);
     check("#ak= wordt ingelezen (naam in het formulier)", await waitFor(async () => (await ev("document.getElementById('name').value")) === "Uit extensie", 8000), await ev("document.getElementById('name').value"));
 
+    // Doc van een verse (oude) extensie: profile "geen" op de aanmeldfunctie → generator toont de aanmeldfunctie, niet "Gewone website"
+    const akGeen = await AK.config.encode({ v: 1, name: "Vers", url: "https://aanmeldfunctie.exquise.nl/", profile: "geen", pin: "" });
+    await send("Page.navigate", { url: GEN + "#ak=" + encodeURIComponent(akGeen) }, S); await sleep(300);
+    await send("Page.reload", {}, S); await sleep(3000);
+    check("#ak= met profile geen op de aanmeldfunctie → profiel aanmeldfunctie", await waitFor(async () => (await ev("document.getElementById('profile').value")) === "blazor-aanmelden", 8000), await ev("document.getElementById('profile').value"));
+    check("voorbeeld toont geen 'Gewone website'", !/Gewone website/.test(await ev("document.body.innerText")));
+    // al vastgezette stand (localStorage) herstelt zich bij laden
+    await ev("(()=>{const k='akQrGenerator.v1'; const o=JSON.parse(localStorage.getItem(k)||'{}'); o.profile='geen'; o.url='https://aanmeldfunctie.exquise.nl/'; localStorage.setItem(k, JSON.stringify(o)); return true})()");
+    await send("Page.navigate", { url: GEN }, S); await sleep(300);
+    await send("Page.reload", {}, S); await sleep(3000);
+    check("bewaarde stand met geen herstelt zich", await ev("document.getElementById('profile').value") === "blazor-aanmelden", await ev("document.getElementById('profile').value"));
     // extensie met PIN (gestubd: chrome.runtime.sendMessage antwoordt als de extensie): PIN-scherm vóór gebruik, daarna siteinstellingen
     const STUB = `(()=>{ const TOK='t'.repeat(32); let fails=0; window.__calls=[];
       window.chrome = window.chrome || {}; chrome.runtime = chrome.runtime || {};
       chrome.runtime.sendMessage = (id, msg, cb) => { window.__calls.push(msg.t); let r;
         if (msg.t==='ping') r={ok:true,version:'1.3.0',id,hasPin:true};
         else if (msg.t==='checkPin') { if (msg.pin==='1234') r={ok:true,token:TOK}; else { fails++; r={ok:false,wrong:true,attemptsLeft:5-fails}; } }
+        else if (msg.t==='showSite') r={ok:true};
+        else if (msg.t==='getSiteSettings' && window.__err) r={ok:false,error:window.__err};
         else if (msg.t==='getSiteSettings') r = msg.token===TOK ? {ok:true,location:{id:800000,name:'Kwadijk'},administration:'Praktijk X',licence:'Licentie Y',
-          settings:{color:'#4400FF',logo:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',before:120,after:120,widCheck:true,useQrCode:false,showAppointmentTime:true,showDoctorName:true,showRoomName:true,showContactInfo:true,secondsOnScreen:25},
+          settings:{color:window.__color||'#4400FF',logo:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',before:120,after:120,widCheck:true,useQrCode:false,showAppointmentTime:true,showDoctorName:true,showRoomName:true,showContactInfo:true,secondsOnScreen:25},
           welcome:{locationName:'Kwadijk',message:'Welkom in Kwadijk'}} : {ok:false,needPin:true,error:'PIN nodig'};
         else if (msg.t==='openSiteSettings') r = msg.token===TOK ? {ok:true} : {ok:false,needPin:true};
         else r={ok:false,error:'onbekend'};
@@ -131,6 +144,21 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await ev("document.getElementById('logoUseSite').click(); true"); await sleep(300);
     check("knop zet het logo van de site", await ev("userLogo.endsWith('KmMIQAAAABJRU5ErkJggg==')") && await ev("document.getElementById('logoUseSite').hidden"));
     await shot("generator-siteinstellingen.png");
+    // automatisch herlezen bij terugkeren in het tabblad (hooguit eens per 5 s); wijziging wordt gemeld
+    const calls0 = await ev("window.__calls.filter(c=>c==='getSiteSettings').length");
+    await ev("window.__color='#112233'; document.dispatchEvent(new Event('visibilitychange')); true"); await sleep(600);
+    check("binnen 5 s geen tweede uitleesverzoek", (await ev("window.__calls.filter(c=>c==='getSiteSettings').length")) === calls0);
+    await sleep(5000);
+    await ev("document.dispatchEvent(new Event('visibilitychange')); true"); await sleep(800);
+    const st1 = await ev("document.getElementById('extStat').textContent");
+    check("terug in het tabblad: opnieuw uitgelezen, 'Bijgewerkt om' met wat er wijzigde", /Bijgewerkt om/.test(st1) && /gewijzigd: .*kleur/.test(st1), st1);
+    for (const [err, knop] of [["inlogpagina", "Naar de aanmeldsite"], ["geen-tab", "Aanmeldsite openen"], ["geen-licentie", "Naar de aanmeldsite"]]) {
+      await ev(`window.__err='${err}'; document.getElementById('siteRead').click(); true`); await sleep(700);
+      check("melding " + err + ": duidelijke tekst en knop '" + knop + "'", await ev(`(()=>{const g=document.getElementById('siteGo'); return !g.hidden && g.textContent==='${knop}' && document.getElementById('extStat').className==='err'})()`), await ev("document.getElementById('extStat').textContent"));
+    }
+    await shot("generator-melding-geen-licentie.png");
+    await ev("document.getElementById('siteGo').click(); true"); await sleep(500);
+    check("knop stuurt showSite", await ev("window.__calls.includes('showSite')"));
   } catch (e) { fails++; console.log("FOUT onverwacht: " + (e && e.stack || e)); }
   finally {
     if (reuse) { try { await send("Target.closeTarget", { targetId: GENTARGET }); } catch (_) { /* */ } } else try { await send("Browser.close"); } catch (_) { proc.kill(); }
