@@ -207,7 +207,15 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     const PVD = "document.getElementById('pv').contentDocument";
     const type = async txt => { await send("Input.dispatchKeyEvent", { type: "keyDown", key: "a", code: "KeyA", modifiers: 2, commands: ["selectAll"] }, S); await send("Input.dispatchKeyEvent", { type: "keyUp", key: "a", code: "KeyA", modifiers: 2 }, S); await send("Input.insertText", { text: txt }, S); await sleep(500); };
     await ev("setPvMode(true); true"); await sleep(500);
+    const BOX = "(()=>{const r=document.getElementById('frame').getBoundingClientRect(); return [r.left,r.top,r.width,r.height]})()";
+    const RECT = sel => `(()=>{const r=document.querySelector('${sel}').getBoundingClientRect(); return [r.left,r.top,r.width,r.height]})()`;
+    await ev("if(!document.querySelector('.panel.open')) showPanel('koppeling'); true"); await sleep(500);
+    const tab0 = await ev(BOX), tile = await ev(RECT(".panel.open")), tileSh = await ev("document.querySelector('.panel.open').dataset.panel");
     await ev(`${PVD}.querySelector('[data-ed=welcome]').click(); true`); await sleep(700);
+    const tab1 = await ev(BOX), pop = await ev(RECT("#edPop")), near = (x, y, t) => x.every((v, i) => Math.abs(v - y[i]) <= t);
+    check("tablet blijft even groot tijdens het bewerken (bounding box gelijk)", near(tab0, tab1, 1), JSON.stringify([tab0, tab1]));
+    check("paneel heeft dezelfde rechthoek als het onderste vak (±2px)", near(pop, tile, 2), JSON.stringify([tileSh, pop, tile]));
+    check("onderste vak is tijdens het bewerken niet zichtbaar", await ev("getComputedStyle(document.querySelector('.panel.open')).visibility==='hidden'"));
     const geo = await ev(`(()=>{const f=document.getElementById('pv').getBoundingClientRect(), s=f.width/PV_W, e=${PVD}.querySelector('[data-ed=welcome]').getBoundingClientRect(), i=document.getElementById('edIn'), o=i.getBoundingClientRect(), p=document.getElementById('edPop').getBoundingClientRect(), fr=document.getElementById('frame').getBoundingClientRect(), cs=getComputedStyle(i); return {open: i.classList.contains('open'), dy: Math.abs((o.top+o.height/2)-(f.top+(e.top+e.bottom)/2*s)), fs: parseFloat(cs.fontSize), efs: parseFloat(${PVD}.defaultView.getComputedStyle(${PVD}.querySelector('[data-ed=welcome]')).fontSize)*s, below: p.top >= fr.bottom - 4, inside: o.left>=f.left && o.right<=f.right, popW: p.width, val: i.value}})()`);
     check("klik op een tekst: veld valt over de tekst (zelfde lettergrootte), binnen het voorbeeld", geo.open && geo.dy < 14 && Math.abs(geo.fs - geo.efs) < 1.5 && geo.inside, JSON.stringify(geo));
     check("opties staan in een eigen paneel onder de tablet (niet over het scherm)", geo.below && geo.popW > 500, JSON.stringify(geo));
@@ -249,6 +257,64 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     check("Standaardtekst terugzetten: veld bevat de standaardtekst weer, niets opgeslagen", await ev("document.getElementById('edIn').value==='Meld u zich bij de balie' && !LT.nl.go_to_desk"));
     await ev("document.getElementById('edOk').click(); true"); await sleep(400);
     check("Klaar sluit het paneel", await ev("!document.getElementById('edPop').classList.contains('open') && !document.getElementById('edIn').classList.contains('open')"));
+    await ev(`if(!document.querySelector('.panel.open')) showPanel('${tileSh}'); true`); await sleep(500);
+    check("na Klaar is het onderste vak weer zichtbaar en de tablet nog even groot", await ev("getComputedStyle(document.querySelector('.panel.open')).visibility==='visible'") && near(tab0, await ev(BOX), 1));
+    // alles wat je typt wordt bewaard: Enter, Klaar, klik ernaast, ander scherm, ander taal-tab; alleen Esc zet terug
+    await ev("pvGo('birthday'); true"); await sleep(700);
+    const H2 = `${PVD}.querySelector('h2 [data-ed], [data-ed]')`;
+    const hk = await ev(`${H2}.dataset.ed`);
+    const clickAt = async (x, y) => { await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y }, S); await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 }, S); await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 }, S); };
+    const centre = async q => { const r = await ev(`(()=>{const f=document.getElementById('pv').getBoundingClientRect(), s=f.width/PV_W, e=${q}.getBoundingClientRect(); return [f.left+(e.left+e.width/2)*s, f.top+(e.top+e.height/2)*s]})()`); return r; };
+    const qrHas = async t => { await sleep(1700); const d = await AK.config.decode(await ev("(current && current.text) || ''")); return !!d && JSON.stringify(d).includes(t); };
+    const ways = [
+      ["Enter", async () => { await ev("document.getElementById('edIn').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true})); true"); }],
+      ["Klaar", async () => { await ev("document.getElementById('edOk').click(); true"); }],
+      ["klik ernaast", async () => { await clickAt(1000, 20); }],
+      ["ander scherm", async () => { await ev("pvGo('gender'); true"); await sleep(500); await ev("pvGo('birthday'); true"); }],
+      ["ander taal-tab", async () => { await ev("selectTab('en'); true"); await sleep(300); await ev("selectTab('nl'); true"); }],
+    ];
+    let wi = 0;
+    for (const [naam, sluit] of ways) {
+      wi++; const txt = "Bewaard via " + naam.replace(/\W/g, "") + wi;
+      const [cx, cy] = await centre(H2);
+      await clickAt(cx, cy); await sleep(500);
+      const opened = await ev("document.getElementById('edIn').classList.contains('open') && document.activeElement===document.getElementById('edIn')");
+      check(`korte klik (mousePressed/Released) op de kop opent het veld met focus (${naam})`, opened);
+      await type(txt);
+      await sluit(); await sleep(500);
+      const inPv = await ev(`${PVD}.querySelector('[data-ed="${hk}"]').textContent.includes(${JSON.stringify(txt)})`);
+      check(`${naam}: typen wordt bewaard in het voorbeeld`, inPv && await ev(`LT.nl[${JSON.stringify(hk)}]===${JSON.stringify(txt)}`), await ev(`${PVD}.querySelector('[data-ed="${hk}"]').textContent`));
+      check(`${naam}: ... en in de QR`, await qrHas(txt));
+      check(`${naam}: veld is dicht`, await ev("!document.getElementById('edIn').classList.contains('open') && !document.getElementById('edPop').classList.contains('open')"));
+    }
+    await ev(`delete LT.nl[${JSON.stringify(hk)}]; update(); true`); await sleep(500);
+    // selectiekader van het logo volgt het logo van het huidige scherm
+    await ev("pvGo('start'); true"); await sleep(700);
+    await ev("document.getElementById('layLogo').value=140; document.getElementById('layLogo').dispatchEvent(new Event('input',{bubbles:true})); true"); await sleep(900);
+    await ev("lselSet('logo'); true"); await sleep(400);
+    const frameInfo = async () => ev(`(()=>{const d=${PVD}, b=d.getElementById('ak-lsel'), r=b.getBoundingClientRect(), on=b.classList.contains('on'); const app=d.getElementById('app'); const imgs=[...app.querySelectorAll('img')].map(i=>{const q=i.getBoundingClientRect(); return [q.left,q.top,q.width,q.height]}); const lb=logoBox(d); return {on, lsel, box:[r.left,r.top,r.width,r.height], lb: lb&&[lb.left,lb.top,lb.right-lb.left,lb.bottom-lb.top], imgs, h:innerHeight, pvH:PV_H}})()`);
+    const fi0 = await frameInfo();
+    check("start: kader 'Logo 140%' valt om het logo (±4px)", fi0.on && fi0.lb && fi0.box.every((v, i) => Math.abs(v - fi0.lb[i]) <= 4) && fi0.box[2] > 150, JSON.stringify(fi0));
+    // wisselen via pvFollow (focus op een instelling van een ander scherm): het kader mag niet op de oude plek blijven staan
+    await ev("pvScreen='birthday'; renderPreview(); true"); await sleep(700);
+    const fi1 = await frameInfo();
+    check("Geboortedatum met logo geselecteerd: geen kader op de plek van het startscherm; of een kader dat om het logo van dat scherm valt (±4px)", !fi1.on || (fi1.lb && fi1.box.every((v, i) => Math.abs(v - fi1.lb[i]) <= 4)), JSON.stringify(fi1));
+    await ev("pvGo('start'); true"); await sleep(700);
+    await ev("lselSet('tile'); true"); await sleep(400);
+    await ev("pvGo('gender'); true"); await sleep(700);
+    const fi2 = await ev(`(()=>{const b=${PVD}.getElementById('ak-lsel'), r=b.getBoundingClientRect(), c=cardEl(${PVD}), q=c&&c.getBoundingClientRect(); return {on:b.classList.contains('on'), r:[r.left,r.top,r.width,r.height], c:q&&[q.left,q.top,q.width,q.height]}})()`);
+    check("kaart-kader volgt de kaart van het huidige scherm (±4px)", !fi2.on || (fi2.c && fi2.r.every((v, i) => Math.abs(v - fi2.c[i]) <= 4)), JSON.stringify(fi2));
+    await ev("lselSet(null); pvGo('start'); true"); await sleep(400);
+    // leesbaarheid van het invoerveld: tekst en achtergrond hebben voldoende contrast (≥ 4,5), ook op de gekleurde QR-tegel
+    const contrast = async sel => { await ev(`${PVD}.querySelector(${JSON.stringify(sel)}).click(); true`); await sleep(600); return ev(`(()=>{const c=getComputedStyle(document.getElementById('edIn')); const p=v=>/rgba?\\(([^)]+)\\)/.exec(v)[1].split(',').map(Number).slice(0,3); const L=a=>{const f=v=>{v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}; return .2126*f(a[0])+.7152*f(a[1])+.0722*f(a[2])}; const x=L(p(c.webkitTextFillColor)), y=L(p(c.backgroundColor)); return {ratio:(Math.max(x,y)+.05)/(Math.min(x,y)+.05), ink:c.webkitTextFillColor, bg:c.backgroundColor, a:+(/rgba\\(.*,\\s*([\\d.]+)\\)/.exec(c.backgroundColor)||[0,1])[1]}})()`); };
+    await ev("pvGo('start'); true"); await sleep(600);
+    const cq = await contrast('[data-test-id="button-qr"] [data-ed]');
+    check("invoerveld op de paarse QR-tegel: contrast tekst/achtergrond ≥ 4,5, achtergrond niet wit-op-wit", cq.ratio >= 4.5, JSON.stringify(cq));
+    await shot("tekst-op-qr-tegel.png");
+    await ev("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); true"); await sleep(300);
+    const cw = await contrast('[data-ed=welcome]');
+    check("invoerveld op een witte kaart: contrast ≥ 4,5", cw.ratio >= 4.5, JSON.stringify(cw));
+    await ev("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); true"); await sleep(300);
     // naamvelden met keuze uit de aanmeldsite / weglaten / eigen tekst
     await ev("pvGo('start'); true"); await sleep(700);
     await ev(`${PVD}.querySelector('[data-ed=name]').click(); true`); await sleep(600);

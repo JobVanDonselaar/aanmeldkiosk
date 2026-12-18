@@ -425,11 +425,23 @@
   #edPop button.main, #edPop .edFoot button { height:34px; padding:0 14px; border-radius:10px; background:var(--soft); color:var(--ink); font-weight:600; font-size:13px; }
   #edPop button.main { background:var(--edAcc); color:#fff; }
   #edPop button:disabled { opacity:.45; cursor:default; }
-  #edIn { position:fixed; z-index:91; display:none; box-sizing:border-box; margin:0; padding:0 !important; border:0 !important; border-radius:6px; background:#fff !important; resize:none; overflow:hidden; min-height:0 !important; outline:3px solid var(--edAcc); outline-offset:6px; box-shadow:0 0 0 9px rgba(37,99,235,.14); caret-color:var(--edAcc); }
+  #edIn { position:fixed; z-index:91; display:none; box-sizing:border-box; margin:0; padding:0 !important; border:0 !important; border-radius:6px; background:#fff; resize:none; overflow:hidden; min-height:0 !important; outline:3px solid var(--edAcc); outline-offset:6px; box-shadow:0 0 0 9px rgba(37,99,235,.14); caret-color:var(--edAcc); }
   #edIn.open { display:block; } #edIn[hidden] { display:none !important; } #edIn::placeholder { color:rgba(100,116,139,.75); opacity:1; }
   #edLink { position:fixed; inset:0; width:100vw; height:100vh; z-index:90; pointer-events:none; display:none; }
   #edLink.on { display:block; }
-  #tabletBox { padding-bottom:var(--edH); }
+  /* Brede schermen: het paneel neemt de plek en maat van het onderste vak in (positie via JS: edDock), de tablet blijft even groot. */
+  body.ed-on .panel.open { opacity:0; visibility:hidden; pointer-events:none; transition:none; }
+  @media (min-width:901px) {
+    #edPop { left:calc(50% + var(--side) / 2); right:auto; margin:0; transform:translateX(-50%); bottom:calc(var(--dockH) + 10px); width:min(1400px,calc(100vw - var(--side) - 32px)); height:130px; border-radius:18px; border-top-width:4px; overflow:auto; }
+    #edPop.open { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr); align-content:start; }
+    #edPop .edHead { grid-column:1/-1; padding:5px 14px; }
+    #edPop .edBody { display:contents; }
+    #edPop .edBody > div:first-child { grid-column:1; padding:8px 0 0 14px; } #edPop .edBody > div:last-child { grid-column:2; padding:8px 0 0; }
+    #edPop .edBody .d { margin-top:5px; }
+    #edPop .edFoot { grid-column:3; grid-row:2; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:8px; padding:8px 14px 0 0; }
+    #edPop .edFoot .k { margin:0; }
+    #edVar { grid-column:1/-1; }
+  }
   #edVar { margin:0 14px; font-size:12.5px; }
   #edVar summary { margin-top:4px; }
   #edVarList { max-height:260px; overflow-y:auto; padding-right:4px; }
@@ -439,7 +451,7 @@
   /* ---------- Smalle schermen ---------- */
   @media (max-width:1180px) { #pvTabs { position:static; transform:none; max-width:none; flex:1; min-width:0; } .brand h1 { display:none; } }
   @media (max-width:900px) {
-    #edPop { bottom:12px; width:calc(100vw - 16px); } #edPop .edBody { grid-template-columns:1fr; } #tabletBox { padding-bottom:0; }
+    #edPop { bottom:12px; width:calc(100vw - 16px); } #edPop .edBody { grid-template-columns:1fr; }
     body { overflow:auto; }
     #bar { position:sticky; flex-wrap:wrap; height:auto; padding:10px 12px; gap:8px; background:rgba(238,240,243,.92); backdrop-filter:blur(10px); }
     #pvTabs { order:3; flex-basis:100%; }
@@ -1543,6 +1555,9 @@ function renderPreview() {
   if (doc.getElementById("cc").textContent !== cc) doc.getElementById("cc").textContent = cc;
   const html = screenHtml();
   if (html !== pvKey) { doc.getElementById("app").innerHTML = html; pvKey = html; }
+  // Ander scherm of andere taal terwijl een tekst open staat: eerst bewaren wat er getypt is, dan pas verder.
+  if (lsel && lsel !== "tile" && lselScr !== pvScreen) lsel = null;   // logo- en knoppenkader horen bij het scherm waarop ze gekozen zijn
+  if (edState && (pvLang !== edState.code || !doc.querySelector(`[data-ed="${edState.k}"]`))) edClose(true);
   if (pvScreen === "birthday") bdShow(doc);
   pvFit();
   flashPreview();
@@ -1708,6 +1723,7 @@ function fitPreview() {
   $("screen").style.height = Math.round(PV_H * s) + "px";
   $("pv").style.transform = `scale(${s})`;
   if (edState) edMark();
+  lselPlace();
 }
 
 const TAB_ORDER = [...document.querySelectorAll(".tabs button")].map(b => b.dataset.tab);
@@ -1775,6 +1791,14 @@ function pvAttach() {
   doc.akSim = true;
   doc.addEventListener("click", onEdClick, true);
   doc.addEventListener("pointerdown", onEdPointer, true);
+  // Een korte tik moet altijd openen, ook als het voorbeeld tussen indrukken en loslaten opnieuw getekend wordt (dan komt er geen click).
+  doc.addEventListener("pointerup", e => {
+    if (!pvEdit || e.button > 0 || !e.target.closest) return;
+    const el = e.target.closest("[data-ed]");
+    if (!el || el.closest("[data-ak-fixed],[data-ak-show],button:disabled") || (e.target.closest("#ak-lsel"))) return;
+    const k = el.dataset.ed, code = pvLang;
+    setTimeout(() => { if (pvEdit && (!edState || edState.k !== k || edState.code !== code) && doc.querySelector(`[data-ed="${k}"]`)) edOpen(k); }, 120);
+  }, true);
   doc.addEventListener("click", onSimClick);
   doc.addEventListener("submit", e => e.preventDefault());
   doc.addEventListener("keydown", e => { if (e.key === "Escape" && edState) edClose(false); if (e.key === "Escape" && lsel) lselSet(null); });
@@ -1826,12 +1850,14 @@ function onEdClick(e) {
 
 // ---- layout: select the card, the logo or the buttons in the preview and drag the corner handle to resize
 const LSEL = { tile: ["Kaart", "layTile"], logo: ["Logo", "layLogo"], buttons: ["Knoppen", "layButtons"] };
-let lsel = null, ldrag = null;
+let lsel = null, ldrag = null, lselScr = "";
 const pvThemed = () => $("profile").value !== "geen" && $("style").value !== "uit";
 function cardEl(doc) { return doc.querySelector('#app [class*="h-[calc(100vh-224px)]"] > div > .grid.place-items-center'); }
 function logoBox(doc) {
   const card = cardEl(doc);
   if (!card || !doc.documentElement.classList.contains("ak-card-logo")) return null;
+  // Alleen het logo dat de logogrootte (--ak-logo-s) echt volgt: dat op het startscherm. Op de vervolgstappen heeft de site een vaste, kleine logohoogte.
+  if (!card.querySelector('[data-test-id="button-qr"], [data-test-id="button-manual"]')) return null;
   const st = doc.defaultView.getComputedStyle(card, "::before");
   const h = parseFloat(st.height);
   if (st.content === "none" || st.display === "none" || !(h > 0)) return null;
@@ -1867,7 +1893,7 @@ function lpick(t, e) {
   return e.clientY >= Math.max(r.top, top) && e.clientY <= Math.min(r.bottom, bottom) ? "tile" : null;
 }
 function lselSet(k) {
-  lsel = k;
+  lsel = k; lselScr = pvScreen;
   if (k) pvHint(`<b>${LSEL[k][0]}</b> geselecteerd: sleep het rondje rechtsonder om groter of kleiner te maken (60–160%).${k === "buttons" ? " Klik op de tekst in een knop om die te wijzigen." : ""} Klik ernaast om te stoppen.`);
   else if (!$("pvHint").classList.contains("warn")) pvHint(edHintText());
   lselPlace();
@@ -1941,6 +1967,7 @@ function edOpen(k) {
   edSyncUi();
   edVariants();
   edLangBtns();
+  document.body.classList.add("ed-on");
   $("edPop").classList.add("open"); $("edIn").classList.add("open");
   edMark();
   edCaret();
@@ -1978,7 +2005,7 @@ function edSyncUi() {
   $("edReset").disabled = edSame($("edIn").value, edTextDefault(code, k));
   const def = edDefault(code, k), tpl = /\{\d\}/.test(def + nlOriginal(k));
   $("edDef").innerHTML = sel && !custom
-    ? (sel.value === "show" ? "De tablet toont hier de naam uit de aanmeldsite (in het voorbeeld een nepnaam)." : "Deze regel blijft leeg op de tablet.")
+    ? (sel.value === "show" ? "De tablet toont hier de naam uit de aanmeldsite" + (siteReal[k === "location" ? "location" : "name"] ? "." : " (in het voorbeeld een nepnaam).") : "Deze regel blijft leeg op de tablet.")
     : (sel ? (code === "nl" ? "Eigen tekst. " : `Leeg = zelfde als Nederlands${(LT.nl[k] || "").trim() ? "" : " (nog leeg)"}. `) : `Standaardtekst: <b>${esc(def)}</b>. Wis je de tekst of typ je hem weer precies zo, dan geldt de standaardtekst.`) +
       (tpl ? "<br>Gebruik {0} voor de tijd, {1} voor de behandelaar en {2} voor de kamer." : "");
 }
@@ -2016,6 +2043,10 @@ function edMark() {
 const edMeasure = document.createElement("canvas").getContext("2d");
 const edSolid = c => { const m = /rgba?\(([^)]+)\)/.exec(c || ""); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return (p.length > 3 ? p[3] : 1) > .5 ? p.slice(0, 3) : null; };
 const edLuma = p => (0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]) / 255;
+const edLin = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+const edLum = p => .2126 * edLin(p[0]) + .7152 * edLin(p[1]) + .0722 * edLin(p[2]);
+/** WCAG-contrastverhouding tussen twee [r,g,b]-kleuren. */
+const edRatio = (a, b) => { const x = edLum(a), y = edLum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
 /** Leesbare effen kleuren voor het invoerveld: de tekst in het voorbeeld kan doorzichtig zijn (kleurverloop, background-clip:text). */
 function edColors(el) {
   const win = el.ownerDocument.defaultView, had = el.classList.contains("ak-editing");
@@ -2033,16 +2064,16 @@ function edColors(el) {
     }
   } finally { if (had) el.classList.add("ak-editing"); }
   bg = bg || [255, 255, 255];
-  if (!ink || Math.abs(edLuma(ink) - edLuma(bg)) < .35) ink = edLuma(bg) > .5 ? [15, 23, 42] : [255, 255, 255];
+  // De echte tekstkleur blijft; is het contrast met de achtergrond te laag (< 4,5), dan wordt het donker of licht, wat het beste past.
+  if (!ink || edRatio(ink, bg) < 4.5) { const d = [15, 23, 42], l = [255, 255, 255]; ink = edRatio(d, bg) >= edRatio(l, bg) ? d : l; }
   return { ink: `rgb(${ink.join(",")})`, bg: `rgb(${bg.join(",")})` };
 }
 function edPlace(el) {
   const pop = $("edPop"), ov = $("edIn");
   if (!pop.classList.contains("open")) return;
   const wide = matchMedia("(min-width:901px)").matches;
-  // Ruimte onder het voorbeeld voor het paneel: de tablet wordt iets kleiner.
-  const need = wide ? pop.offsetHeight + 24 : 0;
-  if (need !== edReserved) { edReserved = need; document.documentElement.style.setProperty("--edH", need + "px"); fitPreview(); return; }
+  // Het paneel valt precies over het onderste vak (of op de standaardplek als er geen open is); de tablet verandert niet.
+  edDock(pop, wide);
   const fr = $("pv").getBoundingClientRect(), s = fr.width / PV_W;
   const r = el ? el.getBoundingClientRect() : { left: PV_W / 2 - 200, right: PV_W / 2 + 200, top: PV_H * .375, bottom: PV_H * .45, width: 400, height: PV_H * .075 };
   const x0 = fr.left + r.left * s, x1 = fr.left + r.right * s, y0 = fr.top + r.top * s, y1 = fr.top + r.bottom * s;
@@ -2053,7 +2084,8 @@ function edPlace(el) {
     const ls = parseFloat(cs.letterSpacing) ? parseFloat(cs.letterSpacing) * s : 0, col = edColors(el);
     const center = cs.textAlign === "center";
     Object.assign(ov.style, { fontFamily: cs.fontFamily, fontSize: fs + "px", fontWeight: cs.fontWeight, fontStyle: cs.fontStyle, lineHeight: lh + "px",
-      letterSpacing: ls ? ls + "px" : "normal", textTransform: cs.textTransform, color: col.ink, webkitTextFillColor: col.ink, background: col.bg,
+      letterSpacing: ls ? ls + "px" : "normal", textTransform: cs.textTransform, color: col.ink, webkitTextFillColor: col.ink, background: col.bg, outlineColor: col.ink, caretColor: col.ink,
+      boxShadow: `0 0 0 9px ${col.ink.replace("rgb(", "rgba(").replace(")", ",.22)")}`,
       textAlign: cs.textAlign === "start" ? "left" : cs.textAlign, direction: cs.direction, whiteSpace: "pre-wrap" });
     ov.wrap = "soft"; ov.spellcheck = false;
     const capW = fr.width - 16, multi = (y1 - y0) > lh * 1.6, base = Math.max(x1 - x0, 120);
@@ -2083,7 +2115,16 @@ function edLinkPlace(ov, pop) {
   $("edLinkB").setAttribute("cx", bx); $("edLinkB").setAttribute("cy", by);
   svg.classList.add("on");
 }
-let edReserved = 0;
+/** Geeft het paneel de rechthoek van het open vak onderaan (zelfde positie, breedte, hoogte, afronding). */
+function edDock(pop, wide) {
+  for (const k of ["left", "width", "height", "bottom", "borderRadius"]) pop.style[k] = "";
+  if (!wide) return;
+  const t = document.querySelector(".panel.open");
+  if (!t) return;
+  const cs = getComputedStyle(t), r = t.getBoundingClientRect();
+  pop.style.left = (r.left + r.width / 2) + "px"; pop.style.width = r.width + "px"; pop.style.height = r.height + "px";
+  pop.style.bottom = (innerHeight - r.bottom) + "px"; pop.style.borderRadius = cs.borderRadius;
+}
 function edClose(keep) {
   if (!edState) return;
   const { k, code, mode } = edState;
@@ -2094,7 +2135,7 @@ function edClose(keep) {
   } else if (edSame(LT[code][k] || "", edTextDefault(code, k))) delete LT[code][k];
   edState = null;
   $("edPop").classList.remove("open"); $("edIn").classList.remove("open"); $("edLink").classList.remove("on");
-  edReserved = 0; document.documentElement.style.setProperty("--edH", "0px"); fitPreview();
+  document.body.classList.remove("ed-on");
   if (!keep) edApply(); else edMark();
   renderLangPanel();
   edCount();
@@ -2592,6 +2633,7 @@ function placeStage() {
   $("aside").style.bottom = (el ? el.offsetHeight + 118 : 150) + "px";
 }
 function showPanel(p) {
+  if (edState) edClose(true);
   openPanel = openPanel === p ? null : p;
   for (const el of document.querySelectorAll(".panel")) el.classList.toggle("open", el.dataset.panel === openPanel);
   for (const b of document.querySelectorAll("#dock [data-p]")) b.setAttribute("aria-expanded", String(b.dataset.p === openPanel));
@@ -2883,6 +2925,7 @@ $("loginUser").addEventListener("input", userHints);
 // Voorbeeld-opties die 1-op-1 een site-instelling zijn volgen de aanmeldsite; met de hand wijzigen blijft kunnen (alleen voorbeeld).
 const FOLLOW = { pvQr: "useQrCode", pvApT: "showAppointmentTime", pvApW: "showDoctorName", pvApR: "showRoomName", pvContact: "showContactInfo" };
 let siteVals = null;
+var siteReal = { name: false, location: false };   // echte naam/locatie uit de aanmeldsite gelezen? (voor de uitleg in het teksteditor-paneel)
 var pvSiteCss = "";   // accentkleur van de aanmeldsite, alleen voor het voorbeeld
 function siteBrandCss(r) {
   const hex = /^#[0-9a-f]{3,8}$/i, col = r.colors && typeof r.colors === "object" ? r.colors : null;
@@ -2906,6 +2949,7 @@ function followSite(r) {
   pvSiteCss = siteBrandCss(r);
   const S = akEditor.screens.SAMPLE;
   S.name = r.administration || SAMPLE0.name; S.loc = (r.location && r.location.name) || SAMPLE0.loc;
+  siteReal = { name: !!r.administration, location: !!(r.location && r.location.name) };
   pvKey = ""; renderPreview();
   for (const [id, key] of Object.entries(FOLLOW)) {
     const v = !!s[key];
