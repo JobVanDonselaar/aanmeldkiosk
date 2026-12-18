@@ -7,7 +7,7 @@ hetzelfde zelfherstel en dezelfde PIN-beveiliging als in de app. Alle instelling
 alleen een klein menu met PIN: instellingen toepassen, een paar acties en het logboek.
 
 > **Status:** de extensie (id `jaifgeppkfmefpojffmgnkamobaebkbj`) staat in de Chrome Web Store als *niet vermeld*:
-> versie 1.1.0 is gepubliceerd; 1.2.0 (klein menu, geen bewerkmodus meer) is ingediend ter beoordeling en wordt na goedkeuring automatisch gepubliceerd. Het Chrome-beleid installeert hem via de Web Store.
+> versie 1.1.0 is gepubliceerd; 1.2.0 (klein menu, geen bewerkmodus meer) is ingediend ter beoordeling. 1.3.0 (aanmeldsite altijd open, groen icoon, generator achter de PIN, siteinstellingen uitlezen) is in ontwikkeling. Het Chrome-beleid installeert hem via de Web Store.
 > Uitgepakt laden (zie [Installeren](#installeren)) is alleen bedoeld om te testen.
 
 ## Wat heb je nodig?
@@ -88,6 +88,53 @@ tijd ondersteunen; vervang de tablet op tijd als Chrome dat stopt.
 De strenge stand is op Windows 10 Home de beste vergrendeling, maar werkt per toestel: test hem
 op de eerste tablet voordat je meer tablets inricht.
 
+## Eerste keer en dagelijks: aanmeldsite altijd open (sinds 1.3.0)
+
+**Altijd open, ook in gewone Chrome of Edge.** Na het installeren en bij elke start van de browser opent de extensie de aanmeldsite
+(`https://aanmeldfunctie.exquise.nl/`) in een tabblad. Sluit iemand dat tabblad, dan opent de extensie het vanzelf opnieuw. Andere tabbladen blijven
+gewoon bruikbaar (alleen in de schermvullende kioskstand worden ze gesloten).
+
+**Vinkje *Aanmeldsite automatisch openen*** staat in het menu (standaard aan). Zonder PIN kan het niet uit; met PIN (het menu zit achter de PIN) wel.
+Zet het uit op een computer waar je alleen de instellingen maakt en waar niet aangemeld wordt. De generator kan dit ook meesturen.
+
+**Het icoon van de extensie** is **blauw**, en wordt **groen** zodra de aangepaste instellingen actief zijn op de aanmeldsite. Het blijft blauw als de
+aanmeldsite niet open is, bij de originele weergave of als de aanpassingen tijdelijk uit staan.
+
+**De eerste keer.** Zonder PIN opent de extensie het menu en vraagt om een PIN (4 tot 12 cijfers). Daarna opent de **generator** in een tabblad en laadt
+de aanmeldsite. Vanaf dat moment kom je in deze browser **nooit meer zonder PIN** bij het menu of de generator.
+
+**Generator achter de PIN.** Staat de extensie in de browser en heeft hij een PIN, dan vraagt de generator eerst om die PIN. De extensie controleert de PIN zelf
+(met een pauze na te veel foute pogingen); de PIN of de hash gaat nooit naar de generator. Zonder extensie of zonder PIN is de generator gewoon open.
+Dit geldt per tabblad: sluit je het tabblad, dan vraagt de generator de PIN opnieuw.
+
+### Testen vanaf de harde schijf in Chrome of Edge
+
+1. Draai `chrome-extensie\bouw.ps1` (vult `gen\`).
+2. Open `chrome://extensions` (Edge: `edge://extensions`), zet **Ontwikkelaarsmodus** aan en kies **Uitgepakt laden**; wijs de map `chrome-extensie` aan.
+3. Na een wijziging: menu van de extensie > **Info en logboek** > **Herladen vanaf schijf** (de extensie leest de bestanden opnieuw en de aanmeldsite staat meteen weer open). Uit de Web Store heet dezelfde knop **Nu bijwerken** en haalt een nieuwe versie op als die er is.
+4. Gebruik niet tegelijk de Store-versie en de uitgepakte versie in hetzelfde profiel: beide openen de aanmeldsite. De uitgepakte versie heeft een ander id; de generator probeert het Store-id en daarna het test-id.
+
+### Generator: extensie, siteinstellingen en logo
+
+- **Linksboven** staat de status van de extensie. Is die er niet, dan staat er een groot blok met een knop **Extensie installeren** (Web Store). Vernieuw de pagina daarna; het blok verdwijnt vanzelf. Is de extensie er wel, dan is het een klein groen regeltje **Extensie actief** dat je kunt uitklappen.
+- **De installatie-QR voor de Android-app** zit achter het icoontje naast *Instel-QR-code* (*App installeren op Android*) en klapt niet meer vanzelf open.
+- **Siteinstellingen** worden automatisch uitgelezen zodra de extensie er is (en na een goede PIN); uitklappen toont ze met logo, kleur en de gekozen locatie, met **Opnieuw uitlezen**.
+- **Het logo van de aanmeldsite** vult het voorbeeldlogo, alleen voor het voorbeeld (niet in de QR). Heb je zelf een voorbeeldlogo gekozen, dan overschrijft de generator dat niet maar biedt **Logo van de aanmeldsite gebruiken** aan.
+- **Instellingen aanmeldsite** (links onderin) opent met de extensie direct de instellingenpagina van de aanmeldsite in het tabblad van de aanmeldsite; een bladwijzer is niet nodig (de knop heeft dan een groen label *extensie*). Zonder extensie blijft het de bladwijzer.
+
+### Instellingen van de aanmeldsite overnemen
+
+De aanmeldsite heeft eigen instellingen (kleur, logo, tijdvak, wat na het aanmelden in beeld komt, welkomstbericht). Die lees je uit als beginpunt voor je eigen instellingen. De extensie doet dat zelf, **alleen lezen**.
+
+1. Open de aanmeldsite in deze browser en **log zelf in**. Kies zelf **licentie, administratie en de locatie waar de tablet staat**. Die locatie bepaalt het
+   welkomstbericht na het aanmelden. (Druk op de aanmeldsite nooit op *Uitloggen* of *Opnieuw instellen* om dit te testen.)
+2. Open de generator (voer zo nodig de PIN in). De instellingen worden vanzelf uitgelezen; klap linksboven *Extensie actief* uit (of kies **Opnieuw uitlezen**). Je ziet kleur, tijdvak, wat in beeld komt,
+   WID-controle, QR-code, de **gekozen locatie** met zijn welkomstbericht; het logo komt in het voorbeeld.
+3. Het menu van de extensie toont bovenaan ook welke **locatie** gekozen is.
+
+Lukt het niet, dan staat er *Log in op de aanmeldsite en kies licentie en locatie* (of: open eerst de aanmeldsite in deze browser). De instellingen van de aanmeldsite zelf wijzig je
+alleen op de aanmeldsite.
+
 ## Instellingen aanpassen
 
 Je maakt de instellingen in de generator, niet op de tablet. Op de tablet staat alleen het menu.
@@ -108,6 +155,7 @@ Eerst vraagt het menu de **PIN** (met een pauze na te veel foute pogingen). Is e
 
 | Onderdeel | Doet |
 |---|---|
+| **Aanmeldsite automatisch openen** (vinkje) | standaard aan; uit alleen met PIN. Eronder staat de gekozen locatie op de aanmeldsite |
 | **PIN aanpassen** | nieuwe PIN van 4 tot 12 cijfers |
 | **Instellingen toepassen** | toont wat de generator heeft doorgestuurd (*Toepassen in deze browser*) en wat er verandert; jij bevestigt. Ook **QR-code scannen** met de camera, voor een QR die elders is gemaakt of geprint. Onder de extensieknop opent scannen een tabblad (de camera past niet in de uitklapper) |
 | **Originele weergave (10 min)** | de aanmeldsite zonder aanpassingen, daarna vanzelf terug |
@@ -183,4 +231,7 @@ Windows 10 Home kent geen echte kiosk-functie. Er blijft dus een rest over:
 | Plakken of tekst exporteren ontbreekt in het menu | Klopt: sinds 1.2.0 gaan instellingen alleen via de generator of QR |
 | Er is geen knop *Kiosk verlaten* of *Tablet herstarten* | Klopt: sinds 1.0.2 gaat dat via Ctrl+Alt+Del > Afmelden (zie *Kiosk verlaten*) |
 | De camera vraagt om toestemming | Draai het installatiescript opnieuw: het zet het beleid `VideoCaptureAllowedUrls` voor de aanmeldsite |
+| De aanmeldsite is gesloten en komt meteen terug | Bedoeld: *Aanmeldsite automatisch openen* staat aan. Zet het vinkje uit in het menu (alleen met PIN) |
+| De generator vraagt om een PIN | De extensie in deze browser heeft een PIN; voer die in |
+| Het icoon blijft blauw | De aanpassingen zijn niet actief: aanmeldsite niet open, originele weergave aan, of *aanpassingen tijdelijk uit* (menu) |
 | *Toepassen in deze browser* zegt "extensie niet gevonden" | De generator draait niet in dezelfde Chrome als de extensie, of het extensie-id wijkt af |

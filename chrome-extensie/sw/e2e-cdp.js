@@ -8,7 +8,7 @@ const fs = require("fs");
 const EXT = process.argv[2] || path.join(__dirname, "..");
 const CHROME = process.env.LOCALAPPDATA + "\\ms-playwright\\chromium-1248\\chrome-win64\\chrome.exe";
 const PROF = path.join(require("os").tmpdir(), "ak-e2e-" + Date.now());
-const PORT = 9333, SITE = "http://localhost:8099/site.html", ID = "pkjddnmbfigellnjbcgnklnebobolefg";
+const PORT = Number(process.env.CDP_PORT) || 9333, SITE = "http://localhost:8099/site.html", ID = "pkjddnmbfigellnjbcgnklnebobolefg";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const results = [];
 const check = (name, ok, extra) => { results.push([ok ? "OK  " : "FOUT", name, extra || ""]); console.log((ok ? "OK   " : "FOUT ") + name + (extra ? "  (" + extra + ")" : "")); };
@@ -59,7 +59,7 @@ const logText = () => sw("AK.log.read()");
 
 (async () => {
   const proc = spawn(CHROME, [`--user-data-dir=${PROF}`, `--load-extension=${EXT}`, `--disable-extensions-except=${EXT}`, `--remote-debugging-port=${PORT}`,
-    "--no-first-run", "--no-default-browser-check", "--window-size=1280,900", "about:blank"], { stdio: "ignore" });
+    ...(process.env.HEADED ? [] : ["--headless=new"]), "--no-first-run", "--no-default-browser-check", "--window-size=1280,900", "about:blank"], { stdio: "ignore" });
   try {
     ws = new WebSocket(await connect());
     await new Promise(r => ws.onopen = r);
@@ -74,7 +74,7 @@ const logText = () => sw("AK.log.read()");
     check("service worker geladen", await sw("typeof AK === 'object' && !!AK.config && !!AK.page && typeof SW === 'object'"));
 
     // configuratie
-    const r = await sw(`chrome.storage.local.set({ testUrl: ${JSON.stringify(SITE)} }).then(() => AK.pin.hash('1234')).then(h => AK.config.apply({v:1, pin:h, profile:'blazor-aanmelden', reloadAttempts:1, softCleanAttempts:1, autoFullWipe:true, escalationMin:10, nightly:'03:00'}, 'test'))`);
+    const r = await sw(`chrome.storage.local.set({ testUrl: ${JSON.stringify(SITE)} }).then(() => AK.pin.hash('1234')).then(h => AK.config.apply({v:1, pin:h, profile:'blazor-aanmelden', reloadAttempts:1, softCleanAttempts:1, autoFullWipe:true, escalationMin:10, nightly:'03:00', autoOpen:false}, 'test'))`);
     check("config toegepast", r && r.ok, JSON.stringify(r && r.changes));
     await sleep(800);
     check("idle-alarm gezet", await sw("chrome.alarms.getAll().then(a => a.map(x => x.name).join(','))").then(x => /idle/.test(x)), await sw("chrome.alarms.getAll().then(a => a.map(x => x.name + ':' + x.periodInMinutes).join(','))"));
@@ -83,6 +83,10 @@ const logText = () => sw("AK.log.read()");
     check("manifest: alleen de bedoelde rechten (geen tabs, webNavigation, contentSettings, nativeMessaging)", perms === "alarms,browsingData,idle,power,scripting,storage", perms);
 
     // kiosktab
+    // 1.3.0: de aanmeldsite opent vanzelf; hier maakt de test zelf de kiosktab (vinkje uit, automatisch geopende tabs weg).
+    const keepTab = await sw("chrome.tabs.create({ url: 'about:blank' }).then(t => t.id)");   // Chrome moet open blijven
+    await sw("chrome.tabs.query({}).then(ts => Promise.all(ts.filter(t => t.id !== " + keepTab + " && (!t.url || /^http:\\/\\/localhost:8099/.test(t.url))).map(t => chrome.tabs.remove(t.id).catch(() => {}))))"); await sleep(800);
+    await sw("chrome.storage.session.set({ kioskTabId: null })");
     const { targetId } = await send("Target.createTarget", { url: SITE }); pageTarget = targetId;
     await attachPage(targetId);
     await waitFor(() => isoCtx(), 8000);

@@ -36,6 +36,19 @@ komen terug in `result.ignored` en moeten in de UI als melding getoond worden.
 | `siteKeep` | bewaarde licentie/administratie/locatie-sleutels van de site-origin | alleen sw |
 | `pendingImport` | `{doc, source, at}` wacht op PIN in het menu (§4); de sw zet er een badge `1` op de extensieknop voor | sw schrijft, menu wist |
 
+Sleutel in `cfg` (sinds 1.3.0): **`autoOpen`** (boolean, standaard `true`): de aanmeldsite staat altijd open, ook in gewone Chrome/Edge. Uit = de
+extensie opent/herstelt de sitetab niet meer (pc waarop alleen ingesteld wordt). **Uitzetten kan alleen met een PIN**: `AK.config.autoOpenOn(cfg)` is
+`autoOpen !== false || geen PIN-hash`, dus zonder PIN telt het als aan. Het menu zet het via `AK.config.apply({v:1, autoOpen})` (checkbox *Aanmeldsite
+automatisch openen*, achter de PIN); de generator kan het ook meesturen in `applyConfig`. Een wijziging van alleen `autoOpen` herlaadt de kiosktab niet.
+
+Sessie-sleutels (storage.session, sinds 1.3.0): `pageTabId` (tab waarin het paginascript geïnjecteerd is → bepaalt het groene icoon), `genTokens`
+(`{token: verlooptOp}`, tijdelijke bewijzen na een goede PIN in de generator, 2 uur, max. 5).
+
+**Icoon (1.3.0):** blauw (`icons/icon-N.png`) als standaard; **groen** (`icons/icon-N-groen.png`, gemaakt door `tools/maak-iconen.js`) zolang de eigen
+instellingen actief zijn op de aanmeldsite: paginascript geïnjecteerd in de kiosktab en niet in originele weergave (`cfg.original`, tijdelijk
+`state.originalUntil`, of ‘aanpassingen tijdelijk uit’ = `state.autoOriginalSince`). Wisselen met `chrome.action.setIcon` (`SW.iconActive`); de
+badge `1` voor wachtende instellingen blijft er los van werken.
+
 `chrome.storage.session` mag voor vluchtige dingen (heartbeat-tijden per tab), niets dat bij een herstart nodig is.
 
 ## 1. Contentscript → service worker
@@ -83,6 +96,7 @@ eigen pagina (afzender = eigen extensie-origin, `sender.url` begint met `chrome.
 Overige berichten van eigen pagina's (`pages/*`, geen contentscripts): `{t:'touch'}` (menu/storingsscherm: aanraking; zonder aanraking gaat de
 sw na 15 min menu terug naar start), `{t:'online'}` (netwerk terug), `{t:'retry', source:'auto'|'knop'}` (storingsscherm: opnieuw proberen; `auto` wordt pas na de
 aftelling uitgevoerd, antwoord dan `{ok, wait:true}`).
+`{t:'siteInfo'}` → zelfde antwoord als `getSiteSettings` (§4), voor het menu (gekozen locatie tonen).
 Verder: `{t:'getState'}` → `{ok, state, version, kioskTabId, locked:bool, cfgSummary:{name, url, profile, hasPin, configUrl, original, managedKeys}}`;
 `{t:'ping'}` → `{ok, version}` (intern; de generator krijgt via de externe `ping` ook `id`).
 Het menu opent in twee vormen: als pop-down onder de extensieknop (`action.default_popup` = `pages/menu.html?popup=1`; geen `action.onClicked`) en als pagina in de kiosktab (`pages/menu.html?return=<url>`: tik-gebaar, sneltoets `commands.open-menu`, of `#import` na de generator). Eén code (`menu.js`); de pagina-vorm sluit met *Sluiten* of na 3 min zonder aanraking (terug naar `return` of `toStart`). *QR scannen* in de pop-down opent `menu.html?scan=1` in een tabblad, met een eenmalige PIN-pas (`storage.session.menuPass`, 15 s).
@@ -101,15 +115,45 @@ GitHub Pages, `qr.vandonselaar.nl`, localhost):
 | `t` | Velden | Antwoord |
 |---|---|---|
 | `ping` | – | `{ok, version, id}` (generator weet dan dat de extensie er is) |
+| `ping` | – | `{ok, version, id, hasPin}` (`hasPin` sinds 1.3.0: de generator toont dan eerst een PIN-scherm) |
+| `checkPin` (1.3.0) | `pin` | Zonder PIN op de extensie: `{ok:true, noPin:true}`. Goed: `{ok:true, token}` (tijdelijk bewijs, 2 uur). Fout: `{ok:false, wrong:true, attemptsLeft}` of `{ok:false, locked:true, seconds}` (zelfde lockout als `AK.pin.check` in het menu). **PIN en hash gaan nooit naar de generator.** |
+| `openSiteSettings` (1.3.0) | `token` (verplicht als er een PIN is) | De sw zoekt de sitetab (kiosktab, anders een tab op de site-origin; is die er niet: opent hij de aanmeldsite en antwoordt `{ok:false, error:'geen-tab', opened:true}`), draait in de MAIN-wereld `SW.openSettingsInPage` (`Blazor.navigateTo('/Settings')`, alleen navigeren) en maakt de tab actief. `{ok:true}` of `{ok:false, error}` (`niet-ingelogd`, `geen-licentie`, `geen-pagina`, `geen-tab`); zonder geldig token `{ok:false, needPin:true}` |
+| `getSiteSettings` (1.3.0) | `token` (verplicht als er een PIN is) | Zie hieronder. Zonder geldig token: `{ok:false, needPin:true, error}` |
 | `applyConfig` | `config` (JSON-object, schema 1) **of** `text` (AK1/JSON/link) | `{ok:true, pending:true}`; of `{ok:false, error}` als `validate` faalt |
 
 `applyConfig` past **niets** toe: sw valideert, bewaart `pendingImport`, opent `pages/menu.html#import` in de kiosktab (vergrendelde opstelling) of anders in een nieuw tabblad (de generator blijft open); daar
 vraagt de extensie de PIN en toont wat er verandert (`AK.config.validate` → patch/ignored) en past dan toe. Zonder PIN-hash in de
 bestaande config én in het document vraagt het menu een nieuwe PIN.
 
+`ping` staat hierboven al; de oude regel is vervangen.
+
+**`getSiteSettings` (alleen lezen).** De sw zoekt de tab van de aanmeldsite (kiosktab, anders een tab op die origin) en draait in de MAIN-wereld
+`SW.readSiteInPage` (`chrome.scripting.executeScript`, geen nieuwe host-toestemming). Die leest localStorage `BearerToken`, `WrappedToken`, `Location`,
+`Administration`, `Licence` (alleen naam), `Colors`, haalt `Api` uit `/appsettings.json` en doet **één GET** `<Api>/settings/all` met headers
+`Authorization: Bearer …` en `wrappedtoken: …` (zoals `MainActivity.fetchSiteSettings`). **Nooit POST/PUT** (een POST overschrijft het hele object);
+tokens worden niet gelogd en niet doorgegeven. Antwoord:
+`{ok:true, location:{id,name}|null, administration, licence, colors, settings:{color, logo (base64 PNG), before, after, widCheck, useQrCode,
+showAppointmentTime, showDoctorName, showRoomName, showContactInfo, secondsOnScreen}, welcome:{locationName, message}|null}` (welkomstbericht van de
+gekozen locatie), of `{ok:false, error}` met `error` = `geen-tab` (aanmeldsite niet open), `niet-ingelogd`, `geen-licentie`, `geen-adres`,
+`http-<n>`, `fout`. Bij de drie eerste melden menu en generator: ‘Log in op de aanmeldsite en kies licentie en locatie’.
+
 **Extensie → generator** (knop *Openen in generator* in het menu): opent `<generator-url>#ak=<AK1-tekst>`; de generator leest bij laden `location.hash`
 `#ak=` (zelfde parser als *Instellingen importeren*). Generator-url staat in `AK.config` niet vast; het menu gebruikt
 `https://jobvandonselaar.github.io/aanmeldkiosk/qr/` (S2/S3 stemmen af als dat verandert).
+
+**Menu → Nu bijwerken (1.3.0, geen bericht aan de sw):** het menu (Info) vraagt `chrome.management.getSelf()` (geen `management`-recht nodig). `installType === 'development'`
+(uitgepakt): knop *Herladen vanaf schijf* → logregel + `chrome.runtime.reload()`; daarna start `onInstalled` → `boot` → `ensureKioskTab`. Anders (Web Store): `chrome.runtime.requestUpdateCheck()`;
+`update_available` → logregel + `reload()`, `no_update` → ‘Je hebt de nieuwste versie’, `throttled` → ‘Even later opnieuw proberen’. De oude actie `checkUpdate` (met `updateUrl`) blijft.
+
+## 4b. Aanmeldsite altijd open en eerste start (1.3.0)
+
+- `ensureKioskTab` (bij installatie, bij het starten van Chrome (na 2 s, zodat herstelde tabs er zijn), en elke minuut in `tick` als er geen kiosktab is) opent
+  de aanmeldsite als `autoOpenOn(cfg)` geldt, óók als het venster niet schermvullend is. Bestaat er al een tab op de site-origin, dan wordt die gebruikt.
+  Anders: nieuw tabblad op de achtergrond (nieuw venster als Chrome geen venster heeft; op de voorgrond zolang er nog geen PIN is).
+- Sluit de gebruiker de kiosktab, dan opent `tabs.onRemoved` hem na 0,5 s opnieuw (zolang `autoOpenOn`). Andere tabs blijven bruikbaar; alleen
+  in de vergrendelde (schermvullende) stand worden ze gesloten, zoals voorheen.
+- Eerste start zonder PIN: de tab opent het menu (`startTarget`); na het opslaan van de eerste PIN opent het menu de generator in een tabblad
+  (`GENERATOR_URL`) en laadt de kiosktab de aanmeldsite.
 
 ## 5. Geen native host meer
 

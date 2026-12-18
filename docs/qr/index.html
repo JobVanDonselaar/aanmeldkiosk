@@ -272,6 +272,46 @@
   #extApply:hover:not(:disabled) { background:#e2e8f0; }
   #extApply:disabled { opacity:.45; cursor:not-allowed; }
   #extStatus { font-size:13px; line-height:1.4; } #extStatus.ok { color:#166534; } #extStatus.err { color:#b91c1c; }
+  /* ---------- Extensie-blok linksboven ---------- */
+  #extCard { display:none; }
+  @media (min-width:901px) { #extCard { display:block; } }
+  #extCard[hidden] { display:none !important; }
+  #extCard .extBig { display:none; border-radius:16px; padding:14px 14px 12px; background:linear-gradient(160deg,#eff6ff,#e0ecff); box-shadow:0 0 0 1px #bfd4fb,0 10px 24px -14px rgba(23,92,211,.55); }
+  #extCard[data-state=missing] .extBig { display:block; }
+  #extCard .extBig h3 { margin:0 0 4px; font-size:15px; color:#0f2a5e; }
+  #extCard .extBig p { margin:0 0 10px; font-size:12.5px; line-height:1.4; color:#334155; }
+  #extCard .extBig ul { margin:0 0 12px; padding-left:16px; font-size:12.5px; line-height:1.45; color:#334155; }
+  #extInstall { display:block; text-align:center; padding:11px 12px; border-radius:11px; background:#175cd3; color:#fff; font-weight:650; font-size:14px; text-decoration:none; box-shadow:0 6px 14px -6px rgba(23,92,211,.7); }
+  #extInstall:hover { background:#1349a8; }
+  #extCard .extBig .small { margin:8px 0 0; font-size:11.5px; color:#64748b; text-align:center; }
+  #extBar { display:none; width:100%; align-items:center; gap:8px; padding:7px 10px; border-radius:10px; border:0; background:#ecfdf3; box-shadow:0 0 0 1px #abefc6; color:#067647; font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; text-align:left; }
+  #extCard[data-state=ok] #extBar { display:flex; }
+  #extBar .dot { width:9px; height:9px; border-radius:50%; background:#16a34a; box-shadow:0 0 0 3px rgba(22,163,74,.2); flex:none; }
+  #extBar .chev { margin-left:auto; transition:transform .15s; } #extBar[aria-expanded=true] .chev { transform:rotate(180deg); }
+  #extDetail { margin-top:6px; padding:10px; border-radius:10px; background:#fff; box-shadow:0 0 0 1px var(--line); font-size:12.5px; line-height:1.4; }
+  #extDetail[hidden] { display:none; }
+  #extStat { color:#64748b; margin-bottom:8px; } #extStat.err { color:#b42318; }
+  #extDetail button { font:inherit; font-size:12.5px; padding:6px 10px; border-radius:9px; border:1px solid #cbd5e1; background:#fff; cursor:pointer; }
+  #extDetail button:hover { background:#f1f5f9; }
+  #siteSum .head { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+  #siteSum .head img { width:44px; height:44px; object-fit:contain; border-radius:9px; background:#f8fafc; box-shadow:0 0 0 1px var(--line); padding:3px; }
+  #siteSum .rows { display:grid; gap:5px; }
+  #siteSum .rows b { display:block; color:#64748b; font-size:10.5px; font-weight:600; text-transform:uppercase; letter-spacing:.03em; }
+  #siteSum .sw { display:inline-block; width:13px; height:13px; border-radius:50%; vertical-align:-2px; margin-right:6px; border:1px solid rgba(15,23,42,.25); }
+  #extDetail .acts { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+  .viaPill { display:none; margin-left:4px; padding:0 6px; border-radius:999px; background:#dcfae6; color:#067647; font-size:10px; font-weight:650; white-space:nowrap; }
+  .viaExt .viaPill { display:inline-block; }
+  #bar .links .viaExt { flex-wrap:wrap; white-space:normal; row-gap:2px; }
+  #bar .links .viaExt::after { content:''; flex-basis:100%; order:2; height:0; }
+  #bar .links .viaExt .viaPill { order:3; margin:0 0 2px 30px; }
+  #logoUseSite { margin-left:8px; font:inherit; font-size:12px; padding:5px 9px; border-radius:9px; border:1px solid #abefc6; background:#ecfdf3; color:#067647; cursor:pointer; }
+  #pinGate { position:fixed; inset:0; z-index:1000; background:rgba(241,245,249,.97); display:flex; align-items:center; justify-content:center; padding:20px; }
+  #pinGate[hidden] { display:none; }
+  #pinGate .box { background:#fff; border-radius:16px; box-shadow:0 10px 40px rgba(15,23,42,.18); padding:28px; width:min(380px,100%); text-align:center; }
+  #pinGate h2 { margin:0 0 6px; font-size:20px; } #pinGate p { margin:0 0 14px; color:#475467; font-size:14px; }
+  #pinGate input { width:100%; padding:12px; font-size:22px; text-align:center; letter-spacing:.3em; border:1px solid #cbd5e1; border-radius:10px; }
+  #pinGate button { margin-top:12px; width:100%; padding:12px; font-size:16px; border-radius:10px; border:0; background:#175cd3; color:#fff; cursor:pointer; }
+  #pinGateMsg { min-height:1.4em; margin-top:8px; color:#b42318; font-size:14px; font-weight:600; }
   #extId { width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:8px; font:12px ui-monospace,monospace; }
   #result .actions { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:4px; }
   #result .actions button, #splitHint button, #camStop, #pasteGo { height:42px; border-radius:12px; background:var(--soft); font-weight:600; font-size:13.5px; transition:background .15s; }
@@ -407,13 +447,15 @@
     #bar { gap:10px; padding:14px 14px; overflow-x:hidden; }
     #pvOpts .chip { width:100%; border-radius:10px; padding:7px 10px; font-size:12.5px; background:rgba(255,255,255,.7); }
     #pvOpts .chip .info { margin-left:auto; }
+    #bar > * { flex-shrink:0; }
+    @media (max-height:1100px) { #extCard .extBig ul { display:none; } }
     #bar .links { margin:auto 0 0; display:flex; flex-direction:column; align-items:stretch; gap:8px; }
     #bar .kaart { counter-reset:st; border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,.7); padding:8px 6px 6px; }
     #bar .kaart h3 { margin:0 0 4px 4px; font-size:11.5px; font-weight:650; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
     #bar .st { counter-increment:st; position:relative; display:flex; flex-direction:column; align-items:stretch; padding-left:24px; margin-top:2px; }
     #bar .st::before { content:counter(st); position:absolute; left:3px; top:7px; width:17px; height:17px; border-radius:50%; background:var(--ink); color:#fff; font-size:10.5px; font-weight:650; display:grid; place-items:center; }
     #bar .st[hidden] { display:none; }
-    #bar .links .ghost { padding:5px 26px 5px 6px; font-size:12.5px; width:100%; white-space:nowrap; }
+    #bar .links .ghost { padding:5px 26px 5px 6px; overflow:hidden; font-size:12.5px; width:100%; white-space:nowrap; }
     #bar .links .ghost::before { content:attr(data-m); display:inline-block; width:1.5em; text-align:center; margin-right:2px; color:var(--muted); }
     #bar .links .bmLink { border:1px dashed var(--line-2); background:rgba(255,255,255,.6); }
     #bar .st { min-width:0; }
@@ -448,7 +490,22 @@
 </head>
 <body>
 <header id="bar">
-  <button type="button" class="brand" id="bApk" aria-expanded="true" aria-haspopup="dialog" aria-label="Instel-QR-code: app op een nieuwe tablet zetten" title="App op een nieuwe tablet zetten"><span class="mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg></span><h1>Instel-QR-code</h1><span class="dlic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M12 7v7M9 11l3 3 3-3"/></svg></span></button>
+  <button type="button" class="brand" id="bApk" aria-expanded="false" aria-haspopup="dialog" aria-label="App installeren op Android (Instel-QR-code)" title="App installeren op Android: QR-code en downloadlink"><span class="mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg></span><h1>Instel-QR-code</h1><span class="dlic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M12 7v7M9 11l3 3 3-3"/></svg></span></button>
+  <section id="extCard" class="noprint" aria-label="Extensie" data-state="" hidden>
+    <div class="extBig">
+      <h3>Installeer de extensie</h3>
+      <p>Zonder extensie kan deze pagina niet bij de aanmeldsite.</p>
+      <ul><li>leest de instellingen van de aanmeldsite uit</li><li>past je instellingen toe in deze browser</li><li>maakt van Chrome of Edge een aanmeldkiosk</li></ul>
+      <a id="extInstall" href="https://chromewebstore.google.com/detail/aanmeldkiosk/jaifgeppkfmefpojffmgnkamobaebkbj" target="_blank" rel="noopener">Extensie installeren</a>
+      <p class="small">Daarna deze pagina vernieuwen. Dit blok verdwijnt vanzelf zodra de extensie er is.</p>
+    </div>
+    <button type="button" id="extBar" aria-expanded="false" aria-controls="extDetail"><span class="dot" aria-hidden="true"></span><span id="extBarTxt">Extensie actief</span><span class="chev" aria-hidden="true">▾</span></button>
+    <div id="extDetail" hidden>
+      <div id="extStat" role="status">Uitlezen…</div>
+      <div id="siteSum"></div>
+      <div class="acts"><button type="button" id="siteRead" title="Leest de instellingen van de aanmeldsite opnieuw uit (alleen lezen)">Opnieuw uitlezen</button><button type="button" id="logoUseSiteD" hidden>Logo van de aanmeldsite gebruiken</button></div>
+    </div>
+  </section>
   <div id="pvTabs">
     <button type="button" class="tabNav" id="tabPrev" aria-label="Vorig scherm" title="Vorig scherm (←)">‹</button>
     <div class="tabs" role="toolbar" aria-label="Ga naar scherm">
@@ -469,7 +526,7 @@
       <div class="pvOpt" data-for="start">
         <label class="chip"><input type="checkbox" id="pvQr"><span>QR</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Alleen voor het voorbeeld: de knop verschijnt als QR-aanmelding in de instellingen van de aanmeldsite aanstaat.</span></span></label><label class="chip"><input type="checkbox" id="pvNameShow" data-sel="welcomeNameMode" checked><span>Administratie</span></label><label class="chip"><input type="checkbox" id="pvLocShow" data-sel="welcomeLocationMode" checked><span>Locatie</span></label></div>
       <div class="pvOpt" data-for="done">
-        <span class="lbl">Zoals in de aanmeldsite<span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Deze vinkjes zijn de instellingen van de aanmeldsite zelf (<i>Bericht</i>, per locatie). Zet ze hier gelijk aan wat daar staat, dan klopt het voorbeeld. Ze gaan niet mee in de QR-code; aanpassen doe je in de aanmeldsite (★ Instellingen aanmeldsite, onderin).</span></span></span>
+        <span class="lbl">Zoals in de aanmeldsite<span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Deze vinkjes zijn de instellingen van de aanmeldsite zelf (<i>Bericht</i>, per locatie). Zet ze hier gelijk aan wat daar staat, dan klopt het voorbeeld. Ze gaan niet mee in de QR-code; aanpassen doe je in de aanmeldsite (<span id="doneHint">★ Instellingen aanmeldsite, onderin</span>).</span></span></span>
         <label class="chip"><input type="checkbox" id="pvApT" class="pvDone" checked><span>Tijdstip</span></label>
         <label class="chip"><input type="checkbox" id="pvApW" class="pvDone" checked><span>Behandelaar</span></label>
         <label class="chip"><input type="checkbox" id="pvApR" class="pvDone" checked><span>Kamer</span></label>
@@ -485,7 +542,7 @@
   <div class="links">
     <section class="kaart" aria-label="Instellingen van de aanmeldsite openen">
       <h3>Site-instellingen openen</h3>
-      <span id="bmBox" class="st bmBox"><a id="openSettings" class="ghost bmLink" data-m="★" draggable="true" title="Sleep naar de bladwijzerbalk">Instellingen aanmeldsite</a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Stap 1:</b> sleep deze knop eenmalig naar de bladwijzerbalk. <br><b>Stap 2:</b> open het aanmeldscherm, log in en klik op de bladwijzer: je komt bij de instellingen van de aanmeldsite (logo, kleur, velden, QR-aanmelding).</span></span>
+      <span id="bmBox" class="st bmBox"><a id="openSettings" class="ghost bmLink" data-m="★" draggable="true" title="Sleep naar de bladwijzerbalk">Instellingen aanmeldsite<span class="viaPill" title="Via de extensie, geen bladwijzer nodig">extensie</span></a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" id="bmTip" role="tooltip"><b>Stap 1:</b> sleep deze knop eenmalig naar de bladwijzerbalk. <br><b>Stap 2:</b> open het aanmeldscherm, log in en klik op de bladwijzer: je komt bij de instellingen van de aanmeldsite (logo, kleur, velden, QR-aanmelding).</span></span>
         <span id="bmHelp" class="note" hidden>Sleep de knop naar de bladwijzerbalk, open het aanmeldscherm en klik dan op de bladwijzer.</span></span>
       <span class="st"><a id="openSite" class="ghost" target="_blank" title="Opent het echte aanmeldscherm in een nieuw tabblad" rel="noopener" data-m="↗">Aanmeldscherm</a></span>
     </section>
@@ -578,9 +635,9 @@
       <div class="f" id="variantBox"><span class="lab">Variant <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip"><b>Automatisch</b>: de lichte variant op oudere, tragere tablets, anders de volledige.</span></span></span>
         <select id="premiumVariant" data-screen="start" class="hid" tabindex="-1" aria-hidden="true"><option value="auto">Automatisch</option><option value="full">Altijd volledig</option><option value="lite">Altijd licht</option></select>
         <div class="seg" data-for="premiumVariant"><button type="button" data-v="auto">Auto</button><button type="button" data-v="full">Volledig</button><button type="button" data-v="lite">Licht</button></div></div>
-      <div class="f logoF"><span class="lab">Logo <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Alleen voor het voorbeeld, blijft in deze browser tot je op × of Standaard (bij Inlezen) drukt. Het echte logo zet je in de instellingen van de aanmeldsite (★ bij Koppeling).</span></span></span>
+      <div class="f logoF"><span class="lab">Logo <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" id="logoTip" role="tooltip">Alleen voor het voorbeeld, blijft in deze browser tot je op × of Standaard (bij Inlezen) drukt. Het echte logo zet je in de instellingen van de aanmeldsite (★ bij Koppeling).</span></span></span>
         <label class="sw" style="display:none !important"><input type="checkbox" id="practiceBrand" data-bool checked data-screen="start"></label>
-        <div class="logoPick" id="logoPick">
+        <div class="logoPick" id="logoPick"><button type="button" id="logoUseSite" hidden>Logo van de aanmeldsite gebruiken</button>
           <button type="button" id="logoBtn" class="logo" aria-label="Voorbeeldlogo kiezen" title="Voorbeeldlogo kiezen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><img id="logoThumb" alt="" hidden><button type="button" id="logoDel" hidden title="Voorbeeldlogo verwijderen" aria-label="Voorbeeldlogo verwijderen">✕</button><input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
         </div></div>
     </div>
@@ -667,6 +724,15 @@
     <button type="button" class="qrb" id="bQr" aria-haspopup="dialog"><canvas width="120" height="120" id="qrMini" aria-hidden="true"></canvas><span>QR-code<small id="qrMiniTxt">…</small></span></button>
   </nav>
 
+  <div id="pinGate" hidden role="dialog" aria-modal="true" aria-label="PIN van de Aanmeldkiosk-extensie">
+    <div class="box" id="pinGateForm">
+      <h2>PIN van de extensie</h2>
+      <p>In deze browser staat de Aanmeldkiosk-extensie met een PIN. Voer die in om de generator te gebruiken.</p>
+      <input id="pinGateIn" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" aria-label="PIN">
+      <div id="pinGateMsg" role="alert"></div>
+      <button type="button" id="pinGateOk">Controleren</button>
+    </div>
+  </div>
   <div class="scrim" id="scrim"></div>
   <aside class="drawer" id="drawer" role="dialog" aria-label="Instel-QR-code">
     <section id="result">
@@ -747,9 +813,9 @@
   </div>
 
   <!-- TIJDELIJK: APK-download. Vervang dit blok (plus het script "TIJDELIJK" onderaan) door een Play Store-link zodra de app daar staat. -->
-  <div class="pop popL open" id="popApk" role="dialog" aria-label="App op een nieuwe tablet">
+  <div class="pop popL" id="popApk" role="dialog" aria-label="App installeren op Android">
     <section id="apkHalf">
-      <h3>App op een nieuwe tablet</h3>
+      <h3>App installeren op Android</h3>
       <div class="apkRow">
         <canvas id="apkQr" width="120" height="120" aria-label="QR-code met de downloadlink van de app"></canvas>
         <div id="apk"><ol>
@@ -1025,6 +1091,7 @@ function forgetState() {
   try { localStorage.removeItem(STATE_KEY); } catch (_) {}
 }
 /** Links next to the address: open the check-in screen (and, for the check-in site, its own settings page) in a new tab. */
+var extState = { ok: false, version: "" };
 function updateSiteLinks() {
   let u = null;
   try { u = new URL($("url").value.trim()); if (u.protocol !== "https:") u = null; } catch (_) {}
@@ -1034,11 +1101,30 @@ function updateSiteLinks() {
   // /Settings can't be loaded directly (401); inside the loaded site Blazor.navigateTo works, so offer a bookmarklet.
   const bm = u && checkin ? "javascript:(()=>{if(window.Blazor&&location.origin===" + JSON.stringify(u.origin) + "){Blazor.navigateTo('/Settings')}else{alert('Open eerst het aanmeldscherm en klik dan op deze bladwijzer.')}})()" : null;
   set("openSettings", bm);
+  const viaExt = extState.ok && checkin;
+  $("openSettings").classList.toggle("viaExt", viaExt);
+  $("openSettings").draggable = !viaExt;
+  $("openSettings").dataset.m = viaExt ? "●" : "★";
+  if (viaExt) { $("openSettings").removeAttribute("href"); $("openSettings").title = "De extensie is actief: klik om de instellingen van de aanmeldsite direct te openen. Een bladwijzer is niet nodig."; }
+  else $("openSettings").title = "Sleep naar de bladwijzerbalk";
+  if (viaExt) $("bmTip").innerHTML = "De extensie is actief: klik om de instellingen van de aanmeldsite <b>direct</b> te openen (logo, kleur, velden, QR-aanmelding). Een bladwijzer is niet nodig. Log eerst in op de aanmeldsite.";
+  else if ($("bmTip").dataset.orig) $("bmTip").innerHTML = $("bmTip").dataset.orig;
   $("openSite").textContent = checkin ? "Aanmeldscherm" : "Website";
   $("bmBox").hidden = !checkin;
   if (!checkin) $("bmHelp").hidden = true;
 }
-$("openSettings").addEventListener("click", e => { e.preventDefault(); $("bmHelp").hidden = false; });
+{ $("bmTip").dataset.orig = $("bmTip").innerHTML; }
+$("openSettings").addEventListener("click", async e => {
+  e.preventDefault();
+  if (!extState.ok) { $("bmHelp").hidden = false; return; }
+  $("bmHelp").hidden = false; $("bmHelp").textContent = "Openen…";
+  try {
+    const id = await extConnect(), r = await extSendTo(id, { t: "openSiteSettings", token: extTok });
+    if (r && r.needPin) { setExtTok(""); $("bmHelp").hidden = true; return pinGateAsk("Voer de PIN opnieuw in."); }
+    $("bmHelp").textContent = r && r.ok ? "De instellingen van de aanmeldsite zijn geopend in het tabblad van de aanmeldsite." :
+      (r && r.opened ? "De aanmeldsite is geopend. Log in, kies licentie en locatie en klik dan opnieuw." : (SITE_ERR[r && r.error] || "Openen is niet gelukt. Open de aanmeldsite in deze browser en log in."));
+  } catch (err) { $("bmHelp").textContent = err.message; }
+});
 // Live view (live.js): the real site with this page's settings, in a tab of its own.
 $("openLive").addEventListener("click", e => { e.preventDefault(); $("liveStatus").hidden = false; $("liveStatus").dataset.kind = ""; $("liveStatus").textContent = "Sleep deze knop naar de bladwijzerbalk; klik er pas op in het tabblad van de site."; });
 $("liveOpen").onclick = () => akLive.open();
@@ -2458,6 +2544,115 @@ $("extApply").onclick = async () => {
     else extStatus("De extensie weigerde de instellingen: " + ((r && r.error) || "onbekende fout"), false);
   } catch (e) { extStatus(e.message, false); }
 };
+
+// ---- PIN-scherm en siteinstellingen uitlezen (via de extensie; PIN en hash verlaten de extensie nooit)
+// De extensie controleert de PIN zelf (zelfde pauze na foute pogingen als het menu) en geeft een tijdelijk bewijs terug.
+let extTok = "";
+try { extTok = sessionStorage.getItem("akExtTok") || ""; } catch (_) {}
+function setExtTok(t) { extTok = t || ""; try { if (t) sessionStorage.setItem("akExtTok", t); else sessionStorage.removeItem("akExtTok"); } catch (_) {} }
+function pinGateAsk(msg) { $("pinGate").hidden = false; $("pinGateMsg").textContent = msg || ""; $("pinGateIn").value = ""; setTimeout(() => $("pinGateIn").focus(), 30); }
+$("pinGateOk").onclick = async () => {
+  const pin = $("pinGateIn").value.trim(); if (!pin) return;
+  $("pinGateMsg").textContent = "Controleren…";
+  try {
+    const id = await extConnect(), r = await extSendTo(id, { t: "checkPin", pin });
+    if (r && r.ok) { setExtTok(r.token || ""); $("pinGate").hidden = true; $("pinGateIn").value = ""; siteLoad(true); return; }
+    $("pinGateIn").value = "";
+    if (r && r.locked) $("pinGateMsg").textContent = "Te veel onjuiste pogingen. Probeer het over " + (r.seconds < 90 ? r.seconds + " seconden" : Math.ceil(r.seconds / 60) + " minuten") + " opnieuw.";
+    else $("pinGateMsg").textContent = "Onjuiste PIN" + (r && r.attemptsLeft != null ? " (nog " + r.attemptsLeft + " pogingen voor een pauze)" : "");
+  } catch (err) { $("pinGateMsg").textContent = err.message; }
+};
+$("pinGateIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("pinGateOk").click(); } });
+const SITE_ERR = {
+  "geen-tab": "Open eerst de aanmeldsite (https://aanmeldfunctie.exquise.nl/) in deze browser. Log in en kies licentie en locatie.",
+  "niet-ingelogd": "Log in op de aanmeldsite en kies licentie en locatie.",
+  "geen-licentie": "Log in op de aanmeldsite en kies licentie en locatie.",
+  "geen-pagina": "De aanmeldsite is nog niet klaar met laden. Probeer het zo nog eens.",
+};
+function siteRows(r) {
+  const s = r.settings, yn = b => b ? "ja" : "nee", rows = [];
+  if (r.location && r.location.name) rows.push(["Gekozen locatie", r.location.name]);
+  if (r.administration) rows.push(["Administratie", r.administration]);
+  if (r.licence) rows.push(["Licentie", r.licence]);
+  rows.push(["Tijdvak", s.before + " min vóór tot " + s.after + " min na de afspraak"], ["WID-controle", yn(s.widCheck)], ["Aanmelden met QR-code", yn(s.useQrCode)],
+    ["Na aanmelden in beeld", (["showAppointmentTime", "showDoctorName", "showRoomName", "showContactInfo"].filter(k => s[k]).map(k => ({ showAppointmentTime: "tijdstip", showDoctorName: "behandelaar", showRoomName: "kamer", showContactInfo: "contactgegevens" })[k]).join(", ") || "alleen de bevestiging") + " · " + s.secondsOnScreen + " s"]);
+  rows.push(["Welkomstbericht" + (r.welcome && r.welcome.locationName ? " (" + r.welcome.locationName + ")" : ""), r.welcome && r.welcome.message ? r.welcome.message : "geen"]);
+  return rows;
+}
+const hhmm = () => new Date().toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+const logoSig = u => u ? u.length + ":" + u.slice(-48) : "";
+let siteLogoUrl = "";
+function useSiteLogo() { if (!siteLogoUrl) return; setUserLogo(siteLogoUrl); try { localStorage.setItem("akQrGenerator.siteLogo", logoSig(siteLogoUrl)); } catch (_) {} offerSiteLogo(); }
+// Geen eigen voorbeeldlogo (of nog het vorige logo van de site): meteen invullen. Anders alleen aanbieden.
+function offerSiteLogo() {
+  let last = ""; try { last = localStorage.getItem("akQrGenerator.siteLogo") || ""; } catch (_) {}
+  const differs = !!siteLogoUrl && logoSig(userLogo) !== logoSig(siteLogoUrl);
+  for (const id of ["logoUseSite", "logoUseSiteD"]) $(id).hidden = !differs;
+}
+function handleSiteLogo(b64) {
+  siteLogoUrl = "";
+  if (!b64) return offerSiteLogo();
+  const u = "data:image/png;base64," + b64;
+  if (!/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(u)) return offerSiteLogo();
+  siteLogoUrl = u;
+  let last = ""; try { last = localStorage.getItem("akQrGenerator.siteLogo") || ""; } catch (_) {}
+  if (!userLogo || logoSig(userLogo) === last) useSiteLogo(); else offerSiteLogo();
+}
+$("logoUseSite").onclick = $("logoUseSiteD").onclick = useSiteLogo;
+function renderSite(r, auto) {
+  const stat = $("extStat"), sum = $("siteSum"); sum.textContent = ""; stat.className = "";
+  if (!r || !r.ok) {
+    stat.className = "err";
+    stat.textContent = SITE_ERR[r && r.error] || "Uitlezen is niet gelukt" + (r && r.error ? " (" + r.error + ")" : "") + ". Log in op de aanmeldsite en kies licentie en locatie.";
+    return;
+  }
+  stat.textContent = "Uitgelezen om " + hhmm() + " (alleen lezen)";
+  const head = document.createElement("div"); head.className = "head";
+  if (r.settings.logo && /^[A-Za-z0-9+\/=]+$/.test(r.settings.logo)) { const im = document.createElement("img"); im.alt = "Logo van de aanmeldsite"; im.src = "data:image/png;base64," + r.settings.logo; head.appendChild(im); }
+  const col = document.createElement("div"), sw = document.createElement("span"); sw.className = "sw"; sw.style.background = r.settings.color || "#fff";
+  col.appendChild(sw); col.appendChild(document.createTextNode(r.settings.color || "kleur onbekend")); head.appendChild(col); sum.appendChild(head);
+  const grid = document.createElement("div"); grid.className = "rows";
+  for (const [k, v] of siteRows(r)) { const row = document.createElement("div"), b = document.createElement("b"), sp = document.createElement("span"); b.textContent = k; sp.textContent = v; row.appendChild(b); row.appendChild(sp); grid.appendChild(row); }
+  sum.appendChild(grid);
+  handleSiteLogo(r.settings.logo);
+}
+async function siteLoad(auto) {
+  $("extStat").className = ""; $("extStat").textContent = "Uitlezen…";
+  try {
+    const id = await extConnect(), r = await extSendTo(id, { t: "getSiteSettings", token: extTok });
+    if (r && r.needPin) { setExtTok(""); $("extStat").textContent = "PIN nodig."; return pinGateAsk(auto ? "" : "Voer de PIN opnieuw in."); }
+    renderSite(r, auto);
+  } catch (e) { renderSite({ ok: false, error: "", message: e.message }, auto); $("extStat").textContent = e.message; }
+}
+$("siteRead").onclick = () => siteLoad(false);
+$("extBar").onclick = () => { const open = $("extDetail").hidden; $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); };
+// Extensie aanwezig? Zo niet: groot installatieblok; zo ja: klein groen regeltje. Bij terugkomen in dit tabblad opnieuw kijken.
+function extRender() {
+  $("extCard").hidden = false;
+  $("extCard").dataset.state = extState.ok ? "ok" : "missing";
+  if (extState.ok) $("extBarTxt").textContent = "Extensie actief" + (extState.version ? " · v" + extState.version : "");
+  updateSiteLinks();
+  $("logoTip").textContent = extState.ok ? "Met de extensie komt hier het logo van de aanmeldsite. Alleen voor het voorbeeld, het gaat niet mee in de QR-code; blijft in deze browser tot je op × drukt."
+    : "Alleen voor het voorbeeld, blijft in deze browser tot je op × of Standaard (bij Inlezen) drukt. Het echte logo zet je in de instellingen van de aanmeldsite (★ bij Koppeling).";
+  $("doneHint").textContent = extState.ok ? "Instellingen aanmeldsite, links onderin" : "★ Instellingen aanmeldsite, onderin";
+}
+let extProbing = false;
+async function extProbe() {
+  if (extProbing) return; extProbing = true;
+  const was = extState.ok;
+  try {
+    const id = await extConnect(), p = await extSendTo(id, { t: "ping" });
+    extState = { ok: !!(p && p.ok), version: (p && p.version) || "", hasPin: !!(p && p.hasPin) };
+  } catch (_) { extState = { ok: false, version: "" }; }
+  extRender();
+  if (extState.ok && !was) {
+    if (extState.hasPin && !extTok) pinGateAsk(""); else siteLoad(true);
+  }
+  extProbing = false;
+}
+extProbe();
+addEventListener("focus", () => { if (!extState.ok) extProbe(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !extState.ok) extProbe(); });
 
 // "Openen in generator" vanuit de extensie: #ak=<AK1-tekst>
 (async function openFromHash() {

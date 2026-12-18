@@ -1,5 +1,5 @@
 "use strict";
-// Maakt icons/icon-16|32|48|128.png (blauw afgerond vlak met een wit vinkje op een tablet). Geen afhankelijkheden:
+// Maakt icons/icon-16|32|48|128.png (blauw) en icon-*-groen.png (groen: eigen instellingen actief) (blauw afgerond vlak met een wit vinkje op een tablet). Geen afhankelijkheden:
 //   node chrome-extensie/tools/maak-iconen.js
 const fs = require("fs"), path = require("path"), zlib = require("zlib");
 function crc(buf) { let c, crcv = 0xffffffff; for (let n = 0; n < buf.length; n++) { c = (crcv ^ buf[n]) & 0xff; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crcv = (crcv >>> 8) ^ c; } return (crcv ^ 0xffffffff) >>> 0; }
@@ -12,9 +12,9 @@ function png(size, px) {
 }
 // afstand tot een lijnstuk
 function segDist(px, py, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay; let t = ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy); t = Math.max(0, Math.min(1, t)); return Math.hypot(px - ax - t * dx, py - ay - t * dy); }
-function render(size) {
+function render(size, bg) {
   const S = 4, N = size * S, buf = Buffer.alloc(size * size * 4);   // 4x supersampling
-  const bg = [37, 99, 235], fg = [255, 255, 255];
+  const fg = [255, 255, 255];
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     let r = 0, g = 0, b = 0, a = 0;
     for (let sy = 0; sy < S; sy++) for (let sx = 0; sx < S; sx++) {
@@ -39,5 +39,9 @@ function render(size) {
 }
 const dir = path.join(__dirname, "..", "icons");
 fs.mkdirSync(dir, { recursive: true });
-for (const s of [16, 32, 48, 128]) fs.writeFileSync(path.join(dir, "icon-" + s + ".png"), png(s, render(s)));
+const BLAUW = [37, 99, 235], GROEN = [22, 163, 74];
+for (const s of [16, 32, 48, 128]) {
+  fs.writeFileSync(path.join(dir, "icon-" + s + ".png"), png(s, render(s, BLAUW)));
+  fs.writeFileSync(path.join(dir, "icon-" + s + "-groen.png"), png(s, render(s, GROEN)));
+}
 console.log("iconen gemaakt in " + dir);

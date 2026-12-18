@@ -38,7 +38,7 @@
     camera: true, autoUpdate: false, updateUrl: UPDATE_URL, nightly: "03:00",
     idleRefreshMin: 0, wakeReloadMin: 30, reloadAttempts: 1, softCleanAttempts: 2, autoFullWipe: true, escalationMin: 10,
     errorSelector: "", customCss: "", style: "premium", premiumVariant: "auto", fit: true, practiceBrand: true,
-    birthday: true, cultureGuard: true, original: false,
+    birthday: true, cultureGuard: true, original: false, autoOpen: true,
     welcomeNameMode: "show", welcomeNameText: "", welcomeLocationMode: "show", welcomeLocationText: "",
     hideGender: [], layout: { tile: 100, logo: 100, buttons: 100, valign: "center" }, background: { color: "", pattern: "none" },
     languages: [], texts: {}, textsEn: {}, replacements: "", replacementsEn: "", langTexts: {},
@@ -288,7 +288,7 @@
       if ("pattern" in o) { if (!BG_PATTERNS.includes(o.pattern)) return err("Onbekend achtergrondpatroon"); bg.pattern = o.pattern; }
       patch.background = bg;
     }
-    for (const k of ["camera", "autoUpdate", "fit", "practiceBrand", "birthday", "cultureGuard", "original", "autoFullWipe"]) {
+    for (const k of ["camera", "autoUpdate", "fit", "practiceBrand", "birthday", "cultureGuard", "original", "autoFullWipe", "autoOpen"]) {
       if (!has(k)) continue;
       if (typeof json[k] !== "boolean") return err(k + " moet true of false zijn");
       patch[k] = json[k];
@@ -355,6 +355,11 @@
     return { ok: true, changes, ignored: r.ignored };
   }
   async function needsPin() { return !isValidPinHash((await load()).pin); }
+  /**
+   * Moet de aanmeldsite automatisch open staan? Standaard ja. Uitzetten kan alleen met een PIN
+   * (zonder PIN zou niemand de PIN-vraag nog kunnen afdwingen): zonder PIN-hash blijft het aan.
+   */
+  function autoOpenOn(c) { return !c || c.autoOpen !== false || !isValidPinHash(c.pin); }
 
   /** Huidige instellingen als document voor export (AK1 / .akcfg / QR). De PIN gaat alleen als hash mee. */
   async function exportDoc({ includeTexts = true } = {}) {
@@ -368,6 +373,7 @@
     }
     j.nightly = c.nightly || "";
     j.original = c.original;
+    j.autoOpen = c.autoOpen !== false;
     if (c.configUrl) { j.configUrl = c.configUrl; j.configRefreshMin = c.configRefreshMin; }
     if (includeTexts) {
       for (const k of ["texts", "textsEn", "langTexts"]) if (Object.keys(c[k] || {}).length) j[k] = clone(c[k]);
@@ -410,7 +416,7 @@
 
   AK.config = {
     VERSION, PREFIX, MAX_QR_CHARS, DEFAULTS, IGNORED, THEME_STYLES, SITE_KEYS, UPDATE_URL,
-    decode, encode, looksLikeConfig, validate, apply, load, mapManaged, mapManagedDetail, loadLocal, exportDoc, needsPin,
+    decode, encode, looksLikeConfig, validate, apply, load, autoOpenOn, mapManaged, mapManagedDetail, loadLocal, exportDoc, needsPin,
     isValidUrl, SITE_URL, siteUrl, originOf, normalizeUrl, isValidPin, store,
   };
   AK.pin = { PIN_ITERATIONS, hash: hashPin, verify: verifyPin, isValidHash: isValidPinHash, isValidPin, check: checkPin, lockedSeconds, message: pinMessage };

@@ -20,6 +20,9 @@ button.item:active, button.back:active { background: #e0eaff; }
 button.item:disabled { opacity: .5; }
 button.primary { background: var(--blauw); border-color: var(--blauw); color: #fff; font-weight: 600; text-align: center; }
 button.warn { border-color: var(--rood); color: var(--rood); }
+label.chk { flex-direction: row; align-items: center; gap: 12px; min-height: 48px; margin: 10px 0 2px; cursor: pointer; }
+label.chk input { width: 24px; height: 24px; flex: none; }
+.hintline { color: var(--grijs); font-size: 16px; margin: 0 0 8px; }
 button.close { margin-top: 8px; text-align: center; }
 button.back { min-height: 48px; margin-bottom: 4px; border-color: transparent; background: transparent; color: var(--blauw); padding-left: 0; }
 label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; margin-bottom: 12px; }

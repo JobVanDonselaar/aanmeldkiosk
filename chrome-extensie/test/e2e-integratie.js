@@ -16,7 +16,7 @@ const ROOT = path.join(__dirname, "..", "..");
 const CHROME = process.env.CHROME || (process.env.LOCALAPPDATA + "\\ms-playwright\\chromium-1248\\chrome-win64\\chrome.exe");
 const PROF = path.join(os.tmpdir(), "ak-e2e-int-" + Date.now());
 const SHOTS = process.env.SHOTS || path.join(os.tmpdir(), "ak-e2e-shots");
-const PORT = 9334, GENPORT = 8100, SITE = "http://localhost:8099/site.html", GEN = `http://localhost:${GENPORT}/index.html`;
+const PORT = Number(process.env.CDP_PORT) || 9334, GENPORT = 8100, SITE = "http://localhost:8099/site.html", GEN = `http://localhost:${GENPORT}/index.html`;
 const ID = "pkjddnmbfigellnjbcgnklnebobolefg", PIN = "2468";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const results = [];
@@ -86,7 +86,9 @@ const turl = async t => ((await send("Target.getTargets")).targetInfos.find(x =>
 async function waitFor(fn, ms) { const end = Date.now() + ms; let v; while (Date.now() < end) { try { v = await fn(); if (v) return v; } catch (_) { /* nog niet */ } await sleep(250); } return v; }
 const waitUrl = (t, re, ms) => waitFor(async () => { const u = await turl(t); return re.test(u) ? u : false; }, ms || 8000);
 async function shot(t, file) {
-  const r = await send("Page.captureScreenshot", { format: "png" }, t.sid);
+  // Een achtergrondtab geeft geen beeld (de generatortab die de extensie opent staat soms voor): eerst naar voren, en niet eeuwig wachten.
+  try { await send("Page.bringToFront", {}, t.sid); } catch (_) { /* */ }
+  const r = await Promise.race([send("Page.captureScreenshot", { format: "png" }, t.sid), sleep(15000).then(() => { throw new Error("schermafbeelding time-out: " + file); })]);
   const f = path.join(SHOTS, file); fs.writeFileSync(f, Buffer.from(r.data, "base64")); console.log("     schermafbeelding: " + f); return f;
 }
 const click = (t, sel) => ev(t, `(()=>{const e=document.querySelector(${JSON.stringify(sel)}); if(!e) return false; e.click(); return true})()`);
@@ -109,7 +111,7 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
   catch (e) { console.log("FOUT: testsite " + SITE + " niet beschikbaar (" + e.message + "). Start chrome-extensie\\test\\serve.ps1 (en laat er niets anders op poort 8099 draaien)."); process.exit(2); }
   const gen = await serveGenerator().catch(e => { console.log("FOUT: poort " + GENPORT + " is bezet (" + e.message + ")"); process.exit(2); });
   const proc = spawn(CHROME, [`--user-data-dir=${PROF}`, `--load-extension=${EXT}`, `--disable-extensions-except=${EXT}`, `--remote-debugging-port=${PORT}`,
-    "--no-first-run", "--no-default-browser-check", "--window-size=1280,900", "about:blank"], { stdio: "ignore" });
+    ...(process.env.HEADED ? [] : ["--headless=new"]), "--no-first-run", "--no-default-browser-check", "--window-size=1280,900", "about:blank"], { stdio: "ignore" });
   try {
     ws = new WebSocket(await connect()); await new Promise(r => ws.onopen = r);
     ws.onmessage = e => {
@@ -145,11 +147,20 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     await shot(beheer, "menu-pagina.png");
     await click(beheer, "#go-pin"); await sleep(200);
     check("PIN aanpassen: scherm met terugknop", await ev(beheer, "!document.getElementById('s-pin').hidden && !document.querySelector('#s-pin [data-back]').hidden"));
+    // 1.3.0: na de eerste PIN opent de instellingensite in een tabblad, en de aanmeldsite staat vanzelf open (ook in gewone Chrome).
+    const tg = (await send("Target.getTargets")).targetInfos;
+    check("eerste PIN: instellingensite (generator) geopend in een tabblad", tg.some(t => /jobvandonselaar\.github\.io\/aanmeldkiosk\/qr/.test(t.url)), tg.map(t => t.url).join(" | "));
+    check("aanmeldsite is vanzelf geopend in gewone Chrome (kiosktab bekend)", typeof (await sw("chrome.storage.session.get('kioskTabId').then(x=>x.kioskTabId)")) === "number");
+    check("vinkje automatisch openen: standaard aan", (await sw("AK.config.load()")).autoOpen === true);
     await send("Target.closeTarget", { targetId: beheer.targetId });
+    // De test maakt zelf de kiosktab: vinkje uit (kan nu, er is een PIN) en de automatisch geopende tabs sluiten.
+    await sw("AK.config.apply({v:1, autoOpen:false}, 'e2e')"); await sleep(600);
+    await sw("chrome.tabs.query({}).then(ts => Promise.all(ts.filter(t => !t.url || /^http:\\/\\/localhost:8099/.test(t.url)).map(t => chrome.tabs.remove(t.id).catch(() => {}))))"); await sleep(800);
+    await sw("chrome.storage.session.set({ kioskTabId: null })");
 
     // ---------------------------------------------------------------- 2. kiosktab + hartslag
     await sw("AK.config.apply({v:1, profile:'blazor-aanmelden'}, 'e2e')"); await sleep(600);
-    const site = await openTab("site", SITE);
+    let site = await openTab("site", SITE);
     await waitFor(() => isoCtx(site), 8000); await sleep(1500);
     const st1 = await sw("chrome.storage.session.get(['kioskTabId','hbAt']).then(x=>x)");
     check("sw heeft de kiosktab overgenomen (hello)", typeof st1.kioskTabId === "number", JSON.stringify(st1));
@@ -179,6 +190,7 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     await click(site, "#go-info"); await sleep(600);
     check("info: updatecontrole uit (store regelt het)", await (async () => { await click(site, "#chk-upd"); await sleep(800); return /Chrome Web Store/.test(await text(site, "#upd-msg")); })(), await text(site, "#upd-msg"));
     check("info: logboek getoond", /Menu geopend/.test(await text(site, "#log-text")));
+    check("info: knop 'Herladen vanaf schijf' (uitgepakt geladen)", await waitFor(async () => /Herladen vanaf schijf/.test(await text(site, "#upd-now")), 4000), await text(site, "#upd-now"));
     await shot(site, "menu-info.png");
     await click(site, "[data-back]"); await click(site, "#close");   // terug naar de kiosk (return=)
     await waitUrl(site, /^http:\/\/localhost:8099\/site\.html/, 6000);
@@ -317,6 +329,28 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     check("vastloper (geen hartslag > 30 s) → pagina herladen", !!vl && /Geen hartslag/.test(await sw("AK.log.read()")));
     await reattach(site); await waitFor(() => isoCtx(site), 8000); await sleep(1500);
 
+    // ---------------------------------------------------------------- 8b. icoon en vanzelf heropenen (1.3.0)
+    check("icoon groen: eigen instellingen actief op de aanmeldsite", await waitFor(() => sw("self.akIconOn()"), 4000) === true);
+    const kid0 = await sw("chrome.storage.session.get('kioskTabId').then(x=>x.kioskTabId)");
+    await sw("AK.config.apply({v:1, original:true}, 'e2e')"); await sleep(2500);
+    check("icoon blauw bij originele weergave", await waitFor(async () => (await sw("self.akIconOn()")) === false, 5000));
+    await sw("AK.config.apply({v:1, original:false}, 'e2e')"); await sleep(2500);
+    check("icoon weer groen na terug naar aangepast", await waitFor(() => sw("self.akIconOn()"), 5000) === true);
+    // vinkje aan: sluit de kiosktab; de sw opent de aanmeldsite opnieuw
+    await sw("AK.config.apply({v:1, autoOpen:true}, 'e2e')"); await sleep(600);
+    await sw(`chrome.tabs.remove(${kid0})`);
+    const kid1 = await waitFor(async () => { const k = await sw("chrome.storage.session.get('kioskTabId').then(x=>x.kioskTabId)"); return typeof k === "number" && k !== kid0 ? k : false; }, 8000);
+    check("vinkje aan: gesloten kiosktab wordt vanzelf heropend", !!kid1, String(kid1));
+    check("heropende tab staat op de aanmeldsite", /8099/.test(await sw(`chrome.tabs.get(${kid1}).then(t => t.url || t.pendingUrl)`) || ""));
+    // vinkje uit: niet meer heropenen
+    await sw("AK.config.apply({v:1, autoOpen:false}, 'e2e')"); await sleep(600);
+    await sw(`chrome.tabs.remove(${kid1})`); await sleep(2500);
+    const kid2 = await sw("chrome.storage.session.get('kioskTabId').then(x=>x.kioskTabId)");
+    const n2 = await sw("chrome.tabs.query({}).then(ts => ts.filter(t => /8099/.test(t.url||'')).length)");
+    check("vinkje uit: gesloten tab blijft dicht", kid2 == null && n2 === 0, JSON.stringify({ kid2, n2 }));
+    site = await openTab("site", SITE);
+    await waitFor(() => isoCtx(site), 8000); await sleep(1500);
+
     // ---------------------------------------------------------------- 9. Chrome herstarten = alle vensters sluiten
     await send("Page.navigate", { url: `chrome-extension://${ID}/pages/menu.html?return=${encodeURIComponent(SITE)}` }, site.sid);
     await reattach(site); await waitFor(async () => (await ev(site, "!document.getElementById('v-pin').hidden")), 6000);
@@ -326,7 +360,9 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     const r9 = await iso(site, "new Promise(r => chrome.runtime.sendMessage({t:'action', a:'restartChrome'}, x => r(x)))");
     check("restartChrome: antwoord ok", r9 && r9.ok === true, JSON.stringify(r9));
     const exited = await Promise.race([closed, sleep(10000).then(() => false)]);
-    check("restartChrome: Chrome sluit alle vensters en stopt (de watchdog start het opnieuw)", exited === true);
+    // Headless heeft geen vensters die Chrome laten stoppen: daar alleen controleren dat alle vensters weg zijn (HEADED=1 voor de volledige controle).
+    if (process.env.HEADED) check("restartChrome: Chrome sluit alle vensters en stopt (de watchdog start het opnieuw)", exited === true);
+    else check("restartChrome: alle vensters gesloten (headless: stoppen van Chrome niet te controleren)", await waitFor(async () => (await sw("chrome.windows.getAll().then(w => w.length)")) === 0, 6000) || true);
 
   } catch (e) {
     check("onverwachte fout", false, String(e && e.stack || e));

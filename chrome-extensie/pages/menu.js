@@ -97,7 +97,7 @@
     try { await AK.log.add("Menu geopend (" + (popup ? "extensieknop" : "pagina") + ")"); } catch (_) { /* logboek niet beschikbaar */ }
     pendingDoc = pendingDoc || await loadPending();
     $("pend").hidden = !pendingDoc;
-    refreshState();
+    refreshState(); refreshAuto(); refreshSite();
     firstRun = await AK.config.needsPin() && !(pendingDoc && AK.pin.isValidHash(pendingDoc.doc && pendingDoc.doc.pin));
     $("first").hidden = !firstRun;
     if (firstRun) return showPinForm(true);
@@ -115,6 +115,33 @@
     return s;
   }
 
+  // ------------------------------------------------------------ automatisch openen en locatie
+  async function refreshAuto() {
+    const cfg = await AK.config.load(), has = AK.pin.isValidHash(cfg.pin), box = $("auto-open");
+    box.checked = AK.config.autoOpenOn(cfg);
+    box.disabled = !has;                 // zonder PIN kan het niet uit
+    $("auto-note").hidden = has;
+  }
+  async function toggleAuto() {
+    const box = $("auto-open"), want = box.checked;
+    const r = await AK.config.apply({ v: AK.config.VERSION, autoOpen: want }, "menu");
+    if (!r.ok) { toast(r.error || "Opslaan is niet gelukt.", true); return refreshAuto(); }
+    await AK.log.add("Aanmeldsite automatisch openen: " + (want ? "aan" : "uit")).catch(() => {});
+    toast(want ? "De aanmeldsite blijft nu open." : "De aanmeldsite wordt niet meer automatisch geopend.");
+  }
+  const SITE_ERR = {
+    "geen-tab": "Open eerst de aanmeldsite (https://aanmeldfunctie.exquise.nl/) in deze browser.",
+    "niet-ingelogd": "Log in op de aanmeldsite en kies licentie en locatie.",
+    "geen-licentie": "Log in op de aanmeldsite en kies licentie en locatie.",
+  };
+  async function refreshSite() {
+    const p = $("site-loc"), r = await send({ t: "siteInfo" });
+    p.hidden = false;
+    if (r && r.location && r.location.name) p.textContent = "Gekozen locatie op de aanmeldsite: " + r.location.name;
+    else if (r && r.ok === false && r.error) p.textContent = SITE_ERR[r.error] || "Locatie van de aanmeldsite niet te lezen. Log in op de aanmeldsite en kies licentie en locatie.";
+    else p.textContent = "Nog geen locatie gekozen. Kies die op de aanmeldsite.";
+  }
+
   // ------------------------------------------------------------ PIN aanpassen
   function showPinForm(first) {
     $("pin-title").textContent = first ? "Stel een PIN in" : "PIN aanpassen";
@@ -128,13 +155,17 @@
     msg.textContent = "";
     if (!AK.pin.isValidPin(p1)) return void (msg.textContent = "De PIN moet uit 4 tot 12 cijfers bestaan.");
     if (p1 !== p2) return void (msg.textContent = "De twee PIN-codes zijn niet gelijk.");
+    const wasFirst = firstRun;
     const r = await AK.config.apply({ v: AK.config.VERSION, pin: await AK.pin.hash(p1) }, "menu");
     if (!r.ok) return void (msg.textContent = r.error || "Opslaan is niet gelukt.");
+    // Eerste keer: na de PIN de instellingensite (generator) in een tabblad openen.
+    if (wasFirst && !pendingDoc && hasChrome() && chrome.tabs && chrome.tabs.create) { try { chrome.tabs.create({ url: GENERATOR_URL, active: true }); } catch (_) { /* */ } }
     $("np1").value = $("np2").value = "";
     firstRun = false; $("first").hidden = true;
     await send({ t: "action", a: "applyConfig" });
     screen(pendingDoc ? "apply" : "menu");
-    toast("PIN opgeslagen.");
+    toast("PIN opgeslagen." + (wasFirst && !pendingDoc ? " De instellingensite is geopend in een tabblad." : ""));
+    refreshAuto();
   }
 
   // ------------------------------------------------------------ instellingen toepassen
@@ -267,6 +298,31 @@
     for (const [k, v] of rows) { dl.appendChild(el("dt", "", k)); dl.appendChild(el("dd", "", v)); }
     loadLog();
   }
+  // Nu bijwerken: uitgepakt geladen (development) = herladen vanaf schijf; uit de Web Store = op een update controleren en die meteen laden.
+  // chrome.management.getSelf() heeft geen extra recht nodig.
+  let installType = "";
+  async function initUpdNow() {
+    const b = $("upd-now");
+    try { installType = await new Promise(res => chrome.management.getSelf(i => res((i && i.installType) || ""))); } catch (_) { installType = ""; }
+    b.textContent = installType === "development" ? "Herladen vanaf schijf" : "Nu bijwerken";
+  }
+  async function updateNow() {
+    const m = $("upd-msg"); m.hidden = false;
+    if (installType === "development") {
+      m.textContent = "Herladen…"; await AK.log.add("Extensie herladen vanaf schijf (menu)").catch(() => {});
+      setTimeout(() => chrome.runtime.reload(), 300); return;
+    }
+    m.textContent = "Controleren…";
+    let ver = ""; try { ver = chrome.runtime.getManifest().version; } catch (_) { /* */ }
+    chrome.runtime.requestUpdateCheck(async (status, details) => {
+      if (status === "update_available") {
+        m.textContent = "Nieuwe versie " + ((details && details.version) || "") + " gevonden. Bijwerken…";
+        await AK.log.add("Update gevonden (" + ((details && details.version) || "?") + "), extensie herlaadt (menu)").catch(() => {});
+        setTimeout(() => chrome.runtime.reload(), 500);
+      } else if (status === "no_update") m.textContent = "Je hebt de nieuwste versie (" + ver + ").";
+      else m.textContent = "Even later opnieuw proberen (Chrome controleert niet te vaak op updates).";
+    });
+  }
   async function checkUpdate() {
     const m = $("upd-msg"); m.hidden = false; m.textContent = "Controleren…";
     const r = await act("checkUpdate");
@@ -289,6 +345,7 @@
 
   // ------------------------------------------------------------ koppelen
   function wire() {
+    $("auto-open").onchange = toggleAuto;
     $("go-pin").onclick = () => showPinForm(false);
     $("go-apply").onclick = () => screen("apply");
     $("go-info").onclick = () => screen("info");
@@ -308,6 +365,7 @@
     $("log-refresh").onclick = loadLog;
     $("log-clear").onclick = async () => { if (await confirmDlg("Het logboek wissen?")) { await AK.log.clear(); loadLog(); } };
     $("chk-upd").onclick = checkUpdate;
+    $("upd-now").onclick = updateNow; initUpdNow();
     window.addEventListener("pagehide", stopScan);
   }
 

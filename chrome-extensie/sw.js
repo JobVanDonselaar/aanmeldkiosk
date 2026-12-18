@@ -143,7 +143,91 @@ const SW = (function () {
       /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(o);
   }
 
+  /** Icoon groen = eigen instellingen actief op de aanmeldsite (paginascript geïnjecteerd, niet in originele weergave). */
+  function iconActive(injected, original, autoOriginal) { return !!injected && !original && !autoOriginal; }
+  const ICONS = {
+    blue: { 16: "icons/icon-16.png", 32: "icons/icon-32.png", 48: "icons/icon-48.png", 128: "icons/icon-128.png" },
+    green: { 16: "icons/icon-16-groen.png", 32: "icons/icon-32-groen.png", 48: "icons/icon-48-groen.png", 128: "icons/icon-128-groen.png" },
+  };
+  /** Is het enige verschil tussen twee lokale configs de sleutel autoOpen? (Dan hoeft de kiosktab niet te herladen.) */
+  function onlyAutoOpenChanged(a, b) {
+    const x = Object.assign({}, a || {}), y = Object.assign({}, b || {});
+    const had = JSON.stringify(x.autoOpen) !== JSON.stringify(y.autoOpen);
+    delete x.autoOpen; delete y.autoOpen;
+    return had && JSON.stringify(x) === JSON.stringify(y);
+  }
+  /** Tijdelijke toegangsbewijzen voor de generator (na een goede PIN): { token: verlooptOp }. */
+  const TOKEN_MS = 2 * 60 * MIN;
+  function pruneTokens(tokens, now) {
+    const out = {};
+    for (const [k, v] of Object.entries(tokens || {})) if (typeof v === "number" && v > now) out[k] = v;
+    const keys = Object.keys(out).sort((a, b) => out[a] - out[b]);
+    while (keys.length > 5) delete out[keys.shift()];
+    return out;
+  }
+  function tokenValid(tokens, token, now) { return typeof token === "string" && token.length >= 16 && typeof (tokens || {})[token] === "number" && tokens[token] > now; }
+
+  /**
+   * Draait IN de aanmeldsite-pagina (MAIN-wereld, via chrome.scripting.executeScript) en moet dus op zichzelf staan.
+   * Leest de instellingen die de site zelf bewaart: één GET naar <Api>/settings/all met de eigen inlog van de pagina
+   * (zoals MainActivity.fetchSiteSettings). Alleen lezen: nooit POST/PUT. Tokens verlaten deze functie nooit; het
+   * resultaat bevat alleen een veilig deel van de instellingen. Foutcodes: niet-ingelogd, geen-licentie, geen-adres, http-<n>, fout.
+   */
+  async function readSiteInPage() {
+    const g = k => { try { let v = JSON.parse(localStorage.getItem(k) || "null"); if (typeof v === "string" && /^[\[{]/.test(v)) v = JSON.parse(v); return v; } catch (e) { return null; } };
+    const nm = v => { if (typeof v === "string") return v.slice(0, 200); if (v && typeof v === "object") { const n = v.Naam || v.Name || v.naam || v.name; return typeof n === "string" ? n.slice(0, 200) : ""; } return ""; };
+    const loc = g("Location");
+    const out = {
+      ok: false, error: "",
+      location: loc && typeof loc === "object" ? { id: loc.Id != null ? loc.Id : null, name: nm(loc) } : null,
+      administration: nm(g("Administration")), licence: nm(g("Licence")), colors: null, settings: null, welcome: null,
+    };
+    const col = g("Colors"); try { if (col && JSON.stringify(col).length < 2000) out.colors = col; } catch (e) { /* */ }
+    const bearer = g("BearerToken"), wrapped = g("WrappedToken");
+    if (typeof bearer !== "string" || !bearer) { out.error = "niet-ingelogd"; return out; }
+    if (typeof wrapped !== "string" || !wrapped) { out.error = "geen-licentie"; return out; }
+    try {
+      const ar = await fetch("/appsettings.json", { method: "GET", cache: "no-store", credentials: "same-origin" });
+      if (!ar.ok) { out.error = "http-" + ar.status; return out; }
+      const api = String((await ar.json()).Api || "");
+      if (!/^https:\/\//.test(api)) { out.error = "geen-adres"; return out; }
+      const r = await fetch(api.replace(/\/+$/, "") + "/settings/all", {
+        method: "GET", cache: "no-store", headers: { Accept: "application/json", Authorization: "Bearer " + bearer, wrappedtoken: wrapped },
+      });
+      if (!r.ok) { out.error = "http-" + r.status; return out; }
+      const s = await r.json(), b = k => s[k] === true;
+      const logo = typeof s.logo === "string" && /^[A-Za-z0-9+\/=]+$/.test(s.logo) && s.logo.length < 600000 ? s.logo : "";
+      out.settings = {
+        color: typeof s.color === "string" && /^#[0-9a-fA-F]{6}$/.test(s.color) ? s.color : "",
+        logo, before: Number(s.before) || 0, after: Number(s.after) || 0,
+        widCheck: b("widCheck"), useQrCode: s.useQrCode === true || s.useQRCode === true,
+        showAppointmentTime: b("showAppointmentTime"), showDoctorName: b("showDoctorName"), showRoomName: b("showRoomName"),
+        showContactInfo: b("showContactInfo"), secondsOnScreen: Number(s.secondsOnScreen) || 0,
+      };
+      const msgs = Array.isArray(s.messages) ? s.messages : [];
+      const lid = out.location && out.location.id != null ? String(out.location.id) : null;
+      const m = lid == null ? null : msgs.find(x => x && String(x.locationId) === lid);
+      out.welcome = m ? { locationName: nm(m.locationName), message: typeof m.message === "string" ? m.message.slice(0, 2000) : "" } : null;
+      out.ok = true;
+    } catch (e) { out.error = "fout"; }
+    return out;
+  }
+
+  /**
+   * Draait IN de aanmeldsite-pagina (MAIN-wereld): opent de eigen instellingenpagina van de site, zoals de bladwijzer en
+   * de menu-actie ‘Menu van de aanmeldsite’ (Blazor.navigateTo). Alleen navigeren, niets wijzigen. Foutcodes: niet-ingelogd, geen-licentie, geen-pagina.
+   */
+  function openSettingsInPage() {
+    const g = k => { try { let v = JSON.parse(localStorage.getItem(k) || "null"); if (typeof v === "string" && /^[\[{]/.test(v)) v = JSON.parse(v); return v; } catch (e) { return null; } };
+    const b = g("BearerToken"), w = g("WrappedToken");
+    if (typeof b !== "string" || !b) return { ok: false, error: "niet-ingelogd" };
+    if (typeof w !== "string" || !w) return { ok: false, error: "geen-licentie" };
+    try { if (window.Blazor && window.Blazor.navigateTo) { window.Blazor.navigateTo("/Settings"); return { ok: true }; } } catch (e) { /* */ }
+    return { ok: false, error: "geen-pagina" };
+  }
+
   return {
+    openSettingsInPage, iconActive, ICONS, onlyAutoOpenChanged, TOKEN_MS, pruneTokens, tokenValid, readSiteInPage,
     MIN, LOAD_TIMEOUT_MS, MAX_LOAD_RETRIES, FAULT_RETRY_MS, HEARTBEAT_LOST_MS, SITE_ADMIN_IDLE_MS, FOREIGN_IDLE_MS,
     ADMIN_PAGE_IDLE_MS, AUTO_ORIGINAL_IDLE_MS, CONFIG_APPLY_IDLE_MS, RECOVERY_DELAY_MS, POPUP_MAX_MS, LOGIN_HOSTS,
     ACTIONS, LABELS, decideRecovery, loadRetryDelaySec, parseHhmm, nextNightly, nightlyDue, dateKey, originOf, hostOf,
@@ -217,6 +301,7 @@ function startServiceWorker() {
   const startTarget = cfg => cfg.pin ? cfg.url : MENU;
 
   /** Zoekt of maakt de kiosktab (bij opstarten). Op een testpc wordt alleen een bestaande sitetab overgenomen. */
+  const autoOpen = cfg => AK.config.autoOpenOn(cfg);
   async function ensureKioskTab(reason) {
     const cfg = await loadCfg(), origin = SW.originOf(cfg.url);
     let tab = await kioskTab();
@@ -229,6 +314,12 @@ function startServiceWorker() {
         const w = await chrome.windows.create({ url: startTarget(cfg), state: "fullscreen" });
         tab = w.tabs && w.tabs[0];
         if (tab) await log("Kiosktab geopend (" + reason + ")");
+      } else if (!tab && autoOpen(cfg)) {
+        // Gewone Chrome/Edge: de aanmeldsite staat altijd open. Andere tabs blijven bruikbaar; een nieuw tabblad
+        // komt op de achtergrond, behalve bij de eerste start (dan is het de PIN-vraag).
+        if (tabs.length) tab = await chrome.tabs.create({ url: startTarget(cfg), active: !cfg.pin });
+        else { const w = await chrome.windows.create({ url: startTarget(cfg) }); tab = w.tabs && w.tabs[0]; }
+        if (tab) await log("Aanmeldsite geopend (" + reason + ")");
       }
       if (!tab) return null;
       await setKioskTab(tab.id);
@@ -455,17 +546,34 @@ function startServiceWorker() {
   }
   async function injectPage(tabId) {
     const cfg = await loadCfg();
-    if (await originalActive(cfg)) return;
+    if (await originalActive(cfg)) { await setSess({ pageTabId: null }); return updateIcon(); }
     try {
       const pc = await AK.page.cfg(cfg);
-      if (!pc) return;
+      if (!pc) { await setSess({ pageTabId: null }); return updateIcon(); }
       const target = { tabId, frameIds: [0] };
       await chrome.scripting.executeScript({ target, world: "MAIN", injectImmediately: true, func: c => { window.__akCfg = c; }, args: [pc] });
       await chrome.scripting.executeScript({ target, world: "MAIN", injectImmediately: true, files: [AK.page.FILE] });
+      await setSess({ pageTabId: tabId });
+      updateIcon();
     } catch (e) {
       const m = String(e && e.message || e);
       if (!/Frame with ID 0 was removed|No tab with id|The tab was closed|Cannot access/i.test(m)) await log("Paginascript niet geladen: " + m.slice(0, 160));
     }
+  }
+
+  // ------------------------------------------------------------------ icoon (blauw = standaard, groen = eigen instellingen actief)
+  let iconOn = null;
+  async function updateIcon() {
+    try {
+      const cfg = await loadCfg(), st = await getState(), id = await sess("pageTabId");
+      let live = false;
+      if (typeof id === "number") { try { await chrome.tabs.get(id); live = true; } catch (_) { /* tab weg */ } }
+      const on = SW.iconActive(live, await originalActive(cfg), (st.autoOriginalSince || 0) > 0);
+      if (on === iconOn) return;
+      iconOn = on;
+      await chrome.action.setIcon({ path: on ? SW.ICONS.green : SW.ICONS.blue });
+      await chrome.action.setTitle({ title: on ? "Aanmeldkiosk: eigen instellingen actief (menu, PIN)" : "Aanmeldkiosk: menu (PIN)" });
+    } catch (_) { /* icoon is een extraatje */ }
   }
 
   // ------------------------------------------------------------------ navigatie
@@ -478,7 +586,8 @@ function startServiceWorker() {
     const cfg = await loadCfg(), kind = SW.classify(tab.url, SW.originOf(cfg.url), EXT);
     if (info.status === "loading") {
       // hbAt = 0: de hartslagbewaking telt pas als het contentscript van deze pagina zich gemeld heeft (hello/heartbeat).
-      await setSess({ loadStartAt: kind === "ext" ? 0 : now(), hbAt: 0, committedAt: now(), committedKind: kind });
+      await setSess({ loadStartAt: kind === "ext" ? 0 : now(), hbAt: 0, committedAt: now(), committedKind: kind, pageTabId: null });
+      updateIcon();
       return;
     }
     if (info.status !== "complete") return;
@@ -519,8 +628,9 @@ function startServiceWorker() {
     if (popups[tabId]) { delete popups[tabId]; await setSess({ popups }); }
     if (tabId !== kid && kid != null) return;
     if (tabId === (await sess("kioskTabId"))) {
-      await setSess({ kioskTabId: null });
-      if (await isLocked()) {     // echte kiosk: meteen een nieuwe kiosktab (Chrome zelf sluiten = watchdog)
+      await setSess({ kioskTabId: null, pageTabId: null });
+      updateIcon();
+      if ((await isLocked()) || autoOpen(await loadCfg())) {     // meteen een nieuwe kiosktab (echte kiosk: Chrome zelf sluiten = watchdog)
         await log("Kiosktab gesloten – opnieuw geopend");
         setTimeout(() => ensureKioskTab("tab gesloten").catch(() => {}), 500);
       }
@@ -564,7 +674,7 @@ function startServiceWorker() {
     await setSess({ lastTickAt: t });
     const st = await getState();
     const tab = await kioskTab();
-    if (!tab) { if (await isLocked()) await ensureKioskTab("geen kiosktab"); return; }
+    if (!tab) { if ((await isLocked()) || autoOpen(cfg)) await ensureKioskTab("geen kiosktab"); return; }
     const kind = SW.classify(tab.url, origin, EXT);
     const lastTouch = Math.max((await sess("lastTouchAt")) || 0, (await sess("committedAt")) || 0);
     const quiet = t - lastTouch;
@@ -735,6 +845,9 @@ function startServiceWorker() {
   let cfgTimer = null;
   chrome.storage.onChanged.addListener((changes, area) => {
     if (!((area === "local" && changes.cfg) || area === "managed")) return;
+    if (area === "local" && SW.onlyAutoOpenChanged(changes.cfg.oldValue, changes.cfg.newValue)) {   // alleen het vinkje: niets herladen
+      ensureKioskTab("vinkje automatisch openen").catch(() => {}); return;
+    }
     clearTimeout(cfgTimer);
     cfgTimer = setTimeout(async () => {
       const st = await getState();
@@ -829,6 +942,7 @@ function startServiceWorker() {
 
   async function handlePage(msg, sender) {
     if (msg.t === "touch") { await touched(); return { ok: true }; }
+    if (msg.t === "siteInfo") return readSite();   // menu: gekozen locatie tonen
     if (msg.t === "online") {
       await touched();
       const st = await getState();
@@ -918,7 +1032,17 @@ function startServiceWorker() {
     const origin = sender.origin || SW.originOf(sender.url);
     if (!SW.isGeneratorOrigin(origin)) return { ok: false, error: "niet toegestaan" };
     if (!msg || typeof msg !== "object") return { ok: false, error: "geen bericht" };
-    if (msg.t === "ping") return { ok: true, version: VERSION, id: chrome.runtime.id };
+    const hasPin = !(await AK.config.needsPin());
+    if (msg.t === "ping") return { ok: true, version: VERSION, id: chrome.runtime.id, hasPin };
+    if (msg.t === "checkPin") return checkPinExternal(msg, hasPin);
+    if (msg.t === "openSiteSettings") {
+      if (hasPin && !(await tokenOk(msg.token))) return { ok: false, needPin: true, error: "PIN nodig" };
+      return openSiteSettings();
+    }
+    if (msg.t === "getSiteSettings") {
+      if (hasPin && !(await tokenOk(msg.token))) return { ok: false, needPin: true, error: "PIN nodig" };
+      return readSite();
+    }
     if (msg.t !== "applyConfig") return { ok: false, error: "onbekend bericht" };
     let doc = null;
     if (msg.config && typeof msg.config === "object") doc = msg.config;
@@ -936,6 +1060,65 @@ function startServiceWorker() {
     return { ok: true, pending: true };
   }
 
+  // PIN-controle voor de generator: de extensie controleert (met dezelfde lockout als het menu); PIN en hash blijven hier.
+  // Na een goede PIN krijgt de generator een tijdelijk bewijs (token) dat getSiteSettings vraagt.
+  async function tokenOk(token) {
+    const tokens = (await sess("genTokens")) || {};
+    return SW.tokenValid(tokens, token, now());
+  }
+  async function checkPinExternal(msg, hasPin) {
+    if (!hasPin) return { ok: true, noPin: true };
+    const r = await AK.pin.check(String(msg.pin == null ? "" : msg.pin).slice(0, 32));
+    if (!r.ok) { await log(r.locked ? "Generator: PIN geblokkeerd na foute pogingen" : "Generator: onjuiste PIN"); return r; }
+    const b = crypto.getRandomValues(new Uint8Array(16)), token = Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+    const tokens = SW.pruneTokens((await sess("genTokens")) || {}, now());
+    tokens[token] = now() + SW.TOKEN_MS;
+    await setSess({ genTokens: tokens });
+    await log("Generator: PIN gecontroleerd");
+    return { ok: true, token };
+  }
+
+  /** Instellingen van de aanmeldsite uitlezen (alleen lezen) in de tab van de aanmeldsite. */
+  async function readSite() {
+    const cfg = await loadCfg(), origin = SW.originOf(cfg.url);
+    let tab = await kioskTab();
+    if (!tab || SW.originOf(tab.url) !== origin) {
+      const tabs = origin ? await chrome.tabs.query({ url: origin + "/*" }) : [];
+      tab = tabs[0] || null;
+    }
+    if (!tab) return { ok: false, error: "geen-tab" };
+    try {
+      const [r] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, world: "MAIN", func: SW.readSiteInPage });
+      const res = r && r.result;
+      if (!res) return { ok: false, error: "fout" };
+      return res.ok ? res : Object.assign({}, res, { ok: false });
+    } catch (e) { return { ok: false, error: "geen-tab" }; }
+  }
+
+  /** Generator: de instellingenpagina van de aanmeldsite openen in de sitetab (die wordt actief). Is er geen sitetab, dan wordt die geopend. */
+  async function openSiteSettings() {
+    const cfg = await loadCfg(), origin = SW.originOf(cfg.url);
+    let tab = await kioskTab();
+    if (!tab || SW.originOf(tab.url) !== origin) {
+      const tabs = origin ? await chrome.tabs.query({ url: origin + "/*" }) : [];
+      tab = tabs[0] || null;
+    }
+    if (!tab) {
+      await chrome.tabs.create({ url: cfg.url, active: true });
+      await log("Generator: aanmeldsite geopend (geen sitetab)");
+      return { ok: false, error: "geen-tab", opened: true };
+    }
+    try {
+      const [r] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, world: "MAIN", func: SW.openSettingsInPage });
+      const res = r && r.result;
+      if (!res || !res.ok) return Object.assign({ ok: false, error: "fout" }, res || {});
+      await chrome.tabs.update(tab.id, { active: true });
+      try { await chrome.windows.update(tab.windowId, { focused: true }); } catch (_) { /* */ }
+      await log("Generator: instellingenpagina van de aanmeldsite geopend");
+      return { ok: true };
+    } catch (e) { return { ok: false, error: "geen-tab" }; }
+  }
+
   // ------------------------------------------------------------------ menu (pages/menu.html)
   /**
    * Het menu als pagina in de kiosktab (tik-gebaar, sneltoets). Onder de extensieknop opent Chrome het zelf als
@@ -948,6 +1131,7 @@ function startServiceWorker() {
     await chrome.tabs.update(tabId, { url: MENU + "?return=" + encodeURIComponent(back || ""), active: true });
   }
   self.akOpenMenu = openMenu;   // voor de E2E-test
+  self.akIconOn = () => iconOn;   // voor de E2E-test
 
   // Badge op de extensieknop zolang er instellingen van de generator wachten.
   async function updateBadge() {
@@ -989,7 +1173,10 @@ function startServiceWorker() {
     const st = await getState();
     if (st.pendingUntil) await patchState({ pendingUntil: 0 });
     await reconfigure();
+    // Bij het starten van Chrome staan de herstelde tabs er net: even wachten, zodat er geen tweede sitetab bijkomt.
+    if (reason === "Chrome gestart") await sleep(2000);
     await ensureKioskTab(reason);
+    updateIcon();
     if (st.fault) await openStoring();
   }
   chrome.runtime.onInstalled.addListener(details => {
@@ -1005,4 +1192,5 @@ function startServiceWorker() {
   try { chrome.power.requestKeepAwake("display"); } catch (_) { /* */ }
   scheduleAlarms().catch(() => {});
   updateBadge();
+  updateIcon();
 }

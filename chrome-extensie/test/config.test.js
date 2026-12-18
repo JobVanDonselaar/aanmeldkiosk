@@ -57,6 +57,15 @@ require("../lib/log.js");
   assert(!("bogus" in mm.patch) && mm.rejected.length === 0);
   const bad = config.mapManagedDetail({ admin_pin: "1234", idleRefreshMin: 99999, style: "x", camera: false });
   assert.deepStrictEqual(Object.keys(bad.patch), ["camera"]); assert.strictEqual(bad.rejected.length, 3);
+  // vinkje automatisch openen: standaard aan; uit alleen met PIN (zonder PIN-hash blijft het aan)
+  assert.strictEqual(c.autoOpen, true);
+  assert.strictEqual(config.autoOpenOn({ autoOpen: false, pin: "" }), true);
+  assert.strictEqual(config.autoOpenOn({ autoOpen: false, pin: h }), false);
+  assert.strictEqual(config.autoOpenOn({ autoOpen: true, pin: h }), true);
+  assert(!config.validate({ v: 1, autoOpen: "nee" }).ok);
+  r = await config.apply({ v: 1, autoOpen: false }, "test"); assert(r.ok && r.changes.includes("autoOpen"));
+  assert.strictEqual((await config.load()).autoOpen, false); assert.strictEqual((await config.exportDoc()).autoOpen, false);
+  await config.apply({ v: 1, autoOpen: true }, "test");
   // log
   for (let i = 0; i < 350; i++) await log.add("regel " + i);
   const lines = (await log.read()).split("\n");

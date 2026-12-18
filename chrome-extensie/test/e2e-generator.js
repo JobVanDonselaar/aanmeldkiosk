@@ -12,7 +12,7 @@ const ROOT = path.join(__dirname, "..", "..");
 const CHROME = process.env.CHROME || (process.env.LOCALAPPDATA + "\\ms-playwright\\chromium-1248\\chrome-win64\\chrome.exe");
 const PROF = path.join(os.tmpdir(), "ak-e2e-gen-" + Date.now());
 const SHOTS = process.env.SHOTS || path.join(os.tmpdir(), "ak-e2e-shots");
-const PORT = 9335, GENPORT = 8101, GEN = `http://localhost:${GENPORT}/index.html`;
+const PORT = Number(process.env.CDP_PORT) || 9335, GENPORT = 8101, GEN = `http://localhost:${GENPORT}/index.html`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0;
 const check = (n, ok, x) => { if (!ok) fails++; console.log((ok ? "OK   " : "FOUT ") + n + (x ? "  (" + String(x).slice(0, 180) + ")" : "")); };
@@ -31,20 +31,23 @@ function serve() {
   });
   return new Promise(r => srv.listen(GENPORT, "127.0.0.1", () => r(srv)));
 }
+let GENTARGET = "";
 let ws, seq = 0; const pending = new Map();
 const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSON.stringify({ id, method, params, sessionId })); return new Promise((res, rej) => pending.set(id, { res, rej, method })); };
 (async () => {
   const srv = await serve();
-  const proc = spawn(CHROME, [`--user-data-dir=${PROF}`, `--remote-debugging-port=${PORT}`, "--no-first-run", "--no-default-browser-check", "--window-size=1920,1080", "about:blank"], { stdio: "ignore" });
+  // Een al draaiende test-Chrome op CDP_PORT hergebruiken (geen nieuw venster); anders zelf (headless) starten.
+  const reuse = !!process.env.CDP_PORT && await fetch(`http://127.0.0.1:${PORT}/json/version`).then(r => r.ok, () => false);
+  const proc = reuse ? { kill() {} } : spawn(CHROME, [`--user-data-dir=${PROF}`, `--remote-debugging-port=${PORT}`, ...(process.env.HEADED ? [] : ["--headless=new"]), "--no-first-run", "--no-default-browser-check", "--window-size=1920,1080", "about:blank"], { stdio: "ignore" });
   try {
     let wsUrl; for (let i = 0; i < 50 && !wsUrl; i++) { try { wsUrl = (await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json()).webSocketDebuggerUrl; } catch (_) { await sleep(200); } }
     ws = new WebSocket(wsUrl); await new Promise(r => ws.onopen = r);
     ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pending.has(m.id)) { const p = pending.get(m.id); pending.delete(m.id); m.error ? p.rej(new Error(p.method + ": " + m.error.message)) : p.res(m.result); } };
-    const { targetId } = await send("Target.createTarget", { url: GEN });
+    const { targetId } = await send("Target.createTarget", { url: GEN }); GENTARGET = targetId;
     const { sessionId: S } = await send("Target.attachToTarget", { targetId, flatten: true });
     await send("Runtime.enable", {}, S); await send("Page.enable", {}, S);
     await send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false }, S);
-    const ev = async expr => { const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }, S); if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails).slice(0, 300)); return r.result.value; };
+    const ev = async expr => { const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }, S); if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails.exception || r.exceptionDetails).slice(0, 500)); return r.result.value; };
     const waitFor = async (fn, ms) => { const end = Date.now() + ms; while (Date.now() < end) { try { const v = await fn(); if (v) return v; } catch (_) {} await sleep(250); } return false; };
     await waitFor(() => ev("!!document.getElementById('qr') && !!document.getElementById('name')"), 15000);
     await sleep(1500);
@@ -76,6 +79,9 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await ev("document.getElementById('extApply').click(); true");
     const msg = await waitFor(async () => { const t = await ev("document.getElementById('extStatus').textContent"); return t && !/Even verbinden/.test(t) ? t : false; }, 8000);
     check("‘Toepassen in deze browser’ zonder extensie: duidelijke melding", /extensie/i.test(msg || ""), msg);
+    check("zonder extensie: groot installatieblok met Store-link", await ev("document.getElementById('extCard').dataset.state==='missing' && getComputedStyle(document.querySelector('#extCard .extBig')).display!=='none' && /chromewebstore/.test(document.getElementById('extInstall').href)"));
+    check("zonder extensie: bladwijzerknop zoals voorheen (sleepbaar)", await ev("!document.getElementById('openSettings').classList.contains('viaExt') && document.getElementById('openSettings').draggable"));
+    check("zonder extensie: Android-paneel dicht", await ev("!document.getElementById('popApk').classList.contains('open')"));
     await shot("generator-zonder-extensie.png");
 
     // #ak= (Openen in generator vanuit de extensie)
@@ -83,9 +89,51 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await send("Page.navigate", { url: GEN + "#ak=" + encodeURIComponent(ak1) }, S); await sleep(300);
     await send("Page.reload", {}, S); await sleep(3000);
     check("#ak= wordt ingelezen (naam in het formulier)", await waitFor(async () => (await ev("document.getElementById('name').value")) === "Uit extensie", 8000), await ev("document.getElementById('name').value"));
+
+    // extensie met PIN (gestubd: chrome.runtime.sendMessage antwoordt als de extensie): PIN-scherm vóór gebruik, daarna siteinstellingen
+    const STUB = `(()=>{ const TOK='t'.repeat(32); let fails=0; window.__calls=[];
+      window.chrome = window.chrome || {}; chrome.runtime = chrome.runtime || {};
+      chrome.runtime.sendMessage = (id, msg, cb) => { window.__calls.push(msg.t); let r;
+        if (msg.t==='ping') r={ok:true,version:'1.3.0',id,hasPin:true};
+        else if (msg.t==='checkPin') { if (msg.pin==='1234') r={ok:true,token:TOK}; else { fails++; r={ok:false,wrong:true,attemptsLeft:5-fails}; } }
+        else if (msg.t==='getSiteSettings') r = msg.token===TOK ? {ok:true,location:{id:800000,name:'Kwadijk'},administration:'Praktijk X',licence:'Licentie Y',
+          settings:{color:'#4400FF',logo:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',before:120,after:120,widCheck:true,useQrCode:false,showAppointmentTime:true,showDoctorName:true,showRoomName:true,showContactInfo:true,secondsOnScreen:25},
+          welcome:{locationName:'Kwadijk',message:'Welkom in Kwadijk'}} : {ok:false,needPin:true,error:'PIN nodig'};
+        else if (msg.t==='openSiteSettings') r = msg.token===TOK ? {ok:true} : {ok:false,needPin:true};
+        else r={ok:false,error:'onbekend'};
+        setTimeout(()=>cb(r),5); };
+    })()`;
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: STUB }, S);
+    await send("Page.navigate", { url: GEN }, S); await sleep(3500);
+    check("extensie met PIN: PIN-scherm staat open", await waitFor(() => ev("!document.getElementById('pinGate').hidden"), 8000));
+    await shot("generator-pin-scherm.png");
+    const tryPin = async p => { await ev(`(()=>{const i=document.getElementById('pinGateIn'); i.value='${p}'; document.getElementById('pinGateOk').click(); return true})()`); await sleep(1000); };
+    await tryPin("0000");
+    check("onjuiste PIN: melding en scherm blijft", /Onjuiste PIN/.test(await ev("document.getElementById('pinGateMsg').textContent")) && !(await ev("document.getElementById('pinGate').hidden")));
+    check("zonder PIN geen siteinstellingen", (await ev("new Promise(r=>chrome.runtime.sendMessage('x'.repeat(32),{t:'getSiteSettings',token:''},r))")).needPin === true);
+    await tryPin("1234");
+    check("juiste PIN: scherm weg", await ev("document.getElementById('pinGate').hidden"));
+    // met extensie: groen regeltje, siteinstellingen automatisch uitgelezen na de PIN, logo ingevuld, bladwijzerknop wordt "via extensie"
+    await sleep(800);
+    check("extensie actief: blok ingeklapt tot groen regeltje", await ev("document.getElementById('extCard').dataset.state==='ok' && getComputedStyle(document.getElementById('extBar')).display!=='none' && document.getElementById('extDetail').hidden"));
+    check("Android-paneel klapt niet vanzelf open", await ev("!document.getElementById('popApk').classList.contains('open')"));
+    await shot("generator-met-extensie.png");
+    await ev("document.getElementById('extBar').click(); true"); await sleep(300);
+    const info = await ev("document.getElementById('extDetail').textContent");
+    check("siteinstellingen automatisch uitgelezen (locatie, tijdvak, welkomstbericht)", /Kwadijk/.test(info) && /120 min/.test(info) && /Welkom in Kwadijk/.test(info) && /Uitgelezen om/.test(info), info);
+    check("logo van de site meteen in het voorbeeld (geen eigen logo)", await ev("userLogo && userLogo.startsWith('data:image/png;base64,')"));
+    check("bladwijzerknop: via extensie, niet sleepbaar", await ev("document.getElementById('openSettings').classList.contains('viaExt') && !document.getElementById('openSettings').draggable"));
+    await ev("document.getElementById('openSettings').click(); true"); await sleep(800);
+    check("klik op Instellingen aanmeldsite → bericht openSiteSettings met token", await ev("window.__calls.includes('openSiteSettings')") && /geopend/.test(await ev("document.getElementById('bmHelp').textContent")), await ev("document.getElementById('bmHelp').textContent"));
+    // eigen logo: niet overschrijven, wel aanbieden
+    await ev("setUserLogo('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='); document.getElementById('siteRead').click(); true"); await sleep(800);
+    check("eigen logo blijft; knop 'Logo van de aanmeldsite gebruiken' aangeboden", !(await ev("document.getElementById('logoUseSite').hidden")));
+    await ev("document.getElementById('logoUseSite').click(); true"); await sleep(300);
+    check("knop zet het logo van de site", await ev("userLogo.endsWith('KmMIQAAAABJRU5ErkJggg==')") && await ev("document.getElementById('logoUseSite').hidden"));
+    await shot("generator-siteinstellingen.png");
   } catch (e) { fails++; console.log("FOUT onverwacht: " + (e && e.stack || e)); }
   finally {
-    try { await send("Browser.close"); } catch (_) { proc.kill(); }
+    if (reuse) { try { await send("Target.closeTarget", { targetId: GENTARGET }); } catch (_) { /* */ } } else try { await send("Browser.close"); } catch (_) { proc.kill(); }
     srv.close();
     console.log(fails ? "\n" + fails + " fout" : "\nalles goed"); process.exit(fails ? 1 : 0);
   }

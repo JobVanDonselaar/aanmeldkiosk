@@ -317,6 +317,13 @@ Berichtencontract: `chrome-extensie/lib/berichten.md`.
   herstelladder, storingsscherm, idle-reset, Chrome-foutpagina, vastloper, Chrome herstarten), `node chrome-extensie/sw/e2e-cdp.js` (service worker) en
   `node chrome-extensie/test/e2e-generator.js` (generator 1920×1080, QR → decoderen). `SHOTS=<map>` bewaart schermafbeeldingen.
   Beleid (`storage.managed`) wordt per sleutel gevalideerd (`AK.config.mapManaged`); een ongeldige waarde wordt overgeslagen.
+- **1.3.0: altijd open, icoon, PIN, siteinstellingen.** Contract: `chrome-extensie/lib/berichten.md` (§1 opslag `autoOpen`, §4 `checkPin`/`getSiteSettings`, §4b).
+  `ensureKioskTab` opent de aanmeldsite ook in gewone Chrome als `AK.config.autoOpenOn(cfg)` (cfg `autoOpen`, standaard aan, alleen uit met PIN-hash); `tabs.onRemoved` heropent. Icoon: `SW.iconActive`
+  + `chrome.action.setIcon` (`icons/icon-N-groen.png`, `tools/maak-iconen.js`; `pageTabId` in `storage.session` zet de sw na injectie van het paginascript).
+  Generator achter de PIN: extern `ping` → `hasPin`, `checkPin {pin}` → token (`storage.session.genTokens`, 2 uur); PIN/hash verlaten de extensie niet. `getSiteSettings {token}` draait
+  `SW.readSiteInPage` in de MAIN-wereld van de sitetab (`BearerToken`/`WrappedToken` uit localStorage, `Api` uit `/appsettings.json`, één GET `<Api>/settings/all`, zoals
+  `MainActivity.fetchSiteSettings`); alleen lezen, tokens worden niet gelogd of doorgegeven (unit-test `sw.test.js` bewaakt: alleen GET, geen tokens in het resultaat). Geen nieuwe hostrechten.
+  E2E-scripts maken zelf hun kiosktab: ze zetten `autoOpen:false` (kan met PIN) en sluiten de automatisch geopende tabs.
 - **Generator-koppeling.** `docs/qr/index.html`: *Toepassen in deze browser* stuurt `ping` en daarna
   `applyConfig` met `chrome.runtime.sendMessage(<id>, …)` (`externally_connectable`: GitHub Pages, `qr.vandonselaar.nl`,
   localhost). De extensie vraagt zelf om de PIN. De generator leest bij laden `#ak=<AK1>` (*Openen in generator*).

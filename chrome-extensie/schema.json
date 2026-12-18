@@ -17,6 +17,7 @@
     "autoFullWipe": { "title": "Herstel: daarna sitegegevens wissen (Microsoft-login blijft)", "type": "boolean" },
     "escalationMin": { "title": "Herstel: escalatievenster in minuten", "type": "integer" },
     "configRefreshMin": { "title": "Online instellingen: elke zoveel minuten ophalen (minimaal 15)", "type": "integer" },
+    "autoOpen": { "title": "Aanmeldsite automatisch openen (alleen uit te zetten met een PIN)", "type": "boolean" },
     "original": { "title": "Originele site tonen (alle aanpassingen uit)", "type": "boolean" },
     "cultureGuard": { "title": "Taal van de site op Nederlands houden", "type": "boolean" },
     "style": { "title": "Stijl", "type": "string", "enum": ["premium", "modern", "contrast", "compact", "uit"] },
