@@ -1,4 +1,4 @@
-# Chrome Web Store: invulvelden (Aanmeldkiosk 1.2.0)
+# Chrome Web Store: invulvelden (Aanmeldkiosk 1.3.0)
 
 Alles hieronder is bedoeld om te kopiëren in het Developer Dashboard. De tekst volgt `manifest.json`;
 wijzigt het manifest (permissies, hosts), pas dan de onderbouwing hier aan.
@@ -10,39 +10,39 @@ wijzigt het manifest (permissies, hosts), pas dan de onderbouwing hier aan.
 | Naam | Aanmeldkiosk |
 | Taal | Nederlands (nl) |
 | Categorie | Tools |
-| Korte beschrijving (≤ 132 tekens) | `Kioskmodus voor een aanmeldscherm op een tablet: pagina-aanpassingen, zelfherstel bij storingen en een klein beheermenu met PIN.` (116 tekens) |
+| Korte beschrijving (≤ 132 tekens) | zie blok hieronder (120 tekens) |
 | Privacybeleid-URL | https://jobvandonselaar.github.io/aanmeldkiosk/privacy-extensie.html |
 | Zichtbaarheid | **Niet vermeld** (Unlisted): alleen bereikbaar via de directe link; wordt geïnstalleerd via Chrome-beleid (`ExtensionInstallForcelist`) |
 | Regio's | Alle regio's (of alleen Nederland; maakt voor een niet-vermelde extensie niet uit) |
 | Prijs | Gratis |
 | Homepage | https://github.com/JobVanDonselaar/aanmeldkiosk |
+| Website-URL van de vermelding (dashboard) | https://jobvandonselaar.github.io/aanmeldkiosk/qr/ (dezelfde URL staat als laatste regel in de beschrijving) |
 | Ondersteuning (support) | https://github.com/JobVanDonselaar/aanmeldkiosk/issues |
 | Extensie-id | `jaifgeppkfmefpojffmgnkamobaebkbj` (toegekend door de Web Store; de zip heeft geen `key`. Het test-id `pkjddnmbfigellnjbcgnklnebobolefg` hoort alleen bij de uitgepakte versie) |
 
-### Lange beschrijving
+### Korte beschrijving (samenvatting, 120 tekens)
 
 ```
-Aanmeldkiosk maakt van een Windows-tablet (bijvoorbeeld een Surface met Windows 10) een aanmeldzuil
-voor een praktijk of wachtkamer. De aanmeldpagina vult het hele scherm en de tablet zorgt zelf dat dat zo blijft.
+Zet een Windows-tablet om in een aanmeldzuil: één klik instellen vanuit de generator, zelfherstel en beheer met een PIN.
+```
 
-Wat doet de extensie?
-• Past de aanmeldpagina aan: huisstijl, teksten, talen, een groter toetsenbord en een eenvoudiger geboortedatumveld.
-• Herstelt zichzelf: bij een storing of vastgelopen pagina herlaadt de extensie, wist zo nodig de sitegegevens en toont een duidelijk storingsscherm als niets helpt.
-• Houdt de zuil schoon: na een periode zonder gebruik gaat de pagina terug naar het beginscherm en 's nachts volgt onderhoud.
-• Houdt het scherm aan.
-• Menu met PIN: onder de extensieknop (of met Ctrl+Shift+K, of vijf keer tikken in de hoek) staat een klein menu met acties, instellingen toepassen en een logboek.
-• Instellingen komen uit de online generator ("Toepassen in deze browser") of via een QR-code, of worden centraal beheerd via Chrome-beleid.
+### Lange beschrijving (762 tekens, platte tekst)
 
-Voor wie?
-Voor beheerders van tablets die een vaste aanmeldpagina tonen. De extensie is bedoeld om samen met de
-meegeleverde Windows-scripts en Chrome-beleid te worden geïnstalleerd; de handleiding staat op
-https://github.com/JobVanDonselaar/aanmeldkiosk.
+```
+Aanmeldkiosk maakt van een Windows-tablet een aanmeldzuil voor een praktijk of wachtkamer. De aanmeldpagina blijft altijd open in één tabblad en herstelt zichzelf bij storingen.
 
-Privacy
-De extensie verzamelt geen persoonsgegevens en stuurt niets naar de maker. Instellingen, PIN (alleen als hash)
-en logboek blijven op de tablet. Geen analyse of advertenties.
+• Instellen in één keer vanuit de online generator, met "Toepassen in deze browser" en Ongedaan maken
+• Neemt instellingen en logo van de aanmeldsite over in het voorbeeld
+• Groen icoon als eigen instellingen actief zijn
+• Beheer met een PIN van 4 cijfers
+• Herlaadt bij storingen en houdt het scherm aan
+• Eerste start in twee stappen: deze computer instellen of een instel-QR scannen
 
-Let op: de extensie is niet verbonden aan of goedgekeurd door de aanbieder van de aanmeldpagina.
+Voor wie: beheerders van tablets met een vaste aanmeldpagina.
+
+Geen gegevens verzameld; niet verbonden aan de aanbieder van de aanmeldpagina.
+
+Instellen: https://jobvandonselaar.github.io/aanmeldkiosk/qr/
 ```
 
 ## Tabblad Privacy
@@ -104,11 +104,15 @@ Alle drie de verklaringen onderaan aanvinken:
 
 ## Afbeeldingen (in deze map)
 
-| Bestand | Gebruik |
+Alle screenshots zijn 1280×800, 24-bit PNG zonder alfakanaal, met nepgegevens ("De Linde", "Wachtkamer").
+
+| Bestand | Toont |
 |---|---|
-| `screenshot-1-menu.png` (1280×800) | Screenshot: het menu (na de PIN) |
-| `screenshot-2-toepassen.png` (1280×800) | Screenshot: instellingen toepassen (generator of QR) |
-| `screenshot-3-pin.png` (1280×800) | Screenshot: PIN invoeren |
+| `screenshot-1-generator.png` | Generator met voorbeeld-tablet en de uitleeskaart "Extensie actief" (instellingen en logo van de aanmeldsite) |
+| `screenshot-2-eerste-start.png` | Eerste start: Deze computer instellen / Instel-QR-code scannen |
+| `screenshot-3-pin.png` | PIN-scherm met 4 bolletjes en toetsenblok |
+| `screenshot-4-aangemeld-voorbeeld.png` | Voorbeeld van het aangepaste scherm "U bent aangemeld" met logo en accentkleur |
+| `screenshot-5-stijl-en-logo.png` | Stijl, logo en achtergrondkleur kiezen in de generator |
 | `promotegel-440x280.png` | Kleine promotietegel (verplicht) |
 
 Het pictogram van 128×128 komt uit het pakket zelf (`icons/`, door de integratiesessie). De grote
