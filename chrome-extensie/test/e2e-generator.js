@@ -91,6 +91,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await send("Page.navigate", { url: GEN }, S); await sleep(3000);
     await ev("document.getElementById('bQr').click(); true"); await sleep(600);
     await ev("document.getElementById('bClose').click(); true"); await sleep(300);
+    check("Beheer-PIN: veld beperkt tot 4 cijfers; 5 cijfers geeft een melding", await ev("document.getElementById('pin').maxLength===4") && await (async () => { await ev("(()=>{const n=document.getElementById('pin'); n.value='12345'; n.dispatchEvent(new Event('input',{bubbles:true})); return true})()"); await sleep(1500); const t = await ev("document.getElementById('status').textContent"); await ev("(()=>{const n=document.getElementById('pin'); n.value=''; n.dispatchEvent(new Event('input',{bubbles:true})); return true})()"); await sleep(800); return /precies 4 cijfers/.test(t); })());
     // knop zonder extensie: duidelijke melding
     await ev("document.getElementById('extApply').click(); true");
     const msg = await waitFor(async () => { const t = await ev("document.getElementById('extStatus').textContent"); return t && !/Even verbinden/.test(t) ? t : false; }, 8000);
@@ -118,12 +119,14 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await send("Page.reload", {}, S); await sleep(3000);
     check("bewaarde stand met geen herstelt zich", await ev("document.getElementById('profile').value") === "blazor-aanmelden", await ev("document.getElementById('profile').value"));
     // extensie met PIN (gestubd: chrome.runtime.sendMessage antwoordt als de extensie): PIN-scherm vóór gebruik, daarna siteinstellingen
+    const PH = await AK.pin.hash('4321');
     const STUB = `(()=>{ const TOK='a'.repeat(32); let fails=0; window.__calls=[];
       window.chrome = window.chrome || {}; chrome.runtime = chrome.runtime || {};
       chrome.runtime.sendMessage = (id, msg, cb) => { window.__calls.push(msg.t); let r;
         if (msg.t==='ping') r={ok:true,version:'1.3.0',id,hasPin:true};
         else if (msg.t==='checkPin') { if (msg.pin==='1234') r={ok:true,token:TOK}; else { fails++; r={ok:false,wrong:true,attemptsLeft:5-fails}; } }
         else if (msg.t==='showSite') r={ok:true};
+        else if (msg.t==='getPinHash') r = msg.token===TOK ? {ok:true,hash:'${PH}'} : {ok:false,needPin:true};
         else if (msg.t==='applyConfig') r = msg.token===TOK ? {ok:true,applied:true,changes:['name','style'],ignored:[{key:'orientation'}],canUndo:true} : {ok:true,pending:true};
         else if (msg.t==='undoConfig') r = msg.token===TOK ? {ok:true,undone:true} : {ok:false,needPin:true};
         else if (msg.t==='getSiteSettings' && window.__err) r={ok:false,error:window.__err};
@@ -173,6 +176,35 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     check("voorbeeld na uitlezen met QR aan: QR-tegel op het startscherm en tab QR-code niet grijs", await ev("(()=>{const d=document.getElementById('pv')||document; const f=document.querySelector('iframe'); const doc=f&&f.contentDocument||document; return !!doc.querySelector('[data-test-id=button-qr]') && !document.querySelector('.tabs button[data-tab=qr]').classList.contains('off')})()"));
     check("voorbeeld-kop toont administratie en gekozen locatie van de site", await ev("(()=>{const f=document.querySelector('iframe'); const t=(f&&f.contentDocument||document).body.innerText; return /Praktijk X/.test(t) && /Kwadijk/.test(t) && !/Praktijk Voorbeeld/.test(t)})()"));
     check("uitleeskaart: kop met locatie, citaat, chips, tags, twee knoppen; past in de breedte", await ev("(()=>{const e=document.getElementById('extDetail'); return !!e.querySelector('.sc-head b') && /Kwadijk/.test(e.querySelector('.sc-head b').textContent) && !!e.querySelector('.sc-quote') && e.querySelectorAll('.chip').length===5 && e.querySelectorAll('.tag').length===4 && e.scrollWidth<=e.clientWidth+1 && !!document.getElementById('siteRead') && !!document.getElementById('siteChange')})()"));
+    // PIN van deze browser (hash) gaat mee in de QR; "Andere PIN" om een andere te kiezen
+    await sleep(1200);
+    const decPin = async () => { const t = await ev("(current && current.text) || ''"); const d = await AK.config.decode(t); return d && d.pin; };
+    check("Beheer-PIN: 'Zelfde PIN als deze computer', veld verborgen, QR bevat de hash van de extensie", await ev("!document.getElementById('pinSame').hidden && !document.getElementById('pinSameTxt').hidden && document.getElementById('pin').hidden") && (await decPin()) === PH, String(await decPin()).slice(0, 30));
+    await ev("showPanel('koppeling'); document.getElementById('pinSection').scrollIntoView({block:'center'}); true"); await sleep(600);
+    await shot("beheer-pin-zelfde.png");
+    await ev("document.getElementById('pinOther').click(); true"); await sleep(300);
+    await ev("(()=>{const n=document.getElementById('pin'); n.value='5678'; n.dispatchEvent(new Event('input',{bubbles:true})); return true})()"); await sleep(1800);
+    const p2 = await decPin();
+    check("Andere PIN: eigen 4 cijfers in de QR (niet die van de extensie)", p2 && p2 !== PH && await AK.pin.verify('5678', p2));
+    await ev("document.getElementById('pinOther').click(); true"); await sleep(1500);
+    check("terug naar 'Zelfde PIN': hash van de extensie weer in de QR", (await decPin()) === PH && await ev("document.getElementById('pin').value===''"));
+    check("voorbeeld gebruikt de accentkleur van de site (--brand-500 = #4400FF)", (await ev("getComputedStyle(document.getElementById('pv').contentDocument.documentElement).getPropertyValue('--brand-500').trim().toLowerCase()")) === "#4400ff");
+    // Tekst typen waar hij staat: het invoerveld valt over de tekst in het voorbeeld, klein werkbalkje, Enter = klaar, Esc = terug
+    await ev("setPvMode(true); true"); await sleep(500);
+    await ev("document.getElementById('pv').contentDocument.querySelector('[data-ed=welcome]').click(); true"); await sleep(600);
+    const geo = await ev(`(()=>{const f=document.getElementById('pv').getBoundingClientRect(), s=f.width/PV_W, e=document.getElementById('pv').contentDocument.querySelector('[data-ed=welcome]').getBoundingClientRect(), o=document.getElementById('edIn').getBoundingClientRect(), p=document.getElementById('edPop').getBoundingClientRect(); const cs=getComputedStyle(document.getElementById('edIn')), ec=document.getElementById('pv').contentWindow.getComputedStyle(document.getElementById('pv').contentDocument.querySelector('[data-ed=welcome]')); return {open: document.getElementById('edIn').classList.contains('open'), dx: Math.abs((o.left+o.width/2)-(f.left+(e.left+e.right)/2*s)), dy: Math.abs((o.top+o.height/2)-(f.top+(e.top+e.bottom)/2*s)), fs: parseFloat(cs.fontSize), efs: parseFloat(ec.fontSize)*s, popH: p.height, pop: p.width, ph: document.getElementById('edIn').placeholder}})()`);
+    check("klik op een tekst: invoerveld valt over de tekst (zelfde plek en lettergrootte)", geo.open && geo.dx < 12 && geo.dy < 12 && Math.abs(geo.fs - geo.efs) < 1.5, JSON.stringify(geo));
+    check("werkbalkje klein (geen groot venster) en lege tekst toont de standaardtekst als placeholder", geo.popH < 150 && /Welkom/.test(geo.ph), JSON.stringify(geo));
+    await shot("tekst-inline.png");
+    await ev("(()=>{const n=document.getElementById('edIn'); n.value='Welkom bij onze balie'; n.dispatchEvent(new Event('input',{bubbles:true})); return true})()"); await sleep(500);
+    check("typen: tekst staat meteen in het voorbeeld (LT) ", await ev("LT.nl.welcome==='Welkom bij onze balie' && /Welkom bij onze balie/.test(document.getElementById('pv').contentDocument.body.innerText)"));
+    await ev("document.getElementById('edIn').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true})); true"); await sleep(300);
+    check("Enter = klaar (veld dicht, tekst blijft)", await ev("!document.getElementById('edIn').classList.contains('open') && LT.nl.welcome==='Welkom bij onze balie'"));
+    await ev("document.getElementById('pv').contentDocument.querySelector('[data-ed=welcome]').click(); true"); await sleep(500);
+    await ev("(()=>{const n=document.getElementById('edIn'); n.value='Tijdelijk'; n.dispatchEvent(new Event('input',{bubbles:true})); return true})()"); await sleep(300);
+    await ev("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); true"); await sleep(400);
+    check("Esc = terug (vorige tekst hersteld)", await ev("LT.nl.welcome==='Welkom bij onze balie' && !document.getElementById('edIn').classList.contains('open')"));
+    await ev("LT.nl.welcome=''; delete LT.nl.welcome; update(); setPvMode(false); true"); await sleep(400);
     // voorbeeld-opties volgen de aanmeldsite (QR aan op de site → vinkje QR aan, hint), met de hand wijzigen kan
     check("QR-vinkje volgt de site (aan) met hint 'volgt de aanmeldsite'", await ev("document.getElementById('pvQr').checked && /volgt de aanmeldsite/.test(document.getElementById('pvQr').closest('label').textContent)"));
     await ev("document.getElementById('pvQr').click(); true"); await sleep(200);

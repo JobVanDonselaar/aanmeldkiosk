@@ -16,7 +16,7 @@ alleen een klein menu met PIN: instellingen toepassen, een paar acties en het lo
 - **Geen S-modus.** Een tablet in S-modus draait geen Chrome. Schakel eerst uit S-modus (gratis,
   eenmalig, via de Microsoft Store: zoek *Uit S-modus overschakelen*).
 - **Google Chrome**, voor alle gebruikers geïnstalleerd.
-- Een beheer-PIN (4 tot 12 cijfers). Het adres van de aanmeldfunctie ligt vast (`https://aanmeldfunctie.exquise.nl/`); de extensie werkt nergens anders en heeft er geen instelling voor.
+- Een beheer-PIN (4 cijfers). Het adres van de aanmeldfunctie ligt vast (`https://aanmeldfunctie.exquise.nl/`); de extensie werkt nergens anders en heeft er geen instelling voor.
 - Het pakket met de map `windows` (scripts) en, om automatisch aan te melden, het gratis
   programma *Autologon* van Microsoft Sysinternals.
 
@@ -77,6 +77,12 @@ tijd ondersteunen; vervang de tablet op tijd als Chrome dat stopt.
    [Instellingen aanpassen](#instellingen-aanpassen)). Of tik vijf keer in de hoek linksonder van de pagina of druk Ctrl+Shift+K:
    het **menu** opent. Is er nog geen PIN, dan vraagt het menu eerst om een PIN.
 
+### De PIN: precies 4 cijfers
+
+Een nieuwe PIN is altijd **precies 4 cijfers**. Het toetsenblok toont 4 rondjes en controleert vanzelf na het vierde cijfer, zonder OK; bij *PIN instellen* springt het veld na 4 cijfers door naar *Herhaal de PIN*. Een PIN die al bestaat (bijvoorbeeld uit een QR-code of bestand van de Android-app) blijft werken, ook als die langer is: dan houdt het toetsenblok de OK-knop en laat het tot 12 cijfers toe. De extensie onthoudt alleen voor een hier ingestelde PIN dat die 4 cijfers is.
+
+Na 5 foute pogingen volgt een pauze van 1 minuut, daarna steeds het dubbele (2, 4, 8, 16 en 30 minuten, daarna blijft het 30 minuten). De pauze blijft staan als de browser opnieuw start en geldt ook voor de PIN-vraag in de generator. Een juiste PIN zet de teller terug. Een willekeurige 4-cijferige PIN raden kost zo gemiddeld maanden; fysieke toegang tot het browserprofiel (de extensie verwijderen) valt hier buiten.
+
 ### Streng of normaal
 
 | | **Streng** (standaard) | **Normaal** |
@@ -103,7 +109,7 @@ aanmeldsite niet open is, bij de originele weergave of als de aanpassingen tijde
 **De eerste keer: kies hoe je begint.** Na het installeren opent een tabblad met twee knoppen.
 
 *Deze computer instellen* (drie stappen):
-1. **PIN kiezen.** Een PIN van 4 tot 12 cijfers, met een korte uitleg.
+1. **PIN kiezen.** Een PIN van 4 cijfers, met een korte uitleg.
 2. **Inloggen op de aanmeldsite.** Na *PIN opslaan* gaat dat tabblad naar de aanmeldsite en wordt daar de kiosktab. Onderin staat een balkje: log in en kies licentie, administratie en de locatie waar de tablet staat. Het balkje staat alleen op de aanmeldsite zelf, niet op de inlogpagina van Microsoft.
 3. **Instellingen aanpassen.** Zodra je bent ingelogd en een licentie en locatie hebt gekozen, opent de **generator** vanzelf in een nieuw tabblad, eenmalig, zonder tweede PIN-vraag. De generator leest meteen de instellingen en het logo van de aanmeldsite. Na *Toepassen in deze browser* laadt de aanmeldsite opnieuw met de eigen instellingen en wordt het icoon groen.
 
@@ -145,6 +151,14 @@ Heb je de PIN in de generator al ingevoerd (of kwam je er via de eerste start), 
 Er is altijd precies één tabblad met de aanmeldsite: *Aanmeldsite openen* in de generator hergebruikt dat tabblad.
 
 **Technische onderdelen.** Onder de QR-code in de generator staan alleen QR, afdrukken, bestand en *Toepassen in deze browser*. Het extensie-id, de inhoud van de code en het aantal tekens zie je alleen met `?dev=1` achter het adres van de generator (voor test en beheer).
+
+### Beheer-PIN in de instel-QR en tekst typen in het voorbeeld
+
+**Zelfde PIN voor een andere tablet.** Is de PIN in de generator gecontroleerd, dan vraagt de generator de PIN-hash op bij de extensie (alleen de hash, nooit de PIN zelf). Bij *Beheer-PIN* staat dan *Zelfde PIN als deze computer*; met *Andere PIN* vul je zelf 4 cijfers in. De tablet die de QR scant krijgt dezelfde PIN en vraagt er bij het scannen geen nieuwe.
+
+**Tekst typen waar hij staat.** Klik in het voorbeeld (bewerkmodus) op een tekst en typ direct in de tekst, met dezelfde opmaak en grootte. Enter of klikken ernaast is klaar, Esc gaat terug. Een klein werkbalkje boven de tekst heeft *Standaardtekst* en de keuze tussen tekst uit de aanmeldsite, weglaten of eigen tekst. Een lege tekst toont de standaardtekst grijs. Namen van de praktijk en locatie die van de aanmeldsite komen, blijven zichtbaar.
+
+**Accentkleur in het voorbeeld.** Na het uitlezen gebruikt het voorbeeld de accentkleur van de aanmeldsite (alleen voor het voorbeeld, niet in de config of QR), tenzij je de praktijkkleuren zelf hebt uitgezet.
 
 ### Extensie installeren via de generator
 
@@ -190,7 +204,7 @@ Eerst vraagt het menu de **PIN** (met een pauze na te veel foute pogingen). Is e
 | Onderdeel | Doet |
 |---|---|
 | **Aanmeldsite automatisch openen** (vinkje) | standaard aan; uit alleen met PIN. Eronder staat de gekozen locatie op de aanmeldsite |
-| **PIN aanpassen** | nieuwe PIN van 4 tot 12 cijfers |
+| **PIN aanpassen** | nieuwe PIN van 4 cijfers |
 | **Instellingen toepassen** | toont wat de generator heeft doorgestuurd (*Toepassen in deze browser*) en wat er verandert; jij bevestigt. Ook **QR-code scannen** met de camera, voor een QR die elders is gemaakt of geprint. Onder de extensieknop opent scannen een tabblad (de camera past niet in de uitklapper) |
 | **Originele weergave (10 min)** | de aanmeldsite zonder aanpassingen, daarna vanzelf terug |
 | **Cache wissen**, **Sitegegevens wissen** | licentie en locatie blijven bewaard |

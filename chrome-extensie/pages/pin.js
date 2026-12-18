@@ -41,12 +41,12 @@
     const msg = el("p", "akpin-msg"); msg.setAttribute("role", "alert"); box.appendChild(msg);
     const grid = el("div", "akpin-grid"); box.appendChild(grid);
     let value = "", busy = false, timer = 0, dead = false;
-    const MAX = 12;
+    let MAX = 12, autoSubmit = false;
 
     function draw() { dots.querySelectorAll("i").forEach((d, i) => d.classList.toggle("on", i < value.length)); dots.style.visibility = "visible"; }
     const keys = [];
     function add(label, fn, cls) { const b = el("button", cls || "", label); b.type = "button"; b.addEventListener("click", fn); grid.appendChild(b); keys.push(b); return b; }
-    function digit(d) { if (busy || value.length >= MAX) return; value += d; msg.textContent = ""; draw(); }
+    function digit(d) { if (busy || value.length >= MAX) return; value += d; msg.textContent = ""; draw(); if (autoSubmit && value.length === MAX) submit(); }
     function back() { if (busy) return; value = value.slice(0, -1); draw(); }
     function enable(on) { keys.forEach(b => { b.disabled = !on; }); }
 
@@ -76,9 +76,19 @@
     for (const d of ["1", "2", "3", "4", "5", "6", "7", "8", "9"]) add(d, () => digit(d));
     add("⌫", back, "akpin-aux").setAttribute("aria-label", "Wis laatste cijfer");
     add("0", () => digit("0"));
-    add("OK", submit, "akpin-ok");
+    const okBtn = add("OK", submit, "akpin-ok");
     if (opts.onCancel) { const c = el("button", "akpin-cancel", opts.cancelText || "Annuleren"); c.type = "button"; c.addEventListener("click", () => opts.onCancel()); box.appendChild(c); }
     host.appendChild(box); draw();
+    // PIN hier ingesteld (precies 4 cijfers): 4 rondjes, vanzelf controleren na het vierde cijfer, geen OK. Andere herkomst (QR, bestand, app): lengte onbekend, dan OK en tot 12 cijfers.
+    try {
+      AK.config.load().then(c => {
+        if (dead || !c || !c.pin4) return;
+        MAX = 4; autoSubmit = true;
+        [...dots.querySelectorAll("i")].slice(4).forEach(d => d.remove());
+        okBtn.style.visibility = "hidden"; okBtn.disabled = true; keys.splice(keys.indexOf(okBtn), 1);
+        draw();
+      }).catch(() => {});
+    } catch (_) { /* zonder config: standaard */ }
 
     function onKey(e) {
       if (dead || e.ctrlKey || e.metaKey || e.altKey) return;

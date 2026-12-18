@@ -194,3 +194,5 @@ Antwoord `{ok:true, applied:true, changes:[…], ignored:[…], canUndo}`. Zonde
 
 Menu `s-start`: *Deze computer instellen* (PIN → `firstStart {mode:'pc'}`, `state.setup='login'`) of *Instel-QR-code scannen* (`firstStart {mode:'qr'}`, `state.setup='qr'`).
 QR-route: bevat het document een PIN-hash, dan wordt het direct toegepast (bron `qr`); anders eerst een PIN kiezen en dan toepassen met die hash. Geen menu, geen vergelijking. `hello` geeft `setup:'login'|'qr'|false`; bij `qr` toont het balkje "…de locatie waar deze tablet staat" en opent `setupReady` de generator niet. Testhaak: `window.akFirstQr(doc)` op de menupagina (in plaats van de camera).
+
+`getPinHash` `{token}` (na 1.3.0): `{ok:true, hash}` (de PBKDF2-hash van de PIN, nooit de PIN; leeg zonder PIN); zonder geldig token `{ok:false, needPin:true}`. De generator gebruikt de hash als standaard Beheer-PIN in de instel-QR.

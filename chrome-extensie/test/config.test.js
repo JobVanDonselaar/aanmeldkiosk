@@ -48,6 +48,9 @@ require("../lib/log.js");
   assert((await pin.check("1234", t0 + 1000)).locked);
   assert((await pin.check("0000", t0 + 61000)).locked && true); // 6e fout: 120 s
   assert((await pin.check("1234", t0 + 61000 + 121000)).ok);
+  // nieuwe PIN: precies 4 cijfers; bestaande (langere) PIN's blijven werken via de hash
+  assert(pin.isValidPin("1234") && pin.isValidPin("0000") && !pin.isValidPin("123") && !pin.isValidPin("12345") && !pin.isValidPin("12a4") && !pin.isValidPin(1234));
+  { const hl = await pin.hash("123456789012"); assert(await pin.verify("123456789012", hl) && !(await pin.verify("1234", hl))); }
   // export
   const ex = await config.exportDoc();
   assert(ex.v === 1 && ex.pin === h && !("url" in ex));

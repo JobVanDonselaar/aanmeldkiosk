@@ -61,7 +61,7 @@
     <section id="s-pin" class="screen" hidden>
       <button class="back" type="button" data-back>← Menu</button>
       <h2 id="pin-title">PIN aanpassen</h2>
-      <p id="pin-lead" class="lead">Kies een nieuwe PIN van 4 tot 12 cijfers.</p>
+      <p id="pin-lead" class="lead">Kies een nieuwe PIN van 4 cijfers.</p>
       <div id="pin-steps" hidden>
         <p class="lead">Aanmeldkiosk zet dit Chrome of Edge om in een aanmeldzuil: de aanmeldsite staat altijd open en de instellingen zijn alleen met je PIN te wijzigen.</p>
         <ol class="steps">
@@ -70,8 +70,8 @@
           <li><b>Instellingen aanpassen.</b> Daarna opent vanzelf de generator, waar je uiterlijk en gedrag kiest.</li>
         </ol>
       </div>
-      <label>Nieuwe PIN<input id="np1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label>
-      <label>Herhaal de PIN<input id="np2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label>
+      <label>Nieuwe PIN<input id="np1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" pattern="[0-9]*"></label>
+      <label>Herhaal de PIN<input id="np2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" pattern="[0-9]*"></label>
       <p id="pin-msg" class="msg" role="alert"></p>
       <button class="item primary" id="pin-save" type="button">PIN opslaan</button>
     </section>

@@ -141,8 +141,8 @@
         </div>
         <div>
           <label class="fld" for="pin">Beheer-PIN <span class="opt">(optioneel)</span></label>
-          <input id="pin" class="txt" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" placeholder="4 tot 12 cijfers">
-          <p id="pinErr" class="err" hidden>De PIN moet 4 tot 12 cijfers zijn.</p>
+          <input id="pin" class="txt" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" placeholder="4 cijfers">
+          <p id="pinErr" class="err" hidden>De PIN moet 4 cijfers zijn.</p>
           <p class="hint">Leeg = je kiest de PIN op de tablet. Ingevuld gaat hij versleuteld mee: hang de code dan niet op in de wachtkamer.</p>
         </div>
       </div>
@@ -250,7 +250,7 @@ async function pinHash(pin) {
 }
 async function buildConfig() {
   const url = $("url").value.trim(), user = $("loginUser").value.trim(), pin = $("pin").value.trim();
-  const urlOk = /^https:\/\/[^\s/]+/i.test(url), userOk = !/\s/.test(user), pinOk = !pin || /^\d{4,12}$/.test(pin);
+  const urlOk = /^https:\/\/[^\s/]+/i.test(url), userOk = !/\s/.test(user), pinOk = !pin || /^\d{4}$/.test(pin);
   $("urlErr").hidden = urlOk;
   $("userErr").hidden = userOk;
   $("pinErr").hidden = pinOk;

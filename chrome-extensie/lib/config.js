@@ -103,7 +103,8 @@
     return typeof t === "string" && isLocalUrl(t) ? t : GENERATOR_URL;
   }
   function originOf(u) { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.origin : ""; } catch (_) { return ""; } }
-  const isValidPin = p => typeof p === "string" && /^[0-9]{4,12}$/.test(p);
+  /** Een nieuwe PIN is precies 4 cijfers. Bestaande (langere) PIN's blijven werken: de controle gaat via de hash, niet via deze lengte. */
+  const isValidPin = p => typeof p === "string" && /^[0-9]{4}$/.test(p);
   const isBgColor = s => s === "" || s === "brand" || /^#[0-9a-fA-F]{6}$/.test(s);
   function normalizeUrl(s) { const t = String(s || "").trim(); return !t || t.includes("://") ? t : "https://" + t; }
 
@@ -360,12 +361,15 @@
     }
     if (changes.length) {
       local.v = VERSION;
+      if (changes.includes("pin")) delete local.pin4;   // andere herkomst (QR, bestand, app): lengte onbekend, het toetsenblok houdt dan OK
       if (changes.includes("profile")) local.profileSet = true;
       await store.set("cfg", local);
       if (AK.log) await AK.log.add("Instellingen geïmporteerd (" + (source || "?") + "): " + changes.join(", ").slice(0, 300));
     }
     return { ok: true, changes, ignored: r.ignored };
   }
+  /** De PIN is hier ingesteld en dus precies 4 cijfers: het toetsenblok controleert dan vanzelf na het vierde cijfer. */
+  async function setPin4(on) { const l = await loadLocal(); if (on) l.pin4 = true; else delete l.pin4; await store.set("cfg", l); }
   async function needsPin() { return !isValidPinHash((await load()).pin); }
   /**
    * Moet de aanmeldsite automatisch open staan? Standaard ja. Uitzetten kan alleen met een PIN
@@ -428,7 +432,7 @@
 
   AK.config = {
     VERSION, PREFIX, MAX_QR_CHARS, DEFAULTS, IGNORED, THEME_STYLES, SITE_KEYS, UPDATE_URL,
-    generatorUrl, saveLocal, decode, encode, looksLikeConfig, validate, apply, load, autoOpenOn, mapManaged, mapManagedDetail, loadLocal, exportDoc, needsPin,
+    generatorUrl, saveLocal, setPin4, decode, encode, looksLikeConfig, validate, apply, load, autoOpenOn, mapManaged, mapManagedDetail, loadLocal, exportDoc, needsPin,
     isValidUrl, SITE_URL, siteUrl, originOf, normalizeUrl, isValidPin, store,
   };
   AK.pin = { PIN_ITERATIONS, hash: hashPin, verify: verifyPin, isValidHash: isValidPinHash, isValidPin, check: checkPin, lockedSeconds, message: pinMessage };

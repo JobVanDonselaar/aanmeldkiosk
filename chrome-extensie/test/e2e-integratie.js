@@ -184,6 +184,7 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     check("5 tikken linksonder → menu.html?return=…", !!u3, u3);
     await reattach(site); await waitFor(async () => (await ev(site, "!document.getElementById('v-pin').hidden")), 6000);
     check("PIN-scherm getoond", await ev(site, "!document.getElementById('v-pin').hidden && document.getElementById('v-main').hidden"));
+    check("toetsenblok: 4 rondjes, geen OK-knop (PIN is hier ingesteld: 4 cijfers, controle na het vierde cijfer)", await waitFor(async () => await ev(site, "document.querySelectorAll('.akpin-dots i').length===4 && [...document.querySelectorAll('.akpin-grid button')].find(b=>b.textContent==='OK').style.visibility==='hidden'"), 4000));
     await shot(site, "menu-pinscherm.png");
     await typePin(site, "1111"); await sleep(1200);
     check("foute PIN: melding", /Onjuiste PIN/.test(await text(site, ".akpin-msg")), await text(site, ".akpin-msg"));

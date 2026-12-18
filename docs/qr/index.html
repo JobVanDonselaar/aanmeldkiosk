@@ -118,6 +118,7 @@
   .urlChip .pen { margin-left:auto; opacity:.55; }
   .urlChip:hover .pen { opacity:1; }
   .pinWarn { margin-left:auto; color:var(--warn); text-transform:none; letter-spacing:0; font-weight:600; font-size:11.5px; }
+  #pinSame { font-size:12.5px; color:var(--ok); } #pinSame button { font:inherit; font-size:12px; margin-left:6px; padding:3px 9px; border-radius:8px; border:1px solid #cbd5e1; background:#fff; color:#334155; cursor:pointer; }
   #pinKept { display:none; color:var(--ok); font-size:12.5px; }
   #pinKept label { display:inline; }
   .links { display:flex; gap:6px; margin-top:12px; align-items:center; flex-wrap:wrap; }
@@ -399,16 +400,18 @@
   #qrZoom button { position:absolute; top:-14px; right:-14px; width:36px; height:36px; border-radius:50%; background:#fff; color:var(--ink); font-size:22px; line-height:36px; box-shadow:0 2px 8px rgba(0,0,0,.3); }
 
   /* ---------- Teksteditor in het voorbeeld ---------- */
-  #edPop { position:fixed; z-index:90; width:400px; max-width:calc(100vw - 24px); background:#fff; border-radius:16px; padding:14px; display:none;
+  #edPop { position:fixed; z-index:92; width:max-content; min-width:280px; max-width:min(440px,calc(100vw - 24px)); background:#fff; border-radius:12px; padding:8px 10px; display:none;
     box-shadow:0 0 0 1px rgba(15,23,42,.08),0 24px 50px -16px rgba(15,23,42,.4); }
   #edPop.open { display:block; }
-  #edPop .t { display:flex; align-items:center; gap:8px; font-size:11.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:0 0 10px; }
+  #edIn { position:fixed; z-index:91; display:none; box-sizing:border-box; margin:0; padding:0 !important; border:0 !important; border-radius:6px; background:transparent !important; resize:none; overflow:hidden; min-height:0 !important; outline:2px solid #0f172a; outline-offset:5px; box-shadow:none; }
+  #edIn.open { display:block; } #edIn[hidden] { display:none !important; } #edIn::placeholder { color:rgba(100,116,139,.75); opacity:1; }
+  #edPop .t { display:flex; align-items:center; gap:8px; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:0 0 6px; }
   #edPop .t img { width:20px; height:14px; object-fit:cover; border-radius:3px; box-shadow:0 0 0 1px rgba(0,0,0,.1); }
-  #edPop select { width:100%; height:36px; margin-bottom:8px; padding:0 10px; border:0; border-radius:10px; background:var(--soft); }
+  #edPop select { width:100%; height:32px; margin-bottom:6px; padding:0 10px; border:0; border-radius:10px; background:var(--soft); }
   #edPop textarea { min-height:0; height:auto; resize:none; font-size:15px; line-height:1.4; padding:8px 10px; font-family:inherit; }
   #edPop .d { font-size:12px; color:var(--muted); margin:6px 0 0; line-height:1.4; }
   #edPop .d b { font-weight:600; color:var(--ink); }
-  #edPop .row2 { display:flex; align-items:center; gap:8px; margin-top:12px; }
+  #edPop .row2 { display:flex; align-items:center; gap:8px; margin-top:8px; }
   #edPop .row2 .k { font-size:11.5px; color:var(--muted); margin-right:auto; }
   #edPop .row2 button { height:34px; padding:0 13px; border-radius:10px; background:var(--ink); color:#fff; font-weight:600; font-size:13px; }
   #edPop .row2 button.secondary { background:var(--soft); color:var(--ink); }
@@ -605,12 +608,13 @@
   <div id="tabletBox">
     <div id="pvStage">
       <div id="frame"><div id="screen"><iframe id="pv" title="Klikbaar voorbeeld van het tabletscherm"
-      srcdoc='<!doctype html><html><head><meta charset="utf-8"><link id="t0" rel="stylesheet"><link id="t1" rel="stylesheet"><link id="t2" rel="stylesheet"><style id="cc"></style><style>.ak-nobrand #app img[alt=logo]{display:none}
+      srcdoc='<!doctype html><html><head><meta charset="utf-8"><link id="t0" rel="stylesheet"><link id="t1" rel="stylesheet"><link id="t2" rel="stylesheet"><style id="cc"></style><style id="sb"></style><style>.ak-nobrand #app img[alt=logo]{display:none}
 .ak-edit [data-ed]{cursor:text;position:relative;border-radius:6px;outline:2px dashed transparent;outline-offset:5px;transition:outline-color .12s,background-color .12s}
 .ak-edit [data-ed]:hover{outline-color:rgba(15,23,42,.75);background-color:rgba(15,23,42,.06)}
 .ak-edit [data-ed]:hover::after{content:"✎";position:absolute;top:-17px;right:-19px;width:26px;height:26px;border-radius:50%;background:#0f172a;color:#fff;font:600 15px/26px system-ui,sans-serif;text-align:center;letter-spacing:0;text-transform:none;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:5}
 .ak-edit .ak-own{text-decoration:underline dotted rgba(15,23,42,.6);text-decoration-thickness:2px;text-underline-offset:6px}
-.ak-edit [data-ed].ak-editing{outline:3px solid #0f172a;outline-offset:5px;background-color:rgba(15,23,42,.07)}
+.ak-edit [data-ed].ak-editing{outline:0;background-color:transparent}
+.ak-edit [data-ed].ak-editing,.ak-edit [data-ed].ak-editing *{color:transparent !important;-webkit-text-fill-color:transparent !important}
 .ak-edit .ak-off{opacity:.3;text-decoration:line-through}
 .ak-ghosts{display:flex;justify-content:center;gap:20px;margin-top:36px}
 .ak-ghost{all:unset;cursor:pointer;padding:16px 34px;border:3px dashed rgba(15,23,42,.4);border-radius:18px;background:rgba(255,255,255,.6);color:#334155;font:600 26px/1.3 system-ui,sans-serif}
@@ -640,7 +644,8 @@
         <div class="urlWrap"><input id="url" type="url" placeholder="https://">
           <button type="button" class="urlChip" id="urlChip" title="Ander adres invullen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Standaard aanmeldfunctie<svg class="pen" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div></div>
       <div class="f" id="pinSection"><label class="lab" for="pin">Beheer-PIN <span id="pinWarn" class="pinWarn">geen PIN</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Met deze PIN open je het beheermenu op de tablet. Er is geen standaard-PIN.<br><br><b>Leeg gelaten?</b> Een nieuwe tablet vraagt dan zelf om een PIN; een ingestelde tablet houdt zijn eigen PIN.<br><br><b>PIN behouden</b> verschijnt als de ingelezen instellingen al een PIN bevatten: die gaat mee, tenzij je een nieuwe invult of "niet meenemen" aanvinkt.<br><br>De PIN gaat versleuteld mee in de QR-code.</span></span></label>
-        <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="Leeg = eigen PIN">
+        <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Leeg = eigen PIN">
+        <div id="pinSame" hidden><span id="pinSameTxt">Zelfde PIN als deze computer</span> <button type="button" id="pinOther">Andere PIN</button></div>
         <div id="pinKept">PIN behouden · <label><input type="checkbox" id="pinDrop"> niet meenemen</label></div></div>
     </div>
   </section>
@@ -826,7 +831,7 @@
     <ol>
       <li>Open op de tablet de <b>downloadlink</b> (knop linksboven) en tik op <b>Installeren</b>. Sta <b>onbekende apps</b> toe als Android daarom vraagt.</li>
       <li>Open de app, typ het <b>adres van de aanmeldfunctie</b> van de praktijk en tik op <b>Volgende</b>.</li>
-      <li>Doorloop de wizard: kies een <b>beheer-PIN</b> (4 tot 12 cijfers, schrijf hem op), laat <b>startscherm</b> en <b>scherm vastzetten</b> aan en kies de schermstand en de camera.</li>
+      <li>Doorloop de wizard: kies een <b>beheer-PIN</b> (4 cijfers, schrijf hem op), laat <b>startscherm</b> en <b>scherm vastzetten</b> aan en kies de schermstand en de camera.</li>
       <li>Log eenmalig in met het praktijkaccount en kies licentie, administratie en locatie.</li>
     </ol>
     <h4><i>2</i>Met instel-QR-code (aanbevolen)</h4>
@@ -880,12 +885,12 @@
 <div id="edPop" role="dialog" aria-label="Tekst aanpassen">
   <p class="t"><img id="edFlag" alt=""><span id="edTitle"></span></p>
   <select id="edMode" aria-label="Wat staat hier"><option value="show">Uit de aanmeldsite</option><option value="hide">Weglaten</option><option value="custom">Eigen tekst</option></select>
-  <textarea id="edIn" rows="2" maxlength="300" spellcheck="true"></textarea>
   <p class="d" id="edDef"></p>
   <details id="edVar" class="sub"><summary>Andere varianten van deze regel</summary><div id="edVarList"></div></details>
   <div class="row2"><span class="k">Enter klaar · Esc terug</span>
     <button type="button" class="secondary" id="edReset">Standaardtekst</button><button type="button" id="edOk">Klaar</button></div>
 </div>
+<textarea id="edIn" rows="1" maxlength="300" spellcheck="true" aria-label="Tekst in het voorbeeld"></textarea>
 
 <script src="qrcode.js"></script>
 <script src="jsQR.js"></script>
@@ -1081,9 +1086,10 @@ async function buildConfig() {
   if (v.loginUser && /\s/.test(v.loginUser)) throw new Error("Microsoft-account mag geen spaties bevatten.");
   const pin = $("pin").value.trim();
   if (pin) {
-    if (!/^\d{4,12}$/.test(pin)) throw new Error("PIN moet 4 tot 12 cijfers zijn.");
+    if (!/^\d{4}$/.test(pin)) throw new Error("PIN moet precies 4 cijfers zijn.");
     v.pin = await pinHash(pin);
   } else if (keptPin && !$("pinDrop").checked) v.pin = keptPin;
+  else if (extPinHash && !pinOther) v.pin = extPinHash;   // zelfde PIN als de extensie in deze browser
   if (v.hideGender.length >= 3) throw new Error("Geslachtsvraag: laat minstens één keuze zien.");
   const extraText = $("extra").value.trim();
   if (extraText) {
@@ -1113,7 +1119,7 @@ function splitConfig(c) {
   return [base, site];
 }
 let seq = 0;
-let keptPin = "";
+let keptPin = "", extPinHash = "", pinOther = false;
 
 function draw(text, id = "qr") {
   const ecc = text.length <= 1200 ? "M" : "L";
@@ -1206,7 +1212,11 @@ async function update() {
   $("siteSection").style.opacity = $("profile").value === "geen" ? .55 : 1;
   updateSiteLinks();
   $("pinKept").style.display = keptPin ? "block" : "none";
-  $("pinWarn").hidden = !!$("pin").value || !!(keptPin && !$("pinDrop").checked);
+  const sameOn = !!extPinHash && !pinOther && !$("pin").value && !(keptPin && !$("pinDrop").checked);
+  $("pinSame").hidden = !extPinHash || !!(keptPin && !$("pinDrop").checked);
+  $("pinSameTxt").hidden = !sameOn; $("pinOther").textContent = sameOn ? "Andere PIN" : "Zelfde PIN als deze computer";
+  $("pin").hidden = !!extPinHash && !pinOther && !(keptPin && !$("pinDrop").checked);
+  $("pinWarn").hidden = !!$("pin").value || !!(keptPin && !$("pinDrop").checked) || sameOn;
 
   $("pin").classList.toggle("empty", !$("pinWarn").hidden);
   if (!$("pin").disabled) $("pin").placeholder = keptPin ? "Leeg = PIN behouden" : "Leeg = eigen PIN";
@@ -1504,6 +1514,7 @@ function renderPreview() {
   doc.documentElement.classList.toggle("ak-nobrand", on && !$("practiceBrand").checked);
   pvDeco(doc, on, style);
   $("practiceBrand").closest("label").hidden = !on;
+  { const sb = (on && !$("practiceBrand").checked) ? "" : (pvSiteCss || ""); if (doc.getElementById("sb").textContent !== sb) doc.getElementById("sb").textContent = sb; }
   const cc = customCss();
   if (doc.getElementById("cc").textContent !== cc) doc.getElementById("cc").textContent = cc;
   const html = screenHtml();
@@ -1899,7 +1910,7 @@ function edOpen(k) {
   $("edIn").dir = isExtra(code) ? "auto" : "";
   edSyncUi();
   edVariants();
-  $("edPop").classList.add("open");
+  $("edPop").classList.add("open"); $("edIn").classList.add("open");
   edMark();
   $("edIn").focus();
   $("edIn").select();
@@ -1913,7 +1924,6 @@ function edSyncUi() {
     ? (sel.value === "show" ? "De tablet toont hier de naam uit de aanmeldsite (in het voorbeeld een nepnaam)." : "Deze regel blijft leeg op de tablet.")
     : (sel ? (code === "nl" ? "Eigen tekst. " : `Leeg = zelfde als Nederlands${(LT.nl[k] || "").trim() ? "" : " (nog leeg)"}. `) : `Leeg = standaard: <b>${esc(def)}</b>`) +
       (tpl ? "<br>Gebruik {0} voor de tijd, {1} voor de behandelaar en {2} voor de kamer." : "");
-  $("edIn").rows = Math.min(4, Math.max(1, Math.ceil(($("edIn").value || def).length / 44)));
 }
 /** The appointment line has variants (depending on what the site knows) that the preview can't all show: edit them here. */
 function edVariants() {
@@ -1943,19 +1953,34 @@ function edMark() {
   doc.querySelectorAll(".ak-editing").forEach(x => x.classList.remove("ak-editing"));
   if (!edState) return;
   const el = doc.querySelector(`[data-ed="${edState.k}"]`);
-  if (el) el.classList.add("ak-editing");
+  if (el && !$("edIn").hidden) el.classList.add("ak-editing");
   edPlace(el);
 }
 function edPlace(el) {
-  const pop = $("edPop");
+  const pop = $("edPop"), ov = $("edIn");
   if (!pop.classList.contains("open")) return;
   const fr = $("pv").getBoundingClientRect(), s = fr.width / PV_W;
-  const r = el ? el.getBoundingClientRect() : { left: PV_W / 2 - 200, right: PV_W / 2 + 200, top: PV_H * .375, bottom: PV_H * .45 };
+  const r = el ? el.getBoundingClientRect() : { left: PV_W / 2 - 200, right: PV_W / 2 + 200, top: PV_H * .375, bottom: PV_H * .45, width: 400, height: PV_H * .075 };
   const x0 = fr.left + r.left * s, x1 = fr.left + r.right * s, y0 = fr.top + r.top * s, y1 = fr.top + r.bottom * s;
-  const pw = pop.offsetWidth, ph = pop.offsetHeight, gap = 12;
+  // De tekst staat zelf in het voorbeeld: het invoerveld valt er precies overheen, met dezelfde lettergrootte en opmaak.
+  if (el) {
+    const cs = el.ownerDocument.defaultView.getComputedStyle(el), fs = parseFloat(cs.fontSize) * s;
+    const lh = /^[\d.]+px$/.test(cs.lineHeight) ? parseFloat(cs.lineHeight) * s : fs * 1.25;
+    Object.assign(ov.style, { fontFamily: cs.fontFamily, fontSize: fs + "px", fontWeight: cs.fontWeight, fontStyle: cs.fontStyle, lineHeight: lh + "px",
+      letterSpacing: parseFloat(cs.letterSpacing) ? parseFloat(cs.letterSpacing) * s + "px" : "normal", textTransform: cs.textTransform,
+      color: cs.getPropertyValue("--ak-ed-color") || cs.color, textAlign: cs.textAlign === "start" ? "left" : cs.textAlign, direction: cs.direction });
+    const oneLine = (y1 - y0) <= lh * 1.6, w = Math.max(x1 - x0, 140) + (oneLine ? 24 : 0), cx = (x0 + x1) / 2;
+    ov.wrap = oneLine ? "off" : "soft"; ov.style.whiteSpace = oneLine ? "pre" : "pre-wrap";
+    ov.style.width = w + "px";
+    ov.style.left = Math.max(8, Math.min(innerWidth - w - 8, cx - w / 2)) + "px";
+    ov.style.height = "auto"; ov.style.height = Math.max(ov.scrollHeight, lh) + "px";
+    ov.style.top = (y0 + ((y1 - y0) - parseFloat(ov.style.height)) / 2) + "px";
+  }
+  const oy0 = parseFloat(ov.style.top) || y0, oy1 = oy0 + (parseFloat(ov.style.height) || (y1 - y0));
+  const pw = pop.offsetWidth, ph = pop.offsetHeight, gap = 16;
   let left = Math.max(12, Math.min(innerWidth - pw - 12, (x0 + x1) / 2 - pw / 2));
-  let top = y1 + gap;
-  if (top + ph > innerHeight - 12) top = Math.max(12, y0 - gap - ph);
+  let top = oy0 - gap - ph;
+  if (top < 12) top = oy1 + gap;
   pop.style.left = left + "px";
   pop.style.top = top + "px";
 }
@@ -1968,7 +1993,7 @@ function edClose(keep) {
     if (sel && sel.value !== mode) sel.value = mode;
   } else if (!(LT[code][k] || "").trim()) delete LT[code][k];
   edState = null;
-  $("edPop").classList.remove("open");
+  $("edPop").classList.remove("open"); $("edIn").classList.remove("open");
   if (!keep) edApply(); else edMark();
   renderLangPanel();
   edCount();
@@ -1982,6 +2007,7 @@ $("edIn").addEventListener("input", () => {
   LT[edState.code][edState.k] = $("edIn").value;
   edSyncUi();
   edApply();
+  edPlace(($("pv").contentDocument || document).querySelector(`[data-ed="${edState.k}"]`));
 });
 $("edIn").addEventListener("keydown", e => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); edClose(true); }
@@ -1997,7 +2023,7 @@ $("edMode").addEventListener("change", () => {
 $("edReset").onclick = () => { if (!edState) return; $("edIn").value = ""; LT[edState.code][edState.k] = ""; edSyncUi(); edApply(); $("edIn").focus(); };
 $("edOk").onclick = () => edClose(true);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && edState) { e.preventDefault(); edClose(false); } });
-document.addEventListener("pointerdown", e => { if (edState && !$("edPop").contains(e.target)) edClose(true); });
+document.addEventListener("pointerdown", e => { if (edState && !$("edPop").contains(e.target) && e.target !== $("edIn")) edClose(true); });
 window.addEventListener("resize", () => edState && edMark());
 $("pv").addEventListener("load", pvAttach);
 pvAttach();
@@ -2731,6 +2757,14 @@ function renderSite(r, auto) {
 // Voorbeeld-opties die 1-op-1 een site-instelling zijn volgen de aanmeldsite; met de hand wijzigen blijft kunnen (alleen voorbeeld).
 const FOLLOW = { pvQr: "useQrCode", pvApT: "showAppointmentTime", pvApW: "showDoctorName", pvApR: "showRoomName", pvContact: "showContactInfo" };
 let siteVals = null;
+var pvSiteCss = "";   // accentkleur van de aanmeldsite, alleen voor het voorbeeld
+function siteBrandCss(r) {
+  const hex = /^#[0-9a-f]{3,8}$/i, col = r.colors && typeof r.colors === "object" ? r.colors : null;
+  if (col) { const e = Object.keys(col).filter(k => /^\d+$/.test(k) && hex.test(col[k])).map(k => `--brand-${k}:${col[k]} !important;`); if (e.length > 3) return ":root{" + e.join("") + "}"; }
+  const c = r.settings && r.settings.color; if (!/^#[0-9a-f]{6}$/i.test(c || "")) return "";
+  const m = (p, w) => `color-mix(in srgb, ${c} ${p}%, ${w}) !important`;
+  return `:root{--brand-50:${m(10, "white")};--brand-100:${m(20, "white")};--brand-200:${m(40, "white")};--brand-300:${m(65, "white")};--brand-400:${m(85, "white")};--brand-500:${c} !important;--brand-600:${m(85, "black")};--brand-700:${m(62, "black")};--brand-800:${m(42, "black")};}`;
+}
 function followHints() {
   for (const id of Object.keys(FOLLOW)) {
     const lab = $(id).closest("label"); let h = lab.querySelector(".follow");
@@ -2743,6 +2777,7 @@ const SAMPLE0 = Object.assign({}, akEditor.screens.SAMPLE);
 function followSite(r) {
   const s = r.settings, prev = siteVals; siteVals = s;
   // Kop van het voorbeeld: naam van de administratie en de gekozen locatie, zoals de aanmeldsite die toont (alleen voorbeeld, niet in de config of QR).
+  pvSiteCss = siteBrandCss(r);
   const S = akEditor.screens.SAMPLE;
   S.name = r.administration || SAMPLE0.name; S.loc = (r.location && r.location.name) || SAMPLE0.loc;
   pvKey = ""; renderPreview();
@@ -2757,7 +2792,7 @@ let siteLoadAt = 0, siteLoading = false;
 async function siteLoad(auto) {
   if (siteLoading) return;
   if (auto === "refresh") { if (Date.now() - siteLoadAt < 5000) return; auto = true; }
-  siteLoading = true; siteLoadAt = Date.now();
+  siteLoading = true; siteLoadAt = Date.now(); loadExtPin();
   try { await siteLoadNow(auto); } finally { siteLoading = false; }
 }
 async function siteLoadNow(auto) {
@@ -2767,6 +2802,15 @@ async function siteLoadNow(auto) {
     if (r && r.needPin) { setExtTok(""); $("extStat").textContent = "PIN nodig."; return pinGateAsk(auto ? "" : "Voer de PIN opnieuw in."); }
     renderSite(r, auto);
   } catch (e) { renderSite({ ok: false, error: "", message: e.message }, auto); $("extStat").textContent = e.message; }
+}
+$("pinOther").onclick = () => { pinOther = !pinOther; if (pinOther) { $("pin").hidden = false; $("pin").focus(); } else $("pin").value = ""; markDirty(); update(); };
+async function loadExtPin() {
+  if (!extState.ok || (extState.hasPin && !extTok)) return;
+  try {
+    const id = await extConnect(), r = await extSendTo(id, { t: "getPinHash", token: extTok });
+    const h = r && r.ok && typeof r.hash === "string" && /^pbkdf2-sha256\$/.test(r.hash) ? r.hash : "";
+    if (h !== extPinHash) { extPinHash = h; update(); }
+  } catch (_) { /* geen extensie of geen PIN */ }
 }
 $("siteRead").onclick = () => siteLoad(false);
 $("siteGo").onclick = async () => {

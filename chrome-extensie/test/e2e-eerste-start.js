@@ -39,6 +39,7 @@ async function qrRoute(menuT) {
   check("daarna gaat het tabblad naar de aanmeldsite", !!siteT, siteT && siteT.url);
   const cfg = await sw("AK.config.load()");
   check("config uit de QR is toegepast (naam, stijl) en PIN staat erin", cfg.name === "Balie QR" && cfg.style === "modern" && /^pbkdf2-sha256\$/.test(cfg.pin), cfg.name + "/" + cfg.style);
+  check("dezelfde PIN werkt op deze verse extensie (4321), een andere niet", (await sw("AK.config.load().then(c => AK.pin.verify('4321', c.pin))")) === true && (await sw("AK.config.load().then(c => AK.pin.verify('1111', c.pin))")) === false);
   check("geen apart menu-tabblad (toepassen zonder extra menu)", (await pages()).filter(t => /pages\/menu\.html/.test(t.url)).length === 0);
   const banner = await waitFor(() => inPage(siteT, "(document.querySelector('[data-ak-setup]')||{}).textContent||''"), 8000);
   check("balkje: log in en kies licentie, administratie en de locatie waar deze tablet staat", /waar deze tablet staat/.test(banner || ""), banner);
@@ -70,6 +71,9 @@ async function qrRoute(menuT) {
     check("uitleg met stappen en 'je' (geen 'u')", /Stel een PIN in/.test(txt) && /PIN kiezen/.test(txt) && /Inloggen op de aanmeldsite/.test(txt) && /Instellingen aanpassen/.test(txt) && !/\bu\b/.test(txt), txt.slice(0, 200));
     const kid0 = await sw("chrome.storage.session.get('kioskTabId').then(x=>x.kioskTabId)");
     // PIN instellen in het menu
+    await inPage(menuT, "(()=>{document.getElementById('np1').value='12345'; document.getElementById('np2').value='12345'; document.getElementById('pin-save').click(); return true})()");
+    await sleep(400);
+    check("PIN van 5 cijfers wordt geweigerd (precies 4)", await inPage(menuT, "/precies 4 cijfers/.test(document.getElementById('pin-msg').textContent) && document.getElementById('np1').maxLength === 4"));
     await inPage(menuT, "(()=>{document.getElementById('np1').value='4321'; document.getElementById('np2').value='4321'; document.getElementById('pin-save').click(); return true})()");
     const siteT = await waitFor(async () => (await pages()).find(t => t.url.startsWith(SITE)), 15000);
     check("na 'PIN opslaan' gaat het tabblad naar de aanmeldsite", !!siteT, siteT && siteT.url);

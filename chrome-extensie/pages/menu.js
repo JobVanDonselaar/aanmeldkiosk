@@ -174,22 +174,23 @@
   // ------------------------------------------------------------ PIN aanpassen
   function showPinForm(first) {
     $("pin-title").textContent = first ? "Stel een PIN in" : "PIN aanpassen";
-    $("pin-lead").textContent = first ? "Kies een PIN van 4 tot 12 cijfers. Daarmee open je dit menu en pas je instellingen aan." : "Kies een nieuwe PIN van 4 tot 12 cijfers.";
+    $("pin-lead").textContent = first ? "Kies een PIN van 4 cijfers. Daarmee open je dit menu en pas je instellingen aan." : "Kies een nieuwe PIN van 4 cijfers.";
     { const b = $("s-pin").querySelector("[data-back]"); b.hidden = false; b.textContent = first ? "← Terug" : "← Menu"; }
     $("pin-steps").hidden = !first || !!qrDoc;
-    if (first && qrDoc) $("pin-lead").textContent = "Deze QR-code bevat geen PIN. Kies een PIN van 4 tot 12 cijfers voor deze tablet.";
+    if (first && qrDoc) $("pin-lead").textContent = "Deze QR-code bevat geen PIN. Kies een PIN van 4 cijfers voor deze tablet.";
     $("np1").value = $("np2").value = ""; $("pin-msg").textContent = "";
     screen("pin"); $("np1").focus();
   }
   async function savePin() {
     const p1 = $("np1").value.trim(), p2 = $("np2").value.trim(), msg = $("pin-msg");
     msg.textContent = "";
-    if (!AK.pin.isValidPin(p1)) return void (msg.textContent = "De PIN moet uit 4 tot 12 cijfers bestaan.");
+    if (!AK.pin.isValidPin(p1)) return void (msg.textContent = "De PIN moet uit precies 4 cijfers bestaan.");
     if (p1 !== p2) return void (msg.textContent = "De twee PIN-codes zijn niet gelijk.");
     const wasFirst = firstRun;
     const hash = await AK.pin.hash(p1);
     const r = qrDoc ? await AK.config.apply(Object.assign({}, qrDoc, { pin: hash }), "qr") : await AK.config.apply({ v: AK.config.VERSION, pin: hash }, "menu");
     if (!r.ok) return void (msg.textContent = r.error || "Opslaan is niet gelukt.");
+    await AK.config.setPin4(true);
     // Eerste keer: na de PIN de instellingensite (generator) in een tabblad openen.
     $("np1").value = $("np2").value = "";
     firstRun = false; $("first").hidden = true;
@@ -396,6 +397,8 @@
     }));
     $("b-gen").onclick = openGenerator;
     $("imp-scan").onclick = startScan;
+    $("np1").addEventListener("input", () => { $("np1").value = $("np1").value.replace(/\D/g, "").slice(0, 4); if ($("np1").value.length === 4) $("np2").focus(); });
+    $("np2").addEventListener("input", () => { $("np2").value = $("np2").value.replace(/\D/g, "").slice(0, 4); });
     $("st-pc").onclick = startFirstPc; $("st-qr").onclick = startFirstQr;
     $("scan-stop").onclick = stopScan;
     $("log-refresh").onclick = loadLog;

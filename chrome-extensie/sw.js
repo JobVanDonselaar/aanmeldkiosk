@@ -1048,6 +1048,10 @@ function startServiceWorker() {
       if (hasPin && !(await tokenOk(msg.token))) return { ok: false, needPin: true, error: "PIN nodig" };
       return openSiteSettings();
     }
+    if (msg.t === "getPinHash") {   // alleen de versleutelde hash (nooit de PIN), alleen na de PIN-controle, voor de Beheer-PIN van een instel-QR
+      if (hasPin && !(await tokenOk(msg.token))) return { ok: false, needPin: true, error: "PIN nodig" };
+      return { ok: true, hash: hasPin ? ((await loadCfg()).pin || "") : "" };
+    }
     if (msg.t === "undoConfig") {
       if (hasPin && !(await tokenOk(msg.token))) return { ok: false, needPin: true, error: "PIN nodig" };
       return undoDirect();
