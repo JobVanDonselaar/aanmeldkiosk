@@ -599,13 +599,13 @@
         <label class="chip gOld" hidden><input type="checkbox" class="g" form="f" value="man" checked data-screen="gender"><span>Man tonen</span></label></div>
     </div>
   <div class="links">
-    <section class="kaart" aria-label="Instellingen van de aanmeldsite openen">
+    <section class="kaart" id="secSite" aria-label="Instellingen van de aanmeldsite openen">
       <h3>Site-instellingen openen</h3>
       <span id="bmBox" class="st bmBox"><a id="openSettings" class="ghost bmLink" data-m="★" draggable="true" title="Sleep naar de bladwijzerbalk">Instellingen aanmeldsite<span class="viaPill" title="Via de extensie, geen bladwijzer nodig">extensie</span></a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" id="bmTip" role="tooltip"><b>Stap 1:</b> sleep deze knop eenmalig naar de bladwijzerbalk. <br><b>Stap 2:</b> open het aanmeldscherm, log in en klik op de bladwijzer: je komt bij de instellingen van de aanmeldsite (logo, kleur, velden, QR-aanmelding).</span></span>
         <span id="bmHelp" class="note" hidden>Sleep de knop naar de bladwijzerbalk, open het aanmeldscherm en klik dan op de bladwijzer.</span></span>
       <span class="st"><a id="openSite" class="ghost" target="_blank" title="Opent het echte aanmeldscherm in een nieuw tabblad" rel="noopener" data-m="↗">Aanmeldscherm</a></span>
     </section>
-    <section class="kaart" aria-label="De echte site met jouw stijl">
+    <section class="kaart" id="secLive" aria-label="De echte site met jouw stijl">
       <h3>Echte site met jouw stijl</h3>
       <span class="st bmBox" id="liveBox"><a id="openLive" class="ghost bmLink" data-m="★" draggable="true" title="Sleep naar de bladwijzerbalk">Kioskweergave</a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Zie de echte site precies zoals de tablet hem toont, met deze instellingen.<br><br>1. Sleep <b>★ Kioskweergave</b> eenmalig naar de bladwijzerbalk.<br>2. Klik op <b>Echte site</b> en log in op het nieuwe tabblad.<br>3. Klik daar op de bladwijzer.<br><br>De site draait dan met hetzelfde script en dezelfde stijl als de app, op de maat van de gekozen tablet. Wat je hier verandert, zie je daar meteen. Er gaat niets naar de tablet.</span></span></span>
       <span class="st"><button type="button" id="liveOpen" class="ghost" data-m="↗" title="Opent de echte site in een nieuw tabblad">Echte site</button></span>
@@ -1212,6 +1212,9 @@ function updateSiteLinks() {
   $("openSite").textContent = checkin ? "Aanmeldscherm" : "Website";
   $("bmBox").hidden = !checkin;
   if (!checkin) $("bmHelp").hidden = true;
+  // Met de extensie zijn de bladwijzer-blokken overbodig: die verdwijnen helemaal (de uitleeskaart blijft de weg).
+  $("secSite").hidden = !!extState.ok;
+  $("secLive").hidden = !!extState.ok;
 }
 { $("bmTip").dataset.orig = $("bmTip").innerHTML; }
 $("openSettings").addEventListener("click", async e => {
@@ -2995,7 +2998,7 @@ function extRender() {
   updateSiteLinks();
   $("logoTip").textContent = extState.ok ? "Met de extensie komt hier het logo van de aanmeldsite. Alleen voor het voorbeeld, het gaat niet mee in de QR-code; blijft in deze browser tot je op × drukt."
     : "Alleen voor het voorbeeld, blijft in deze browser tot je op × of Standaard (bij Inlezen) drukt. Het echte logo zet je in de instellingen van de aanmeldsite (★ bij Koppeling).";
-  $("doneHint").textContent = extState.ok ? "Instellingen aanmeldsite, links onderin" : "★ Instellingen aanmeldsite, onderin";
+  $("doneHint").textContent = extState.ok ? "Wijzigen op de aanmeldsite, in de uitleeskaart linksboven" : "★ Instellingen aanmeldsite, onderin";
 }
 let extProbing = false;
 async function extProbe() {

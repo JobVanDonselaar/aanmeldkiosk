@@ -98,6 +98,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     check("‘Toepassen in deze browser’ zonder extensie: duidelijke melding", /extensie/i.test(msg || ""), msg);
     check("zonder extensie: groot installatieblok met Store-link", await ev("document.getElementById('extCard').dataset.state==='missing' && getComputedStyle(document.querySelector('#extCard .extBig')).display!=='none' && /chromewebstore/.test(document.getElementById('extInstall').href)"));
     check("zonder extensie: bladwijzerknop zoals voorheen (sleepbaar)", await ev("!document.getElementById('openSettings').classList.contains('viaExt') && document.getElementById('openSettings').draggable"));
+    check("zonder extensie: blokken 'Site-instellingen openen' en 'Echte site met jouw stijl' zichtbaar", await ev("!document.getElementById('secSite').hidden && !document.getElementById('secLive').hidden && document.getElementById('openSettings').offsetParent !== null && document.getElementById('openLive').offsetParent !== null"));
     check("zonder extensie: Android-paneel dicht", await ev("!document.getElementById('popApk').classList.contains('open')"));
     await shot("generator-zonder-extensie.png");
 
@@ -165,6 +166,8 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     check("siteinstellingen automatisch uitgelezen (locatie, tijdvak, welkomstbericht)", /Kwadijk/.test(info) && /120 min/.test(info) && /Welkom in Kwadijk/.test(info) && /Uitgelezen \d\d:\d\d/.test(info), info);
     check("logo van de site meteen in het voorbeeld (geen eigen logo)", await ev("userLogo && userLogo.startsWith('data:image/png;base64,')"));
     check("bladwijzerknop: via extensie, niet sleepbaar", await ev("document.getElementById('openSettings').classList.contains('viaExt') && !document.getElementById('openSettings').draggable"));
+    check("extensie actief: blokken 'Site-instellingen openen' en 'Echte site met jouw stijl' verborgen", await ev("document.getElementById('secSite').hidden && document.getElementById('secLive').hidden && document.getElementById('secSite').offsetParent === null && document.getElementById('secLive').offsetParent === null"));
+    check("extensie actief: uitleeskaart 'Wijzigen op de aanmeldsite' blijft de weg", await ev("!!document.getElementById('siteChange') && document.getElementById('siteChange').offsetParent !== null"));
     await ev("document.getElementById('openSettings').click(); true"); await sleep(800);
     check("klik op Instellingen aanmeldsite → bericht openSiteSettings met token", await ev("window.__calls.includes('openSiteSettings')") && /geopend/.test(await ev("document.getElementById('bmHelp').textContent")), await ev("document.getElementById('bmHelp').textContent"));
     // eigen logo: niet overschrijven, wel aanbieden

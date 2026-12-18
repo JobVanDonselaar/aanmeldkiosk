@@ -134,7 +134,7 @@ Dit geldt per tabblad: sluit je het tabblad, dan vraagt de generator de PIN opni
 - **De installatie-QR voor de Android-app** zit achter het icoontje naast *Instel-QR-code* (*App installeren op Android*) en klapt niet meer vanzelf open.
 - **Siteinstellingen** worden automatisch uitgelezen zodra de extensie er is (en na een goede PIN); uitklappen toont ze met logo, kleur en de gekozen locatie, met **Opnieuw uitlezen**.
 - **Het logo van de aanmeldsite** vult het voorbeeldlogo, alleen voor het voorbeeld (niet in de QR). Heb je zelf een voorbeeldlogo gekozen, dan overschrijft de generator dat niet maar biedt **Logo van de aanmeldsite gebruiken** aan.
-- **Instellingen aanmeldsite** (links onderin) opent met de extensie direct de instellingenpagina van de aanmeldsite in het tabblad van de aanmeldsite; een bladwijzer is niet nodig (de knop heeft dan een groen label *extensie*). Zonder extensie blijft het de bladwijzer.
+- **Met de extensie** verdwijnen de bladwijzerblokken onderaan de zijbalk (*Site-instellingen openen* en *Echte site met jouw stijl*); een bladwijzer is niet nodig. De instellingen van de aanmeldsite open je dan via **Wijzigen op de aanmeldsite** in de uitleeskaart; die opent de instellingenpagina direct in het tabblad van de aanmeldsite. Zonder extensie blijven beide blokken zoals voorheen, met de bladwijzer.
 
 ### Site-instellingen bijwerken in de generator
 

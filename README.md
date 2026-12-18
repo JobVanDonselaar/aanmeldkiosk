@@ -563,7 +563,8 @@ vanzelf naar het scherm waar die instelling over gaat.
 - *Aangemeld*: **Tijdstip afspraak**, **Behandelaar naam**, **Kamernaam** en **Contactgegevens
   patiënt** (standaard aan), onder het label *Zoals in de aanmeldsite*. Dit zijn de instellingen
   *Bericht* van de aanmeldsite zelf: zet ze gelijk aan wat daar staat, dan klopt het voorbeeld.
-  Ze gaan niet mee in de QR-code (aanpassen doe je in de aanmeldsite, via de bladwijzer
+  Ze gaan niet mee in de QR-code (aanpassen doe je in de aanmeldsite: met de extensie via
+  **Wijzigen op de aanmeldsite** in de uitleeskaart, zonder extensie via de bladwijzer
   *★ Instellingen aanmeldsite* in de zijbalk);
 - *Geboortedatum*: **Makkelijke geboortedatum-invoer** (standaard aan) – de datum in één keer
   intikken, met controle op fouten;
@@ -596,7 +597,9 @@ De panelen in het dock:
     is **geen standaard-PIN**. Laat je het veld leeg, dan staat er *geen PIN*: een nieuwe tablet
     vraagt dan tijdens het instellen zelf om een PIN en start de kiosk pas daarna. Een tablet die
     al is ingesteld, houdt zijn eigen PIN;
-  - Onderaan de zijbalk staan twee kaartjes, elk met twee stappen:
+  - Met de Chrome-extensie open je de instellingen van de aanmeldsite via **Wijzigen op de
+    aanmeldsite** in de uitleeskaart linksboven; de bladwijzerkaartjes hieronder verschijnen dan
+    niet. Zonder extensie staan onderaan de zijbalk twee kaartjes, elk met twee stappen:
     - **Site-instellingen openen** – de instellingen van de aanmeldsite zelf (logo, kleur,
       welkomstbericht, tijdvak, QR-aanmelding):
       1. Sleep **★ Instellingen aanmeldsite** eenmalig naar de bladwijzerbalk.
