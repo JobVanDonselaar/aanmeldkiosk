@@ -130,10 +130,10 @@ bestaande config én in het document vraagt het menu een nieuwe PIN.
 
 **`getSiteSettings` (alleen lezen).** De sw zoekt de tab van de aanmeldsite (kiosktab, anders een tab op die origin) en draait in de MAIN-wereld
 `SW.readSiteInPage` (`chrome.scripting.executeScript`, geen nieuwe host-toestemming). Die leest localStorage `BearerToken`, `WrappedToken`, `Location`,
-`Administration`, `Licence` (alleen naam), `Colors`, haalt `Api` uit `/appsettings.json` en doet **één GET** `<Api>/settings/all` met headers
+`Administration`, `Licence` (alleen naam), `Colors`, en uit de JWT in `BearerToken` (in de pagina gedecodeerd) alleen één claim `preferred_username` (anders `upn`, anders `email`; max. 200 tekens, moet op een e-mailadres lijken), haalt `Api` uit `/appsettings.json` en doet **één GET** `<Api>/settings/all` met headers
 `Authorization: Bearer …` en `wrappedtoken: …` (zoals `MainActivity.fetchSiteSettings`). **Nooit POST/PUT** (een POST overschrijft het hele object);
 tokens worden niet gelogd en niet doorgegeven. Antwoord:
-`{ok:true, location:{id,name}|null, administration, licence, colors, settings:{color, logo (base64 PNG), before, after, widCheck, useQrCode,
+`{ok:true, location:{id,name}|null, administration, licence, user (gebruikersnaam of leeg; nooit het token of andere claims), colors, settings:{color, logo (base64 PNG), before, after, widCheck, useQrCode,
 showAppointmentTime, showDoctorName, showRoomName, showContactInfo, secondsOnScreen}, welcome:{locationName, message}|null}` (welkomstbericht van de
 gekozen locatie), of `{ok:false, error}` met `error` = `geen-tab` (aanmeldsite niet open), `inlogpagina` (de tab staat op de inlogpagina van Microsoft; de sw herkent die als kiosktab, ook al is het adres niet leesbaar), `niet-ingelogd`, `geen-licentie`, `geen-adres`,
 `http-<n>`, `fout`. Bij de drie eerste melden menu en generator: ‘Log in op de aanmeldsite en kies licentie en locatie’.

@@ -195,6 +195,17 @@ test("siteinstellingen lezen: één GET-keten, geen POST, geen tokens in het res
   for (const c of calls) assert.ok(!c.opt.method || c.opt.method === "GET", "alleen GET: " + c.url);
   assert.strictEqual(calls[1].opt.headers.Authorization, "Bearer " + BEARER); assert.strictEqual(calls[1].opt.headers.wrappedtoken, WRAPPED);
   assert.ok(!JSON.stringify(r).includes(BEARER) && !JSON.stringify(r).includes(WRAPPED), "tokens mogen niet in het resultaat");
+  assert.strictEqual(r.user, "");   // nep-token zonder JWT-vorm: geen naam
+  // JWT met preferred_username: alleen die ene naam komt terug, niet het token of andere claims
+  const b64u = o => Buffer.from(JSON.stringify(o)).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const JWT = "h." + b64u({ preferred_username: "jan.é@praktijk.nl", upn: "x@y.nl", oid: "geheime-claim-123", name: "Jan" }) + ".sig";
+  globalThis.atob = globalThis.atob || (s => Buffer.from(s, "base64").toString("binary"));
+  r = await run(st => { st.BearerToken = JSON.stringify(JWT); });
+  assert.ok(r.ok && r.user === "jan.é@praktijk.nl", r.user);
+  assert.ok(!JSON.stringify(r).includes("geheime-claim-123") && !JSON.stringify(r).includes(JWT) && !JSON.stringify(r).includes("Jan\""), "alleen de naam, geen andere claims");
+  r = await run(st => { st.BearerToken = JSON.stringify("h." + b64u({ upn: "u@praktijk.nl", email: "e@praktijk.nl" }) + ".s"); }); assert.strictEqual(r.user, "u@praktijk.nl");
+  r = await run(st => { st.BearerToken = JSON.stringify("h." + b64u({ preferred_username: "geen adres" }) + ".s"); }); assert.strictEqual(r.user, "");
+  r = await run(st => { st.BearerToken = JSON.stringify("h." + b64u({ preferred_username: "a@b.nl" + "x".repeat(250) }) + ".s"); }); assert.strictEqual(r.user, "");
   r = await run(st => { delete st.BearerToken; });
   assert.ok(!r.ok && r.error === "niet-ingelogd" && calls.length === 0);
   r = await run(st => { delete st.WrappedToken; });

@@ -178,7 +178,7 @@ const SW = (function () {
    * Draait IN de aanmeldsite-pagina (MAIN-wereld, via chrome.scripting.executeScript) en moet dus op zichzelf staan.
    * Leest de instellingen die de site zelf bewaart: één GET naar <Api>/settings/all met de eigen inlog van de pagina
    * (zoals MainActivity.fetchSiteSettings). Alleen lezen: nooit POST/PUT. Tokens verlaten deze functie nooit; het
-   * resultaat bevat alleen een veilig deel van de instellingen. Foutcodes: niet-ingelogd, geen-licentie, geen-adres, http-<n>, fout.
+   * resultaat bevat alleen een veilig deel van de instellingen (plus de gebruikersnaam uit het token, `user`). Foutcodes: niet-ingelogd, geen-licentie, geen-adres, http-<n>, fout.
    */
   async function readSiteInPage() {
     const g = k => { try { let v = JSON.parse(localStorage.getItem(k) || "null"); if (typeof v === "string" && /^[\[{]/.test(v)) v = JSON.parse(v); return v; } catch (e) { return null; } };
@@ -187,11 +187,16 @@ const SW = (function () {
     const out = {
       ok: false, error: "",
       location: loc && typeof loc === "object" ? { id: loc.Id != null ? loc.Id : null, name: nm(loc) } : null,
-      administration: nm(g("Administration")), licence: nm(g("Licence")), colors: null, settings: null, welcome: null,
+      administration: nm(g("Administration")), licence: nm(g("Licence")), colors: null, settings: null, welcome: null, user: "",
     };
     const col = g("Colors"); try { if (col && JSON.stringify(col).length < 2000) out.colors = col; } catch (e) { /* */ }
     const bearer = g("BearerToken"), wrapped = g("WrappedToken");
     if (typeof bearer !== "string" || !bearer) { out.error = "niet-ingelogd"; return out; }
+    // Gebruikersnaam: alleen één claim uit de JWT, hier in de pagina gedecodeerd; het token zelf en andere claims verlaten de functie niet.
+    try {
+      const part = bearer.split(".")[1] || "", pl = JSON.parse(decodeURIComponent(Array.prototype.map.call(atob(part.replace(/-/g, "+").replace(/_/g, "/")), c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join("")));
+      for (const k of ["preferred_username", "upn", "email"]) { const v = pl && pl[k]; if (typeof v === "string" && v.length <= 200 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { out.user = v; break; } }
+    } catch (e) { /* geen leesbaar token: geen naam */ }
     if (typeof wrapped !== "string" || !wrapped) { out.error = "geen-licentie"; return out; }
     try {
       const ar = await fetch("/appsettings.json", { method: "GET", cache: "no-store", credentials: "same-origin" });

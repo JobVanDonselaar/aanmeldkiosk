@@ -286,6 +286,8 @@
   #extInstall:hover { background:#1349a8; }
   body:not(.dev) .devOnly { display:none !important; }
   .follow { font-size:10.5px; color:#64748b; margin-left:4px; font-weight:400; }
+  .follow.green { color:#067647; background:#ecfdf3; border-radius:999px; padding:1px 7px; font-weight:600; }
+  .userUse { margin-top:4px; padding:0; border:0; background:none; font:inherit; font-size:11.5px; color:#175cd3; cursor:pointer; text-align:left; text-decoration:underline; }
   #extDetail .small, #extDone .small { margin:6px 0 0; font-size:11.5px; color:#64748b; }
   #extDone { margin-top:8px; font-size:12.5px; } #extDone .acts { display:flex; gap:6px; margin-top:6px; }
   #extCard .extBig .small { margin:8px 0 0; font-size:11.5px; color:#64748b; text-align:center; }
@@ -638,8 +640,9 @@
     <div class="grid4">
       <div class="f"><label class="lab" for="name">Naam tablet <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Alleen voor beheer: staat in Beheermenu › Info, niet op het scherm. Handig als je meerdere tablets hebt, bijv. Wachtkamer 1.</span></span></label>
         <input id="name" type="text" maxlength="60" placeholder="Wachtkamer 1"></div>
-      <div class="f"><label class="lab" for="loginUser">Microsoft-account <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De tablet vult deze gebruikersnaam in bij de Microsoft-aanmelding. Wachtwoord en Authenticator blijven handwerk.</span></span></label>
-        <input id="loginUser" type="email" autocomplete="off" spellcheck="false" maxlength="256" placeholder="naam@organisatie.nl"></div>
+      <div class="f"><label class="lab" for="loginUser">Microsoft-account <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De tablet vult deze gebruikersnaam in bij de Microsoft-aanmelding. Wachtwoord en Authenticator blijven handwerk. Wordt gebruikt door de Android-app. De Windows-extensie vult geen gebruikersnaam in; daar log je op de tablet zelf in.</span></span><span class="follow green" id="userFollow" hidden>van de aanmeldsite</span></label>
+        <input id="loginUser" type="email" autocomplete="off" spellcheck="false" maxlength="256" placeholder="naam@organisatie.nl">
+        <button type="button" class="userUse" id="userUse" hidden></button></div>
       <div class="f" id="siteLinks" hidden><label class="lab" for="url">Aanmeldscherm <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Het adres dat de tablet opent. Laat dit staan voor de aanmeldfunctie; vul een ander adres in voor een andere dienst.</span></span></label>
         <div class="urlWrap"><input id="url" type="url" placeholder="https://">
           <button type="button" class="urlChip" id="urlChip" title="Ander adres invullen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Standaard aanmeldfunctie<svg class="pen" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div></div>
@@ -2686,6 +2689,7 @@ function siteRows(r) {
   if (r.location && r.location.name) rows.push(["Gekozen locatie", r.location.name]);
   if (r.administration) rows.push(["Administratie", r.administration]);
   if (r.licence) rows.push(["Licentie", r.licence]);
+  if (r.user) rows.push(["Ingelogd als", r.user]);
   rows.push(["Tijdvak", s.before + " min vóór tot " + s.after + " min na de afspraak"], ["WID-controle", yn(s.widCheck)], ["Aanmelden met QR-code", yn(s.useQrCode)],
     ["Patiëntgegevens in beeld", (["showAppointmentTime", "showDoctorName", "showRoomName", "showContactInfo"].filter(k => s[k]).map(k => ({ showAppointmentTime: "tijdstip", showDoctorName: "behandelaar", showRoomName: "kamer", showContactInfo: "contactgegevens" })[k]).join(", ") || "alleen de bevestiging") + " · " + s.secondsOnScreen + " s"]);
   rows.push(["Welkomstbericht" + (r.welcome && r.welcome.locationName ? " (" + r.welcome.locationName + ")" : ""), r.welcome && r.welcome.message ? r.welcome.message : "geen"]);
@@ -2735,6 +2739,7 @@ function renderSite(r, auto) {
   ti.appendChild(mk("b", "", (r.location && r.location.name) || r.administration || "Aanmeldsite"));
   if (r.location && r.location.name && r.administration) ti.appendChild(mk("span", "", r.administration));
   if (r.licence) { const l = mk("span", "lic", r.licence); l.title = "Licentie: " + r.licence; ti.appendChild(l); }
+  if (r.user) { const u = mk("span", "", "Ingelogd als " + r.user); u.style.cssText = "font-size:11px;color:#64748b;"; ti.appendChild(u); }
   head.appendChild(ti); card.appendChild(head);
   if (r.welcome && r.welcome.message) card.appendChild(mk("blockquote", "sc-quote", r.welcome.message));
   const chips = mk("div", "sc-chips");
@@ -2753,7 +2758,23 @@ function renderSite(r, auto) {
   sum.appendChild(card);
   handleSiteLogo(r.settings.logo);
   followSite(r);
+  offerSiteUser(r.user);
 }
+// Microsoft-account: leeg → invullen met de naam van de ingelogde gebruiker; zelf ingevuld → niet overschrijven, wel aanbieden.
+let siteUser = "";
+function offerSiteUser(u) {
+  siteUser = typeof u === "string" ? u : "";
+  const inp = $("loginUser");
+  if (siteUser && !inp.value.trim()) { inp.value = siteUser; update(); }   // zonder input-gebeurtenis: telt niet als eigen wijziging (niet in de bewaarde stand)
+  userHints();
+}
+function userHints() {
+  const v = $("loginUser").value.trim();
+  $("userFollow").hidden = !(siteUser && v === siteUser);
+  const b = $("userUse"); b.hidden = !(siteUser && v !== siteUser); b.textContent = "Gebruik " + siteUser;
+}
+$("userUse").onclick = () => { const inp = $("loginUser"); inp.value = siteUser; inp.dispatchEvent(new Event("input", { bubbles: true })); userHints(); };
+$("loginUser").addEventListener("input", userHints);
 // Voorbeeld-opties die 1-op-1 een site-instelling zijn volgen de aanmeldsite; met de hand wijzigen blijft kunnen (alleen voorbeeld).
 const FOLLOW = { pvQr: "useQrCode", pvApT: "showAppointmentTime", pvApW: "showDoctorName", pvApR: "showRoomName", pvContact: "showContactInfo" };
 let siteVals = null;

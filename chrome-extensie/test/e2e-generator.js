@@ -130,7 +130,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
         else if (msg.t==='applyConfig') r = msg.token===TOK ? {ok:true,applied:true,changes:['name','style'],ignored:[{key:'orientation'}],canUndo:true} : {ok:true,pending:true};
         else if (msg.t==='undoConfig') r = msg.token===TOK ? {ok:true,undone:true} : {ok:false,needPin:true};
         else if (msg.t==='getSiteSettings' && window.__err) r={ok:false,error:window.__err};
-        else if (msg.t==='getSiteSettings') r = msg.token===TOK ? {ok:true,location:{id:800000,name:'Kwadijk'},administration:'Praktijk X',licence:'Licentie Y',
+        else if (msg.t==='getSiteSettings') r = msg.token===TOK ? {ok:true,location:{id:800000,name:'Kwadijk'},administration:'Praktijk X',licence:'Licentie Y',user:window.__user===undefined?'jan@praktijk.nl':window.__user,
           settings:{color:window.__color||'#4400FF',logo:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',before:120,after:120,widCheck:true,useQrCode:window.__qr!==false,showAppointmentTime:true,showDoctorName:true,showRoomName:true,showContactInfo:true,secondsOnScreen:25},
           welcome:{locationName:'Kwadijk',message:'Welkom in Kwadijk'}} : {ok:false,needPin:true,error:'PIN nodig'};
         else if (msg.t==='openSiteSettings') r = msg.token===TOK ? {ok:true} : {ok:false,needPin:true};
@@ -172,6 +172,20 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     check("eigen logo blijft; knop 'Logo van de aanmeldsite gebruiken' aangeboden", !(await ev("document.getElementById('logoUseSite').hidden")));
     await ev("document.getElementById('logoUseSite').click(); true"); await sleep(300);
     check("knop zet het logo van de site", await ev("userLogo.endsWith('KmMIQAAAABJRU5ErkJggg==')") && await ev("document.getElementById('logoUseSite').hidden"));
+    // Microsoft-account: leeg veld wordt ingevuld met de gebruikersnaam van de site; eigen invoer wordt niet overschreven
+    check("Microsoft-account leeg → ingevuld met de naam van de aanmeldsite, label 'van de aanmeldsite', geen knop", await ev("document.getElementById('loginUser').value==='jan@praktijk.nl' && !document.getElementById('userFollow').hidden && document.getElementById('userUse').hidden"), await ev("JSON.stringify([document.getElementById('userFollow').hidden,document.getElementById('userUse').hidden,siteUser])"));
+    check("uitleeskaart toont 'Ingelogd als' de naam", await ev("/Ingelogd als jan@praktijk\\.nl/.test(document.getElementById('extDetail').textContent)"));
+    check("naam zit in de QR (loginUser)", await (async () => { await sleep(1500); const d = await AK.config.decode(await ev("(current && current.text) || ''")); return d && d.loginUser === 'jan@praktijk.nl'; })());
+    await ev("showPanel('koppeling'); document.getElementById('loginUser').scrollIntoView({block:'center'}); true"); await sleep(500);
+    await shot("generator-microsoft-account-van-site.png");
+    await ev("(()=>{const n=document.getElementById('loginUser'); n.value='eigen@praktijk.nl'; n.dispatchEvent(new Event('input',{bubbles:true})); document.getElementById('siteRead').click(); return true})()"); await sleep(900);
+    check("eigen invoer niet overschreven; knop 'Gebruik jan@praktijk.nl'; label weg", await ev("document.getElementById('loginUser').value==='eigen@praktijk.nl' && document.getElementById('userFollow').hidden && !document.getElementById('userUse').hidden && document.getElementById('userUse').textContent==='Gebruik jan@praktijk.nl'"));
+    await shot("generator-microsoft-account-eigen.png");
+    await ev("document.getElementById('userUse').click(); true"); await sleep(300);
+    check("knop zet de naam van de site; label terug, knop weg", await ev("document.getElementById('loginUser').value==='jan@praktijk.nl' && !document.getElementById('userFollow').hidden && document.getElementById('userUse').hidden"));
+    await ev("(()=>{window.__user=''; const n=document.getElementById('loginUser'); n.value='eigen@praktijk.nl'; n.dispatchEvent(new Event('input',{bubbles:true})); document.getElementById('siteRead').click(); return true})()"); await sleep(900);
+    check("site zonder naam: niets overschreven, geen knop", await ev("document.getElementById('loginUser').value==='eigen@praktijk.nl' && document.getElementById('userUse').hidden && document.getElementById('userFollow').hidden"));
+    await ev("(()=>{window.__user='jan@praktijk.nl'; const n=document.getElementById('loginUser'); n.value=''; n.dispatchEvent(new Event('input',{bubbles:true})); document.getElementById('siteRead').click(); return true})()"); await sleep(900);
     await shot("generator-siteinstellingen.png");
     check("voorbeeld na uitlezen met QR aan: QR-tegel op het startscherm en tab QR-code niet grijs", await ev("(()=>{const d=document.getElementById('pv')||document; const f=document.querySelector('iframe'); const doc=f&&f.contentDocument||document; return !!doc.querySelector('[data-test-id=button-qr]') && !document.querySelector('.tabs button[data-tab=qr]').classList.contains('off')})()"));
     check("voorbeeld-kop toont administratie en gekozen locatie van de site", await ev("(()=>{const f=document.querySelector('iframe'); const t=(f&&f.contentDocument||document).body.innerText; return /Praktijk X/.test(t) && /Kwadijk/.test(t) && !/Praktijk Voorbeeld/.test(t)})()"));
