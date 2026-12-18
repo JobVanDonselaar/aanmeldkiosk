@@ -326,7 +326,7 @@ function startServiceWorker() {
         // komt op de achtergrond, behalve bij de eerste start (dan is het de PIN-vraag).
         if (tabs.length) tab = await chrome.tabs.create({ url: startTarget(cfg), active: !cfg.pin });
         else { const w = await chrome.windows.create({ url: startTarget(cfg) }); tab = w.tabs && w.tabs[0]; }
-        if (tab) await log("Aanmeldsite geopend (" + reason + ")");
+        if (tab) await log(cfg.pin ? "Aanmeldsite geopend (" + reason + ")" : "Tabblad ‘Stel een PIN in’ geopend (" + reason + ")");
       }
       if (!tab) return null;
       await setKioskTab(tab.id);
@@ -910,7 +910,7 @@ function startServiceWorker() {
           if (!(await restoreIfNeeded(tab.id, msg.url || sender.url))) await injectPage(tab.id);
         }
       }
-      return { ok: true, kiosk, tabId: tab.id, cfg: await helloCfg(cfg) };
+      return { ok: true, kiosk, tabId: tab.id, cfg: await helloCfg(cfg), setup: kiosk ? (["login", "qr"].includes((await getState()).setup) ? (await getState()).setup : false) : false };
     }
     if (tab.id !== kid) return { ok: true, ignored: true };   // alleen de kiosktab telt
     switch (msg.t) {
@@ -923,6 +923,7 @@ function startServiceWorker() {
         onPageError(String(msg.detail || msg.kind || "").slice(0, 200)).catch(e => console.error(e));
         return { ok: true };
       case "healthy": return { ok: true };
+      case "setupReady": return setupReady();
       case "online": {
         const st = await getState();
         if (st.fault) { retryFromFault("netwerk weer beschikbaar").catch(() => {}); return { ok: true }; }
@@ -949,6 +950,7 @@ function startServiceWorker() {
 
   async function handlePage(msg, sender) {
     if (msg.t === "touch") { await touched(); return { ok: true }; }
+    if (msg.t === "firstStart") return firstStart(msg.mode);
     if (msg.t === "siteInfo") return readSite();   // menu: gekozen locatie tonen
     if (msg.t === "online") {
       await touched();
@@ -1046,6 +1048,10 @@ function startServiceWorker() {
       if (hasPin && !(await tokenOk(msg.token))) return { ok: false, needPin: true, error: "PIN nodig" };
       return openSiteSettings();
     }
+    if (msg.t === "undoConfig") {
+      if (hasPin && !(await tokenOk(msg.token))) return { ok: false, needPin: true, error: "PIN nodig" };
+      return undoDirect();
+    }
     if (msg.t === "showSite") {
       if (hasPin && !(await tokenOk(msg.token))) return { ok: false, needPin: true, error: "PIN nodig" };
       return showSite();
@@ -1061,6 +1067,7 @@ function startServiceWorker() {
     if (!doc) return { ok: false, error: "Geen geldige kiosk-instellingen" };
     const v = AK.config.validate(doc, "generator");
     if (!v.ok) return { ok: false, error: v.error };
+    if (hasPin && (await tokenOk(msg.token))) return applyDirect(doc, v);
     await chrome.storage.local.set({ pendingImport: { doc, source: "generator", at: now() } });
     await log("Instellingen ontvangen van de generator (wacht op PIN)");
     // Vergrendeld: in de kiosktab (andere tabs zijn dicht). Anders (testpc, gewone Chrome): in een nieuw tabblad,
@@ -1081,12 +1088,65 @@ function startServiceWorker() {
     if (!hasPin) return { ok: true, noPin: true };
     const r = await AK.pin.check(String(msg.pin == null ? "" : msg.pin).slice(0, 32));
     if (!r.ok) { await log(r.locked ? "Generator: PIN geblokkeerd na foute pogingen" : "Generator: onjuiste PIN"); return r; }
+    const token = await mintToken();
+    await log("Generator: PIN gecontroleerd");
+    return { ok: true, token };
+  }
+  async function mintToken() {
     const b = crypto.getRandomValues(new Uint8Array(16)), token = Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
     const tokens = SW.pruneTokens((await sess("genTokens")) || {}, now());
     tokens[token] = now() + SW.TOKEN_MS;
     await setSess({ genTokens: tokens });
-    await log("Generator: PIN gecontroleerd");
-    return { ok: true, token };
+    return token;
+  }
+
+  // ------------------------------------------------------------------ generator met geldig token: direct toepassen
+  /** De PIN is in de generator al gecontroleerd: geen PIN-vraag, geen menu. De sitetab laadt opnieuw en komt naar voren. De vorige config blijft één stap bewaard. */
+  async function applyDirect(doc, v) {
+    const before = await AK.config.loadLocal();
+    const r = await AK.config.apply(doc, "generator");
+    if (!r.ok) return { ok: false, error: r.error };
+    if (r.changes.length) await chrome.storage.local.set({ prevCfg: { cfg: before, at: now() } });
+    await log("Instellingen toegepast vanuit de generator (" + (r.changes.length ? r.changes.join(", ").slice(0, 200) : "geen wijzigingen") + ")");
+    await showAppliedSite();
+    return { ok: true, applied: true, changes: r.changes, ignored: r.ignored, canUndo: r.changes.length > 0 };
+  }
+  async function undoDirect() {
+    const prev = (await chrome.storage.local.get("prevCfg")).prevCfg;
+    if (!prev || !prev.cfg) return { ok: false, error: "Er is niets om ongedaan te maken" };
+    await AK.config.saveLocal(prev.cfg);
+    await chrome.storage.local.remove("prevCfg");
+    await log("Vorige instellingen teruggezet (ongedaan maken vanuit de generator)");
+    await showAppliedSite();
+    return { ok: true, undone: true };
+  }
+  /** De sitetab (de wijziging laadt hem zelf opnieuw via de config-listener) actief maken; staat de kiosktab op het menu of is er geen, dan gaat/komt die naar de site. */
+  async function showAppliedSite() {
+    const cfg = await loadCfg(), { tab, onSite } = await siteTab();
+    if (!tab || !onSite) { await openSiteTab(cfg); return; }
+    await chrome.tabs.update(tab.id, { active: true });
+    try { await chrome.windows.update(tab.windowId, { focused: true }); } catch (_) { /* */ }
+  }
+
+  // ------------------------------------------------------------------ eerste start: PIN → inloggen op de aanmeldsite → generator
+  /** Menu: PIN is net ingesteld. De kiosktab (het menutabblad) gaat naar de aanmeldsite; het contentscript toont daar de uitleg tot er is ingelogd. */
+  async function firstStart(mode) {
+    await patchState({ setup: mode === "qr" ? "qr" : "login" });
+    if ((await getKioskTabId()) == null) await ensureKioskTab("eerste start");
+    await loadStart("eerste start");
+    await log("Eerste start: aanmeldsite geopend om in te loggen");
+    return { ok: true };
+  }
+  /** Contentscript: ingelogd, licentie en locatie gekozen. Eenmalig de generator openen met een toegangstoken (geen tweede PIN-vraag). */
+  async function setupReady() {
+    const st = await getState();
+    if (st.setup === "qr") { await patchState({ setup: "done" }); await log("Eerste start (QR): ingelogd; de generator opent niet vanzelf"); return { ok: true }; }
+    if (st.setup !== "login") return { ok: true };
+    await patchState({ setup: "done" });
+    const token = await mintToken(), gen = await AK.config.generatorUrl();
+    await chrome.tabs.create({ url: gen + "#tok=" + token, active: true });
+    await log("Eerste start: ingelogd, generator geopend");
+    return { ok: true };
   }
 
   /** Instellingen van de aanmeldsite uitlezen (alleen lezen) in de tab van de aanmeldsite. */
@@ -1094,7 +1154,8 @@ function startServiceWorker() {
   async function siteTab() {
     const cfg = await loadCfg(), origin = SW.originOf(cfg.url);
     const kt = await kioskTab();
-    if (kt && (SW.originOf(kt.url) === origin || !kt.url)) return { tab: kt, onSite: SW.originOf(kt.url) === origin };
+    const ku = kt && (kt.pendingUrl || kt.url);
+    if (kt && (SW.originOf(ku) === origin || !ku)) return { tab: kt, onSite: SW.originOf(kt.url) === origin };
     const tabs = origin ? await chrome.tabs.query({ url: origin + "/*" }) : [];
     if (tabs[0]) return { tab: tabs[0], onSite: true };
     // Kiosktab op een andere (leesbare) pagina, bijvoorbeeld het menu: geen sitetab.
@@ -1112,11 +1173,19 @@ function startServiceWorker() {
     } catch (e) { return { ok: false, error: "inlogpagina", tabId: tab.id }; }
   }
 
+  /** Er is altijd één sitetab: is er geen, dan gaat de kiosktab (bv. een menutab) naar de site; pas zonder kiosktab komt er een nieuwe, die de kiosktab wordt. */
+  async function openSiteTab(cfg) {
+    const kt = await kioskTab();
+    if (kt) { await chrome.tabs.update(kt.id, { url: cfg.url, active: true }); try { await chrome.windows.update(kt.windowId, { focused: true }); } catch (_) { /* */ } return kt; }
+    const t = await chrome.tabs.create({ url: cfg.url, active: true });
+    await setKioskTab(t.id);
+    return t;
+  }
   /** Generator: de tab van de aanmeldsite naar voren halen (of openen als die er niet is). */
   async function showSite() {
     const cfg = await loadCfg();
     const { tab } = await siteTab();
-    if (!tab) { await chrome.tabs.create({ url: cfg.url, active: true }); await log("Generator: aanmeldsite geopend"); return { ok: true, opened: true }; }
+    if (!tab) { await openSiteTab(cfg); await log("Generator: aanmeldsite geopend"); return { ok: true, opened: true }; }
     await chrome.tabs.update(tab.id, { active: true });
     try { await chrome.windows.update(tab.windowId, { focused: true }); } catch (_) { /* */ }
     return { ok: true };
@@ -1126,7 +1195,7 @@ function startServiceWorker() {
   async function openSiteSettings() {
     const cfg = await loadCfg(), st = await siteTab(), tab = st.tab;
     if (!tab) {
-      await chrome.tabs.create({ url: cfg.url, active: true });
+      await openSiteTab(cfg);
       await log("Generator: aanmeldsite geopend (geen sitetab)");
       return { ok: false, error: "geen-tab", opened: true };
     }
@@ -1154,6 +1223,7 @@ function startServiceWorker() {
   }
   self.akOpenMenu = openMenu;   // voor de E2E-test
   self.akIconOn = () => iconOn;
+  self.akShowSite = showSite;   // voor de E2E-test
   self.akIconTitle = () => iconTitle;   // voor de E2E-test
 
   // Badge op de extensieknop zolang er instellingen van de generator wachten.

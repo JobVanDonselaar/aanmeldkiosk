@@ -58,7 +58,7 @@ niets tot de service worker bevestigt dat deze tab de kiosktab is.
 
 | `t` | Extra velden | Antwoord | Betekenis |
 |---|---|---|---|
-| `hello` | `url`, `top` (bool, alleen frame 0) | `{ok, kiosk:bool, tabId, cfg:{errorSelector, idleRefreshMin, cultureGuard, hold:bool}}` | Eerste bericht na laden. `kiosk:true` als de tab op de origin van `url` uit de config staat en het de hoofdtab is. `hold:true` = monitor niet starten (nu altijd onwaar). De sw injecteert hier ook het paginascript (§1). |
+| `hello` | `url`, `top` (bool, alleen frame 0) | `{ok, kiosk:bool, tabId, cfg:{errorSelector, idleRefreshMin, cultureGuard, hold:bool}, setup:bool}` (`setup:true` = eerste start, het contentscript toont het balkje en meldt `setupReady` zodra `BearerToken`, `WrappedToken` en `Location` er zijn) | Eerste bericht na laden. `kiosk:true` als de tab op de origin van `url` uit de config staat en het de hoofdtab is. `hold:true` = monitor niet starten (nu altijd onwaar). De sw injecteert hier ook het paginascript (§1). |
 | `heartbeat` | `ts`, `touches` (aantal aanrakingen sinds vorige) | `{ok}` | Elke 10 s. Ontbreekt > 30 s → sw herlaadt de tab (vastgelopen renderer). |
 | `touch` | – | `{ok}` | Eerste aanraking na ≥ 1 s rust (reset de idle-timer). Ook toegestaan vanaf eigen pagina's (§2). `heartbeat.touches > 0` telt ook als aanraking. |
 | `error` | `kind` (`blazor`\|`conn`\|`selector`), `detail` (tekst, ≤ 200) | `{ok}` | Foutmonitor ziet een storing. Sw start of vervolgt de herstelladder. |
@@ -177,3 +177,20 @@ Direct gebruik na `bouw.ps1`: de map `chrome-extensie/` zelf laden als uitgepakt
 - Sneltoets: `commands.open-menu` (Ctrl+Shift+K) → hetzelfde als `openMenu {how:'key'}`: opent het menu als pagina.
 - Logregels: Nederlands, kort; schrijven met `AK.log.add`. Geen wachtwoorden of PIN in het logboek.
 - Test zonder Chrome: `node chrome-extensie/test/config.test.js` en (na `bouw.ps1`) `node chrome-extensie/test/gen.test.js`.
+
+## Eerste start (na 1.3.0)
+
+Menu → sw: `{t:'firstStart'}` (na de eerste PIN): `state.setup='login'`, de kiosktab (het menutabblad) gaat naar `cfg.url`.
+Contentscript → sw: `{t:'setupReady'}` (alleen kiosktab, alleen ja/nee, geen tokens): één keer `state.setup='done'`, een generatortoken (zoals `checkPin`, 2 uur) en een nieuw tabblad
+`<generator>#tok=<32 hex>`. De generator haalt `#tok=` meteen uit de url, bewaart het in sessionStorage en slaat de PIN-poort over. Testhaak: `storage.local.testGen` (alleen met TEST_OVERRIDE, alleen localhost).
+
+## Direct toepassen en ongedaan maken (na 1.3.0)
+
+`applyConfig` mét geldig `token` (PIN in de generator gecontroleerd): de sw valideert en past toe (bron `generator`), bewaart de vorige lokale config één stap in `storage.local.prevCfg`, en laat de sitetab (kiosktab) herladen en actief worden (staat de kiosktab op het menu of is er geen: die gaat/komt naar de site; altijd één sitetab).
+Antwoord `{ok:true, applied:true, changes:[…], ignored:[…], canUndo}`. Zonder (geldig) token het oude pad: `pendingImport` + menu `#import`, antwoord `{ok:true, pending:true}`.
+`undoConfig` `{token}`: zet `prevCfg` terug (`{ok:true, undone:true}`); zonder token `{ok:false, needPin:true}`.
+
+## Eerste start: twee routes (na 1.3.0)
+
+Menu `s-start`: *Deze computer instellen* (PIN → `firstStart {mode:'pc'}`, `state.setup='login'`) of *Instel-QR-code scannen* (`firstStart {mode:'qr'}`, `state.setup='qr'`).
+QR-route: bevat het document een PIN-hash, dan wordt het direct toegepast (bron `qr`); anders eerst een PIN kiezen en dan toepassen met die hash. Geen menu, geen vergelijking. `hello` geeft `setup:'login'|'qr'|false`; bij `qr` toont het balkje "…de locatie waar deze tablet staat" en opent `setupReady` de generator niet. Testhaak: `window.akFirstQr(doc)` op de menupagina (in plaats van de camera).

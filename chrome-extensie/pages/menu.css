@@ -62,3 +62,6 @@ body.popup #close { display: none; }
 @media (max-width: 600px) { body.tab { font-size: 18px; } .view { padding: 14px; } .list.two { grid-template-columns: 1fr; } }
 body.popup .list.two { grid-template-columns: 1fr 1fr; }
 body.popup button.item { font-size: 15px; line-height: 1.2; }
+
+.steps { margin: 8px 0 14px; padding-left: 22px; line-height: 1.5; }
+.steps li { margin-bottom: 4px; }

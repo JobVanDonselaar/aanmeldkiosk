@@ -47,7 +47,7 @@
     const s = typeof v === "string" ? v : JSON.stringify(v);
     return s.length > 60 ? s.slice(0, 57) + "…" : s;
   }
-  const SCREENS = ["menu", "pin", "apply", "info"];
+  const SCREENS = ["start", "menu", "pin", "apply", "info"];
   function screen(name) {
     if (name !== "apply") stopScan();
     SCREENS.forEach(s => { $("s-" + s).hidden = s !== name; });
@@ -100,7 +100,7 @@
     refreshState(); refreshAuto(); refreshSite();
     firstRun = await AK.config.needsPin() && !(pendingDoc && AK.pin.isValidHash(pendingDoc.doc && pendingDoc.doc.pin));
     $("first").hidden = !firstRun;
-    if (firstRun) return showPinForm(true);
+    if (firstRun) return params.get("scan") === "1" ? startFirstQr() : screen("start");
     if (pendingDoc || hash === "import") return screen("apply");
     if (params.get("scan") === "1") { screen("apply"); return startScan(); }
     if (TAB_HASH.includes(hash)) return screen(hash);
@@ -142,11 +142,42 @@
     else p.textContent = "Nog geen locatie gekozen. Kies die op de aanmeldsite.";
   }
 
+  // ------------------------------------------------------------ eerste start: twee routes
+  let firstMode = "", qrDoc = null;   // "pc" | "qr"
+  function startFirstPc() { firstMode = "pc"; qrDoc = null; showPinForm(true); }
+  function startFirstQr() {
+    firstMode = "qr"; qrDoc = null;
+    $("apply-title").textContent = "Instel-QR-code scannen";
+    $("apply-lead").textContent = "Houd de QR-code voor de camera. Daarna log je in op de aanmeldsite.";
+    screen("apply"); startScan();
+  }
+  /** Een gescande (of, in de test, ingespoten) instel-QR bij de eerste start: met PIN-hash direct toepassen, anders eerst een PIN kiezen. */
+  async function onFirstQr(doc) {
+    const v = AK.config.validate(doc, "qr");
+    if (!v.ok) { $("scan-msg").textContent = "Deze QR-code kan niet worden gebruikt: " + v.error; $("scan").hidden = false; return false; }
+    stopScan();
+    if (v.patch.pin && AK.pin.isValidHash(v.patch.pin)) {
+      const r = await AK.config.apply(doc, "qr");
+      if (!r.ok) { $("scan-msg").textContent = r.error || "Toepassen is niet gelukt."; $("scan").hidden = false; return false; }
+      firstRun = false; $("first").hidden = true;
+      await send({ t: "firstStart", mode: "qr" });
+      $("apply-title").textContent = "Instellingen toepassen"; $("apply-lead").textContent = "Maak de instellingen in de generator en kies daar Toepassen in deze browser. Of scan een QR-code die elders is gemaakt of geprint.";
+      screen("menu"); toast("Toegepast. Log nu in op de aanmeldsite.");
+      return true;
+    }
+    qrDoc = doc;
+    showPinForm(true);
+    return true;
+  }
+  window.akFirstQr = onFirstQr;   // testhaak: de E2E spuit een QR-document in in plaats van de camera te gebruiken
+
   // ------------------------------------------------------------ PIN aanpassen
   function showPinForm(first) {
     $("pin-title").textContent = first ? "Stel een PIN in" : "PIN aanpassen";
-    $("pin-lead").textContent = first ? "Kies een PIN van 4 tot 12 cijfers. Daarmee opent u dit menu." : "Kies een nieuwe PIN van 4 tot 12 cijfers.";
-    $("s-pin").querySelector("[data-back]").hidden = !!first;
+    $("pin-lead").textContent = first ? "Kies een PIN van 4 tot 12 cijfers. Daarmee open je dit menu en pas je instellingen aan." : "Kies een nieuwe PIN van 4 tot 12 cijfers.";
+    { const b = $("s-pin").querySelector("[data-back]"); b.hidden = false; b.textContent = first ? "← Terug" : "← Menu"; }
+    $("pin-steps").hidden = !first || !!qrDoc;
+    if (first && qrDoc) $("pin-lead").textContent = "Deze QR-code bevat geen PIN. Kies een PIN van 4 tot 12 cijfers voor deze tablet.";
     $("np1").value = $("np2").value = ""; $("pin-msg").textContent = "";
     screen("pin"); $("np1").focus();
   }
@@ -156,15 +187,18 @@
     if (!AK.pin.isValidPin(p1)) return void (msg.textContent = "De PIN moet uit 4 tot 12 cijfers bestaan.");
     if (p1 !== p2) return void (msg.textContent = "De twee PIN-codes zijn niet gelijk.");
     const wasFirst = firstRun;
-    const r = await AK.config.apply({ v: AK.config.VERSION, pin: await AK.pin.hash(p1) }, "menu");
+    const hash = await AK.pin.hash(p1);
+    const r = qrDoc ? await AK.config.apply(Object.assign({}, qrDoc, { pin: hash }), "qr") : await AK.config.apply({ v: AK.config.VERSION, pin: hash }, "menu");
     if (!r.ok) return void (msg.textContent = r.error || "Opslaan is niet gelukt.");
     // Eerste keer: na de PIN de instellingensite (generator) in een tabblad openen.
-    if (wasFirst && !pendingDoc && hasChrome() && chrome.tabs && chrome.tabs.create) { try { chrome.tabs.create({ url: GENERATOR_URL, active: true }); } catch (_) { /* */ } }
     $("np1").value = $("np2").value = "";
     firstRun = false; $("first").hidden = true;
-    await send({ t: "action", a: "applyConfig" });
+    // Eerste keer: dit tabblad gaat nu naar de aanmeldsite (inloggen); de generator opent daarna vanzelf.
+    const viaQr = !!qrDoc; qrDoc = null;
+    if (wasFirst && !pendingDoc) await send({ t: "firstStart", mode: viaQr ? "qr" : "pc" });
+    else await send({ t: "action", a: "applyConfig" });
     screen(pendingDoc ? "apply" : "menu");
-    toast("PIN opgeslagen." + (wasFirst && !pendingDoc ? " De instellingensite is geopend in een tabblad." : ""));
+    toast(wasFirst && !pendingDoc ? (viaQr ? "Toegepast. Log nu in op de aanmeldsite." : "PIN opgeslagen. Log nu in op de aanmeldsite.") : "PIN opgeslagen.");
     refreshAuto();
   }
 
@@ -269,6 +303,7 @@
       if (!code || !code.data) return;
       const doc = await AK.config.decode(code.data);
       if (!doc) { msg.textContent = "Dit is geen kiosk-QR-code. Probeer opnieuw…"; return; }
+      if (firstMode === "qr" && firstRun) { await onFirstQr(doc); return; }
       stopScan();
       await previewImport(doc, "qr", false);
     }, 300);
@@ -350,7 +385,7 @@
     $("go-apply").onclick = () => screen("apply");
     $("go-info").onclick = () => screen("info");
     $("pin-save").onclick = savePin;
-    q(document, "[data-back]").forEach(b => b.addEventListener("click", () => screen("menu")));
+    q(document, "[data-back]").forEach(b => b.addEventListener("click", () => screen(firstRun ? "start" : "menu")));
     $("close").onclick = closeMenu;
     q(document, "[data-act]").forEach(b => b.addEventListener("click", async () => {
       if (b.dataset.ask && !await confirmDlg(b.dataset.ask)) return;
@@ -361,6 +396,7 @@
     }));
     $("b-gen").onclick = openGenerator;
     $("imp-scan").onclick = startScan;
+    $("st-pc").onclick = startFirstPc; $("st-qr").onclick = startFirstQr;
     $("scan-stop").onclick = stopScan;
     $("log-refresh").onclick = loadLog;
     $("log-clear").onclick = async () => { if (await confirmDlg("Het logboek wissen?")) { await AK.log.clear(); loadLog(); } };

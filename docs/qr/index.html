@@ -283,6 +283,10 @@
   #extCard .extBig ul { margin:0 0 12px; padding-left:16px; font-size:12.5px; line-height:1.45; color:#334155; }
   #extInstall { display:block; text-align:center; padding:11px 12px; border-radius:11px; background:#175cd3; color:#fff; font-weight:650; font-size:14px; text-decoration:none; box-shadow:0 6px 14px -6px rgba(23,92,211,.7); }
   #extInstall:hover { background:#1349a8; }
+  body:not(.dev) .devOnly { display:none !important; }
+  .follow { font-size:10.5px; color:#64748b; margin-left:4px; font-weight:400; }
+  #extDetail .small, #extDone .small { margin:6px 0 0; font-size:11.5px; color:#64748b; }
+  #extDone { margin-top:8px; font-size:12.5px; } #extDone .acts { display:flex; gap:6px; margin-top:6px; }
   #extCard .extBig .small { margin:8px 0 0; font-size:11.5px; color:#64748b; text-align:center; }
   #extBar { display:none; width:100%; align-items:center; gap:8px; padding:7px 10px; border-radius:10px; border:0; background:#ecfdf3; box-shadow:0 0 0 1px #abefc6; color:#067647; font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; text-align:left; }
   #extCard[data-state=ok] #extBar { display:flex; }
@@ -293,11 +297,25 @@
   #extStat { color:#64748b; margin-bottom:8px; } #extStat.err { color:#b42318; }
   #extDetail button { font:inherit; font-size:12.5px; padding:6px 10px; border-radius:9px; border:1px solid #cbd5e1; background:#fff; cursor:pointer; }
   #extDetail button:hover { background:#f1f5f9; }
+  #extStat.ok { color:#166534; font-weight:600; display:flex; align-items:center; gap:6px; } #extStat.ok::before { content:"✓"; display:inline-grid; place-items:center; width:16px; height:16px; border-radius:50%; background:#dcfce7; font-size:11px; flex:none; }
+  #extStat.busy::before { content:""; width:12px; height:12px; border-radius:50%; border:2px solid #cbd5e1; border-top-color:#475569; animation:spin .8s linear infinite; display:inline-block; vertical-align:-2px; }
+  #extStat.busy { font-size:0; } @keyframes spin { to { transform:rotate(360deg); } }
+  #siteSum .sc { display:grid; gap:10px; }
+  .sc-head { display:flex; align-items:center; gap:10px; }
+  .sc-head img { width:48px; height:48px; object-fit:contain; border-radius:10px; background:#f8fafc; box-shadow:0 0 0 1px var(--line); padding:3px; flex:none; }
+  .sc-title { display:grid; min-width:0; line-height:1.25; } .sc-title b { font-size:15px; color:var(--ink); } .sc-title span { font-size:11.5px; color:#475569; } .sc-title .lic { color:#94a3b8; font-size:10.5px; }
+  .sc-quote { margin:0; padding:6px 10px; border-left:3px solid #cbd5e1; background:#f8fafc; border-radius:0 8px 8px 0; font-size:12px; font-style:italic; color:#334155; overflow-wrap:anywhere; }
+  .sc-chips { display:flex; flex-wrap:wrap; gap:5px; }
+  .chip { display:inline-flex; align-items:center; gap:5px; padding:3px 8px; border-radius:999px; background:#f1f5f9; font-size:11.5px; white-space:nowrap; color:#334155; }
+  .chip .dot { width:9px; height:9px; border-radius:50%; flex:none; border:1px solid rgba(15,23,42,.2); } .chip .on { background:#22c55e; border-color:#16a34a; } .chip .off { background:#cbd5e1; } .chip .info { background:#94a3b8; border-color:#64748b; }
+  .sc-tags small { display:block; font-size:10.5px; color:#64748b; margin-bottom:4px; } .tags { display:flex; flex-wrap:wrap; gap:4px; }
+  .tag { padding:2px 8px; border-radius:6px; font-size:11px; } .tag.on { background:#dcfce7; color:#166534; } .tag.off { background:#f1f5f9; color:#94a3b8; text-decoration:line-through; }
   #siteSum .head { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
   #siteSum .head img { width:44px; height:44px; object-fit:contain; border-radius:9px; background:#f8fafc; box-shadow:0 0 0 1px var(--line); padding:3px; }
   #siteSum .rows { display:grid; gap:5px; }
   #siteSum .rows b { display:block; color:#64748b; font-size:10.5px; font-weight:600; text-transform:uppercase; letter-spacing:.03em; }
   #siteSum .sw { display:inline-block; width:13px; height:13px; border-radius:50%; vertical-align:-2px; margin-right:6px; border:1px solid rgba(15,23,42,.25); }
+  #extDetail .acts button { flex:1 1 45%; white-space:normal; line-height:1.2; }
   #extDetail .acts { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
   .viaPill { display:none; margin-left:4px; padding:0 6px; border-radius:999px; background:#dcfae6; color:#067647; font-size:10px; font-weight:650; white-space:nowrap; }
   .viaExt .viaPill { display:inline-block; }
@@ -355,6 +373,14 @@
   #apkQr { width:112px; height:112px; flex:none; border-radius:12px; box-shadow:0 0 0 1px var(--line); image-rendering:pixelated; cursor:zoom-in; }
   #apk ol { margin:0; padding-left:18px; font-size:13px; color:#334155; }
   #apk li + li { margin-top:4px; }
+  .seg { display:flex; gap:4px; padding:3px; margin-bottom:12px; border-radius:11px; background:var(--soft); }
+  .seg button { flex:1 1 auto; white-space:nowrap; padding:0 10px; height:34px; border-radius:9px; font-size:12.5px; font-weight:600; color:var(--muted); }
+  .seg button small { font-weight:400; font-size:10.5px; }
+  .seg button[aria-selected=true] { background:#fff; color:var(--ink); box-shadow:0 1px 3px rgba(15,23,42,.15); }
+  #extQr { width:112px; height:112px; flex:none; border-radius:12px; box-shadow:0 0 0 1px var(--line); image-rendering:pixelated; cursor:zoom-in; }
+  #winSteps ol { margin:0; padding-left:18px; font-size:13px; color:#334155; } #winSteps li + li { margin-top:4px; }
+  #winMain { display:flex; justify-content:center; margin-top:14px; height:42px; align-items:center; border-radius:12px; background:var(--ink); color:#fff; font-weight:600; text-decoration:none; }
+  #winMain:hover { background:var(--ink-2); }
   #apkMain { display:flex; justify-content:center; margin-top:14px; height:42px; align-items:center; border-radius:12px; background:var(--ink); color:#fff; font-weight:600; text-decoration:none; }
   #apkMain:hover { background:var(--ink-2); }
   #apkSimple { display:block; margin-top:10px; text-align:center; font-size:12.5px; color:var(--muted); text-decoration:none; }
@@ -490,7 +516,7 @@
 </head>
 <body>
 <header id="bar">
-  <button type="button" class="brand" id="bApk" aria-expanded="false" aria-haspopup="dialog" aria-label="App installeren op Android (Instel-QR-code)" title="App installeren op Android: QR-code en downloadlink"><span class="mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg></span><h1>Instel-QR-code</h1><span class="dlic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M12 7v7M9 11l3 3 3-3"/></svg></span></button>
+  <button type="button" class="brand" id="bApk" aria-expanded="false" aria-haspopup="dialog" aria-label="App of extensie installeren op een tablet" title="App of extensie installeren op een tablet: QR-code en link"><span class="mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg></span><h1>Instel-QR-code</h1><span class="dlic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M12 7v7M9 11l3 3 3-3"/></svg></span></button>
   <section id="extCard" class="noprint" aria-label="Extensie" data-state="" hidden>
     <div class="extBig">
       <h3>Installeer de extensie</h3>
@@ -503,7 +529,8 @@
     <div id="extDetail" hidden>
       <div id="extStat" role="status">Uitlezen…</div>
       <div id="siteSum"></div>
-      <div class="acts"><button type="button" id="siteRead" title="Leest de instellingen van de aanmeldsite opnieuw uit (alleen lezen)">Opnieuw uitlezen</button><button type="button" id="siteGo" hidden></button><button type="button" id="logoUseSiteD" hidden>Logo van de aanmeldsite gebruiken</button></div>
+      <p class="small" id="siteAfter">Na Opslaan op de aanmeldsite: kom terug naar dit tabblad, de generator leest het opnieuw uit.</p>
+      <div class="acts"><button type="button" id="siteChange" title="Opent de instellingen op de aanmeldsite zelf (de generator wijzigt ze niet)">Wijzigen op de aanmeldsite</button><button type="button" id="siteRead" title="Leest de instellingen van de aanmeldsite opnieuw uit (alleen lezen)">Opnieuw uitlezen</button><button type="button" id="siteGo" hidden></button><button type="button" id="logoUseSiteD" hidden>Logo van de aanmeldsite gebruiken</button></div>
     </div>
   </section>
   <div id="pvTabs">
@@ -742,7 +769,7 @@
         <figure class="qrTile"><canvas id="qr" width="340" height="340" aria-label="Instel-QR-code"></canvas></figure>
         <p id="qrTitle"></p>
         <div id="status"></div>
-        <p id="cnt"></p>
+        <p id="cnt" class="devOnly"></p>
         <div class="actions">
           <button id="png" type="button" class="pri">PNG</button>
           <button id="print" type="button">Afdrukken</button>
@@ -750,9 +777,10 @@
         </div>
       </div>
       <div class="ext noprint" id="extBox">
-        <button id="extApply" type="button" title="Stuurt deze instellingen naar de Aanmeldkiosk-extensie in deze Chrome. De extensie vraagt daarna zelf om de PIN.">Toepassen in deze browser</button>
+        <button id="extApply" type="button" title="Zet deze instellingen direct in de Aanmeldkiosk-extensie in deze Chrome en laadt de aanmeldsite opnieuw. Is de PIN hier al ingevoerd, dan vraagt de extensie er niet nog een keer om.">Toepassen in deze browser</button>
         <div id="extStatus" role="status"></div>
-        <details class="sub"><summary>Extensie-id</summary><input id="extId" type="text" spellcheck="false" aria-label="Extensie-id" placeholder="leeg = Web Store-versie, dan testversie"></details>
+        <div id="extDone" hidden><div id="extDoneList"></div><div class="acts"><button type="button" id="extUndo">Ongedaan maken</button><button type="button" id="extToSite">Naar de aanmeldsite</button></div></div>
+        <details class="sub devOnly"><summary>Extensie-id</summary><input id="extId" type="text" spellcheck="false" aria-label="Extensie-id" placeholder="leeg = Web Store-versie, dan testversie"></details>
       </div>
       <p id="splitHint" class="noprint" hidden>Groot: één code met zoveel tekens scant lastig. <button type="button" id="splitBtn">In twee codes splitsen</button></p>
       <div class="hb" id="half2" hidden>
@@ -765,7 +793,7 @@
           <button id="unsplit" type="button" class="noprint">Weer één code</button>
         </div>
       </div>
-      <details class="sub noprint"><summary>Inhoud bekijken</summary><textarea id="preview" readonly></textarea></details>
+      <details class="sub noprint devOnly"><summary>Inhoud bekijken</summary><textarea id="preview" readonly></textarea></details>
       <p class="warn noprint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>De PIN gaat versleuteld mee. Hang de code niet zichtbaar op in de wachtkamer.</span></p>
     </section>
   </aside>
@@ -813,7 +841,11 @@
   </div>
 
   <!-- TIJDELIJK: APK-download. Vervang dit blok (plus het script "TIJDELIJK" onderaan) door een Play Store-link zodra de app daar staat. -->
-  <div class="pop popL" id="popApk" role="dialog" aria-label="App installeren op Android">
+  <div class="pop popL" id="popApk" role="dialog" aria-label="App of extensie installeren op een tablet">
+    <div class="seg" id="apkTabs" role="tablist" aria-label="Soort tablet">
+      <button type="button" role="tab" data-t="android" aria-selected="true">Android-tablet</button>
+      <button type="button" role="tab" data-t="windows" aria-selected="false">Windows-tablet <small>(Chrome of Edge)</small></button>
+    </div>
     <section id="apkHalf">
       <h3>App installeren op Android</h3>
       <div class="apkRow">
@@ -826,6 +858,18 @@
       </div>
       <a id="apkMain" href="https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest">Aanmeldkiosk downloaden</a>
       <a id="apkSimple" href="eenvoudig.html">Liever eenvoudig: alleen de app en het adres →</a>
+    </section>
+    <section id="winHalf" hidden>
+      <h3>Extensie installeren op Windows</h3>
+      <div class="apkRow">
+        <canvas id="extQr" width="120" height="120" aria-label="QR-code met de link naar de extensie in de Chrome Web Store"></canvas>
+        <div id="winSteps"><ol>
+          <li>Scan de code met de tablet, of open de link in <b>Chrome</b> of <b>Edge</b>.</li>
+          <li>Kies <b>Toevoegen aan Chrome</b> (in Edge eerst <b>Extensies uit andere winkels toestaan</b>).</li>
+          <li>Kies op het eerste scherm <b>Instel-QR-code scannen</b> en houd de instel-QR voor de camera.</li>
+        </ol></div>
+      </div>
+      <a id="winMain" href="https://chromewebstore.google.com/detail/aanmeldkiosk/jaifgeppkfmefpojffmgnkamobaebkbj" target="_blank" rel="noopener">Extensie installeren</a>
     </section>
   </div>
   <!-- /TIJDELIJK -->
@@ -856,13 +900,13 @@
 (() => {
   const REPO = "JobVanDonselaar/aanmeldkiosk";
   const el = id => document.getElementById(id);
-  function drawApkQr(url) {
+  function drawApkQr(url, id = "apkQr") {
     const qr = qrcode(0, "M");
     qr.addData(url, "Byte");
     qr.make();
-    (window.qrObjs = window.qrObjs || {}).apkQr = qr;
+    (window.qrObjs = window.qrObjs || {})[id] = qr;
     const n = qr.getModuleCount(), quiet = 4, px = Math.max(2, Math.floor(300 / (n + 2 * quiet)));
-    const cv = el("apkQr");
+    const cv = el(id);
     cv.width = cv.height = (n + 2 * quiet) * px;
     const g = cv.getContext("2d");
     g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
@@ -871,6 +915,17 @@
       if (qr.isDark(r, c)) g.fillRect((c + quiet) * px, (r + quiet) * px, px, px);
   }
   drawApkQr(el("apkMain").href);
+  drawApkQr(el("winMain").href, "extQr");
+  // Keuze Android of Windows, onthouden.
+  const TAB_KEY = "akQrGenerator.apkTab";
+  function apkTab(t) {
+    if (t !== "windows") t = "android";
+    el("apkHalf").hidden = t !== "android"; el("winHalf").hidden = t !== "windows";
+    for (const b of el("apkTabs").querySelectorAll("button")) b.setAttribute("aria-selected", String(b.dataset.t === t));
+    try { localStorage.setItem(TAB_KEY, t); } catch (_) {}
+  }
+  for (const b of el("apkTabs").querySelectorAll("button")) b.addEventListener("click", () => apkTab(b.dataset.t));
+  { let t = "android"; try { t = localStorage.getItem(TAB_KEY) || "android"; } catch (_) {} apkTab(t); }
   fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } })
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
     .then(rel => {
@@ -892,6 +947,9 @@ const PREFIX = "AK1:", ITER = 20000, MAX_CHARS = 2300, SPLIT_AT = 1400;
 const $ = id => document.getElementById(id);
 
 /** Values the app uses when nothing is set; the form always starts from these and writes them all out. */
+// Ontwikkelaarsstand: ?dev=1 toont de technische onderdelen (extensie-id, inhoud van de code, aantal tekens).
+const devMode = /[?&]dev=1(&|$)/.test(location.search);
+if (devMode) document.body.classList.add("dev");
 const DEFAULTS = akEditor.config.DEFAULTS;
 // No field: refreshing on inactivity is off (the nightly maintenance covers it); an imported value is kept as is.
 let keptIdle = 0;
@@ -1176,8 +1234,8 @@ async function update() {
       $("qrTitle").textContent = "Code 1 van 2 · basis" + (config.name ? " · " + config.name : "");
       $("qrTitle2").textContent = "Code 2 van 2 · siteprofiel" + (config.name ? " · " + config.name : "");
       st.className = "";
-      st.textContent = `Basis · ${Object.keys(c1).length - 1} instellingen · ${m1}×${m1} modules. Scan beide codes, in willekeurige volgorde.`;
-      $("status2").textContent = `Siteprofiel · ${Object.keys(c2).length - 1} instellingen · ${m2}×${m2} modules`;
+      st.textContent = `Basis${devMode ? ` · ${Object.keys(c1).length - 1} instellingen · ${m1}×${m1} modules` : ""}. Scan beide codes, in willekeurige volgorde.`;
+      $("status2").textContent = devMode ? `Siteprofiel · ${Object.keys(c2).length - 1} instellingen · ${m2}×${m2} modules` : "Siteprofiel";
       $("half2").hidden = false;
       $("splitHint").hidden = true;
       $("preview").value = JSON.stringify(config, null, 2);
@@ -1194,7 +1252,7 @@ async function update() {
     saveState(config);
     $("qrTitle").textContent = config.name ? "Instel-QR-code · " + config.name : "Instel-QR-code";
     st.className = "";
-    st.textContent = `Klaar om te scannen · ${Object.keys(config).length - 1} instellingen · ${modules}×${modules} modules`;
+    st.textContent = devMode ? `Klaar om te scannen · ${Object.keys(config).length - 1} instellingen · ${modules}×${modules} modules` : "Klaar om te scannen";
     if (text.length > SPLIT_AT) st.textContent += ` · let op: ${text.length} tekens, boven ${SPLIT_AT} scant lastiger`;
     $("preview").value = JSON.stringify(config, null, 2);
     for (const b of ["png", "print", "json"]) $(b).disabled = false;
@@ -1260,7 +1318,7 @@ $("print").onclick = () => window.print();
   ov.addEventListener("click", e => { if (e.target === ov || e.target.tagName === "BUTTON") close(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && ov.classList.contains("open")) close(); });
   window.addEventListener("resize", () => { if (which) paint(); });
-  for (const id of ["qr", "qr2", "apkQr"]) {
+  for (const id of ["qr", "qr2", "apkQr", "extQr"]) {
     const cv = $(id);
     cv.title = "Klik om te vergroten";
     cv.addEventListener("click", () => {
@@ -2535,22 +2593,47 @@ async function extConnect() {
 { let v = ""; try { v = localStorage.getItem("akExtId") || ""; } catch (_) {}
   $("extId").value = (v === EXT_STORE_ID || v === EXT_DEV_ID) ? "" : v; }
 $("extId").onchange = () => { try { const v = $("extId").value.trim(); if (v && v !== EXT_STORE_ID && v !== EXT_DEV_ID) localStorage.setItem("akExtId", v); else localStorage.removeItem("akExtId"); } catch (_) {} };
+const CHG = { name: "naam", profile: "siteprofiel", style: "stijl", premiumVariant: "variant", fit: "passend maken", practiceBrand: "praktijkkleuren", birthday: "geboortedatum", layout: "indeling", background: "achtergrond", languages: "talen", texts: "teksten", textsEn: "Engelse teksten", nightly: "nachtelijk onderhoud", camera: "camera", customCss: "eigen opmaak", errorSelector: "foutdetectie", hideGender: "geslacht verbergen", cultureGuard: "cultuurbewaking", pin: "PIN", autoOpen: "aanmeldsite altijd open", original: "originele weergave" };
+const chgName = k => CHG[k] || k;
+function showApplied(r) {
+  const box = $("extDone"), list = $("extDoneList"); list.textContent = "";
+  const ch = r.changes || [], ig = r.ignored || [];
+  list.appendChild(document.createTextNode(ch.length ? "Gewijzigd: " + ch.map(chgName).join(", ") + "." : "Er was niets te wijzigen: de extensie had deze instellingen al."));
+  if (ig.length) { const d = document.createElement("div"); d.className = "small"; d.textContent = "Niet van toepassing op Windows (genegeerd): " + ig.map(i => i.key).join(", ") + "."; list.appendChild(d); }
+  $("extUndo").hidden = !r.canUndo; $("extUndo").disabled = false;
+  box.hidden = false;
+}
 $("extApply").onclick = async () => {
   const cfg = current.parts ? current.parts[0].config : current.config;
   if (!cfg) return extStatus("Er is nog geen geldige configuratie om te sturen.", false);
-  extStatus("Even verbinden met de extensie…", true);
+  extStatus("Even verbinden met de extensie…", true); $("extDone").hidden = true;
   try {
     const id = await extConnect();
-    const r = await extSendTo(id, { t: "applyConfig", config: cfg });
-    if (r && r.ok) extStatus("Verstuurd. Ga naar de kiosktab: de extensie vraagt daar om de PIN en toont wat er verandert.", true);
+    const r = await extSendTo(id, { t: "applyConfig", config: cfg, token: extTok });
+    if (r && r.ok && r.applied) { extStatus("Toegepast in deze browser. De aanmeldsite is opnieuw geladen met deze instellingen.", true); showApplied(r); siteLoad("refresh"); }
+    else if (r && r.ok) extStatus("Verstuurd. Ga naar de kiosktab: de extensie vraagt daar om de PIN en toont wat er verandert.", true);
     else extStatus("De extensie weigerde de instellingen: " + ((r && r.error) || "onbekende fout"), false);
   } catch (e) { extStatus(e.message, false); }
 };
+$("extUndo").onclick = async () => {
+  $("extUndo").disabled = true;
+  try {
+    const id = await extConnect(), r = await extSendTo(id, { t: "undoConfig", token: extTok });
+    if (r && r.needPin) { setExtTok(""); return pinGateAsk("Voer de PIN opnieuw in."); }
+    if (r && r.ok) { $("extDone").hidden = true; extStatus("Ongedaan gemaakt: de vorige instellingen staan weer in de extensie.", true); }
+    else extStatus("Ongedaan maken is niet gelukt: " + ((r && r.error) || "onbekende fout"), false);
+  } catch (e) { extStatus(e.message, false); }
+};
+$("extToSite").onclick = () => $("siteGo").onclick();
+$("siteChange").onclick = () => $("openSettings").click();
 
 // ---- PIN-scherm en siteinstellingen uitlezen (via de extensie; PIN en hash verlaten de extensie nooit)
 // De extensie controleert de PIN zelf (zelfde pauze na foute pogingen als het menu) en geeft een tijdelijk bewijs terug.
 let extTok = "";
 try { extTok = sessionStorage.getItem("akExtTok") || ""; } catch (_) {}
+// Eerste start: de extensie opent de generator met #tok=<toegangstoken> (net na de PIN), zodat er geen tweede PIN-vraag komt. Meteen uit de url halen.
+{ const m = /[#&]tok=([0-9a-f]{32})(?=&|$)/.exec(location.hash);
+  if (m) { try { sessionStorage.setItem("akExtTok", m[1]); } catch (_) {} extTok = m[1]; history.replaceState(null, "", location.pathname + location.search + location.hash.replace(/([#&])tok=[0-9a-f]{32}&?/, "$1").replace(/[#&]$/, "")); } }
 function setExtTok(t) { extTok = t || ""; try { if (t) sessionStorage.setItem("akExtTok", t); else sessionStorage.removeItem("akExtTok"); } catch (_) {} }
 function pinGateAsk(msg) { $("pinGate").hidden = false; $("pinGateMsg").textContent = msg || ""; $("pinGateIn").value = ""; setTimeout(() => $("pinGateIn").focus(), 30); }
 $("pinGateOk").onclick = async () => {
@@ -2578,7 +2661,7 @@ function siteRows(r) {
   if (r.administration) rows.push(["Administratie", r.administration]);
   if (r.licence) rows.push(["Licentie", r.licence]);
   rows.push(["Tijdvak", s.before + " min vóór tot " + s.after + " min na de afspraak"], ["WID-controle", yn(s.widCheck)], ["Aanmelden met QR-code", yn(s.useQrCode)],
-    ["Na aanmelden in beeld", (["showAppointmentTime", "showDoctorName", "showRoomName", "showContactInfo"].filter(k => s[k]).map(k => ({ showAppointmentTime: "tijdstip", showDoctorName: "behandelaar", showRoomName: "kamer", showContactInfo: "contactgegevens" })[k]).join(", ") || "alleen de bevestiging") + " · " + s.secondsOnScreen + " s"]);
+    ["Patiëntgegevens in beeld", (["showAppointmentTime", "showDoctorName", "showRoomName", "showContactInfo"].filter(k => s[k]).map(k => ({ showAppointmentTime: "tijdstip", showDoctorName: "behandelaar", showRoomName: "kamer", showContactInfo: "contactgegevens" })[k]).join(", ") || "alleen de bevestiging") + " · " + s.secondsOnScreen + " s"]);
   rows.push(["Welkomstbericht" + (r.welcome && r.welcome.locationName ? " (" + r.welcome.locationName + ")" : ""), r.welcome && r.welcome.message ? r.welcome.message : "geen"]);
   return rows;
 }
@@ -2603,7 +2686,7 @@ function handleSiteLogo(b64) {
 }
 $("logoUseSite").onclick = $("logoUseSiteD").onclick = useSiteLogo;
 let lastSiteSnap = null;
-function siteSnap(r) { const o = {}; for (const [k, v] of siteRows(r)) o[k] = v; o["Kleur"] = r.settings.color || ""; o["Logo"] = r.settings.logo ? r.settings.logo.length + ":" + r.settings.logo.slice(-48) : ""; return o; }
+function siteSnap(r) { const o = {}; for (const [k, v] of siteRows(r)) o[k] = v; o["Accentkleur"] = r.settings.color || ""; o["Logo"] = r.settings.logo ? r.settings.logo.length + ":" + r.settings.logo.slice(-48) : ""; return o; }
 function renderSite(r, auto) {
   const stat = $("extStat"), sum = $("siteSum"), go = $("siteGo"); sum.textContent = ""; stat.className = ""; go.hidden = true;
   if (!r || !r.ok) {
@@ -2615,16 +2698,61 @@ function renderSite(r, auto) {
   }
   const snap = siteSnap(r), had = !!lastSiteSnap, changed = lastSiteSnap ? Object.keys(snap).filter(k => snap[k] !== lastSiteSnap[k]) : [];
   lastSiteSnap = snap;
-  stat.textContent = (auto && had ? "Bijgewerkt om " : "Uitgelezen om ") + hhmm() + (changed.length ? " · gewijzigd: " + changed.map(k => k.toLowerCase()).slice(0, 5).join(", ") + (changed.length > 5 ? " en meer" : "") : "") + " (alleen lezen)";
-  const head = document.createElement("div"); head.className = "head";
-  if (r.settings.logo && /^[A-Za-z0-9+\/=]+$/.test(r.settings.logo)) { const im = document.createElement("img"); im.alt = "Logo van de aanmeldsite"; im.src = "data:image/png;base64," + r.settings.logo; head.appendChild(im); }
-  const col = document.createElement("div"), sw = document.createElement("span"); sw.className = "sw"; sw.style.background = r.settings.color || "#fff";
-  col.appendChild(sw); col.appendChild(document.createTextNode(r.settings.color || "kleur onbekend")); head.appendChild(col); sum.appendChild(head);
-  const grid = document.createElement("div"); grid.className = "rows";
-  for (const [k, v] of siteRows(r)) { const row = document.createElement("div"), b = document.createElement("b"), sp = document.createElement("span"); b.textContent = k; sp.textContent = v; row.appendChild(b); row.appendChild(sp); grid.appendChild(row); }
-  sum.appendChild(grid);
+  stat.className = "ok";
+  stat.textContent = (auto && had ? "Bijgewerkt " : "Uitgelezen ") + hhmm() + (changed.length ? " · gewijzigd: " + changed.map(k => k.toLowerCase()).slice(0, 4).join(", ") + (changed.length > 4 ? " en meer" : "") : "");
+  stat.title = "Alleen gelezen van de aanmeldsite; er wordt niets gewijzigd.";
+  const S = r.settings, mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const card = mk("div", "sc");
+  const head = mk("div", "sc-head");
+  if (S.logo && /^[A-Za-z0-9+\/=]+$/.test(S.logo)) { const im = document.createElement("img"); im.alt = "Logo van de aanmeldsite"; im.src = "data:image/png;base64," + S.logo; head.appendChild(im); }
+  const ti = mk("div", "sc-title");
+  ti.appendChild(mk("b", "", (r.location && r.location.name) || r.administration || "Aanmeldsite"));
+  if (r.location && r.location.name && r.administration) ti.appendChild(mk("span", "", r.administration));
+  if (r.licence) { const l = mk("span", "lic", r.licence); l.title = "Licentie: " + r.licence; ti.appendChild(l); }
+  head.appendChild(ti); card.appendChild(head);
+  if (r.welcome && r.welcome.message) card.appendChild(mk("blockquote", "sc-quote", r.welcome.message));
+  const chips = mk("div", "sc-chips");
+  const chip = (label, dot) => { const c = mk("span", "chip"); const d = mk("i", "dot " + dot.cls); if (dot.bg) d.style.background = dot.bg; c.appendChild(d); c.appendChild(document.createTextNode(label)); chips.appendChild(c); };
+  chip("Accentkleur" + (S.color ? " " + S.color : ""), { cls: "col", bg: S.color || "#fff" });
+  chip("Tijdvak " + S.before + " / " + S.after + " min", { cls: "info" });
+  chip("WID-controle " + (S.widCheck ? "aan" : "uit"), { cls: S.widCheck ? "on" : "off" });
+  chip("QR-aanmelden " + (S.useQrCode ? "aan" : "uit"), { cls: S.useQrCode ? "on" : "off" });
+  chip("In beeld " + S.secondsOnScreen + " s", { cls: "info" });
+  card.appendChild(chips);
+  const tags = [["showAppointmentTime", "tijdstip"], ["showDoctorName", "behandelaar"], ["showRoomName", "kamer"], ["showContactInfo", "contactgegevens"]];
+  const tg = mk("div", "sc-tags"); tg.appendChild(mk("small", "", "Patiëntgegevens in beeld"));
+  const row = mk("div", "tags");
+  for (const [k, n] of tags) row.appendChild(mk("span", "tag" + (S[k] ? " on" : " off"), n));
+  tg.appendChild(row); card.appendChild(tg);
+  sum.appendChild(card);
   handleSiteLogo(r.settings.logo);
+  followSite(r);
 }
+// Voorbeeld-opties die 1-op-1 een site-instelling zijn volgen de aanmeldsite; met de hand wijzigen blijft kunnen (alleen voorbeeld).
+const FOLLOW = { pvQr: "useQrCode", pvApT: "showAppointmentTime", pvApW: "showDoctorName", pvApR: "showRoomName", pvContact: "showContactInfo" };
+let siteVals = null;
+function followHints() {
+  for (const id of Object.keys(FOLLOW)) {
+    const lab = $(id).closest("label"); let h = lab.querySelector(".follow");
+    const eq = siteVals && $(id).checked === !!siteVals[FOLLOW[id]];
+    if (eq && !h) { h = document.createElement("span"); h.className = "follow"; h.textContent = "volgt de aanmeldsite"; lab.appendChild(h); }
+    else if (!eq && h) h.remove();
+  }
+}
+const SAMPLE0 = Object.assign({}, akEditor.screens.SAMPLE);
+function followSite(r) {
+  const s = r.settings, prev = siteVals; siteVals = s;
+  // Kop van het voorbeeld: naam van de administratie en de gekozen locatie, zoals de aanmeldsite die toont (alleen voorbeeld, niet in de config of QR).
+  const S = akEditor.screens.SAMPLE;
+  S.name = r.administration || SAMPLE0.name; S.loc = (r.location && r.location.name) || SAMPLE0.loc;
+  pvKey = ""; renderPreview();
+  for (const [id, key] of Object.entries(FOLLOW)) {
+    const v = !!s[key];
+    if (!prev || !!prev[key] !== v) { if ($(id).checked !== v) { $(id).checked = v; $(id).dispatchEvent(new Event("change", { bubbles: true })); } }
+  }
+  followHints();
+}
+for (const id of Object.keys(FOLLOW)) $(id).addEventListener("change", followHints);
 let siteLoadAt = 0, siteLoading = false;
 async function siteLoad(auto) {
   if (siteLoading) return;
@@ -2633,7 +2761,7 @@ async function siteLoad(auto) {
   try { await siteLoadNow(auto); } finally { siteLoading = false; }
 }
 async function siteLoadNow(auto) {
-  $("extStat").className = ""; $("extStat").textContent = "Uitlezen…";
+  $("extStat").className = "busy"; $("extStat").textContent = "Uitlezen…"; $("extStat").setAttribute("aria-label", "Uitlezen");
   try {
     const id = await extConnect(), r = await extSendTo(id, { t: "getSiteSettings", token: extTok });
     if (r && r.needPin) { setExtTok(""); $("extStat").textContent = "PIN nodig."; return pinGateAsk(auto ? "" : "Voer de PIN opnieuw in."); }

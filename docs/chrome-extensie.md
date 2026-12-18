@@ -100,8 +100,16 @@ Zet het uit op een computer waar je alleen de instellingen maakt en waar niet aa
 **Het icoon van de extensie** is **blauw**, en wordt **groen** zodra de aangepaste instellingen actief zijn op de aanmeldsite. Het blijft blauw als de
 aanmeldsite niet open is, bij de originele weergave of als de aanpassingen tijdelijk uit staan.
 
-**De eerste keer.** Zonder PIN opent de extensie het menu en vraagt om een PIN (4 tot 12 cijfers). Daarna opent de **generator** in een tabblad en laadt
-de aanmeldsite. Vanaf dat moment kom je in deze browser **nooit meer zonder PIN** bij het menu of de generator.
+**De eerste keer: kies hoe je begint.** Na het installeren opent een tabblad met twee knoppen.
+
+*Deze computer instellen* (drie stappen):
+1. **PIN kiezen.** Een PIN van 4 tot 12 cijfers, met een korte uitleg.
+2. **Inloggen op de aanmeldsite.** Na *PIN opslaan* gaat dat tabblad naar de aanmeldsite en wordt daar de kiosktab. Onderin staat een balkje: log in en kies licentie, administratie en de locatie waar de tablet staat. Het balkje staat alleen op de aanmeldsite zelf, niet op de inlogpagina van Microsoft.
+3. **Instellingen aanpassen.** Zodra je bent ingelogd en een licentie en locatie hebt gekozen, opent de **generator** vanzelf in een nieuw tabblad, eenmalig, zonder tweede PIN-vraag. De generator leest meteen de instellingen en het logo van de aanmeldsite. Na *Toepassen in deze browser* laadt de aanmeldsite opnieuw met de eigen instellingen en wordt het icoon groen.
+
+*Instel-QR-code scannen* (voor een tablet in de kioskhouder): je scant eerst de QR-code die al is gemaakt. Zit er een PIN in de code, dan vraagt de extensie er geen meer; anders kies je meteen een PIN. De instellingen worden zonder extra menu toegepast. Daarna opent de aanmeldsite met de melding om in te loggen en licentie, administratie en locatie te kiezen. De generator opent in deze route nooit vanzelf.
+
+Vanaf dat moment kom je in deze browser **nooit meer zonder PIN** bij het menu of de generator; zelf de generator openen vraagt wel de PIN.
 
 **Generator achter de PIN.** Staat de extensie in de browser en heeft hij een PIN, dan vraagt de generator eerst om die PIN. De extensie controleert de PIN zelf
 (met een pauze na te veel foute pogingen); de PIN of de hash gaat nooit naar de generator. Zonder extensie of zonder PIN is de generator gewoon open.
@@ -129,6 +137,24 @@ Pas je iets aan in de instellingen van de aanmeldsite (logo, kleur, tijdvak, wel
 Het icoon van de extensie is groen als de eigen instellingen actief zijn. Is het blauw, dan zegt de tekst bij het icoon (muis erboven) waarom: nog geen PIN, aanmeldsite niet open, of originele weergave.
 
 Het siteprofiel van de extensie is standaard de aanmeldfunctie. Een oude opgeslagen waarde "Gewone website" van vóór deze versie telt ook als aanmeldfunctie, tenzij het Chrome-beleid iets anders zegt. De generator zet een binnenkomend profiel "Gewone website" op de aanmeldfunctie terug zolang het adres de aanmeldfunctie is.
+
+### Toepassen in deze browser
+
+Heb je de PIN in de generator al ingevoerd (of kwam je er via de eerste start), dan past **Toepassen in deze browser** de instellingen **direct** toe: geen tweede PIN-vraag en geen menu. De aanmeldsite laadt opnieuw met de eigen instellingen, komt naar voren en het icoon wordt groen. De generator toont wat er is gewijzigd, met de knoppen **Ongedaan maken** (zet de vorige instellingen terug, één stap) en **Naar de aanmeldsite**. Zonder PIN-controle in de generator (andere computer, gescande QR) blijft het oude pad: het menu vraagt om de PIN en toont wat er verandert.
+
+Er is altijd precies één tabblad met de aanmeldsite: *Aanmeldsite openen* in de generator hergebruikt dat tabblad.
+
+**Technische onderdelen.** Onder de QR-code in de generator staan alleen QR, afdrukken, bestand en *Toepassen in deze browser*. Het extensie-id, de inhoud van de code en het aantal tekens zie je alleen met `?dev=1` achter het adres van de generator (voor test en beheer).
+
+### Extensie installeren via de generator
+
+De knop rechtsboven naast *Instel-QR-code* (*App of extensie installeren op een tablet*) heeft twee keuzes: **Android-tablet** (de app) en **Windows-tablet (Chrome of Edge)**. De keuze wordt onthouden. Bij Windows staat er een QR-code naar de extensie in de Chrome Web Store, een knop *Extensie installeren* en drie stappen: scan de code of open de link, kies *Toevoegen aan Chrome* (in Edge eerst *Extensies uit andere winkels toestaan*), en kies op het eerste scherm *Instel-QR-code scannen*.
+
+De extensie staat in de Web Store als *niet vermeld*: de directe link (`https://chromewebstore.google.com/detail/aanmeldkiosk/jaifgeppkfmefpojffmgnkamobaebkbj`) werkt, maar zoeken in de Store vindt hem niet. Geef daarom altijd de link of de QR-code door.
+
+### Site-instellingen in de generator
+
+In het uitgeklapte blok staat een kaart met het logo, de gekozen locatie en administratie, het welkomstbericht, chips voor de instellingen (aan of uit met een groen of grijs bolletje) en tags voor de patiëntgegevens in beeld, met dezelfde namen als op de aanmeldsite (Accentkleur, Aanmelden met QR-code, Patiëntgegevens in beeld, Welkomstbericht). De generator wijzigt niets op de site: **Wijzigen op de aanmeldsite** opent de instellingen daar; kom daarna terug naar de generator, die leest het opnieuw uit. In het voorbeeld toont de kop de naam van de administratie en de gekozen locatie van de site (alleen voorbeeld, niet in de QR-code). De voorbeeld-opties QR, Tijdstip, Behandelaar, Kamer en Contactgegevens volgen de aanmeldsite (hint "volgt de aanmeldsite"); met de hand wijzigen kan, alleen voor het voorbeeld.
 
 ### Instellingen van de aanmeldsite overnemen
 

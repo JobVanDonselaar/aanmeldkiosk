@@ -128,6 +128,32 @@
     active = true;
     cfg = Object.assign(cfg, r.cfg || {});
     applyHold();
+    if (r.setup) setupWatch(r.setup);
+  }
+
+  // ------------------------------------------------------------ eerste start: uitleg tot er is ingelogd
+  // Alleen op de aanmeldsite zelf (dit script draait niet op de inlogpagina van Microsoft). Leest niets door, geeft niets door:
+  // alleen "zijn er tokens en een locatie?" gaat als ja/nee naar de service worker.
+  function setupWatch(mode) {
+    let bar = null, done = false;
+    const get = k => { try { let v = JSON.parse(localStorage.getItem(k) || "null"); if (typeof v === "string" && /^[\[{]/.test(v)) v = JSON.parse(v); return v; } catch (_) { return null; } };
+    const ready = () => { const b = get("BearerToken"), w = get("WrappedToken"), l = get("Location"); return typeof b === "string" && !!b && typeof w === "string" && !!w && !!l && typeof l === "object"; };
+    const show = () => {
+      if (bar && bar.isConnected) return;
+      if (!document.body) return;
+      bar = document.createElement("div");
+      bar.setAttribute("data-ak-setup", "1");
+      bar.style.cssText = "position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:2147483647;max-width:min(92vw,640px);padding:10px 16px;border-radius:10px;background:#0f172a;color:#fff;font:14px/1.4 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:none;text-align:center";
+      bar.textContent = mode === "qr" ? "Aanmeldkiosk: log in en kies licentie, administratie en de locatie waar deze tablet staat."
+        : "Aanmeldkiosk, eerste start: log in en kies licentie, administratie en de locatie waar de tablet staat. Daarna opent de instellingensite vanzelf.";
+      document.body.appendChild(bar);
+    };
+    const tick = async () => {
+      if (done) return;
+      if (ready()) { done = true; clearInterval(t); if (bar) bar.remove(); await send({ t: "setupReady" }); return; }
+      show();
+    };
+    const t = setInterval(tick, 1500); tick();
   }
 
   // ------------------------------------------------------------ berichten van de service worker

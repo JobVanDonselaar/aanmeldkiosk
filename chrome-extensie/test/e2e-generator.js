@@ -75,6 +75,22 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     check("extensie valideert de QR-config (validate ok)", v.ok, v.error || JSON.stringify(v.ignored));
     check("extensie leest de onbewerkte PIN niet: pin ontbreekt of is een hash", !doc || doc.pin === undefined || /^pbkdf2-sha256\$/.test(doc.pin));
 
+    await ev("document.getElementById('bQr').click(); true"); await sleep(800);
+    await shot(process.env.SHOT_QR || "qr-paneel.png");
+    await ev("document.getElementById('bClose').click(); document.getElementById('bApk').click(); true"); await sleep(500);
+    check("paneel App/extensie: Android is de standaard", await ev("!document.getElementById('apkHalf').hidden && document.getElementById('winHalf').hidden"));
+    await shot("apk-android.png");
+    await ev("document.querySelector('#apkTabs [data-t=windows]').click(); true"); await sleep(300);
+    check("Windows-keuze: QR naar de Web Store, knop Extensie installeren, drie stappen; keuze onthouden", await ev("!document.getElementById('winHalf').hidden && document.getElementById('apkHalf').hidden && /chromewebstore\\.google\\.com\\/detail\\/aanmeldkiosk\\/jaifgeppkfmefpojffmgnkamobaebkbj/.test(document.getElementById('winMain').href) && document.getElementById('winMain').target==='_blank' && document.querySelectorAll('#winSteps li').length===3 && localStorage.getItem('akQrGenerator.apkTab')==='windows' && document.getElementById('extQr').width>0"));
+    await shot("apk-windows.png");
+    await ev("document.querySelector('#apkTabs [data-t=android]').click(); document.body.click(); true");
+    check("QR-paneel gewone weergave: geen Extensie-id, Inhoud bekijken of aantal tekens", await ev("['extId','preview','cnt'].every(i => document.getElementById(i).offsetParent === null)"));
+    await send("Page.navigate", { url: GEN + "?dev=1" }, S); await sleep(3000);
+    await ev("document.getElementById('bQr').click(); true"); await sleep(600);
+    check("?dev=1: ontwikkelaarsstand toont ze wel", await ev("['extId','preview','cnt'].every(i => document.getElementById(i).offsetParent !== null || document.getElementById(i).closest('details'))") && await ev("document.body.classList.contains('dev') && getComputedStyle(document.querySelector('#extBox .devOnly')).display !== 'none'"));
+    await send("Page.navigate", { url: GEN }, S); await sleep(3000);
+    await ev("document.getElementById('bQr').click(); true"); await sleep(600);
+    await ev("document.getElementById('bClose').click(); true"); await sleep(300);
     // knop zonder extensie: duidelijke melding
     await ev("document.getElementById('extApply').click(); true");
     const msg = await waitFor(async () => { const t = await ev("document.getElementById('extStatus').textContent"); return t && !/Even verbinden/.test(t) ? t : false; }, 8000);
@@ -102,15 +118,17 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await send("Page.reload", {}, S); await sleep(3000);
     check("bewaarde stand met geen herstelt zich", await ev("document.getElementById('profile').value") === "blazor-aanmelden", await ev("document.getElementById('profile').value"));
     // extensie met PIN (gestubd: chrome.runtime.sendMessage antwoordt als de extensie): PIN-scherm vóór gebruik, daarna siteinstellingen
-    const STUB = `(()=>{ const TOK='t'.repeat(32); let fails=0; window.__calls=[];
+    const STUB = `(()=>{ const TOK='a'.repeat(32); let fails=0; window.__calls=[];
       window.chrome = window.chrome || {}; chrome.runtime = chrome.runtime || {};
       chrome.runtime.sendMessage = (id, msg, cb) => { window.__calls.push(msg.t); let r;
         if (msg.t==='ping') r={ok:true,version:'1.3.0',id,hasPin:true};
         else if (msg.t==='checkPin') { if (msg.pin==='1234') r={ok:true,token:TOK}; else { fails++; r={ok:false,wrong:true,attemptsLeft:5-fails}; } }
         else if (msg.t==='showSite') r={ok:true};
+        else if (msg.t==='applyConfig') r = msg.token===TOK ? {ok:true,applied:true,changes:['name','style'],ignored:[{key:'orientation'}],canUndo:true} : {ok:true,pending:true};
+        else if (msg.t==='undoConfig') r = msg.token===TOK ? {ok:true,undone:true} : {ok:false,needPin:true};
         else if (msg.t==='getSiteSettings' && window.__err) r={ok:false,error:window.__err};
         else if (msg.t==='getSiteSettings') r = msg.token===TOK ? {ok:true,location:{id:800000,name:'Kwadijk'},administration:'Praktijk X',licence:'Licentie Y',
-          settings:{color:window.__color||'#4400FF',logo:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',before:120,after:120,widCheck:true,useQrCode:false,showAppointmentTime:true,showDoctorName:true,showRoomName:true,showContactInfo:true,secondsOnScreen:25},
+          settings:{color:window.__color||'#4400FF',logo:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',before:120,after:120,widCheck:true,useQrCode:window.__qr!==false,showAppointmentTime:true,showDoctorName:true,showRoomName:true,showContactInfo:true,secondsOnScreen:25},
           welcome:{locationName:'Kwadijk',message:'Welkom in Kwadijk'}} : {ok:false,needPin:true,error:'PIN nodig'};
         else if (msg.t==='openSiteSettings') r = msg.token===TOK ? {ok:true} : {ok:false,needPin:true};
         else r={ok:false,error:'onbekend'};
@@ -118,6 +136,14 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     })()`;
     await send("Page.addScriptToEvaluateOnNewDocument", { source: STUB }, S);
     await send("Page.navigate", { url: GEN }, S); await sleep(3500);
+    // eerste start: #tok=<token> van de extensie → geen PIN-vraag, siteinstellingen meteen gelezen, token uit de url
+    await ev("sessionStorage.clear(); true");
+    await send("Page.navigate", { url: GEN + "#tok=" + "a".repeat(32) }, S); await sleep(300);
+    await send("Page.reload", {}, S); await sleep(3500);
+    check("#tok= (eerste start): geen PIN-scherm, siteinstellingen meteen uitgelezen, token uit de url", await ev("document.getElementById('pinGate').hidden && !/tok=/.test(location.href) && /Kwadijk/.test(document.getElementById('extDetail').textContent)"), await ev("location.href"));
+    await ev("sessionStorage.clear(); true");
+    await send("Page.navigate", { url: GEN }, S); await sleep(300);
+    await send("Page.reload", {}, S); await sleep(3500);
     check("extensie met PIN: PIN-scherm staat open", await waitFor(() => ev("!document.getElementById('pinGate').hidden"), 8000));
     await shot("generator-pin-scherm.png");
     const tryPin = async p => { await ev(`(()=>{const i=document.getElementById('pinGateIn'); i.value='${p}'; document.getElementById('pinGateOk').click(); return true})()`); await sleep(1000); };
@@ -133,7 +159,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await shot("generator-met-extensie.png");
     await ev("document.getElementById('extBar').click(); true"); await sleep(300);
     const info = await ev("document.getElementById('extDetail').textContent");
-    check("siteinstellingen automatisch uitgelezen (locatie, tijdvak, welkomstbericht)", /Kwadijk/.test(info) && /120 min/.test(info) && /Welkom in Kwadijk/.test(info) && /Uitgelezen om/.test(info), info);
+    check("siteinstellingen automatisch uitgelezen (locatie, tijdvak, welkomstbericht)", /Kwadijk/.test(info) && /120 min/.test(info) && /Welkom in Kwadijk/.test(info) && /Uitgelezen \d\d:\d\d/.test(info), info);
     check("logo van de site meteen in het voorbeeld (geen eigen logo)", await ev("userLogo && userLogo.startsWith('data:image/png;base64,')"));
     check("bladwijzerknop: via extensie, niet sleepbaar", await ev("document.getElementById('openSettings').classList.contains('viaExt') && !document.getElementById('openSettings').draggable"));
     await ev("document.getElementById('openSettings').click(); true"); await sleep(800);
@@ -144,6 +170,22 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await ev("document.getElementById('logoUseSite').click(); true"); await sleep(300);
     check("knop zet het logo van de site", await ev("userLogo.endsWith('KmMIQAAAABJRU5ErkJggg==')") && await ev("document.getElementById('logoUseSite').hidden"));
     await shot("generator-siteinstellingen.png");
+    check("voorbeeld na uitlezen met QR aan: QR-tegel op het startscherm en tab QR-code niet grijs", await ev("(()=>{const d=document.getElementById('pv')||document; const f=document.querySelector('iframe'); const doc=f&&f.contentDocument||document; return !!doc.querySelector('[data-test-id=button-qr]') && !document.querySelector('.tabs button[data-tab=qr]').classList.contains('off')})()"));
+    check("voorbeeld-kop toont administratie en gekozen locatie van de site", await ev("(()=>{const f=document.querySelector('iframe'); const t=(f&&f.contentDocument||document).body.innerText; return /Praktijk X/.test(t) && /Kwadijk/.test(t) && !/Praktijk Voorbeeld/.test(t)})()"));
+    check("uitleeskaart: kop met locatie, citaat, chips, tags, twee knoppen; past in de breedte", await ev("(()=>{const e=document.getElementById('extDetail'); return !!e.querySelector('.sc-head b') && /Kwadijk/.test(e.querySelector('.sc-head b').textContent) && !!e.querySelector('.sc-quote') && e.querySelectorAll('.chip').length===5 && e.querySelectorAll('.tag').length===4 && e.scrollWidth<=e.clientWidth+1 && !!document.getElementById('siteRead') && !!document.getElementById('siteChange')})()"));
+    // voorbeeld-opties volgen de aanmeldsite (QR aan op de site → vinkje QR aan, hint), met de hand wijzigen kan
+    check("QR-vinkje volgt de site (aan) met hint 'volgt de aanmeldsite'", await ev("document.getElementById('pvQr').checked && /volgt de aanmeldsite/.test(document.getElementById('pvQr').closest('label').textContent)"));
+    await ev("document.getElementById('pvQr').click(); true"); await sleep(200);
+    check("met de hand uitzetten kan; hint weg", await ev("!document.getElementById('pvQr').checked && !document.getElementById('pvQr').closest('label').querySelector('.follow')"));
+    check("uitgeklapt blok: knop 'Wijzigen op de aanmeldsite' en de regel over terugkomen", await ev("!!document.getElementById('siteChange') && /Na Opslaan op de aanmeldsite/.test(document.getElementById('extDetail').textContent) && /Patiëntgegevens in beeld/.test(document.getElementById('extDetail').textContent) && /Accentkleur/.test(document.getElementById('extDetail').textContent)"));
+    await ev("document.getElementById('siteChange').click(); true"); await sleep(600);
+    check("'Wijzigen op de aanmeldsite' stuurt openSiteSettings", await ev("window.__calls.filter(c=>c==='openSiteSettings').length>=2"));
+    // direct toepassen met token: geen PIN-vraag/menu, bevestiging met wijzigingen en 'Ongedaan maken'
+    await ev("document.getElementById('extApply').click(); true"); await sleep(1000);
+    check("toepassen met token: bevestiging met wijzigingen en Ongedaan maken", await ev("!document.getElementById('extDone').hidden && /Gewijzigd: naam, stijl/.test(document.getElementById('extDone').textContent) && /orientation/.test(document.getElementById('extDone').textContent) && !document.getElementById('extUndo').hidden && /Toegepast in deze browser/.test(document.getElementById('extStatus').textContent)"), await ev("document.getElementById('extStatus').textContent"));
+    await shot("generator-toegepast.png");
+    await ev("document.getElementById('extUndo').click(); true"); await sleep(800);
+    check("Ongedaan maken: stuurt undoConfig, bevestiging weg", await ev("window.__calls.includes('undoConfig') && document.getElementById('extDone').hidden && /Ongedaan gemaakt/.test(document.getElementById('extStatus').textContent)"));
     // automatisch herlezen bij terugkeren in het tabblad (hooguit eens per 5 s); wijziging wordt gemeld
     const calls0 = await ev("window.__calls.filter(c=>c==='getSiteSettings').length");
     await ev("window.__color='#112233'; document.dispatchEvent(new Event('visibilitychange')); true"); await sleep(600);
@@ -151,7 +193,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await sleep(5000);
     await ev("document.dispatchEvent(new Event('visibilitychange')); true"); await sleep(800);
     const st1 = await ev("document.getElementById('extStat').textContent");
-    check("terug in het tabblad: opnieuw uitgelezen, 'Bijgewerkt om' met wat er wijzigde", /Bijgewerkt om/.test(st1) && /gewijzigd: .*kleur/.test(st1), st1);
+    check("terug in het tabblad: opnieuw uitgelezen, 'Bijgewerkt om' met wat er wijzigde", /Bijgewerkt \d\d:\d\d/.test(st1) && /gewijzigd: .*kleur/.test(st1), st1);
     for (const [err, knop] of [["inlogpagina", "Naar de aanmeldsite"], ["geen-tab", "Aanmeldsite openen"], ["geen-licentie", "Naar de aanmeldsite"]]) {
       await ev(`window.__err='${err}'; document.getElementById('siteRead').click(); true`); await sleep(700);
       check("melding " + err + ": duidelijke tekst en knop '" + knop + "'", await ev(`(()=>{const g=document.getElementById('siteGo'); return !g.hidden && g.textContent==='${knop}' && document.getElementById('extStat').className==='err'})()`), await ev("document.getElementById('extStat').textContent"));

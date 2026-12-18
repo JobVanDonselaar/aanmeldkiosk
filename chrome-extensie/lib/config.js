@@ -95,6 +95,13 @@
     const t = await store.get("testUrl");
     return typeof t === "string" && isLocalUrl(t) ? t : SITE_URL;
   }
+  /** Adres van de generator. Alleen voor tests (TEST_OVERRIDE): storage.local "testGen" (alleen localhost). */
+  const GENERATOR_URL = "https://jobvandonselaar.github.io/aanmeldkiosk/qr/";
+  async function generatorUrl() {
+    if (!TEST_OVERRIDE) return GENERATOR_URL;
+    const t = await store.get("testGen");
+    return typeof t === "string" && isLocalUrl(t) ? t : GENERATOR_URL;
+  }
   function originOf(u) { try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.origin : ""; } catch (_) { return ""; } }
   const isValidPin = p => typeof p === "string" && /^[0-9]{4,12}$/.test(p);
   const isBgColor = s => s === "" || s === "brand" || /^#[0-9a-fA-F]{6}$/.test(s);
@@ -188,6 +195,8 @@
   }
   /** Alleen wat lokaal is opgeslagen (voor export en vergelijken). */
   async function loadLocal() { return (await store.get("cfg")) || {}; }
+  /** Alleen voor 'ongedaan maken': de lokale config in één keer terugzetten. */
+  async function saveLocal(o) { await store.set("cfg", o || {}); }
   function merge(base, patch) {
     for (const k of Object.keys(patch || {})) {
       if (isObj(base[k]) && isObj(patch[k]) && (k === "layout" || k === "background")) base[k] = Object.assign({}, base[k], patch[k]);
@@ -419,7 +428,7 @@
 
   AK.config = {
     VERSION, PREFIX, MAX_QR_CHARS, DEFAULTS, IGNORED, THEME_STYLES, SITE_KEYS, UPDATE_URL,
-    decode, encode, looksLikeConfig, validate, apply, load, autoOpenOn, mapManaged, mapManagedDetail, loadLocal, exportDoc, needsPin,
+    generatorUrl, saveLocal, decode, encode, looksLikeConfig, validate, apply, load, autoOpenOn, mapManaged, mapManagedDetail, loadLocal, exportDoc, needsPin,
     isValidUrl, SITE_URL, siteUrl, originOf, normalizeUrl, isValidPin, store,
   };
   AK.pin = { PIN_ITERATIONS, hash: hashPin, verify: verifyPin, isValidHash: isValidPinHash, isValidPin, check: checkPin, lockedSeconds, message: pinMessage };
