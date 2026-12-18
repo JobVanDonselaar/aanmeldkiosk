@@ -402,22 +402,36 @@
   #qrZoom button { position:absolute; top:-14px; right:-14px; width:36px; height:36px; border-radius:50%; background:#fff; color:var(--ink); font-size:22px; line-height:36px; box-shadow:0 2px 8px rgba(0,0,0,.3); }
 
   /* ---------- Teksteditor in het voorbeeld ---------- */
-  #edPop { position:fixed; z-index:92; width:max-content; min-width:280px; max-width:min(440px,calc(100vw - 24px)); background:#fff; border-radius:12px; padding:8px 10px; display:none;
-    box-shadow:0 0 0 1px rgba(15,23,42,.08),0 24px 50px -16px rgba(15,23,42,.4); }
+  :root { --edAcc:#2563eb; --edH:0px; }
+  #edPop { position:fixed; z-index:92; left:var(--side,0px); right:0; margin:0 auto; width:min(940px,calc(100vw - var(--side,0px) - 32px)); bottom:calc(var(--dockH,0px) + 12px);
+    background:#fff; border-radius:16px; padding:0; display:none; overflow:hidden; border-top:5px solid var(--edAcc);
+    box-shadow:0 0 0 1px rgba(37,99,235,.28),0 22px 50px -12px rgba(15,23,42,.5); }
   #edPop.open { display:block; }
-  #edIn { position:fixed; z-index:91; display:none; box-sizing:border-box; margin:0; padding:0 !important; border:0 !important; border-radius:6px; background:transparent !important; resize:none; overflow:hidden; min-height:0 !important; outline:2px solid #0f172a; outline-offset:5px; box-shadow:none; }
-  #edIn.open { display:block; } #edIn[hidden] { display:none !important; } #edIn::placeholder { color:rgba(100,116,139,.75); opacity:1; }
-  #edPop .t { display:flex; align-items:center; gap:8px; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:0 0 6px; }
-  #edPop .t img { width:20px; height:14px; object-fit:cover; border-radius:3px; box-shadow:0 0 0 1px rgba(0,0,0,.1); }
-  #edPop select { width:100%; height:32px; margin-bottom:6px; padding:0 10px; border:0; border-radius:10px; background:var(--soft); }
-  #edPop textarea { min-height:0; height:auto; resize:none; font-size:15px; line-height:1.4; padding:8px 10px; font-family:inherit; }
-  #edPop .d { font-size:12px; color:var(--muted); margin:6px 0 0; line-height:1.4; }
+  #edPop .edHead { display:flex; align-items:center; gap:10px; padding:10px 14px; background:#eff6ff; border-bottom:1px solid #dbeafe; }
+  #edPop .edHead .ic { flex:none; width:26px; height:26px; border-radius:50%; background:var(--edAcc); color:#fff; display:grid; place-items:center; }
+  #edPop .edHead img { width:22px; height:15px; object-fit:cover; border-radius:3px; box-shadow:0 0 0 1px rgba(0,0,0,.12); }
+  #edPop .edHead #edTitle { font-size:14px; font-weight:650; color:var(--ink); flex:1; min-width:0; }
+  #edPop .edBody { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:10px 22px; padding:12px 14px 4px; }
+  #edPop .lab { margin:0 0 5px; }
+  #edPop select { width:100%; height:34px; margin:0; padding:0 10px; border:0; border-radius:10px; background:var(--soft); }
+  #edPop .d { font-size:12.5px; color:var(--muted); margin:7px 0 0; line-height:1.45; }
   #edPop .d b { font-weight:600; color:var(--ink); }
-  #edPop .row2 { display:flex; align-items:center; gap:8px; margin-top:8px; }
-  #edPop .row2 .k { font-size:11.5px; color:var(--muted); margin-right:auto; }
-  #edPop .row2 button { height:34px; padding:0 13px; border-radius:10px; background:var(--ink); color:#fff; font-weight:600; font-size:13px; }
-  #edPop .row2 button.secondary { background:var(--soft); color:var(--ink); }
-  #edVar { margin-top:8px; font-size:12.5px; }
+  #edLangs { display:flex; flex-wrap:wrap; gap:5px; }
+  #edLangs button { display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 10px; border-radius:9px; background:var(--soft); font-size:12.5px; font-weight:600; color:#334155; }
+  #edLangs button img { width:18px; height:12px; object-fit:cover; border-radius:2px; }
+  #edLangs button[aria-pressed=true] { background:var(--edAcc); color:#fff; }
+  #edPop .edFoot { display:flex; align-items:center; gap:10px; padding:10px 14px 12px; }
+  #edPop .edFoot .k { font-size:12px; color:var(--muted); margin-right:auto; }
+  #edPop button.main, #edPop .edFoot button { height:34px; padding:0 14px; border-radius:10px; background:var(--soft); color:var(--ink); font-weight:600; font-size:13px; }
+  #edPop button.main { background:var(--edAcc); color:#fff; }
+  #edPop button:disabled { opacity:.45; cursor:default; }
+  #edIn { position:fixed; z-index:91; display:none; box-sizing:border-box; margin:0; padding:0 !important; border:0 !important; border-radius:6px; background:#fff !important; resize:none; overflow:hidden; min-height:0 !important; outline:3px solid var(--edAcc); outline-offset:6px; box-shadow:0 0 0 9px rgba(37,99,235,.14); caret-color:var(--edAcc); }
+  #edIn.open { display:block; } #edIn[hidden] { display:none !important; } #edIn::placeholder { color:rgba(100,116,139,.75); opacity:1; }
+  #edLink { position:fixed; inset:0; width:100vw; height:100vh; z-index:90; pointer-events:none; display:none; }
+  #edLink.on { display:block; }
+  #tabletBox { padding-bottom:var(--edH); }
+  #edVar { margin:0 14px; font-size:12.5px; }
+  #edVar summary { margin-top:4px; }
   #edVarList { max-height:260px; overflow-y:auto; padding-right:4px; }
   #edVarList label { display:block; font-size:11.5px; font-weight:600; color:var(--muted); margin:8px 0 2px; }
   #edVarList input { width:100%; height:32px; font-size:13px; padding:0 8px; border:0; border-radius:8px; box-shadow:inset 0 0 0 1px var(--line); }
@@ -425,6 +439,7 @@
   /* ---------- Smalle schermen ---------- */
   @media (max-width:1180px) { #pvTabs { position:static; transform:none; max-width:none; flex:1; min-width:0; } .brand h1 { display:none; } }
   @media (max-width:900px) {
+    #edPop { bottom:12px; width:calc(100vw - 16px); } #edPop .edBody { grid-template-columns:1fr; } #tabletBox { padding-bottom:0; }
     body { overflow:auto; }
     #bar { position:sticky; flex-wrap:wrap; height:auto; padding:10px 12px; gap:8px; background:rgba(238,240,243,.92); backdrop-filter:blur(10px); }
     #pvTabs { order:3; flex-basis:100%; }
@@ -723,7 +738,7 @@
     <div class="row mid">
       <div class="f"><span class="lab">Talen op de tablet <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Kies welke taal je bewerkt; de vlag in het voorbeeld werkt ook. Met <b>+</b> zet je extra taalvlaggen op de tablet; de kiosk vertaalt dan alle schermen zelf.</span></span></span>
         <div class="langtabs" id="langTabs" role="tablist" aria-label="Taal"></div></div>
-      <p class="hint box edTip"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Klik in het voorbeeld op een tekst en typ. Leeg = standaardtekst. <span id="edCount"></span></span></p>
+      <p class="hint box edTip"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Klik in het voorbeeld op een tekst en typ meteen; opties staan in het paneel onder de tablet. <span id="edCount"></span></span></p>
     </div>
     <div id="langAdd" hidden></div>
     <div id="langPanel"></div>
@@ -885,15 +900,21 @@
 
 <div class="dropall" id="dropAll"><div>Laat los om in te lezen<small>QR-afbeelding, .akcfg of .json</small></div></div>
 
-<div id="edPop" role="dialog" aria-label="Tekst aanpassen">
-  <p class="t"><img id="edFlag" alt=""><span id="edTitle"></span></p>
-  <select id="edMode" aria-label="Wat staat hier"><option value="show">Uit de aanmeldsite</option><option value="hide">Weglaten</option><option value="custom">Eigen tekst</option></select>
-  <p class="d" id="edDef"></p>
+<div id="edPop" role="dialog" aria-label="Tekst bewerken">
+  <div class="edHead"><span class="ic" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span><img id="edFlag" alt=""><span id="edTitle"></span>
+    <button type="button" class="main" id="edOk">Klaar</button></div>
+  <div class="edBody">
+    <div><p class="lab" id="edModeLab">Wat staat hier</p>
+      <select id="edMode" aria-label="Wat staat hier"><option value="show">Uit de aanmeldsite</option><option value="hide">Weglaten</option><option value="custom">Eigen tekst</option></select>
+      <p class="d" id="edDef"></p></div>
+    <div><p class="lab">Dezelfde tekst in een andere taal</p><div id="edLangs"></div></div>
+  </div>
   <details id="edVar" class="sub"><summary>Andere varianten van deze regel</summary><div id="edVarList"></div></details>
-  <div class="row2"><span class="k">Enter klaar · Esc terug</span>
-    <button type="button" class="secondary" id="edReset">Standaardtekst</button><button type="button" id="edOk">Klaar</button></div>
+  <div class="edFoot"><span class="k">Typ direct in het voorbeeld · Enter = klaar · Esc = terug</span>
+    <button type="button" id="edReset">Standaardtekst terugzetten</button></div>
 </div>
-<textarea id="edIn" rows="1" maxlength="300" spellcheck="true" aria-label="Tekst in het voorbeeld"></textarea>
+<svg id="edLink" aria-hidden="true"><path id="edLinkP" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/><circle id="edLinkA" r="5" fill="#2563eb"/><circle id="edLinkB" r="5" fill="#2563eb"/></svg>
+<textarea id="edIn" rows="1" maxlength="300" spellcheck="false" autocomplete="off" autocorrect="off" aria-label="Tekst in het voorbeeld"></textarea>
 
 <script src="qrcode.js"></script>
 <script src="jsQR.js"></script>
@@ -1897,6 +1918,12 @@ function edDefault(code, k) {
   }
   return langDefault(code, k);
 }
+/** De echte standaardtekst: wat er staat als er niets eigens is (voor de voorbeeldnamen is dat niets). */
+function edTextDefault(code, k) {
+  if (k === "name" || k === "location") { const nl = (LT.nl[k] || "").trim(); return code !== "nl" && nl ? nl : ""; }
+  return langDefault(code, k);
+}
+const edSame = (v, d) => !v.trim() || v.trim() === (d || "").trim();
 function edOpen(k) {
   if (edState && edState.k === k && edState.code === pvLang) return;
   if (edState) edClose(true);
@@ -1904,28 +1931,55 @@ function edOpen(k) {
   LT[code] = LT[code] || {};
   const sel = edModeSel(k);
   edState = { k, code, orig: LT[code][k] || "", mode: sel ? sel.value : "", snap: { ...LT[code] } };
-  $("edTitle").textContent = (ED_TITLES[k] || nlOriginal(k).replace(/\{0\}/g, "‹tijd›").replace(/\{1\}/g, "‹behandelaar›").replace(/\{2\}/g, "‹kamer›")) + " · " + langName(code);
+  $("edTitle").textContent = "Tekst bewerken: " + (ED_TITLES[k] || nlOriginal(k).replace(/\{0\}/g, "‹tijd›").replace(/\{1\}/g, "‹behandelaar›").replace(/\{2\}/g, "‹kamer›")) + " · " + langName(code);
   $("edFlag").src = code === "nl" ? FLAG_NL : code === "en" ? FLAG_EN : langFlag(code);
   $("edMode").hidden = !sel;
+  $("edModeLab").hidden = !sel;
   if (sel) $("edMode").value = sel.value;
-  $("edIn").value = edState.orig;
-  $("edIn").placeholder = edDefault(code, k);
   $("edIn").dir = isExtra(code) ? "auto" : "";
+  edFill();
   edSyncUi();
   edVariants();
+  edLangBtns();
   $("edPop").classList.add("open"); $("edIn").classList.add("open");
   edMark();
-  $("edIn").focus();
-  $("edIn").select();
+  edCaret();
 }
+/** Het veld bevat de tekst zoals hij nu staat: de eigen tekst, anders de standaardtekst als echte tekst. */
+function edFill() {
+  const { k, code } = edState, own = LT[code][k] || "", def = edTextDefault(code, k);
+  $("edIn").value = own.trim() ? own : def;
+  $("edIn").placeholder = edDefault(code, k);
+}
+function edCaret() {
+  const n = $("edIn");
+  n.focus();
+  n.setSelectionRange(n.value.length, n.value.length);
+}
+function edLangBtns() {
+  $("edLangs").innerHTML = ["nl", "en", ...langs].map(c =>
+    `<button type="button" data-edlang="${c}" aria-pressed="${c === edState.code}" title="${esc(langName(c))}"><img src="${c === "nl" ? FLAG_NL : c === "en" ? FLAG_EN : langFlag(c)}" alt="">${esc(langLabel(c))}</button>`).join("");
+}
+$("edLangs").addEventListener("click", e => {
+  const b = e.target.closest("[data-edlang]");
+  if (!b || !edState || b.dataset.edlang === edState.code) return;
+  const k = edState.k;
+  edClose(true);
+  pvLang = b.dataset.edlang;
+  selectTab(pvLang, false);
+  renderPreview();
+  setTimeout(() => edOpen(k), 60);
+});
 function edSyncUi() {
   const { k, code } = edState, sel = edModeSel(k);
   const custom = !sel || sel.value === "custom";
-  $("edIn").hidden = $("edReset").hidden = !custom;
+  $("edIn").hidden = !custom;
+  $("edReset").hidden = !custom;
+  $("edReset").disabled = edSame($("edIn").value, edTextDefault(code, k));
   const def = edDefault(code, k), tpl = /\{\d\}/.test(def + nlOriginal(k));
   $("edDef").innerHTML = sel && !custom
     ? (sel.value === "show" ? "De tablet toont hier de naam uit de aanmeldsite (in het voorbeeld een nepnaam)." : "Deze regel blijft leeg op de tablet.")
-    : (sel ? (code === "nl" ? "Eigen tekst. " : `Leeg = zelfde als Nederlands${(LT.nl[k] || "").trim() ? "" : " (nog leeg)"}. `) : `Leeg = standaard: <b>${esc(def)}</b>`) +
+    : (sel ? (code === "nl" ? "Eigen tekst. " : `Leeg = zelfde als Nederlands${(LT.nl[k] || "").trim() ? "" : " (nog leeg)"}. `) : `Standaardtekst: <b>${esc(def)}</b>. Wis je de tekst of typ je hem weer precies zo, dan geldt de standaardtekst.`) +
       (tpl ? "<br>Gebruik {0} voor de tijd, {1} voor de behandelaar en {2} voor de kamer." : "");
 }
 /** The appointment line has variants (depending on what the site knows) that the preview can't all show: edit them here. */
@@ -1959,47 +2013,92 @@ function edMark() {
   if (el && !$("edIn").hidden) el.classList.add("ak-editing");
   edPlace(el);
 }
+const edMeasure = document.createElement("canvas").getContext("2d");
+const edSolid = c => { const m = /rgba?\(([^)]+)\)/.exec(c || ""); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return (p.length > 3 ? p[3] : 1) > .5 ? p.slice(0, 3) : null; };
+const edLuma = p => (0.2126 * p[0] + 0.7152 * p[1] + 0.0722 * p[2]) / 255;
+/** Leesbare effen kleuren voor het invoerveld: de tekst in het voorbeeld kan doorzichtig zijn (kleurverloop, background-clip:text). */
+function edColors(el) {
+  const win = el.ownerDocument.defaultView, had = el.classList.contains("ak-editing");
+  el.classList.remove("ak-editing");
+  let ink = null, bg = null;
+  try {
+    const cs = win.getComputedStyle(el), clip = (cs.webkitBackgroundClip || cs.backgroundClip || "") === "text";
+    ink = edSolid(cs.webkitTextFillColor);
+    if (!ink && clip) ink = edSolid((cs.backgroundImage.match(/rgba?\([^)]+\)/g) || []).find(c => edSolid(c)));
+    if (!ink) ink = edSolid(cs.color);
+    for (let n = el; n && n.nodeType === 1 && !bg; n = n.parentElement) {
+      const c = win.getComputedStyle(n);
+      bg = edSolid(c.backgroundColor) || edSolid((c.backgroundImage.match(/rgba?\([^)]+\)/g) || []).find(x => edSolid(x)));
+      if (!ink && n !== el) ink = edSolid(c.color);
+    }
+  } finally { if (had) el.classList.add("ak-editing"); }
+  bg = bg || [255, 255, 255];
+  if (!ink || Math.abs(edLuma(ink) - edLuma(bg)) < .35) ink = edLuma(bg) > .5 ? [15, 23, 42] : [255, 255, 255];
+  return { ink: `rgb(${ink.join(",")})`, bg: `rgb(${bg.join(",")})` };
+}
 function edPlace(el) {
   const pop = $("edPop"), ov = $("edIn");
   if (!pop.classList.contains("open")) return;
+  const wide = matchMedia("(min-width:901px)").matches;
+  // Ruimte onder het voorbeeld voor het paneel: de tablet wordt iets kleiner.
+  const need = wide ? pop.offsetHeight + 24 : 0;
+  if (need !== edReserved) { edReserved = need; document.documentElement.style.setProperty("--edH", need + "px"); fitPreview(); return; }
   const fr = $("pv").getBoundingClientRect(), s = fr.width / PV_W;
   const r = el ? el.getBoundingClientRect() : { left: PV_W / 2 - 200, right: PV_W / 2 + 200, top: PV_H * .375, bottom: PV_H * .45, width: 400, height: PV_H * .075 };
   const x0 = fr.left + r.left * s, x1 = fr.left + r.right * s, y0 = fr.top + r.top * s, y1 = fr.top + r.bottom * s;
-  // De tekst staat zelf in het voorbeeld: het invoerveld valt er precies overheen, met dezelfde lettergrootte en opmaak.
+  // De tekst staat zelf in het voorbeeld: het invoerveld valt er precies overheen, met dezelfde lettergrootte en opmaak, en groeit mee.
   if (el) {
     const cs = el.ownerDocument.defaultView.getComputedStyle(el), fs = parseFloat(cs.fontSize) * s;
     const lh = /^[\d.]+px$/.test(cs.lineHeight) ? parseFloat(cs.lineHeight) * s : fs * 1.25;
+    const ls = parseFloat(cs.letterSpacing) ? parseFloat(cs.letterSpacing) * s : 0, col = edColors(el);
+    const center = cs.textAlign === "center";
     Object.assign(ov.style, { fontFamily: cs.fontFamily, fontSize: fs + "px", fontWeight: cs.fontWeight, fontStyle: cs.fontStyle, lineHeight: lh + "px",
-      letterSpacing: parseFloat(cs.letterSpacing) ? parseFloat(cs.letterSpacing) * s + "px" : "normal", textTransform: cs.textTransform,
-      color: cs.getPropertyValue("--ak-ed-color") || cs.color, textAlign: cs.textAlign === "start" ? "left" : cs.textAlign, direction: cs.direction });
-    const oneLine = (y1 - y0) <= lh * 1.6, w = Math.max(x1 - x0, 140) + (oneLine ? 24 : 0), cx = (x0 + x1) / 2;
-    ov.wrap = oneLine ? "off" : "soft"; ov.style.whiteSpace = oneLine ? "pre" : "pre-wrap";
+      letterSpacing: ls ? ls + "px" : "normal", textTransform: cs.textTransform, color: col.ink, webkitTextFillColor: col.ink, background: col.bg,
+      textAlign: cs.textAlign === "start" ? "left" : cs.textAlign, direction: cs.direction, whiteSpace: "pre-wrap" });
+    ov.wrap = "soft"; ov.spellcheck = false;
+    const capW = fr.width - 16, multi = (y1 - y0) > lh * 1.6, base = Math.max(x1 - x0, 120);
+    let w = base;
+    if (!multi) {
+      edMeasure.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+      const t = cs.textTransform === "uppercase" ? v => v.toUpperCase() : v => v;
+      w = Math.max(...ov.value.split("\n").map(l => edMeasure.measureText(t(l)).width + ls * l.length)) + 30;
+    } else w += 8;
+    w = Math.min(capW, Math.max(base, w));
+    const cx = (x0 + x1) / 2;
     ov.style.width = w + "px";
-    ov.style.left = Math.max(8, Math.min(innerWidth - w - 8, cx - w / 2)) + "px";
+    ov.style.left = Math.max(fr.left + 10, Math.min(fr.right - w - 10, center ? cx - w / 2 : x0)) + "px";
     ov.style.height = "auto"; ov.style.height = Math.max(ov.scrollHeight, lh) + "px";
-    ov.style.top = (y0 + ((y1 - y0) - parseFloat(ov.style.height)) / 2) + "px";
+    const h = parseFloat(ov.style.height);
+    ov.style.top = Math.max(fr.top + 8, Math.min(fr.bottom - h - 8, y0 + ((y1 - y0) - h) / 2)) + "px";
   }
-  const oy0 = parseFloat(ov.style.top) || y0, oy1 = oy0 + (parseFloat(ov.style.height) || (y1 - y0));
-  const pw = pop.offsetWidth, ph = pop.offsetHeight, gap = 16;
-  let left = Math.max(12, Math.min(innerWidth - pw - 12, (x0 + x1) / 2 - pw / 2));
-  let top = oy0 - gap - ph;
-  if (top < 12) top = oy1 + gap;
-  pop.style.left = left + "px";
-  pop.style.top = top + "px";
+  edLinkPlace(ov, pop);
 }
+/** Een stippellijn van het veld in het voorbeeld naar het paneel: dat hoort bij elkaar. */
+function edLinkPlace(ov, pop) {
+  const svg = $("edLink"), o = ov.getBoundingClientRect(), p = pop.getBoundingClientRect();
+  if (!ov.classList.contains("open") || ov.hidden || p.top - o.bottom < 22) { svg.classList.remove("on"); return; }
+  const ax = o.left + o.width / 2, ay = o.bottom + 9, bx = Math.max(p.left + 40, Math.min(p.right - 40, ax)), by = p.top, my = (ay + by) / 2;
+  $("edLinkP").setAttribute("d", `M${ax},${ay} C${ax},${my} ${bx},${my} ${bx},${by}`);
+  $("edLinkA").setAttribute("cx", ax); $("edLinkA").setAttribute("cy", ay);
+  $("edLinkB").setAttribute("cx", bx); $("edLinkB").setAttribute("cy", by);
+  svg.classList.add("on");
+}
+let edReserved = 0;
 function edClose(keep) {
   if (!edState) return;
-  const { k, code, orig, mode } = edState;
+  const { k, code, mode } = edState;
   if (!keep) {
     LT[code] = { ...edState.snap };
     const sel = edModeSel(k);
     if (sel && sel.value !== mode) sel.value = mode;
-  } else if (!(LT[code][k] || "").trim()) delete LT[code][k];
+  } else if (edSame(LT[code][k] || "", edTextDefault(code, k))) delete LT[code][k];
   edState = null;
-  $("edPop").classList.remove("open"); $("edIn").classList.remove("open");
+  $("edPop").classList.remove("open"); $("edIn").classList.remove("open"); $("edLink").classList.remove("on");
+  edReserved = 0; document.documentElement.style.setProperty("--edH", "0px"); fitPreview();
   if (!keep) edApply(); else edMark();
   renderLangPanel();
   edCount();
+  update();
 }
 function edCount() {
   const own = Object.values(LT[activeTab] || {}).filter(v => typeof v === "string" && v.trim()).length;
@@ -2007,10 +2106,11 @@ function edCount() {
 }
 $("edIn").addEventListener("input", () => {
   if (!edState) return;
-  LT[edState.code][edState.k] = $("edIn").value;
+  const v = $("edIn").value, { code, k } = edState;
+  LT[code][k] = edSame(v, edTextDefault(code, k)) ? "" : v;
   edSyncUi();
   edApply();
-  edPlace(($("pv").contentDocument || document).querySelector(`[data-ed="${edState.k}"]`));
+  edPlace(($("pv").contentDocument || document).querySelector(`[data-ed="${k}"]`));
 });
 $("edIn").addEventListener("keydown", e => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); edClose(true); }
@@ -2019,11 +2119,16 @@ $("edMode").addEventListener("change", () => {
   if (!edState) return;
   const sel = edModeSel(edState.k);
   sel.value = $("edMode").value;
+  edFill();
   edSyncUi();
   edApply();
-  if (sel.value === "custom") $("edIn").focus();
+  if (sel.value === "custom") edCaret();
 });
-$("edReset").onclick = () => { if (!edState) return; $("edIn").value = ""; LT[edState.code][edState.k] = ""; edSyncUi(); edApply(); $("edIn").focus(); };
+$("edReset").onclick = () => {
+  if (!edState) return;
+  LT[edState.code][edState.k] = "";
+  edFill(); edSyncUi(); edApply(); edCaret();
+};
 $("edOk").onclick = () => edClose(true);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && edState) { e.preventDefault(); edClose(false); } });
 document.addEventListener("pointerdown", e => { if (edState && !$("edPop").contains(e.target) && e.target !== $("edIn")) edClose(true); });

@@ -203,22 +203,58 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await ev("document.getElementById('pinOther').click(); true"); await sleep(1500);
     check("terug naar 'Zelfde PIN': hash van de extensie weer in de QR", (await decPin()) === PH && await ev("document.getElementById('pin').value===''"));
     check("voorbeeld gebruikt de accentkleur van de site (--brand-500 = #4400FF)", (await ev("getComputedStyle(document.getElementById('pv').contentDocument.documentElement).getPropertyValue('--brand-500').trim().toLowerCase()")) === "#4400ff");
-    // Tekst typen waar hij staat: het invoerveld valt over de tekst in het voorbeeld, klein werkbalkje, Enter = klaar, Esc = terug
+    // Tekst typen waar hij staat: klik = meteen typen in de echte tekst; opties in een eigen paneel onder de tablet
+    const PVD = "document.getElementById('pv').contentDocument";
+    const type = async txt => { await send("Input.dispatchKeyEvent", { type: "keyDown", key: "a", code: "KeyA", modifiers: 2, commands: ["selectAll"] }, S); await send("Input.dispatchKeyEvent", { type: "keyUp", key: "a", code: "KeyA", modifiers: 2 }, S); await send("Input.insertText", { text: txt }, S); await sleep(500); };
     await ev("setPvMode(true); true"); await sleep(500);
-    await ev("document.getElementById('pv').contentDocument.querySelector('[data-ed=welcome]').click(); true"); await sleep(600);
-    const geo = await ev(`(()=>{const f=document.getElementById('pv').getBoundingClientRect(), s=f.width/PV_W, e=document.getElementById('pv').contentDocument.querySelector('[data-ed=welcome]').getBoundingClientRect(), o=document.getElementById('edIn').getBoundingClientRect(), p=document.getElementById('edPop').getBoundingClientRect(); const cs=getComputedStyle(document.getElementById('edIn')), ec=document.getElementById('pv').contentWindow.getComputedStyle(document.getElementById('pv').contentDocument.querySelector('[data-ed=welcome]')); return {open: document.getElementById('edIn').classList.contains('open'), dx: Math.abs((o.left+o.width/2)-(f.left+(e.left+e.right)/2*s)), dy: Math.abs((o.top+o.height/2)-(f.top+(e.top+e.bottom)/2*s)), fs: parseFloat(cs.fontSize), efs: parseFloat(ec.fontSize)*s, popH: p.height, pop: p.width, ph: document.getElementById('edIn').placeholder}})()`);
-    check("klik op een tekst: invoerveld valt over de tekst (zelfde plek en lettergrootte)", geo.open && geo.dx < 12 && geo.dy < 12 && Math.abs(geo.fs - geo.efs) < 1.5, JSON.stringify(geo));
-    check("werkbalkje klein (geen groot venster) en lege tekst toont de standaardtekst als placeholder", geo.popH < 150 && /Welkom/.test(geo.ph), JSON.stringify(geo));
+    await ev(`${PVD}.querySelector('[data-ed=welcome]').click(); true`); await sleep(700);
+    const geo = await ev(`(()=>{const f=document.getElementById('pv').getBoundingClientRect(), s=f.width/PV_W, e=${PVD}.querySelector('[data-ed=welcome]').getBoundingClientRect(), i=document.getElementById('edIn'), o=i.getBoundingClientRect(), p=document.getElementById('edPop').getBoundingClientRect(), fr=document.getElementById('frame').getBoundingClientRect(), cs=getComputedStyle(i); return {open: i.classList.contains('open'), dy: Math.abs((o.top+o.height/2)-(f.top+(e.top+e.bottom)/2*s)), fs: parseFloat(cs.fontSize), efs: parseFloat(${PVD}.defaultView.getComputedStyle(${PVD}.querySelector('[data-ed=welcome]')).fontSize)*s, below: p.top >= fr.bottom - 4, inside: o.left>=f.left && o.right<=f.right, popW: p.width, val: i.value}})()`);
+    check("klik op een tekst: veld valt over de tekst (zelfde lettergrootte), binnen het voorbeeld", geo.open && geo.dy < 14 && Math.abs(geo.fs - geo.efs) < 1.5 && geo.inside, JSON.stringify(geo));
+    check("opties staan in een eigen paneel onder de tablet (niet over het scherm)", geo.below && geo.popW > 500, JSON.stringify(geo));
+    check("standaardtekst staat als echte tekst in het veld (niet leeg), cursor aan het eind", /Welkom/.test(geo.val) && await ev("document.getElementById('edIn').selectionStart===document.getElementById('edIn').value.length && document.activeElement===document.getElementById('edIn')"), geo.val);
+    check("veld: effen leesbare kleur, geen spellingcontrole", await ev("(()=>{const c=getComputedStyle(document.getElementById('edIn')); const m=/rgba?\\(([^)]+)\\)/.exec(c.color); const a=m[1].split(',').length>3?+m[1].split(',')[3]:1; const f=/rgba?\\(([^)]+)\\)/.exec(c.webkitTextFillColor); const fa=f[1].split(',').length>3?+f[1].split(',')[3]:1; return a>.9 && fa>.9 && document.getElementById('edIn').spellcheck===false})()"));
     await shot("tekst-inline.png");
-    await ev("(()=>{const n=document.getElementById('edIn'); n.value='Welkom bij onze balie'; n.dispatchEvent(new Event('input',{bubbles:true})); return true})()"); await sleep(500);
-    check("typen: tekst staat meteen in het voorbeeld (LT) ", await ev("LT.nl.welcome==='Welkom bij onze balie' && /Welkom bij onze balie/.test(document.getElementById('pv').contentDocument.body.innerText)"));
+    await type("Welkom bij onze praktijk, fijn dat u er bent en vandaag even op bezoek komt");
+    check("typen: tekst staat meteen in het voorbeeld en het veld groeit mee binnen het voorbeeld", await ev(`LT.nl.welcome.startsWith('Welkom bij onze praktijk') && /fijn dat u er bent/.test(${PVD}.body.innerText) && (()=>{const o=document.getElementById('edIn').getBoundingClientRect(), f=document.getElementById('pv').getBoundingClientRect(); return o.right<=f.right && o.left>=f.left})()`));
     await ev("document.getElementById('edIn').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true})); true"); await sleep(300);
-    check("Enter = klaar (veld dicht, tekst blijft)", await ev("!document.getElementById('edIn').classList.contains('open') && LT.nl.welcome==='Welkom bij onze balie'"));
-    await ev("document.getElementById('pv').contentDocument.querySelector('[data-ed=welcome]').click(); true"); await sleep(500);
-    await ev("(()=>{const n=document.getElementById('edIn'); n.value='Tijdelijk'; n.dispatchEvent(new Event('input',{bubbles:true})); return true})()"); await sleep(300);
+    check("Enter = klaar (veld dicht, tekst blijft)", await ev("!document.getElementById('edIn').classList.contains('open') && /fijn dat u er bent/.test(LT.nl.welcome) && !document.getElementById('edPop').classList.contains('open')"));
+    await ev(`${PVD}.querySelector('[data-ed=welcome]').click(); true`); await sleep(500);
+    await type("Tijdelijk");
     await ev("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); true"); await sleep(400);
-    check("Esc = terug (vorige tekst hersteld)", await ev("LT.nl.welcome==='Welkom bij onze balie' && !document.getElementById('edIn').classList.contains('open')"));
-    await ev("LT.nl.welcome=''; delete LT.nl.welcome; update(); setPvMode(false); true"); await sleep(400);
+    check("Esc = terug (vorige tekst hersteld)", await ev("/fijn dat u er bent/.test(LT.nl.welcome) && !document.getElementById('edIn').classList.contains('open')"));
+    await ev("delete LT.nl.welcome; update(); true"); await sleep(400);
+    // scherm Niet compleet: 'Meld u zich bij de balie' → 'Meld u zich bij een medewerker'
+    await ev("pvGo('wid'); true"); await sleep(900);
+    await ev(`${PVD}.querySelector('[data-ed=go_to_desk]').click(); true`); await sleep(700);
+    const wid = await ev(`(()=>{const i=document.getElementById('edIn'), c=getComputedStyle(i), m=/rgba?\\(([^)]+)\\)/.exec(c.color), a=m[1].split(',').length>3?+m[1].split(',')[3]:1; return {val:i.value, a, sc:i.spellcheck, title:document.getElementById('edTitle').textContent, langs:document.querySelectorAll('#edLangs button').length, reset:document.getElementById('edReset').textContent, resetOff:document.getElementById('edReset').disabled, link:document.getElementById('edLink').classList.contains('on')}})()`);
+    check("Niet compleet: veld bevat 'Meld u zich bij de balie', kleur niet doorzichtig, spellingcontrole uit", /Meld u zich bij de balie/.test(wid.val) && wid.a > .9 && wid.sc === false, JSON.stringify(wid));
+    check("paneel: titel 'Tekst bewerken: …· Nederlands', taalkeuze, knop Standaardtekst terugzetten, lijn naar het voorbeeld", /^Tekst bewerken: .+ · Nederlands$/.test(wid.title) && wid.langs >= 2 && wid.reset === "Standaardtekst terugzetten" && wid.resetOff && wid.link, JSON.stringify(wid));
+    await shot("tekst-niet-compleet-typen.png");
+    await type("Meld u zich bij een medewerker");
+    await shot("tekst-niet-compleet-getypt.png");
+    check("getypt: veld bevat de nieuwe tekst; Standaardtekst terugzetten is actief", await ev("document.getElementById('edIn').value==='Meld u zich bij een medewerker' && !document.getElementById('edReset').disabled"));
+    await ev("document.getElementById('edIn').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true})); true"); await sleep(1800);
+    check("Enter: voorbeeld toont de nieuwe tekst", await ev(`LT.nl.go_to_desk==='Meld u zich bij een medewerker' && /Meld u zich bij een medewerker/.test(${PVD}.body.innerText) && !/bij de balie/.test(${PVD}.body.innerText)`));
+    const qtxt = await ev("(current && current.text) || ''"), qd = await AK.config.decode(qtxt);
+    check("de QR bevat de nieuwe tekst", !!qd && /Meld u zich bij een medewerker/.test(JSON.stringify(qd)), qd && JSON.stringify(qd).slice(0, 150));
+    // gelijk aan de standaardtekst (of leeg) = niets opslaan
+    await ev(`${PVD}.querySelector('[data-ed=go_to_desk]').click(); true`); await sleep(600);
+    await type("Meld u zich bij de balie");
+    await ev("document.getElementById('edIn').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true})); true"); await sleep(1500);
+    const qd2 = await AK.config.decode(await ev("(current && current.text) || ''"));
+    check("tekst gelijk aan de standaard: geen eigen tekst opgeslagen (LT en QR)", await ev("!('go_to_desk' in LT.nl)") && !/go_to_desk|bij een medewerker/.test(JSON.stringify(qd2)), qd2 && JSON.stringify(qd2).slice(0, 150));
+    await ev(`${PVD}.querySelector('[data-ed=go_to_desk]').click(); true`); await sleep(600);
+    await type("Iets anders");
+    await ev("document.getElementById('edReset').click(); true"); await sleep(400);
+    check("Standaardtekst terugzetten: veld bevat de standaardtekst weer, niets opgeslagen", await ev("document.getElementById('edIn').value==='Meld u zich bij de balie' && !LT.nl.go_to_desk"));
+    await ev("document.getElementById('edOk').click(); true"); await sleep(400);
+    check("Klaar sluit het paneel", await ev("!document.getElementById('edPop').classList.contains('open') && !document.getElementById('edIn').classList.contains('open')"));
+    // naamvelden met keuze uit de aanmeldsite / weglaten / eigen tekst
+    await ev("pvGo('start'); true"); await sleep(700);
+    await ev(`${PVD}.querySelector('[data-ed=name]').click(); true`); await sleep(600);
+    check("naam: paneel toont de keuze Uit de aanmeldsite / Weglaten / Eigen tekst", await ev("!document.getElementById('edMode').hidden && document.getElementById('edMode').options.length===3"));
+    await shot("tekst-optiepaneel.png");
+    await ev("document.getElementById('edOk').click(); setPvMode(false); true"); await sleep(400);
     // voorbeeld-opties volgen de aanmeldsite (QR aan op de site → vinkje QR aan, hint), met de hand wijzigen kan
     check("QR-vinkje volgt de site (aan) met hint 'volgt de aanmeldsite'", await ev("document.getElementById('pvQr').checked && /volgt de aanmeldsite/.test(document.getElementById('pvQr').closest('label').textContent)"));
     await ev("document.getElementById('pvQr').click(); true"); await sleep(200);

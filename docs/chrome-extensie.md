@@ -156,7 +156,7 @@ Er is altijd precies één tabblad met de aanmeldsite: *Aanmeldsite openen* in d
 
 **Zelfde PIN voor een andere tablet.** Is de PIN in de generator gecontroleerd, dan vraagt de generator de PIN-hash op bij de extensie (alleen de hash, nooit de PIN zelf). Bij *Beheer-PIN* staat dan *Zelfde PIN als deze computer*; met *Andere PIN* vul je zelf 4 cijfers in. De tablet die de QR scant krijgt dezelfde PIN en vraagt er bij het scannen geen nieuwe.
 
-**Tekst typen waar hij staat.** Klik in het voorbeeld (bewerkmodus) op een tekst en typ direct in de tekst, met dezelfde opmaak en grootte. Enter of klikken ernaast is klaar, Esc gaat terug. Een klein werkbalkje boven de tekst heeft *Standaardtekst* en de keuze tussen tekst uit de aanmeldsite, weglaten of eigen tekst. Een lege tekst toont de standaardtekst grijs. Namen van de praktijk en locatie die van de aanmeldsite komen, blijven zichtbaar.
+**Tekst typen waar hij staat.** Klik in het voorbeeld (bewerkmodus) op een tekst en typ meteen in die tekst, met dezelfde opmaak en grootte; een standaardtekst staat als gewone tekst in het veld. Enter of klikken ernaast is klaar, Esc gaat terug. De opties (aanmeldsite / weglaten / eigen tekst, *Standaardtekst terugzetten*, andere talen) staan in een paneel onder de tablet. Is de tekst gelijk aan de standaard of leeg, dan wordt niets eigens opgeslagen. Namen van de praktijk en locatie die van de aanmeldsite komen, blijven zichtbaar.
 
 **Accentkleur in het voorbeeld.** Na het uitlezen gebruikt het voorbeeld de accentkleur van de aanmeldsite (alleen voor het voorbeeld, niet in de config of QR), tenzij je de praktijkkleuren zelf hebt uitgezet.
 

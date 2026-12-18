@@ -687,21 +687,25 @@ taal*). Je kunt tot 6 extra talen toevoegen.
 
 **Teksten pas je aan in het voorbeeld.** Kies een scherm
 met de tabs en klik op een tekst. Een tekst die je kunt aanpassen, krijgt bij aanwijzen een
-stippellijn en een potloodje. Er opent een klein venster bij de tekst:
+stippellijn en een potloodje. Klik en typ meteen: de tekst staat zelf in het voorbeeld, met een
+blauwe rand, en je past hem ter plekke aan (het veld groeit mee). De opties staan in een eigen
+paneel **onder de tablet**, verbonden met de tekst door een stippellijn:
 
-- Typ je eigen tekst; het voorbeeld verandert meteen mee. **Enter** of **Klaar** bewaart,
-  **Esc** zet de oude tekst terug, **Standaardtekst** maakt het veld leeg.
-- Leeg = de standaardtekst van die taal (die staat grijs in het veld).
+- Het voorbeeld verandert meteen mee. **Enter** of **Klaar** bewaart, **Esc** zet de oude tekst
+  terug, **Standaardtekst terugzetten** herstelt de standaardtekst van die taal.
+- Staat er nog geen eigen tekst, dan staat de standaardtekst als gewone tekst in het veld en
+  typ je erin verder. Wis je alles, of typ je precies de standaardtekst, dan geldt de
+  standaardtekst en wordt er niets eigens opgeslagen.
 - Ook knopteksten pas je zo aan, zoals *Aanmelden* (de enige knop als QR-aanmelding uit
   staat) en de geslachtskeuzes. Klik op de tekst zelf; klik je op de rand van de knop, dan
   selecteer je hem om de grootte te wijzigen. De geslachtskeuzes vertaalt de aanmeldsite niet:
   de Nederlandse tekst staat onder beide vlaggen.
-- Je bewerkt de taal van de gekozen vlag: kies die met de taaltabs of met de vlag in het
-  voorbeeld.
+- Je bewerkt de taal van de gekozen vlag: kies die met de taaltabs, met de vlag in het
+  voorbeeld of met de taalknoppen in het paneel.
 - Een eigen tekst is in het voorbeeld **gestippeld onderstreept**; onder de taaltabs staat
   hoeveel eigen teksten die taal heeft.
 - Bij de **naam van de administratie** en de **locatie** op het startscherm kies je in het
-  venster *Uit de aanmeldsite*, *Weglaten* of *Eigen tekst*. Een weggelaten regel verdwijnt uit
+  paneel *Uit de aanmeldsite*, *Weglaten* of *Eigen tekst*. Een weggelaten regel verdwijnt uit
   het voorbeeld; met de vinkjes *Administratie* en *Locatie* in de zijbalk (op
   het startscherm) zet je hem terug.
 - In sommige teksten staan *{0}*, *{1}* en *{2}*: die worden vervangen door de tijd, de
