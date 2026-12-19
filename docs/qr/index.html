@@ -697,7 +697,7 @@
   </div>
   <div id="pvOpts">
       <div class="pvOpt" data-for="start">
-        <label class="chip"><input type="checkbox" id="pvQr"><span>QR</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Alleen voor het voorbeeld: de knop verschijnt als QR-aanmelding in de instellingen van de aanmeldsite aanstaat.</span></span></label><label class="chip"><input type="checkbox" id="pvNameShow" data-sel="welcomeNameMode" checked><span>Administratie</span></label><label class="chip"><input type="checkbox" id="pvLocShow" data-sel="welcomeLocationMode" checked><span>Locatie</span></label></div>
+        <label class="chip" data-tip="Alleen voor het voorbeeld: de knop verschijnt als QR-aanmelding in de instellingen van de aanmeldsite aanstaat." title="Alleen voor het voorbeeld: de knop verschijnt als QR-aanmelding in de instellingen van de aanmeldsite aanstaat."><input type="checkbox" id="pvQr"><span>QR</span></label><label class="chip"><input type="checkbox" id="pvNameShow" data-sel="welcomeNameMode" checked><span>Administratie</span></label><label class="chip"><input type="checkbox" id="pvLocShow" data-sel="welcomeLocationMode" checked><span>Locatie</span></label></div>
       <div class="pvOpt" data-for="done">
         <span class="lbl">Zoals in de aanmeldsite<span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Instellingen van de aanmeldsite zelf. Zet ze gelijk aan wat daar staat, dan klopt het voorbeeld. Ze gaan niet mee in de QR-code; aanpassen doe je in de aanmeldsite (<span id="doneHint">★ Instellingen aanmeldsite, onderin</span>).</span></span></span>
         <label class="chip"><input type="checkbox" id="pvApT" class="pvDone" checked><span>Tijdstip</span></label>
@@ -3050,10 +3050,11 @@ function siteBrandCss(r) {
 }
 function followHints() {
   for (const id of Object.keys(FOLLOW)) {
-    const lab = $(id).closest("label"); let h = lab.querySelector(".follow");
+    // Geen zichtbare tekst: "Volgt de aanmeldsite" staat alleen in de tooltip van het vinkje.
+    const lab = $(id).closest("label"), base = lab.dataset.tip || "";
     const eq = siteVals && $(id).checked === !!siteVals[FOLLOW[id]];
-    if (eq && !h) { h = document.createElement("span"); h.className = "follow"; h.textContent = "volgt de aanmeldsite"; lab.appendChild(h); }
-    else if (!eq && h) h.remove();
+    lab.classList.toggle("follows", !!eq);
+    lab.title = eq ? (base ? base + "\n\nVolgt nu de aanmeldsite." : "Volgt de aanmeldsite.") : base;
   }
 }
 const SAMPLE0 = Object.assign({}, akEditor.screens.SAMPLE);
