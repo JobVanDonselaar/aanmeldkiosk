@@ -28,9 +28,9 @@ android {
     defaultConfig.resValue("string", "app_name", "Aanmeldkiosk")
 
     // In-app updates (download + PackageInstaller + REQUEST_INSTALL_PACKAGES) live in src/sideload.
-    // On by default since 1.5.3 (Play Protect test, variant A: installer without device admin).
-    // -PinAppInstall=false builds the old browser-update APK.
-    val inAppInstall = (findProperty("inAppInstall") as String?)?.toBoolean() ?: true
+    // Off by default again since 1.4.1: with REQUEST_INSTALL_PACKAGES Play Protect warns and, on some
+    // tablets, blocks the update (variant A, 1.5.3-1.4.0). -PinAppInstall=true builds the installer APK.
+    val inAppInstall = (findProperty("inAppInstall") as String?)?.toBoolean() ?: false
     defaultConfig.buildConfigField("boolean", "IN_APP_INSTALL", "$inAppInstall")
     if (inAppInstall) sourceSets["main"].java.srcDir("src/sideload/java")
 

@@ -165,9 +165,11 @@ zaten beide erin en blokkeerde Play Protect de app. De test moet uitwijzen of Pl
 installer zonder apparaatbeheerder wel toelaat. Gevolg: device owner (hieronder) kan alleen met een
 eigen build met `-PdeviceAdmin=true`.
 
-**Uitkomst (december 2026, update naar 1.4.0):** Play Protect blokkeert variant A niet. Het toont een
-waarschuwing met *Meer details > Toch installeren*; daarna installeert de update gewoon. De
-ingebouwde installer blijft dus aan.
+**Uitkomst (december 2026):** variant A is mislukt. Op een telefoon toonde Play Protect bij de update
+naar 1.4.0 een waarschuwing met *Toch installeren*; op een tablet lukte het installeren helemaal niet
+meer. Daarom staat de ingebouwde installer sinds **1.4.1** weer standaard uit (geen
+`REQUEST_INSTALL_PACKAGES`, geen apparaatbeheerder) en gaat bijwerken via de browser. Automatisch
+bijwerken komt pas met de Play Store-versie.
 
 - **Waarschuwing met *Meer details*:** kies *Meer details > Toch installeren*.
 - **Geblokkeerd zonder installatie-optie:** zet tijdelijk *Play Store > profielicoon > Play
@@ -186,14 +188,15 @@ update toont bovenin een kleine melding (*↑ Update beschikbaar*); een tik daar
 biedt daarna alleen de update aan (v1.5.6). Het beheermenu opent dus niet meer vanzelf met een
 update-vraag.
 
-Sinds 1.5.3 installeert de app de update zelf met de ingebouwde installer (bronmap
-`app/src/sideload`): eigen download naar de cache, controle van SHA-256, pakketnaam, hoger
+Standaard (sinds 1.4.1) opent de app de APK-link in de browser: de kiosk verlaat 10 minuten de
+kioskmodus. Met `-PinAppInstall=true` installeert de app de update zelf (bronmap
+`app/src/sideload`, standaard in 1.5.3 tot en met 1.4.0): eigen download naar de cache, controle van SHA-256, pakketnaam, hoger
 versienummer en dezelfde sleutel, installatie via de PackageInstaller. Android vraagt de eerste keer
 om *Toestaan van deze bron* en daarna bij elke update om te bevestigen. Lukt het niet, dan biedt de
 app **Via browser** aan: de kiosk verlaat 10 minuten de kioskmodus en opent de APK-link.
 
-Bouwen zonder installer (alleen browser, zoals 1.3.6 tot 1.5.2): `-PinAppInstall=false`. Bij 1.3.5
-blokkeerde Play Protect de installer in combinatie met de apparaatbeheerder; zie *Google Play Protect*.
+Play Protect waarschuwt of blokkeert bij die installer (bij 1.3.5 met apparaatbeheerder, bij
+variant A zonder); zie *Google Play Protect*.
 
 **Update publiceren (pc met deze map):**
 ```

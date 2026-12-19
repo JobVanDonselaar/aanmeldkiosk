@@ -426,18 +426,19 @@ instel-QR-code; PIN, inlog en overige instellingen blijven bewaard. Zie ook
 [Bijwerken naar 1.4.0](#bijwerken-naar-140).
 
 **Hoe installeer ik een update?**
-Beheermenu > *Bijwerken naar …* (of *Zoeken naar update*) > **Downloaden**. Vanaf 1.5.3 downloadt de app de
-update zelf. De eerste keer vraagt Android om *Toestaan van deze bron*: zet dat aan en ga terug.
-Kies daarna **Bijwerken**. Instellingen, PIN en inlog blijven bewaard. Lukt het zelf installeren
-niet, kies dan **Via browser** (zoals bij oudere versies): open het gedownloade bestand en kies
-**Bijwerken**. Waarschuwt Play Protect, kies dan *Meer details* > **Toch installeren**.
+Beheermenu > *Bijwerken naar …* (of *Zoeken naar update*) > **Downloaden**. De browser downloadt de
+update: open het gedownloade bestand en kies **Bijwerken**. Vraagt Android om *Toestaan van deze
+bron*, zet dat aan en ga terug. Instellingen, PIN en inlog blijven bewaard. Waarschuwt Play Protect,
+kies dan *Meer details* > **Toch installeren**.
 
-**Play Protect blokkeert de app (versie 1.3.5)?**
-Versie 1.3.5 kon updates zelf installeren. Play Protect ziet dat bij een app van buiten de Play Store
+**Play Protect blokkeert de app (versie 1.3.5, of 1.3.1 tot en met 1.4.0)?**
+Deze versies konden updates zelf installeren. Play Protect ziet dat bij een app van buiten de Play Store
 als risico en kan de installatie blokkeren. Vanaf 1.3.6 is dit er weer uit en gaat bijwerken via de
-browser. Is de tablet geblokkeerd: open in de browser
-`https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest`, download `Aanmeldkiosk-…apk` (1.3.6
-of nieuwer) en installeer die. Toont Play Protect toch een melding, kies *Meer details* >
+browser, net als vanaf 1.4.1. Is de tablet geblokkeerd: open in de browser
+`https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest`, download `Aanmeldkiosk-…apk` (1.4.1
+of nieuwer) en installeer die. Blokkeert Play Protect ook die, zet dan tijdelijk *Play Store >
+profielicoon > Play Protect > tandwiel > Apps scannen met Play Protect* uit, installeer en zet het
+daarna weer aan. Toont Play Protect toch een melding, kies *Meer details* >
 **Toch installeren**. Is de app verwijderd, dan scan je na het installeren opnieuw de instel-QR en
 log je opnieuw in.
 
