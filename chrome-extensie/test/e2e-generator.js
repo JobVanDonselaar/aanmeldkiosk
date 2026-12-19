@@ -432,6 +432,11 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await shot("qr-vinkje-wijkt-af.png");
     await ev("document.getElementById('pvQr').click(); true"); await sleep(200);
     check("terugzetten: waarschuwing weg", await ev("!document.getElementById('pvQr').closest('label').classList.contains('differs')"));
+    check("Aangemeld-vinkjes volgen de site (alle vier aan, geen waarschuwing)", await ev("['pvApT','pvApW','pvApR','pvContact'].every(id=>{const c=document.getElementById(id); return c.checked && !c.closest('label').classList.contains('differs')})"));
+    await ev("document.querySelector('[data-tab=done]').click(); document.getElementById('pvApR').click(); true"); await sleep(300);
+    check("Kamer uitzetten: oranje waarschuwing 'daar staat de kamer aan'", await ev("(()=>{const l=document.getElementById('pvApR').closest('label'); return l.classList.contains('differs') && /daar staat de kamer aan/.test(l.title)})()"));
+    await shot("aangemeld-vinkje-wijkt-af.png");
+    await ev("document.getElementById('pvApR').click(); document.querySelector('[data-tab=start]').click(); true"); await sleep(300);
     await ev("document.getElementById('pvQr').click(); true"); await sleep(200);
     check("uitgeklapt blok: knop 'Wijzigen op de aanmeldsite' en de regel over terugkomen", await ev("!!document.getElementById('siteChange') && /Na Opslaan: kom hier terug/.test(document.getElementById('extDetail').textContent) && /Patiëntgegevens in beeld/.test(document.getElementById('extDetail').textContent) && /Accentkleur/.test(document.getElementById('extDetail').textContent)"));
     await ev("document.getElementById('siteChange').click(); true"); await sleep(600);
