@@ -84,7 +84,7 @@ Elke stap legt kort uit wat hij doet en markeert de aanbevolen keuze met **Aanbe
 | **Beheer-PIN** | Een PIN van 4 tot 12 cijfers voor het beheermenu (de generator en de extensie maken er precies 4). Verplicht. | Schrijf hem op een veilige plek op. |
 | **Als startscherm instellen** | De kiosk start vanzelf na een herstart of stroomstoring en komt terug na Home. | Aan |
 | **Scherm vastzetten** | Patiënten kunnen geen andere apps openen. | Aan |
-| **Schermstand** | *Liggend* of *Staand*: de twee knoppen naast het voorbeeld. Zolang je er niet op klikt, draait de tablet mee (*automatisch*). | Automatisch |
+| **Schermstand** | *Meedraaien* (Android-tablet): aan = de tablet draait mee. Uit = het scherm blijft in de stand van het voorbeeld (*Liggend* of *Staand*, de twee knoppen naast het voorbeeld). | Automatisch |
 | **Camera** | De website mag de camera gebruiken (bijvoorbeeld voor QR-codes). | Uit |
 | **Klaar om te starten** | Controleer je keuzes en tik op *Kiosk starten*. | – |
 
@@ -507,7 +507,7 @@ Daar staan alleen:
 - het adres van de aanmeldpagina;
 - de *Beheer-PIN* (optioneel; de PIN gaat versleuteld mee);
 - de instellingen van de Android-tablet (*Microsoft-account*, *Scherm vastzetten*, *Als startscherm*,
-  *Updates melden*, schermstand). *Passend maken* en *Extra robuust* staan altijd aan; *Camera* volgt
+  *Updates melden*, *Meedraaien*). *Passend maken* en *Extra robuust* staan altijd aan; *Camera* volgt
   de aanmeldsite (aan als aanmelden met QR-code aan staat);
 - de instel-QR-code.
 
@@ -527,6 +527,10 @@ korte uitleg.
 - **QR-code** (midden in de balk onderin, naast de drie onderdelen) – toont de actuele code in het klein met het aantal tekens.
   Een klik opent de lade met de instel-QR-code, **PNG**, **Afdrukken** en **Bestand**. Scan hem
   in de app met *Scan instel-QR-code*. Bij afdrukken komt alleen de instel-QR-code op papier.
+  Open je de generator op de Android-tablet zelf, dan staat in de lade **Instellen op deze tablet**:
+  dat opent de app op dat apparaat met deze instellingen, zonder scannen. Dat werkt bij een nieuwe
+  of nog niet ingestelde app. Is de app al ingesteld, tik dan op **Bestand** en open dat via
+  Beheermenu › *Instellingen importeren uit bestand*. Voor een andere tablet scan je de QR-code.
 - **App op een nieuwe tablet** (knop met titel en downloadicoon linksboven; staat bij het openen uitgeklapt en verdwijnt zodra je iets anders doet) – een QR-code naar de app, drie korte stappen
   en de downloadknop. Scan hem met de camera van de tablet, sta *onbekende apps* toe en tik op
   *Installeren*.
@@ -546,8 +550,9 @@ schermpixels per blokje, met een witte rand eromheen, zodat ook een volle code g
 Sluiten kan met **Esc**, met een klik ernaast of met **×**.
 
 **Stand.** Het voorbeeld heeft één vaste maat (16:10, als de Galaxy Tab A11+). Met de twee tabletjes
-kies je **liggend of staand**; het voorbeeld toont dan bijvoorbeeld *800 × 1280* staand. Staat
-*Schermstand* op Staand, dan begint het voorbeeld staand. De maten zijn afgeleid; de echte maat
+kies je **liggend of staand**; het voorbeeld toont dan bijvoorbeeld *800 × 1280* staand. Die knoppen
+gaan alleen over het voorbeeld. De tablet draait mee, tenzij je bij Android-tablet **Meedraaien**
+uitzet: dan blijft het scherm in de stand van het voorbeeld. De maten zijn afgeleid; de echte maat
 van jouw tablet staat in Beheermenu › Meer opties › **Info**.
 
 Met de Chrome-extensie staat onder in de zijbalk, vóór het vraagteken, het oog-knopje **Voorbeeld**:

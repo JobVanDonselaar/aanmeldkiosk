@@ -280,6 +280,13 @@
   #extApply { height:42px; border-radius:12px; background:var(--soft); font-weight:600; font-size:13.5px; transition:background .15s; }
   #extApply:hover:not(:disabled) { background:#e2e8f0; }
   #extApply:disabled { opacity:.45; cursor:not-allowed; }
+  /* Op een Android-tablet: de app op dit apparaat direct instellen via de instel-link (zelfde inhoud als de QR). */
+  #devBox { margin-top:10px; display:grid; gap:6px; }
+  #devBox[hidden] { display:none; }
+  #devApply { display:grid; place-items:center; height:44px; border-radius:12px; background:var(--ink); color:#fff; font-weight:650; font-size:14px; text-decoration:none; }
+  #devApply[aria-disabled=true] { opacity:.45; pointer-events:none; }
+  #devHint { margin:0; font-size:12.5px; line-height:1.45; color:var(--muted); }
+  #devHint a { color:inherit; font-weight:600; }
   #extStatus { font-size:13px; line-height:1.4; } #extStatus.ok { color:#166534; } #extStatus.err { color:#b91c1c; }
   /* ---------- Extensie-blok linksboven ---------- */
   #extCard { display:none; }
@@ -681,6 +688,8 @@
     .panel[data-panel=tablet] .tabLeft { gap:8px; }
     .panel[data-panel=tablet] .tabLeft .f { gap:8px; }
     .panel[data-panel=tablet] .camNote { margin:0; font-size:12px; color:var(--muted); }
+    .panel[data-panel=tablet] .camNote:empty { display:none; }
+    .panel[data-panel=tablet] #rotateTg { border-top:0; margin-top:auto; }
     .panel[data-panel=tablet] .toggles { display:flex !important; flex-direction:column; gap:0; margin:0 !important; align-self:stretch; }
     .panel[data-panel=tablet] .toggles::before { content:"Tablet"; height:16px; margin-bottom:6px; display:flex; align-items:center; font-size:11px; font-weight:650; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
     .panel[data-panel=tablet] .tg { flex-direction:row; align-items:center; gap:10px; height:32px; padding:0 52px 0 2px; border:0; border-radius:0; background:none; box-shadow:none; border-top:1px solid var(--line); }
@@ -784,8 +793,8 @@
     </div>
     <span id="pvName" hidden></span>
     <div class="seg2" id="pvOrient" role="group" aria-label="Stand van de tablet">
-      <button type="button" class="ic" data-o="landscape" aria-pressed="true" title="Liggend: ook de stand van de tablet" aria-label="Liggend"><svg width="18" height="13" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="17" height="11" rx="2"/></svg></button>
-      <button type="button" class="ic" data-o="portrait" aria-pressed="false" title="Staand: ook de stand van de tablet" aria-label="Staand"><svg width="13" height="18" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="11" height="17" rx="2"/></svg></button>
+      <button type="button" class="ic" data-o="landscape" aria-pressed="true" title="Voorbeeld liggend (de tablet volgt alleen als Meedraaien uit staat)" aria-label="Liggend"><svg width="18" height="13" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="17" height="11" rx="2"/></svg></button>
+      <button type="button" class="ic" data-o="portrait" aria-pressed="false" title="Voorbeeld staand (de tablet volgt alleen als Meedraaien uit staat)" aria-label="Staand"><svg width="13" height="18" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="11" height="17" rx="2"/></svg></button>
     </div>
     <span class="sizeNote" id="pvSizeNote" hidden></span>
     <button type="button" class="ic" id="pvRestart" title="Opnieuw beginnen: alles wissen, zoals bij een eerste bezoek" aria-label="Opnieuw beginnen"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg></button>
@@ -916,7 +925,8 @@
     <div class="tabLeft"><div class="f"><label class="lab" for="loginUser">Microsoft-account <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De tablet vult deze gebruikersnaam in bij de Microsoft-aanmelding. Wachtwoord en Authenticator blijven handwerk. Wordt gebruikt door de Android-app. De Windows-extensie vult geen gebruikersnaam in; daar log je op de tablet zelf in.</span></span><span class="follow green" id="userFollow" hidden>van de aanmeldsite</span></label>
         <input id="loginUser" type="email" autocomplete="off" spellcheck="false" maxlength="256" placeholder="naam@organisatie.nl">
         <button type="button" class="userUse" id="userUse" hidden></button></div>
-      <p class="camNote" id="camNote"></p></div>
+      <p class="camNote" id="camNote"></p>
+      <label class="tg" id="rotateTg"><input type="checkbox" id="rotate" checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><b>Meedraaien <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Aan: het scherm draait mee met de tablet (staand en liggend). Uit: het scherm blijft in de stand van het voorbeeld (liggend of staand), hoe je de tablet ook houdt.</span></span></b></label></div>
     <div class="toggles">
       <label class="tg"><input type="checkbox" id="lockTask" data-bool><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>Scherm vastzetten <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Patiënten kunnen de app niet verlaten. Zet dit aan als de tablet klaar is voor de wachtkamer.</span></span></b></label>
       <label class="tg"><input type="checkbox" id="home" data-bool checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><b>Als startscherm <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De kiosk start vanzelf na een herstart of stroomstoring en komt terug na de Home-knop. Android vraagt na het scannen één keer om Aanmeldkiosk als startscherm te kiezen.</span></span></b></label>
@@ -960,6 +970,10 @@
           <button id="print" type="button">Afdrukken</button>
           <button id="json" type="button" title="Een .akcfg-bestand heeft geen groottebeperking">Bestand</button>
         </div>
+      </div>
+      <div class="noprint" id="devBox" hidden>
+        <a id="devApply" href="#" aria-disabled="true">Instellen op deze tablet</a>
+        <p id="devHint">Opent de Aanmeldkiosk-app op dit apparaat met deze instellingen. Werkt als de app nieuw is of nog niet is ingesteld. Nog geen app? <a id="devApk" href="https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest">Download eerst de app</a>. Is de app al ingesteld, tik dan op <b>Bestand</b> en open dat via Beheermenu › Instellingen importeren uit bestand. Voor een andere tablet scan je de QR-code.</p>
       </div>
       <div class="ext noprint" id="extBox">
         <button id="extApply" type="button" title="Zet deze instellingen direct in de Aanmeldkiosk-extensie in deze Chrome en laadt de aanmeldsite opnieuw. Is de PIN hier al ingevoerd, dan vraagt de extensie er niet nog een keer om.">Toepassen in deze browser</button>
@@ -1129,6 +1143,7 @@
       const ver = String(rel.tag_name || "").replace(/^v/i, "");
       if (main) {
         el("apkMain").href = main.browser_download_url;
+        if (el("devApk")) el("devApk").href = main.browser_download_url;
         el("apkMain").textContent = `Aanmeldkiosk ${ver} downloaden`;
         drawApkQr(main.browser_download_url);
       }
@@ -1139,6 +1154,15 @@
 <script>
 "use strict";
 const PREFIX = "AK1:", ITER = 20000, MAX_CHARS = 2300, SPLIT_AT = 1400;
+// Op Android (Chrome kent daar geen extensies): knop die de app op dit apparaat instelt via de instel-link.
+const ON_ANDROID = /Android/i.test(navigator.userAgent) || (navigator.userAgentData && navigator.userAgentData.platform === "Android");
+function setDevLink(text) {
+  const a = document.getElementById("devApply");
+  if (!a) return;
+  if (text) { a.href = "aanmeldkiosk://setup?c=" + encodeURIComponent(text); a.removeAttribute("aria-disabled"); }
+  else { a.href = "#"; a.setAttribute("aria-disabled", "true"); }
+}
+if (ON_ANDROID) { document.getElementById("devBox").hidden = false; document.getElementById("extBox").hidden = true; }
 const $ = id => document.getElementById(id);
 
 /** Values the app uses when nothing is set; the form always starts from these and writes them all out. */
@@ -1429,6 +1453,7 @@ async function update() {
     akLive.update(config);
     const text = await encode(config);
     if (my !== seq) return;
+    setDevLink(text);
     $("cnt").textContent = `${text.length} tekens`;
     $("cnt").classList.toggle("big", text.length > SPLIT_AT);
     if (text.length <= SPLIT_AT) splitOn = false;
@@ -1475,6 +1500,7 @@ async function update() {
     st.textContent = e.message;
     // Too big for a QR code is fine for a file: keep saving possible.
     current = { config, text: "" };
+    if (!config) setDevLink("");
     $("half2").hidden = true;
     if (config) saveState(config);
     if (config) $("preview").value = JSON.stringify(config, null, 2);
@@ -1813,7 +1839,10 @@ function pvResize() {
   renderPreview();
   fitPreview();
 }
-for (const x of document.querySelectorAll("#pvOrient button")) x.onclick = () => { pvOrient = x.dataset.o; pvResize(); setField("orientation", pvOrient); };
+// De standknoppen gaan over het voorbeeld; de tablet volgt alleen als Meedraaien uit staat.
+function syncOrientField() { setField("orientation", $("rotate").checked ? "auto" : pvOrient); stateDirty = true; update(); }
+for (const x of document.querySelectorAll("#pvOrient button")) x.onclick = () => { pvOrient = x.dataset.o; pvResize(); syncOrientField(); };
+$("rotate").addEventListener("change", syncOrientField);
 $("orientation").addEventListener("change", pvOrientFromForm);
 setPvSize();
 /** The same classes and variables the app's page adjustment sets for layout, background and the practice logo in the card. */
@@ -2633,7 +2662,7 @@ function fillForm(c) {
   if ("profile" in v) $("profile").value = v.profile;
   // De aanmeldfunctie met profiel "Gewone website" is nooit de bedoeling (verse extensie of oude bewaarde stand): herstellen.
   if ($("profile").value === "geen" && (!$("url").value.trim() || /^https:\/\/aanmeldfunctie\.exquise\.nl(\/|$)/i.test($("url").value.trim()))) $("profile").value = "blazor-aanmelden";
-  if ("orientation" in v) { $("orientation").value = v.orientation; pvOrientFromForm(); }
+  if ("orientation" in v) { $("orientation").value = v.orientation; $("rotate").checked = !(v.orientation === "landscape" || v.orientation === "portrait"); pvOrientFromForm(); }
   if ("pin" in v) keptPin = v.pin;
   for (const id of BOOLS) if (id in v) $(id).checked = v[id];
   syncAuto();
@@ -3194,7 +3223,7 @@ $("siteGo").onclick = async () => {
   try { const id = await extConnect(), r = await extSendTo(id, { t: "showSite", token: extTok }); if (r && r.needPin) { setExtTok(""); pinGateAsk("Voer de PIN opnieuw in."); } } catch (e) { $("extStat").textContent = e.message; }
 };
 // Eén versienummer voor generator, extensie en Android-app (zie AGENTS.md).
-const GEN_VERSION = "1.4.0";
+const GEN_VERSION = "1.4.2";
 $("genVer").textContent = GEN_VERSION;
 function extOpen(open) { $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); }
 $("extBar").onclick = () => extOpen($("extDetail").hidden);
