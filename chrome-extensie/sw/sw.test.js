@@ -11,6 +11,17 @@ const test = (name, fn) => { const r = fn(); if (r && r.then) pending.push(r.the
 const MIN = 60000;
 const cfg = { reloadAttempts: 1, softCleanAttempts: 2, autoFullWipe: true, escalationMin: 10 };
 
+test("staand venster: 10:16, ~90% van de hoogte, gecentreerd", () => {
+  const b = SW.portraitBounds({ w: 1920, h: 1040, left: 0, top: 0 });
+  assert.strictEqual(b.height, 936); assert.strictEqual(b.width, 585);
+  assert.ok(Math.abs(b.width / b.height - 10 / 16) < 0.002);
+  assert.strictEqual(b.left, Math.round((1920 - 585) / 2)); assert.strictEqual(b.top, Math.round((1040 - 936) / 2));
+  const n = SW.portraitBounds({ w: 400, h: 2000 });   // smal scherm: breedte past
+  assert.ok(n.width <= 400 && Math.abs(n.width / n.height - 10 / 16) < 0.01);
+  const d = SW.portraitBounds(null); assert.ok(d.width > 0 && d.height > 0);
+  const e = SW.portraitBounds({ w: "x", h: NaN }); assert.ok(e.width > 0 && e.height > 0);
+});
+
 test("herstelladder: zelfde volgorde als de app", () => {
   let st = {}, t = 1e12; const seen = [];
   for (let i = 0; i < 6; i++) {

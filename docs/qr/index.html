@@ -132,6 +132,9 @@
   #pvFoot { gap:14px; align-items:flex-start; }
   #pvInd { flex:none; padding-top:2px; margin-right:-10px; font-size:12.5px; color:var(--muted); white-space:nowrap; cursor:help; }
   #pvLive { flex:none; border:0; background:none; padding:2px 6px; border-radius:7px; font:inherit; font-size:12.5px; font-weight:600; color:#334155; cursor:pointer; white-space:nowrap; }
+  #pvPortraitBox { flex:none; display:inline-flex; align-items:center; gap:4px; }
+  #pvPortrait { display:inline-flex; align-items:center; gap:6px; border:0; background:none; padding:2px 6px; border-radius:7px; font:inherit; font-size:12.5px; font-weight:600; color:#334155; cursor:pointer; white-space:nowrap; }
+  #pvPortrait:hover { background:rgba(15,23,42,.06); color:var(--ink); }
   #pvLive:hover { background:rgba(15,23,42,.06); color:var(--ink); }
   .note { font-size:12.5px; color:#334155; background:var(--soft); padding:6px 10px; border-radius:9px; margin-left:6px; }
 
@@ -698,7 +701,7 @@
     
   </div>
 </aside>
-    <div id="pvFoot"><p id="pvHint"></p><span id="pvInd" title="Het voorbeeld bootst de aanmeldsite na: lettertypen, afstanden en details kunnen afwijken. Het echte resultaat zie je met Op de echte site bekijken.">Voorbeeld is een indicatie ·</span><button type="button" id="pvLive" hidden title="De echte site met deze instellingen, op de maat van deze tablet">Op de echte site bekijken ↗</button><span id="pvInfo" class="sr">Standaard tablet, liggend (1280 × 800) · nepgegevens</span></div>
+    <div id="pvFoot"><p id="pvHint"></p><span id="pvInd" title="Het voorbeeld bootst de aanmeldsite na: lettertypen, afstanden en details kunnen afwijken. Het echte resultaat zie je met Op de echte site bekijken.">Voorbeeld is een indicatie ·</span><button type="button" id="pvLive" hidden title="De echte site met deze instellingen, op de maat van deze tablet">Op de echte site bekijken ↗</button><span id="pvPortraitBox" hidden><button type="button" id="pvPortrait" title="De echte site met je stijl in een staand tabletvenster"><svg width="10" height="14" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="1.5" y="1.5" width="11" height="17" rx="2"/></svg><span id="pvPortraitTxt">Echte site staand bekijken</span></button><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Zet het tabblad van de aanmeldsite in een los, staand venster (verhouding 10:16, op je scherm passend), met de instellingen die nu zijn toegepast. Handig als je de monitor niet kunt draaien. Sluit het venster of klik op Staand sluiten: de site staat dan weer in een gewoon venster.</span></span></span><span id="pvInfo" class="sr">Standaard tablet, liggend (1280 × 800) · nepgegevens</span></div>
 
 <form id="f" autocomplete="off" onsubmit="return false">
   <!-- Stijl -->
@@ -3025,7 +3028,20 @@ $("siteGo").onclick = async () => {
 };
 $("extBar").onclick = () => { const open = $("extDetail").hidden; $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); };
 // Extensie aanwezig? Zo niet: groot installatieblok; zo ja: klein groen regeltje. Bij terugkomen in dit tabblad opnieuw kijken.
+let portraitOn = false;
+function portraitLabel(t) { $("pvPortraitTxt").textContent = t; }
+$("pvPortrait").onclick = async () => {
+  try {
+    const id = await extConnect();
+    const msg = portraitOn ? { t: "endPortrait", token: extTok } : { t: "showPortrait", token: extTok, avail: { w: screen.availWidth, h: screen.availHeight, left: screen.availLeft || 0, top: screen.availTop || 0 } };
+    const r = await extSendTo(id, msg);
+    if (r && r.needPin) { setExtTok(""); return pinGateAsk("Voer de PIN opnieuw in."); }
+    if (r && r.ok) { portraitOn = !portraitOn && msg.t === "showPortrait"; portraitLabel(portraitOn ? "Staand sluiten" : "Echte site staand bekijken"); }
+    else { portraitLabel(r && r.error === "geen-tab" ? "Open eerst de aanmeldsite" : "Lukt niet"); setTimeout(() => portraitLabel(portraitOn ? "Staand sluiten" : "Echte site staand bekijken"), 3500); }
+  } catch (e) { portraitLabel("Lukt niet"); $("pvPortrait").title = e.message; setTimeout(() => portraitLabel("Echte site staand bekijken"), 3500); }
+};
 function extRender() {
+  $("pvPortraitBox").hidden = !extState.ok;
   $("extCard").hidden = false;
   $("extCard").dataset.state = extState.ok ? "ok" : "missing";
   if (extState.ok) $("extBarTxt").textContent = "Extensie actief" + (extState.version ? " · v" + extState.version : "");

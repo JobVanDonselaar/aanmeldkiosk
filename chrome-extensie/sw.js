@@ -172,6 +172,16 @@ const SW = (function () {
     while (keys.length > 5) delete out[keys.shift()];
     return out;
   }
+  /** Staand tabletvenster (10:16): ~90% van de beschikbare hoogte, gecentreerd in het beschikbare scherm. Invoer komt van de generator (screen.avail*). */
+  function portraitBounds(avail) {
+    const a = avail && typeof avail === "object" ? avail : {};
+    const n = (v, d) => (typeof v === "number" && isFinite(v) ? v : d);
+    const aw = Math.min(Math.max(n(a.w, 1280), 300), 10000), ah = Math.min(Math.max(n(a.h, 800), 300), 10000);
+    const al = n(a.left, 0), at = n(a.top, 0);
+    let height = Math.round(ah * 0.9), width = Math.round(height * 10 / 16);
+    if (width > aw) { width = Math.round(aw * 0.9); height = Math.round(width * 16 / 10); }
+    return { width, height, left: Math.round(al + (aw - width) / 2), top: Math.round(at + (ah - height) / 2) };
+  }
   function tokenValid(tokens, token, now) { return typeof token === "string" && token.length >= 16 && typeof (tokens || {})[token] === "number" && tokens[token] > now; }
 
   /**
@@ -244,7 +254,7 @@ const SW = (function () {
     ADMIN_PAGE_IDLE_MS, AUTO_ORIGINAL_IDLE_MS, CONFIG_APPLY_IDLE_MS, RECOVERY_DELAY_MS, POPUP_MAX_MS, LOGIN_HOSTS,
     ACTIONS, LABELS, decideRecovery, loadRetryDelaySec, parseHhmm, nextNightly, nightlyDue, dateKey, originOf, hostOf,
     isSiteAdminPage, isLoginHost, classify, skipKeepKey, filterKeep, compareVersions, parseUpdateInfo,
-    isGeneratorOrigin,
+    isGeneratorOrigin, portraitBounds,
   };
 })();
 if (typeof module === "object" && module && module.exports) module.exports = SW;
@@ -634,7 +644,12 @@ function startServiceWorker() {
     try { await chrome.tabs.remove(tab.id); } catch (_) { /* */ }
     await log("Extra tabblad/venster gesloten");
   });
-  chrome.tabs.onRemoved.addListener(async tabId => {
+  chrome.tabs.onRemoved.addListener(async (tabId, removeInfo) => {
+    const pt = await sess("portrait");
+    if (pt && removeInfo && removeInfo.windowId === pt.windowId && tabId === (await sess("kioskTabId"))) {
+      await setSess({ portrait: null });
+      await log("Staand venster gesloten – kiosktab terug in een gewoon venster");
+    }
     const kid = await getKioskTabId();
     const popups = (await sess("popups")) || {};
     if (popups[tabId]) { delete popups[tabId]; await setSess({ popups }); }
@@ -1065,6 +1080,10 @@ function startServiceWorker() {
       if (hasPin && !(await tokenOk(msg.token))) return { ok: false, needPin: true, error: "PIN nodig" };
       return showSite();
     }
+    if (msg.t === "showPortrait" || msg.t === "endPortrait") {
+      if (hasPin && !(await tokenOk(msg.token))) return { ok: false, needPin: true, error: "PIN nodig" };
+      return msg.t === "showPortrait" ? showPortrait(msg.avail) : endPortrait();
+    }
     if (msg.t === "getSiteSettings") {
       if (hasPin && !(await tokenOk(msg.token))) return { ok: false, needPin: true, error: "PIN nodig" };
       return readSite();
@@ -1197,6 +1216,39 @@ function startServiceWorker() {
     if (!tab) { await openSiteTab(cfg); await log("Generator: aanmeldsite geopend"); return { ok: true, opened: true }; }
     await chrome.tabs.update(tab.id, { active: true });
     try { await chrome.windows.update(tab.windowId, { focused: true }); } catch (_) { /* */ }
+    return { ok: true };
+  }
+
+  /**
+   * Generator: de echte site staand bekijken. Het bestaande kiosktabblad verhuist naar een popupvenster in
+   * tabletverhouding 10:16 (zelfde tab-id, dus geen tweede kiosktab en geen onRemoved). Geen permissie nodig.
+   */
+  async function showPortrait(avail) {
+    const kt = await kioskTab();
+    if (!kt) return { ok: false, error: "geen-tab" };
+    const b = SW.portraitBounds(avail), pt = await sess("portrait");
+    if (pt && pt.windowId === kt.windowId) {
+      await chrome.windows.update(kt.windowId, Object.assign({ focused: true, state: "normal" }, b));
+      return { ok: true, width: b.width, height: b.height };
+    }
+    const w = await chrome.windows.create(Object.assign({ tabId: kt.id, type: "popup", focused: true }, b));
+    await setSess({ portrait: { windowId: w.id, from: kt.windowId } });
+    try { await chrome.tabs.update(kt.id, { active: true }); } catch (_) { /* */ }
+    await log("Generator: aanmeldsite staand getoond (" + b.width + "×" + b.height + ")");
+    return { ok: true, width: w.width, height: w.height };
+  }
+  /** Terug: de kiosktab gaat naar een normaal venster (het oude, anders een ander, anders een nieuw). */
+  async function endPortrait() {
+    const pt = await sess("portrait"), kt = await kioskTab();
+    await setSess({ portrait: null });
+    if (!pt || !kt) return { ok: true, noop: true };
+    let target = null;
+    for (const id of [pt.from]) { try { const w = await chrome.windows.get(id); if (w.type === "normal") target = w.id; } catch (_) { /* weg */ } }
+    if (target == null) { const ws = await chrome.windows.getAll({ windowTypes: ["normal"] }); if (ws[0]) target = ws[0].id; }
+    if (target != null) await chrome.tabs.move(kt.id, { windowId: target, index: -1 });
+    else await chrome.windows.create({ tabId: kt.id });
+    await chrome.tabs.update(kt.id, { active: true });
+    await log("Generator: staand venster gesloten, kiosktab terug");
     return { ok: true };
   }
 

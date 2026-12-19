@@ -135,6 +135,7 @@ Dit geldt per tabblad: sluit je het tabblad, dan vraagt de generator de PIN opni
 - **Siteinstellingen** worden automatisch uitgelezen zodra de extensie er is (en na een goede PIN); uitklappen toont ze met logo, kleur en de gekozen locatie, met **Opnieuw uitlezen**.
 - **Het logo van de aanmeldsite** vult het voorbeeldlogo, alleen voor het voorbeeld (niet in de QR). Heb je zelf een voorbeeldlogo gekozen, dan overschrijft de generator dat niet maar biedt **Logo van de aanmeldsite gebruiken** aan.
 - **Met de extensie** verdwijnen de bladwijzerblokken onderaan de zijbalk (*Site-instellingen openen* en *Echte site met jouw stijl*); een bladwijzer is niet nodig. De instellingen van de aanmeldsite open je dan via **Wijzigen op de aanmeldsite** in de uitleeskaart; die opent de instellingenpagina direct in het tabblad van de aanmeldsite. Zonder extensie blijven beide blokken zoals voorheen, met de bladwijzer.
+- **Echte site staand bekijken** (1.3.1): knop onder het voorbeeld, zichtbaar als de extensie actief is. De extensie verhuist het bestaande kiosktabblad naar een popupvenster in staande tabletverhouding 10:16 (±90% van de beschikbare schermhoogte, gecentreerd; de generator geeft `screen.avail*` mee). Het toont wat nu op de site is toegepast. Sluiten kan met *Staand sluiten* of door het venster te sluiten; de kiosktab komt dan terug in een gewoon venster (altijd één kiosktab). Geen nieuwe permissies of hosts.
 
 ### Site-instellingen bijwerken in de generator
 

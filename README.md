@@ -549,6 +549,11 @@ kies je **liggend of staand**; het voorbeeld toont dan bijvoorbeeld *800 × 1280
 *Schermstand* op Staand, dan begint het voorbeeld staand. De maten zijn afgeleid; de echte maat
 van jouw tablet staat in Beheermenu › Meer opties › **Info**.
 
+Met de Chrome-extensie staat onder het voorbeeld **Echte site staand bekijken**: de echte aanmeldsite
+met jouw stijl in een los, staand venster (verhouding 10:16, op je scherm passend), handig voor een
+Windows-tablet in staande stand zonder de monitor te draaien. Sluit het venster of klik op *Staand
+sluiten*; de site staat dan weer in een gewoon venster.
+
 **Schermen kiezen.** Bovenaan staan tabs voor elk scherm, in de volgorde van de
 aanmelding: **Startscherm**, **QR-code**, **Geboortedatum**, **Geslacht**, **Aangemeld**,
 **Niet gevonden**, **Te laat**, **Niet compleet** en **Foutpagina**. Met de pijltjestoetsen ga

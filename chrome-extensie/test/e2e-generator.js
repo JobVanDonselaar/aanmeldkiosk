@@ -145,9 +145,11 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     const STUB = `(()=>{ const TOK='a'.repeat(32); let fails=0; window.__calls=[];
       window.chrome = window.chrome || {}; chrome.runtime = chrome.runtime || {};
       chrome.runtime.sendMessage = (id, msg, cb) => { window.__calls.push(msg.t); let r;
-        if (msg.t==='ping') r={ok:true,version:'1.3.0',id,hasPin:true};
+        if (msg.t==='ping') r={ok:true,version:'1.3.1',id,hasPin:true};
         else if (msg.t==='checkPin') { if (msg.pin==='1234') r={ok:true,token:TOK}; else { fails++; r={ok:false,wrong:true,attemptsLeft:5-fails}; } }
         else if (msg.t==='showSite') r={ok:true};
+        else if (msg.t==='showPortrait') { window.__avail = msg.avail; r = msg.token===TOK ? {ok:true,width:540,height:864} : {ok:false,needPin:true}; }
+        else if (msg.t==='endPortrait') r = msg.token===TOK ? {ok:true} : {ok:false,needPin:true};
         else if (msg.t==='getPinHash') r = msg.token===TOK ? {ok:true,hash:'${PH}'} : {ok:false,needPin:true};
         else if (msg.t==='applyConfig') r = msg.token===TOK ? {ok:true,applied:true,changes:['name','style'],ignored:[{key:'orientation'}],canUndo:true} : {ok:true,pending:true};
         else if (msg.t==='undoConfig') r = msg.token===TOK ? {ok:true,undone:true} : {ok:false,needPin:true};
@@ -162,8 +164,10 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     // Pagina geladen zonder extensie; daarna verschijnt de extensie + tabblad weer zichtbaar → schakelt om zonder vernieuwen
     await send("Page.navigate", { url: GEN }, S); await sleep(2500);
     check("vooraf: installatieblok zichtbaar", await ev("document.getElementById('extCard').dataset.state==='missing'"));
+    check("zonder extensie: knop 'Echte site staand bekijken' verborgen", await ev("document.getElementById('pvPortraitBox').hidden"));
     await ev(STUB); await ev("document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('focus')); true");
     check("extensie na laden geïnstalleerd + visibilitychange → 'Extensie actief' zonder vernieuwen", await waitFor(() => ev("document.getElementById('extCard').dataset.state==='ok' && /Extensie actief/.test(document.getElementById('extBarTxt').textContent)"), 8000));
+    check("met extensie: knop 'Echte site staand bekijken' zichtbaar", await ev("(()=>{const b=document.getElementById('pvPortrait'); return !document.getElementById('pvPortraitBox').hidden && b.offsetWidth>0 && /Echte site staand bekijken/.test(b.textContent)})()"));
     check("installatieblok bevat geen 'pagina vernieuwen'", !/vernieuwen/.test(await ev("document.querySelector('#extCard .extBig').textContent")));
     await send("Page.addScriptToEvaluateOnNewDocument", { source: STUB }, S);
     await send("Page.navigate", { url: GEN }, S); await sleep(3500);
@@ -397,6 +401,15 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await ev("document.getElementById('extUndo').click(); true"); await sleep(800);
     check("Ongedaan maken: stuurt undoConfig, bevestiging weg", await ev("window.__calls.includes('undoConfig') && document.getElementById('extDone').hidden && /Ongedaan gemaakt/.test(document.getElementById('extStatus').textContent)"));
     // automatisch herlezen bij terugkeren in het tabblad (hooguit eens per 5 s); wijziging wordt gemeld
+    // knop staand: eerst tonen (met schermmaat), daarna sluiten
+    await ev("document.querySelector('#pvPortraitBox .info').focus(); true"); await sleep(300);
+    await shot("generator-knop-staand-1920x1080.png");
+    await ev("document.activeElement.blur(); true");
+    await ev("document.getElementById('pvPortrait').click(); true"); await sleep(500);
+    check("knop stuurt showPortrait met token en schermmaat", await ev("window.__calls.includes('showPortrait') && !!window.__avail && window.__avail.h > 0 && window.__avail.w > 0"), await ev("JSON.stringify(window.__avail)"));
+    check("na tonen staat er 'Staand sluiten'", await ev("/Staand sluiten/.test(document.getElementById('pvPortraitTxt').textContent)"));
+    await ev("document.getElementById('pvPortrait').click(); true"); await sleep(500);
+    check("tweede klik stuurt endPortrait", await ev("window.__calls.includes('endPortrait') && /Echte site staand bekijken/.test(document.getElementById('pvPortraitTxt').textContent)"));
     const calls0 = await ev("window.__calls.filter(c=>c==='getSiteSettings').length");
     await ev("window.__color='#112233'; document.dispatchEvent(new Event('visibilitychange')); true"); await sleep(600);
     check("binnen 5 s geen tweede uitleesverzoek", (await ev("window.__calls.filter(c=>c==='getSiteSettings').length")) === calls0);

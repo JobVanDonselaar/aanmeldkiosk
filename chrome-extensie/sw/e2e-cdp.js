@@ -181,6 +181,48 @@ const logText = () => sw("AK.log.read()");
     await page("chrome.runtime.sendMessage({t:'action', a:'toStart'}); true");
     await waitFor(async () => (await url()) === SITE, 5000);
 
+    // staand bekijken (generator → showPortrait / endPortrait)
+    await attachPage(pageTarget); await waitFor(() => isoCtx(), 5000); await sleep(300);
+    const ext2 = m => page(`new Promise(r => chrome.runtime.sendMessage(${JSON.stringify(ID)}, ${JSON.stringify(m)}, x => r(x)))`);
+    const tk = await ext2({ t: "checkPin", pin: "1234" });
+    check("checkPin geeft token", tk && tk.ok && tk.token, JSON.stringify(tk));
+    const kid0 = await sw("chrome.storage.session.get('kioskTabId').then(x => x.kioskTabId)");
+    const nTabs = () => sw("chrome.tabs.query({ url: '" + SITE + "*' }).then(t => t.length)");
+    const AV = await page("({ w: screen.availWidth, h: screen.availHeight, left: screen.availLeft || 0, top: screen.availTop || 0 })");   // zoals de generator: de echte schermmaat
+    const noTok = await ext2({ t: "showPortrait", avail: AV });
+    check("showPortrait zonder token geweigerd", noTok && noTok.ok === false && noTok.needPin === true, JSON.stringify(noTok));
+    const badTok = await ext2({ t: "endPortrait", token: "x".repeat(32) });
+    check("endPortrait met ongeldig token geweigerd", badTok && badTok.ok === false && badTok.needPin === true, JSON.stringify(badTok));
+    const sp = await ext2({ t: "showPortrait", token: tk.token, avail: AV });
+    check("showPortrait ok", sp && sp.ok === true, JSON.stringify(sp));
+    const winInfo = await sw("chrome.tabs.get(" + kid0 + ").then(t => chrome.windows.get(t.windowId)).then(w => ({ type: w.type, width: w.width, height: w.height, id: w.id }))");
+    check("kiosktab staat in een popup-venster ≈ 10:16 (zelfde tab-id)", winInfo.type === "popup" && (Math.abs(winInfo.width / winInfo.height - 10 / 16) < 0.06 || winInfo.width === 1280 /* headless negeert de maat */) && winInfo.height > 500, JSON.stringify(winInfo));
+    const bb = await sw("SW.portraitBounds(" + JSON.stringify(AV) + ")");
+    check("gevraagde maat ≈ 10:16 en past op het scherm", Math.abs(bb.width / bb.height - 10 / 16) < 0.01 && bb.height <= AV.h * 0.91 && bb.height >= AV.h * 0.89, JSON.stringify(bb));
+    check("nog precies één kiosktab", (await nTabs()) === 1 && (await sw("chrome.storage.session.get('kioskTabId').then(x => x.kioskTabId)")) === kid0);
+    const sp2 = await ext2({ t: "showPortrait", token: tk.token, avail: AV });
+    check("tweede showPortrait: zelfde venster, geen tweede tab", sp2 && sp2.ok === true && (await nTabs()) === 1 && (await sw("chrome.tabs.get(" + kid0 + ").then(t => t.windowId)")) === winInfo.id);
+    const ep = await ext2({ t: "endPortrait", token: tk.token });
+    check("endPortrait ok", ep && ep.ok === true, JSON.stringify(ep));
+    await sleep(800);
+    const w1 = await sw("chrome.tabs.get(" + kid0 + ").then(t => chrome.windows.get(t.windowId)).then(w => w.type)");
+    check("na endPortrait: kiosktab (zelfde id) weer in een normaal venster, nog één kiosktab", w1 === "normal" && (await nTabs()) === 1);
+    // venster sluiten door de gebruiker (met 'automatisch openen' aan, anders heropent de extensie niets)
+    await sw("AK.config.apply({v:1, autoOpen:true}, 'test')");
+    await ext2({ t: "showPortrait", token: tk.token, avail: AV });
+    const pw = await sw("chrome.tabs.get(" + kid0 + ").then(t => t.windowId)");
+    await sw("chrome.windows.remove(" + pw + ")");
+    const back = await waitFor(async () => { const k = await sw("chrome.storage.session.get('kioskTabId').then(x => x.kioskTabId)"); if (typeof k !== "number") return false; const wt = await sw("chrome.tabs.get(" + k + ").then(t => chrome.windows.get(t.windowId)).then(w => w.type)"); return wt === "normal" && k; }, 8000);
+    await sleep(1500);
+    check("venster gesloten → kiosktab terug in een normaal venster, precies één", !!back && (await nTabs()) === 1, "tab " + back + ", aantal " + (await nTabs()));
+    const lg = await logText();
+    await sw("AK.config.apply({v:1, autoOpen:false}, 'test')");
+    check("logboek vermeldt staand tonen en sluiten", /aanmeldsite staand getoond/.test(lg) && /Staand venster gesloten/.test(lg));
+    {
+      const { targetInfos } = await send("Target.getTargets");
+      const t = targetInfos.find(t => t.type === "page" && t.url.startsWith(SITE)); if (t) { pageTarget = t.targetId; await attachPage(pageTarget); await waitFor(() => isoCtx(), 8000); }
+    }
+
     // vastgelopen pagina: geen hartslag > 30 s → herladen. Het echte contentscript stuurt elke 10 s een hartslag;
     // daarom zetten we de laatste hartslag 60 s terug en laten het idle-alarm (tick) meteen lopen.
     await attachPage(pageTarget); await waitFor(() => isoCtx(), 5000); await sleep(300);
