@@ -522,6 +522,8 @@
     #bar { gap:10px; padding:14px 14px; overflow-x:hidden; }
     #pvOpts .chip { width:100%; border-radius:10px; padding:7px 10px; font-size:12.5px; background:rgba(255,255,255,.7); }
     #pvOpts .chip .info { margin-left:auto; }
+    #pvOpts .chip.differs { box-shadow:0 0 0 1.5px #f79009; background:#fffaeb; }
+    #pvOpts .chip.differs::after { content:""; margin-left:auto; width:8px; height:8px; border-radius:50%; background:#f79009; flex:none; }
     #bar > * { flex-shrink:0; }
     @media (max-height:1100px) { #extCard .extBig ul { display:none; } }
     #bar .links { margin:auto 0 0; display:flex; flex-direction:column; align-items:stretch; gap:8px; }
@@ -3057,6 +3059,7 @@ function userHints() {
 $("userUse").onclick = () => { const inp = $("loginUser"); inp.value = siteUser; inp.dispatchEvent(new Event("input", { bubbles: true })); userHints(); };
 $("loginUser").addEventListener("input", userHints);
 // Voorbeeld-opties die 1-op-1 een site-instelling zijn volgen de aanmeldsite; met de hand wijzigen blijft kunnen (alleen voorbeeld).
+const FOLLOW_NAME = { pvQr: "QR-aanmelden", pvApT: "het tijdstip", pvApW: "de behandelaar", pvApR: "de kamer", pvContact: "contactgegevens" };
 const FOLLOW = { pvQr: "useQrCode", pvApT: "showAppointmentTime", pvApW: "showDoctorName", pvApR: "showRoomName", pvContact: "showContactInfo" };
 var siteVals = null;
 var siteReal = { name: false, location: false };   // echte naam/locatie uit de aanmeldsite gelezen? (voor de uitleg in het teksteditor-paneel)
@@ -3073,8 +3076,12 @@ function followHints() {
     // Geen zichtbare tekst: "Volgt de aanmeldsite" staat alleen in de tooltip van het vinkje.
     const lab = $(id).closest("label"), base = lab.dataset.tip || "";
     const eq = siteVals && $(id).checked === !!siteVals[FOLLOW[id]];
+    const differs = !!siteVals && !eq;
     lab.classList.toggle("follows", !!eq);
-    lab.title = eq ? (base ? base + "\n\nVolgt nu de aanmeldsite." : "Volgt de aanmeldsite.") : base;
+    lab.classList.toggle("differs", differs);
+    lab.title = eq ? (base ? base + "\n\nVolgt nu de aanmeldsite." : "Volgt de aanmeldsite.")
+      : differs ? "Wijkt af van de aanmeldsite: daar staat " + FOLLOW_NAME[id] + " " + (siteVals[FOLLOW[id]] ? "aan" : "uit") + ". Alleen het voorbeeld verandert."
+      : base;
   }
 }
 const SAMPLE0 = Object.assign({}, akEditor.screens.SAMPLE);

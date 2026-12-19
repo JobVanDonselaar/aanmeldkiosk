@@ -428,7 +428,11 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     // voorbeeld-opties volgen de aanmeldsite (QR aan op de site → vinkje QR aan, hint), met de hand wijzigen kan
     check("QR-vinkje volgt de site (aan); 'volgt de aanmeldsite' alleen in de tooltip, geen i-tje of zichtbare tekst", await ev("(()=>{const l=document.getElementById('pvQr').closest('label'); return document.getElementById('pvQr').checked && /Volgt nu de aanmeldsite/.test(l.title) && !/volgt/i.test(l.textContent) && !l.querySelector('.info')})()"));
     await ev("document.getElementById('pvQr').click(); true"); await sleep(200);
-    check("met de hand uitzetten kan; hint weg", await ev("!document.getElementById('pvQr').checked && !/Volgt nu/.test(document.getElementById('pvQr').closest('label').title)"));
+    check("met de hand uitzetten kan; oranje waarschuwing met tooltip", await ev("!document.getElementById('pvQr').checked && !/Volgt nu/.test(document.getElementById('pvQr').closest('label').title) && document.getElementById('pvQr').closest('label').classList.contains('differs') && /Wijkt af van de aanmeldsite: daar staat QR-aanmelden aan/.test(document.getElementById('pvQr').closest('label').title)"));
+    await shot("qr-vinkje-wijkt-af.png");
+    await ev("document.getElementById('pvQr').click(); true"); await sleep(200);
+    check("terugzetten: waarschuwing weg", await ev("!document.getElementById('pvQr').closest('label').classList.contains('differs')"));
+    await ev("document.getElementById('pvQr').click(); true"); await sleep(200);
     check("uitgeklapt blok: knop 'Wijzigen op de aanmeldsite' en de regel over terugkomen", await ev("!!document.getElementById('siteChange') && /Na Opslaan: kom hier terug/.test(document.getElementById('extDetail').textContent) && /Patiëntgegevens in beeld/.test(document.getElementById('extDetail').textContent) && /Accentkleur/.test(document.getElementById('extDetail').textContent)"));
     await ev("document.getElementById('siteChange').click(); true"); await sleep(600);
     check("'Wijzigen op de aanmeldsite' stuurt openSiteSettings", await ev("window.__calls.filter(c=>c==='openSiteSettings').length>=2"));
