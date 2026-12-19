@@ -283,7 +283,17 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await shot("generator-siteinstellingen.png");
     check("voorbeeld na uitlezen met QR aan: QR-tegel op het startscherm en tab QR-code niet grijs", await ev("(()=>{const d=document.getElementById('pv')||document; const f=document.querySelector('iframe'); const doc=f&&f.contentDocument||document; return !!doc.querySelector('[data-test-id=button-qr]') && !document.querySelector('.tabs button[data-tab=qr]').classList.contains('off')})()"));
     check("voorbeeld-kop toont administratie en gekozen locatie van de site", await ev("(()=>{const f=document.querySelector('iframe'); const t=(f&&f.contentDocument||document).body.innerText; return /Praktijk X/.test(t) && /Kwadijk/.test(t) && !/Praktijk Voorbeeld/.test(t)})()"));
-    check("uitleeskaart: kop met locatie, citaat, chips, tags, twee knoppen; past in de breedte", await ev("(()=>{const e=document.getElementById('extDetail'); return !!e.querySelector('.sc-head b') && /Kwadijk/.test(e.querySelector('.sc-head b').textContent) && !!e.querySelector('.sc-quote') && e.querySelectorAll('.chip').length===5 && e.querySelectorAll('.tag').length===4 && e.scrollWidth<=e.clientWidth+1 && !!document.getElementById('siteRead') && !!document.getElementById('siteChange')})()"));
+    check("uitleeskaart: kop met locatie, citaat, 5 instellingen, 4 patiëntgegevens, twee knoppen; past in de breedte", await ev("(()=>{const e=document.getElementById('extDetail'); return !!e.querySelector('.sc-head b') && /Kwadijk/.test(e.querySelector('.sc-head b').textContent) && !!e.querySelector('.sc-quote') && e.querySelectorAll('.sc-rows:not(.sc-pts) .sc-row').length===5 && e.querySelectorAll('.sc-pts .sc-row').length===4 && e.scrollWidth<=e.clientWidth+1 && !!document.getElementById('siteRead') && !!document.getElementById('siteChange')})()"));
+    {
+      const before = await ev("document.querySelector('[data-tab=start]').getBoundingClientRect().top");
+      await ev("if(document.getElementById('extDetail').hidden) document.getElementById('extBar').click(); true"); await sleep(400);
+      check("extensieblok klapt rechts naast de zijbalk uit; zijbalk eronder blijft staan", await ev(`(()=>{const d=document.getElementById('extDetail').getBoundingClientRect(), b=document.getElementById('bar').getBoundingClientRect(); return d.left>=b.right && d.width>300 && Math.abs(document.querySelector('[data-tab=start]').getBoundingClientRect().top-${before})<1})()`));
+      await shot("generator-extensie-uitgeklapt.png");
+      await ev("document.querySelector('.dock').click(); true"); await sleep(300);
+      check("klik buiten het extensieblok klapt het in", await ev("document.getElementById('extDetail').hidden"));
+      check("help toont versie 1.3.1, gelijk aan manifest", await ev("document.getElementById('genVer').textContent") === JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8")).version);
+      check("kop linksboven: 'Tablet installeren' met pijltje", await ev("/Tablet installeren/.test(document.getElementById('bApk').textContent) && !!document.querySelector('#bApk .brandGo')"));
+    }
     // PIN van deze browser (hash) gaat mee in de QR; "Andere PIN" om een andere te kiezen
     await sleep(1200);
     const decPin = async () => { const t = await ev("(current && current.text) || ''"); const d = await AK.config.decode(t); return d && d.pin; };

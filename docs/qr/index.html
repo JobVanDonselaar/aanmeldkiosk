@@ -26,10 +26,13 @@
   .brand { display:flex; align-items:center; gap:10px; flex:none; }
   button.brand { font:inherit; color:inherit; background:none; border:0; padding:4px 6px 4px 4px; margin:-4px; border-radius:14px; cursor:pointer; transition:background .15s; }
   button.brand:hover, button.brand[aria-expanded="true"] { background:rgba(15,23,42,.06); }
-  .dlic { display:grid; place-items:center; width:28px; height:28px; border-radius:9px; background:var(--ink,#0f172a); color:#fff; }
-  .dlic svg { width:16px; height:16px; }
+  .brandTxt { display:grid; line-height:1.2; text-align:left; min-width:0; }
+  .brandTxt small { font-size:12px; font-weight:550; color:var(--muted); }
+  button.brand:hover .brandTxt small, button.brand[aria-expanded="true"] .brandTxt small { color:var(--ink); }
+  .brandGo { margin-left:auto; display:grid; place-items:center; color:var(--muted); transition:transform .15s; }
+  button.brand:hover .brandGo { transform:translateX(2px); color:var(--ink); }
   .brand h1 { margin:0; font-size:15px; font-weight:650; letter-spacing:-.01em; white-space:nowrap; }
-  .mark { width:30px; height:30px; border-radius:9px; background:var(--ink); color:#fff; display:grid; place-items:center; }
+  .mark { width:36px; height:36px; flex:none; border-radius:11px; background:var(--ink); color:#fff; display:grid; place-items:center; }
   #pvTabs { position:absolute; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:4px; max-width:calc(100vw - 760px); }
   .tabs { display:flex; gap:2px; padding:4px; border-radius:999px; background:rgba(255,255,255,.72); box-shadow:0 0 0 1px var(--line),0 6px 18px -10px rgba(15,23,42,.25);
     backdrop-filter:blur(10px); overflow-x:auto; scrollbar-width:none; min-width:0; }
@@ -307,23 +310,31 @@
   #extStat.ok { color:#166534; font-weight:600; display:flex; align-items:center; gap:6px; } #extStat.ok::before { content:"✓"; display:inline-grid; place-items:center; width:16px; height:16px; border-radius:50%; background:#dcfce7; font-size:11px; flex:none; }
   #extStat.busy::before { content:""; width:12px; height:12px; border-radius:50%; border:2px solid #cbd5e1; border-top-color:#475569; animation:spin .8s linear infinite; display:inline-block; vertical-align:-2px; }
   #extStat.busy { font-size:0; } @keyframes spin { to { transform:rotate(360deg); } }
-  #siteSum .sc { display:grid; gap:10px; }
-  .sc-head { display:flex; align-items:center; gap:10px; }
-  .sc-head img { width:48px; height:48px; object-fit:contain; border-radius:10px; background:#f8fafc; box-shadow:0 0 0 1px var(--line); padding:3px; flex:none; }
-  .sc-title { display:grid; min-width:0; line-height:1.25; } .sc-title b { font-size:15px; color:var(--ink); } .sc-title span { font-size:11.5px; color:#475569; } .sc-title .lic { color:#94a3b8; font-size:10.5px; }
-  .sc-quote { margin:0; padding:6px 10px; border-left:3px solid #cbd5e1; background:#f8fafc; border-radius:0 8px 8px 0; font-size:12px; font-style:italic; color:#334155; overflow-wrap:anywhere; }
-  .sc-chips { display:flex; flex-wrap:wrap; gap:5px; }
-  .chip { display:inline-flex; align-items:center; gap:5px; padding:3px 8px; border-radius:999px; background:#f1f5f9; font-size:11.5px; white-space:nowrap; color:#334155; }
-  .chip .dot { width:9px; height:9px; border-radius:50%; flex:none; border:1px solid rgba(15,23,42,.2); } .chip .on { background:#22c55e; border-color:#16a34a; } .chip .off { background:#cbd5e1; } .chip .info { background:#94a3b8; border-color:#64748b; }
-  .sc-tags small { display:block; font-size:10.5px; color:#64748b; margin-bottom:4px; } .tags { display:flex; flex-wrap:wrap; gap:4px; }
-  .tag { padding:2px 8px; border-radius:6px; font-size:11px; } .tag.on { background:#dcfce7; color:#166534; } .tag.off { background:#f1f5f9; color:#94a3b8; text-decoration:line-through; }
+  #siteSum .sc { display:grid; gap:14px; }
+  .sc-head { display:flex; align-items:center; gap:12px; }
+  .sc-head img { width:52px; height:52px; object-fit:contain; border-radius:12px; background:#f8fafc; box-shadow:0 0 0 1px var(--line); padding:4px; flex:none; }
+  .sc-title { display:grid; min-width:0; line-height:1.3; } .sc-title b { font-size:16px; font-weight:650; color:var(--ink); } .sc-title span { font-size:12px; color:var(--muted); overflow-wrap:anywhere; } .sc-title .lic { color:#94a3b8; font-size:11px; }
+  .sc-quote { margin:0; padding:9px 12px; border-radius:10px; background:var(--soft); font-size:12.5px; color:#334155; overflow-wrap:anywhere; }
+  .sc-sec > small { display:flex; align-items:center; height:16px; margin-bottom:4px; font-size:11px; font-weight:650; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .sc-rows { display:grid; }
+  .sc-row { display:flex; align-items:center; justify-content:space-between; gap:10px; height:32px; border-top:1px solid var(--line); font-size:13px; color:var(--ink); }
+  .sc-row:first-child { border-top:0; }
+  .sc-row em { font-style:normal; display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:600; color:#334155; }
+  .sc-row em.on { color:#067647; } .sc-row em.off { color:#94a3b8; font-weight:550; }
+  .sc-row em.on::before, .sc-row em.off::before { content:""; width:7px; height:7px; border-radius:50%; background:#22c55e; }
+  .sc-row em.off::before { background:#cbd5e1; }
+  .sc-row .sw { width:14px; height:14px; border-radius:4px; box-shadow:inset 0 0 0 1px rgba(15,23,42,.2); }
+  .sc-pts { display:grid; grid-template-columns:1fr 1fr; column-gap:16px; }
+  .sc-pts .sc-row:nth-child(2) { border-top:0; }
   #siteSum .head { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
   #siteSum .head img { width:44px; height:44px; object-fit:contain; border-radius:9px; background:#f8fafc; box-shadow:0 0 0 1px var(--line); padding:3px; }
   #siteSum .rows { display:grid; gap:5px; }
   #siteSum .rows b { display:block; color:#64748b; font-size:10.5px; font-weight:600; text-transform:uppercase; letter-spacing:.03em; }
   #siteSum .sw { display:inline-block; width:13px; height:13px; border-radius:50%; vertical-align:-2px; margin-right:6px; border:1px solid rgba(15,23,42,.25); }
-  #extDetail .acts button { flex:1 1 45%; white-space:normal; line-height:1.2; }
-  #extDetail .acts { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+  #extDetail .acts button { flex:1 1 45%; white-space:normal; line-height:1.2; height:38px; border-radius:11px; border:0; background:rgba(255,255,255,.75); box-shadow:0 0 0 1px var(--line); font-weight:600; color:#334155; }
+  #extDetail .acts button:hover { background:var(--soft); }
+  #extDetail .acts { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  #extDetail #siteAfter { margin:12px 0 0; font-size:12px; color:var(--muted); }
   .viaPill { display:none; margin-left:4px; padding:0 6px; border-radius:999px; background:#dcfae6; color:#067647; font-size:10px; font-weight:650; white-space:nowrap; }
   .viaExt .viaPill { display:inline-block; }
   #bar .links .viaExt { flex-wrap:wrap; white-space:normal; row-gap:2px; }
@@ -358,6 +369,7 @@
   #popHelp { width:440px; max-height:calc(100vh - 90px); overflow:auto; }
   #popHelp h4 { margin:14px 0 6px; font-size:13.5px; font-weight:650; }
   #popHelp h3 + h4 { margin-top:0; }
+  #popHelp .genVer { margin:14px 0 0; padding-top:10px; border-top:1px solid var(--line); font-size:11.5px; color:#94a3b8; }
   #popHelp p, #popHelp li { font-size:12.5px; line-height:1.5; color:var(--muted); margin:0 0 6px; }
   #popHelp ol, #popHelp ul { margin:0 0 6px; padding-left:18px; } #popHelp b { color:var(--ink); font-weight:600; }
   .pop h3 { margin:0 0 12px; font-size:15px; font-weight:650; display:flex; align-items:center; gap:7px; }
@@ -452,7 +464,7 @@
   #edVarList input { width:100%; height:32px; font-size:13px; padding:0 8px; border:0; border-radius:8px; box-shadow:inset 0 0 0 1px var(--line); }
 
   /* ---------- Smalle schermen ---------- */
-  @media (max-width:1180px) { #pvTabs { position:static; transform:none; max-width:none; flex:1; min-width:0; } .brand h1 { display:none; } }
+  @media (max-width:1180px) { #pvTabs { position:static; transform:none; max-width:none; flex:1; min-width:0; } .brandTxt, .brandGo { display:none; } }
   @media (max-width:900px) {
     #edPop { bottom:12px; width:calc(100vw - 16px); } #edPop .edBody { grid-template-columns:1fr; }
     body { overflow:auto; }
@@ -472,6 +484,9 @@
     #bar { inset:0 auto 0 0; width:var(--side); height:auto; flex-direction:column; align-items:stretch; gap:12px; padding:14px 10px; overflow-y:auto;
       background:rgba(255,255,255,.62); box-shadow:1px 0 0 var(--line); }
     .brand h1 { display:block; }
+    .brandTxt, .brandGo { display:grid; }
+    #bar > button.brand { margin:0; padding:8px 10px 8px 8px; border-radius:14px; background:rgba(255,255,255,.75); box-shadow:0 0 0 1px var(--line); }
+    #bar > button.brand:hover, #bar > button.brand[aria-expanded="true"] { background:#fff; box-shadow:0 0 0 1px var(--line-2); }
     #pvTabs { position:static; transform:none; max-width:none; flex:none; flex-direction:column; align-items:stretch; }
     .tabs { flex-direction:column; gap:1px; padding:0; border-radius:0; background:none; box-shadow:none; backdrop-filter:none; overflow:visible; }
     .tabs button { text-align:left; padding:7px 10px; border-radius:9px; }
@@ -533,6 +548,11 @@
     .panel[data-panel=stijl] .pat button { width:28px; height:26px; }
     .panel[data-panel=stijl] .logo { width:44px; height:44px; }
     .pop, .pop.popL { left:calc(var(--side) + 10px); right:auto; top:14px; transform-origin:top left; }
+    /* Extensie-blok: klapt als los paneel rechts naast de zijbalk uit (zoals de help); de zijbalk eronder blijft staan. */
+    #extDetail { position:fixed; left:calc(var(--side) + 10px); top:14px; z-index:15; width:380px; max-height:calc(100vh - 90px); overflow:auto; margin:0;
+      padding:18px; border-radius:20px; background:#fff; box-shadow:0 0 0 1px rgba(15,23,42,.06),0 30px 60px -20px rgba(15,23,42,.4); font-size:13px; }
+    #extBar[aria-expanded=true] { background:#d1fadf; }
+    #extBar .chev { transform:rotate(-90deg); } #extBar[aria-expanded=true] .chev { transform:rotate(90deg); }
     /* Alle dockpanelen: zelfde hoogte, zelfde bovenrand (kopjes op dezelfde hoogte), inhoud over de volle breedte in gelijke kolommen, geen scroll. */
     .panel { padding-top:22px; align-content:start; }
     .panel[data-panel=algemeen] { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; align-items:start; }
@@ -663,7 +683,7 @@
 </head>
 <body>
 <header id="bar">
-  <button type="button" class="brand" id="bApk" aria-expanded="false" aria-haspopup="dialog" aria-label="App of extensie installeren op een tablet" title="App of extensie installeren op een tablet: QR-code en link"><span class="mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg></span><h1>Instel-QR-code</h1><span class="dlic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M12 7v7M9 11l3 3 3-3"/></svg></span></button>
+  <button type="button" class="brand" id="bApk" aria-expanded="false" aria-haspopup="dialog" aria-label="Tablet installeren: app voor Android of extensie voor Chrome en Edge" title="Tablet installeren: app voor Android of extensie voor Chrome en Edge"><span class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M12 7v7M9 11l3 3 3-3M10.5 18h3"/></svg></span><span class="brandTxt"><h1>Instel-QR-code</h1><small>Tablet installeren</small></span><span class="brandGo" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
   <section id="extCard" class="noprint" aria-label="Extensie" data-state="" hidden>
     <div class="extBig">
       <h3>Installeer de extensie</h3>
@@ -976,6 +996,7 @@
       <li>Lees een bestaande code of bestand weer in met <b>Inlezen</b>.</li>
       <li>Alles blijft in deze browser; de PIN gaat versleuteld in de code mee.</li>
     </ul>
+    <p class="genVer">Aanmeldkiosk <span id="genVer"></span></p>
   </div>
 
   <!-- TIJDELIJK: APK-download. Vervang dit blok (plus het script "TIJDELIJK" onderaan) door een Play Store-link zodra de app daar staat. -->
@@ -3000,22 +3021,21 @@ function renderSite(r, auto) {
   ti.appendChild(mk("b", "", (r.location && r.location.name) || r.administration || "Aanmeldsite"));
   if (r.location && r.location.name && r.administration) ti.appendChild(mk("span", "", r.administration));
   if (r.licence) { const l = mk("span", "lic", r.licence); l.title = "Licentie: " + r.licence; ti.appendChild(l); }
-  if (r.user) { const u = mk("span", "", "Ingelogd als " + r.user); u.style.cssText = "font-size:11px;color:#64748b;"; ti.appendChild(u); }
+  if (r.user) ti.appendChild(mk("span", "", "Ingelogd als " + r.user));
   head.appendChild(ti); card.appendChild(head);
   if (r.welcome && r.welcome.message) card.appendChild(mk("blockquote", "sc-quote", r.welcome.message));
-  const chips = mk("div", "sc-chips");
-  const chip = (label, dot) => { const c = mk("span", "chip"); const d = mk("i", "dot " + dot.cls); if (dot.bg) d.style.background = dot.bg; c.appendChild(d); c.appendChild(document.createTextNode(label)); chips.appendChild(c); };
-  chip("Accentkleur" + (S.color ? " " + S.color : ""), { cls: "col", bg: S.color || "#fff" });
-  chip("Tijdvak " + S.before + " / " + S.after + " min", { cls: "info" });
-  chip("WID-controle " + (S.widCheck ? "aan" : "uit"), { cls: S.widCheck ? "on" : "off" });
-  chip("QR-aanmelden " + (S.useQrCode ? "aan" : "uit"), { cls: S.useQrCode ? "on" : "off" });
-  chip("In beeld " + S.secondsOnScreen + " s", { cls: "info" });
-  card.appendChild(chips);
-  const tags = [["showAppointmentTime", "tijdstip"], ["showDoctorName", "behandelaar"], ["showRoomName", "kamer"], ["showContactInfo", "contactgegevens"]];
-  const tg = mk("div", "sc-tags"); tg.appendChild(mk("small", "", "Patiëntgegevens in beeld"));
-  const row = mk("div", "tags");
-  for (const [k, n] of tags) row.appendChild(mk("span", "tag" + (S[k] ? " on" : " off"), n));
-  tg.appendChild(row); card.appendChild(tg);
+  const sec = (title, cls) => { const w = mk("div", "sc-sec"); w.appendChild(mk("small", "", title)); const l = mk("div", cls); w.appendChild(l); card.appendChild(w); return l; };
+  const row = (list, label, val, cls) => { const r = mk("div", "sc-row"); r.appendChild(mk("span", "", label)); const v = mk("em", cls || "", val); r.appendChild(v); list.appendChild(r); return v; };
+  const onoff = b => [b ? "Aan" : "Uit", b ? "on" : "off"];
+  const rs = sec("Instellingen aanmeldsite", "sc-rows");
+  const cv = row(rs, "Accentkleur", S.color || "–");
+  if (S.color) { const sw = mk("i", "sw"); sw.style.background = S.color; cv.prepend(sw); }
+  row(rs, "Tijdvak", S.before + " / " + S.after + " min");
+  row(rs, "WID-controle", ...onoff(S.widCheck));
+  row(rs, "QR-aanmelden", ...onoff(S.useQrCode));
+  row(rs, "In beeld", S.secondsOnScreen + " s");
+  const pt = sec("Patiëntgegevens in beeld", "sc-rows sc-pts");
+  for (const [k, n] of [["showAppointmentTime", "Tijdstip"], ["showDoctorName", "Behandelaar"], ["showRoomName", "Kamer"], ["showContactInfo", "Contact"]]) row(pt, n, ...onoff(S[k]));
   sum.appendChild(card);
   handleSiteLogo(r.settings.logo);
   followSite(r);
@@ -3102,7 +3122,13 @@ $("siteRead").onclick = () => siteLoad(false);
 $("siteGo").onclick = async () => {
   try { const id = await extConnect(), r = await extSendTo(id, { t: "showSite", token: extTok }); if (r && r.needPin) { setExtTok(""); pinGateAsk("Voer de PIN opnieuw in."); } } catch (e) { $("extStat").textContent = e.message; }
 };
-$("extBar").onclick = () => { const open = $("extDetail").hidden; $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); };
+// Eén versienummer voor generator, extensie en Android-app (zie AGENTS.md).
+const GEN_VERSION = "1.3.1";
+$("genVer").textContent = GEN_VERSION;
+function extOpen(open) { $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); }
+$("extBar").onclick = () => extOpen($("extDetail").hidden);
+document.addEventListener("click", e => { if (!$("extDetail").hidden && e.target.closest && !e.target.closest("#extDetail, #extBar")) extOpen(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("extDetail").hidden) extOpen(false); });
 // Extensie aanwezig? Zo niet: groot installatieblok; zo ja: klein groen regeltje. Bij terugkomen in dit tabblad opnieuw kijken.
 let portraitOn = false;
 function portraitLabel(t) { const b = $("pvPortrait"); $("pvPortraitTxt").textContent = t; b.setAttribute("aria-label", t); b.title = t === "Voorbeeld" ? "Voorbeeld: de echte site met je stijl in een los, staand tabletvenster" : t; b.setAttribute("aria-pressed", String(portraitOn)); }
