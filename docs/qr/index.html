@@ -628,6 +628,11 @@
     .panel[data-panel] > *, .panel[data-panel=stijl] > .row > .f { min-width:0; padding:0 var(--g); border-left:1px solid var(--line); display:flex; flex-direction:column; gap:10px; margin:0 !important; }
     .panel[data-panel] > :first-child, .panel[data-panel=stijl] > .row > .f:first-child { border-left:0; }
     .panel[data-panel] > [hidden], .panel[data-panel] > div[hidden] { display:none !important; }
+    /* Talen kiezen: een pop-up boven het paneel, anders valt de lijst buiten de vaste paneelhoogte. */
+    .panel[data-panel=algemeen] { overflow:visible; }
+    .panel[data-panel=algemeen] .colC { position:relative; }
+    .panel[data-panel=algemeen] #langAdd { position:absolute; bottom:calc(100% + 30px); right:var(--g); width:440px; margin:0; z-index:30;
+      padding:14px; border-radius:16px; box-shadow:0 0 0 1px var(--line), 0 18px 40px -12px rgba(15,23,42,.28); }
     .panel[data-panel] .lab { margin:0; height:16px; display:flex; align-items:center; gap:6px; font-size:11px; font-weight:650; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); white-space:nowrap; }
     .panel[data-panel] input[type=text], .panel[data-panel] input[type=email], .panel[data-panel] input[type=password], .panel[data-panel] input[type=url] { height:36px; font-size:14px; }
     .panel[data-panel] .f { gap:8px; margin:0 !important; }
@@ -2443,6 +2448,10 @@ $("langAdd").addEventListener("click", e => {
   else if (b.id === "langCodeGo" && !addLang($("langCode").value)) $("langCode").focus();
 });
 $("langAdd").addEventListener("keydown", e => { if (e.target.id === "langCode" && e.key === "Enter") { e.preventDefault(); $("langCodeGo").click(); } });
+// De talenkeuze is een pop-up: klik ernaast of Escape sluit hem.
+function langAddClose() { if ($("langAdd").hidden) return; $("langAdd").hidden = true; const p = $("langPlus"); if (p) p.setAttribute("aria-expanded", "false"); }
+document.addEventListener("click", e => { if (!e.target.closest("#langAdd, #langPlus")) langAddClose(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") langAddClose(); });
 $("langPanel").addEventListener("input", e => {
   const k = e.target.dataset && e.target.dataset.tx;
   if (!k) return;
@@ -3164,7 +3173,7 @@ $("siteGo").onclick = async () => {
   try { const id = await extConnect(), r = await extSendTo(id, { t: "showSite", token: extTok }); if (r && r.needPin) { setExtTok(""); pinGateAsk("Voer de PIN opnieuw in."); } } catch (e) { $("extStat").textContent = e.message; }
 };
 // Eén versienummer voor generator, extensie en Android-app (zie AGENTS.md).
-const GEN_VERSION = "1.3.3";
+const GEN_VERSION = "1.3.4";
 $("genVer").textContent = GEN_VERSION;
 function extOpen(open) { $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); }
 $("extBar").onclick = () => extOpen($("extDetail").hidden);
