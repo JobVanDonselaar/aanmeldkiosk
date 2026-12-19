@@ -19,9 +19,12 @@ Antwoord in het Nederlands, kort en zakelijk. De handleiding staat in `README.md
   (bewerken → QR → decoderen). Maak screenshots van wijzigingen aan de UI.
 - **App-wijziging:** `versionCode` en `versionName` ophogen, bouwen, en altijd met
   dezelfde signing key.
-- **Eén versienummer:** generator (`GEN_VERSION` in `docs/qr/index.html`), extensie (`manifest.json`)
-  en APK (`versionName`) hebben hetzelfde nummer (sinds 1.3.1). Een release van één onderdeel tilt
-  alle drie naar het volgende nummer. `versionCode` loopt altijd op (de updatecontrole kijkt daarnaar).
+- **Versienummers:** generator, extensie (`manifest.json`) en APK (`versionName`) delen de eerste twee
+  cijfers (nu 1.3). Die gaan samen omhoog als een wijziging meer dan één onderdeel raakt (bijv. een
+  nieuwe config-sleutel): dan krijgen alle drie hetzelfde nieuwe nummer. Het laatste cijfer telt per
+  onderdeel: een fix in alleen de app wordt 1.3.x voor de app, de extensie blijft staan (geen onnodige
+  Store-beoordeling). De generator (`GEN_VERSION`) toont de hoogste versie van de reeks.
+  `versionCode` loopt altijd op (de updatecontrole kijkt daarnaar).
 - GitHub-account: `$env:GH_TOKEN=(gh auth token --user JobVanDonselaar)`.
 
 ## Regisseur
