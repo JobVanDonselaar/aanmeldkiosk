@@ -126,7 +126,7 @@
   };
   const FIXED_MSG = "Deze tekst komt uit de instellingen van de aanmeldsite (per locatie). Wijzig hem met de bladwijzer Instellingen aanmeldscherm.";
 
-  const NL_NAMES = { nl: "Nederlands", en: "Engels", de: "Duits", fr: "Frans", tr: "Turks", pl: "Pools", uk: "Oekraïens", ar: "Arabisch", es: "Spaans", it: "Italiaans", pt: "Portugees" };
+  const NL_NAMES = { nl: "Nederlands", en: "Engels", de: "Duits", fr: "Frans", tr: "Turks", pl: "Pools", uk: "Oekraïens", ar: "Arabisch", es: "Spaans", bg: "Bulgaars", fa: "Perzisch (Farsi)", it: "Italiaans", pt: "Portugees" };
   const MAX_LANGS = 6;
   const LANG_CODE = /^[a-z]{2,3}$/;
 
