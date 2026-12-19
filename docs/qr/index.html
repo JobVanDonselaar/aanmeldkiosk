@@ -1361,7 +1361,7 @@ let stateDirty = false, stateTimer = 0;
 function saveState(config) {
   if (!stateDirty) return;
   clearTimeout(stateTimer);
-  stateTimer = setTimeout(() => { try { localStorage.setItem(STATE_KEY, JSON.stringify(config)); } catch (_) {} }, 400);
+  stateTimer = setTimeout(() => { try { localStorage.setItem(STATE_KEY, JSON.stringify({ ...config, _rot: 1 })); } catch (_) {} }, 400);
 }
 function forgetState() {
   stateDirty = false;
@@ -1421,7 +1421,15 @@ $("openLive").addEventListener("click", e => { e.preventDefault(); $("liveStatus
 $("liveOpen").onclick = () => akLive.open();
 $("pvLive").onclick = () => { if (openPanel !== "algemeen") showPanel("algemeen"); akLive.open(); };
 function loadState() {
-  try { const c = JSON.parse(localStorage.getItem(STATE_KEY) || "null"); return c && typeof c === "object" && !Array.isArray(c) ? c : null; }
+  try {
+    const c = JSON.parse(localStorage.getItem(STATE_KEY) || "null");
+    if (!c || typeof c !== "object" || Array.isArray(c)) return null;
+    // Vóór 1.4.2 zette een klik op Liggend/Staand bij het voorbeeld ongemerkt de stand van de tablet vast:
+    // bewaarde instellingen van toen gaan eenmalig terug naar Meedraaien.
+    if (!c._rot && (c.orientation === "landscape" || c.orientation === "portrait")) c.orientation = "auto";
+    delete c._rot;
+    return c;
+  }
   catch (_) { return null; }
 }
 async function update() {
@@ -3223,7 +3231,7 @@ $("siteGo").onclick = async () => {
   try { const id = await extConnect(), r = await extSendTo(id, { t: "showSite", token: extTok }); if (r && r.needPin) { setExtTok(""); pinGateAsk("Voer de PIN opnieuw in."); } } catch (e) { $("extStat").textContent = e.message; }
 };
 // Eén versienummer voor generator, extensie en Android-app (zie AGENTS.md).
-const GEN_VERSION = "1.4.2";
+const GEN_VERSION = "1.4.3";
 $("genVer").textContent = GEN_VERSION;
 function extOpen(open) { $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); }
 $("extBar").onclick = () => extOpen($("extDetail").hidden);
