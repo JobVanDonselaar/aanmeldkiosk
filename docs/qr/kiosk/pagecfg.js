@@ -15,6 +15,8 @@
   const SITE_KEYS = ["welcome", "qr_button", "manual_button", "checkin_button", "qr_instruction", "qr_loading", "birthday_title",
     "continue_button", "gender_title", "female", "nonbinary", "male", "checked_in_title", "check_contact", "not_found_title",
     "too_late_title", "wid_title", "error_title", "go_to_desk", "next_patient", "back_button"];
+  /** Onderdelen van de aanmeldsite die op de tablet verborgen kunnen worden (config-sleutel hideSite). */
+  const HIDE_SITE = ["qr", "time", "doctor", "room", "contact"];
   const NL_ONLY = ["female", "nonbinary", "male"];
   const WELCOME = ["Welkom bij praktijk", "Welcome to practice"];
   const LANG_CODE = /^[a-z]{2,3}$/, TEXT_KEY = /^[a-z_]{1,32}$/;
@@ -150,6 +152,7 @@
       }
     }
     const hide = Array.isArray(c.hideGender) ? c.hideGender.filter(x => ["vrouw", "nonbinair", "man"].includes(x)) : [];
+    const hideSite = Array.isArray(c.hideSite) ? HIDE_SITE.filter(x => c.hideSite.includes(x)) : [];
     const smart = site && bool(c.birthday, true);
     const cfg = {
       origin: originOf(str(c.url)), site, css,
@@ -160,6 +163,7 @@
       } : null,
       langs: site ? pageData(c, f.talen || {}, nameText, locText) : [],
       hideGender: site ? hide : [],
+      hideSite: site ? hideSite : [],
       smartBirthday: smart,
       fit: site && bool(c.fit, true),
       brand: themed && practice,
@@ -179,7 +183,7 @@
       .split("/*__BIRTHDAY__*/").join(birthday);
   }
 
-  const api = { buildPageCfg, buildPageScript, SITE_KEYS, THEMES };
+  const api = { buildPageCfg, buildPageScript, SITE_KEYS, THEMES, HIDE_SITE };
   root.akPageCfg = api;
   if (typeof module === "object" && module && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : this);

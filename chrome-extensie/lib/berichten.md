@@ -124,6 +124,8 @@ GitHub Pages, `qr.vandonselaar.nl`, localhost):
 | `getSiteSettings` (1.3.0) | `token` (verplicht als er een PIN is) | Zie hieronder. Zonder geldig token: `{ok:false, needPin:true, error}` |
 | `applyConfig` | `config` (JSON-object, schema 1) **of** `text` (AK1/JSON/link) | `{ok:true, pending:true}`; of `{ok:false, error}` als `validate` faalt |
 
+Config-sleutel `hideSite` (1.3.2): lijst met `qr`, `time`, `doctor`, `room`, `contact` (onderdelen van de aanmeldsite die op de tablet verborgen worden); `validate` weigert andere waarden, een config zonder de sleutel blijft geldig. Geen nieuw bericht en geen nieuwe permissie.
+
 `applyConfig` past **niets** toe: sw valideert, bewaart `pendingImport`, opent `pages/menu.html#import` in de kiosktab (vergrendelde opstelling) of anders in een nieuw tabblad (de generator blijft open); daar
 vraagt de extensie de PIN en toont wat er verandert (`AK.config.validate` → patch/ignored) en past dan toe. Zonder PIN-hash in de
 bestaande config én in het document vraagt het menu een nieuwe PIN.

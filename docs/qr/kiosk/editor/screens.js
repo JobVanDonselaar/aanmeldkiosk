@@ -80,7 +80,7 @@
    *   toggles  aan/uit-onderdelen:
    *              key + off/on   configuratiesleutel met zijn waarde als het onderdeel verborgen / zichtbaar is
    *              key + value    sleutel is een lijst (hideGender): het onderdeel is verborgen als de waarde erin staat
-   *              preview        alleen voor de nabootsing, niet in de configuratie (de site bepaalt het zelf)
+   *              preview        schakelaar van het voorbeeld; de generator zet uit-gevinkte onderdelen in config.hideSite (qr, time, doctor, room, contact)
    *   fixed    tekst die uit de aanmeldsite zelf komt en hier niet te bewerken is
    */
   const PARTS = {
@@ -91,7 +91,7 @@
         { id: "name", label: "Administratie", key: "welcomeNameMode", off: "hide", on: "show" },
         { id: "location", label: "Locatie", key: "welcomeLocationMode", off: "hide", on: "show" },
         { id: "qr", label: "QR-knop", preview: "qr",
-          note: "Alleen voor het voorbeeld: de knop verschijnt als QR-aanmelding in de instellingen van de aanmeldsite aanstaat." },
+          note: "Uit: de knop is verborgen op de tablet. Aan kan alleen als QR-aanmelden op de aanmeldsite aanstaat." },
       ],
     },
     qr: { texts: ["qr_instruction", "qr_loading"] },
@@ -111,7 +111,7 @@
     done: {
       texts: ["checked_in_title", "check_contact", "appt_time_with_room", "appt_with_room", "appt_time_room", "appt_with_time", "appt_room", "appt_with", "appt_time", "next_patient"],
       toggles: [
-        // Like the check-in site's own settings (Bericht, per locatie): not part of the configuration.
+        // Like the check-in site's own settings (Bericht, per locatie); unchecked hides the part on the tablet (hideSite), switching it on is up to the site.
         { id: "apptTime", label: "Tijdstip", preview: "apT" },
         { id: "apptWho", label: "Behandelaar", preview: "apW" },
         { id: "apptRoom", label: "Kamer", preview: "apR" },

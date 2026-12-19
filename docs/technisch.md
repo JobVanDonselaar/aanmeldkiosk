@@ -225,7 +225,13 @@ staan in `docs/qr` en komen via `sourceSets.assets.srcDir` in de APK. `PageEnhan
 `enhancer.js` de instellingen (`__CFG__`) en de datuminvoer in. De **kioskweergave** van de
 generator (`docs/qr/live.js`) doet hetzelfde in de browser: `buildPageScript` is de tegenhanger
 van `PageEnhancer.build`, `Languages.pageData` en `DeviceCaps.look` (Premium *Auto* = volledig).
-Verander je daar iets, pas dan beide kanten aan. Werking: *Echte site* opent de site in een
+Verander je daar iets, pas dan beide kanten aan. Config-sleutel `hideSite` (sinds 1.3.2; lijst met
+`qr`, `time`, `doctor`, `room`, `contact`, standaard leeg; in de generator altijd uitgeschreven, oude
+codes zonder sleutel blijven werken): `pagecfg.js` geeft hem door als `cfg.hideSite`
+(`KioskPrefs.hiddenSite` in de app), `enhancer.js` (`siteHideHook`) verbergt de QR-knop (de andere knop heet dan `Aanmelden`, `relabelManual`)
+(`button-qr`) en de contactgegevens (`email-*`, `phone-*`, de regel `contactinfo`) en herschrijft
+de afspraakzin (`detailed-message`, NL en EN, alle zeven varianten) zonder het verborgen deel.
+Controle: `chrome-extensie/test/e2e-verbergen.js`. Werking: *Echte site* opent de site in een
 tabblad (`window.open`, dus met `window.opener`). De bladwijzer stuurt `live-hello` naar de
 generator, krijgt de loader terug en legt over de site een frame van dezelfde site op de
 CSS-maat van de tablet. In elk nieuw document van dat frame voert hij het script uit; bij een

@@ -299,6 +299,93 @@
       }
     } catch (e) {}
   }
+  // Parts the admin switched off while the site shows them: QR button (start), appointment time /
+  // doctor / room (the site writes them in one sentence, which is rewritten without them) and the
+  // patient's contact details (done screen). What the site does not show can't be turned on.
+  var hideSite = cfg.hideSite || [];
+  var APPT = [['Uw afspraak is om {0} bij {1} in kamer {2}', 'Your appointment is at {0} with {1} in room {2}'],
+    ['Uw afspraak bij {1} is in kamer {2}', 'Your appointment with {1} is in room {2}'],
+    ['Uw afspraak is om {0} in kamer {2}', 'Your appointment is at {0} in room {2}'],
+    ['Uw afspraak met {1} is om {0}', 'Your appointment with {1} is at {0}'],
+    ['Uw afspraak is in kamer {2}', 'Your appointment is in room {2}'],
+    ['Uw afspraak bij {1} is gepland', 'Your appointment with {1} is scheduled'],
+    ['Uw afspraak is om {0}', 'Your appointment is at {0}']];
+  var APPT_MASK = [7, 6, 5, 3, 4, 2, 1];   // bit 1 = time, 2 = doctor, 4 = room; same order as APPT
+  var apptRe = null;
+  function apptParse(text) {
+    if (!apptRe) {
+      apptRe = [];
+      for (var l = 0; l < 2; l++) APPT.forEach(function (p, i) {
+        var order = [];
+        var src = p[l].replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{(\d)\\\}/g, function (_, d) { order.push(+d); return '(.+?)'; });
+        apptRe.push({ re: new RegExp('^' + src + '$'), order: order, lang: l, mask: APPT_MASK[i] });
+      });
+    }
+    for (var i = 0; i < apptRe.length; i++) {
+      var m = apptRe[i].re.exec(text);
+      if (!m) continue;
+      var vals = [];
+      apptRe[i].order.forEach(function (d, j) { vals[d] = m[j + 1]; });
+      return { lang: apptRe[i].lang, mask: apptRe[i].mask, vals: vals };
+    }
+    return null;
+  }
+  function apptWithout(text, drop) {
+    var p = apptParse(norm(text));
+    if (!p) return null;
+    var mask = p.mask & ~drop;
+    if (mask === p.mask) return null;
+    var out = '';
+    APPT_MASK.forEach(function (m, i) {
+      if (m === mask) out = APPT[i][p.lang].replace(/\{(\d)\}/g, function (_, d) { return p.vals[+d] != null ? p.vals[+d] : ''; });
+    });
+    return out;
+  }
+  function showEl(el, hide) { if (el && (el.style.display === 'none') !== hide) el.style.display = hide ? 'none' : ''; }
+  // With the QR button hidden, "Zonder QR code aanmelden" becomes the site's own single-button
+  // text "Aanmelden" / "Check in"; applyTexts then translates or replaces it as checkin_button.
+  var MANUAL_TO_CHECKIN = { 'Zonder QR code aanmelden': 'Aanmelden', 'Sign in without QR code': 'Check in' };
+  function relabelManual() {
+    var b = q('#app a[data-test-id="button-manual"]');
+    if (!b) return;
+    var w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT, null, false), n;
+    while ((n = w.nextNode())) {
+      var own = n.__akO !== undefined && n.nodeValue === n.__ak;
+      var src = own ? n.__akO : n.nodeValue;
+      var to = MANUAL_TO_CHECKIN[norm(src)];
+      if (!to || (own && n.__akRelFrom === src)) continue;
+      setNode(n, n.nodeValue.replace(n.nodeValue.trim(), to));
+      n.__akRelFrom = src;
+    }
+  }
+  function siteHideHook() {
+    if (!hideSite.length) return;
+    var p = cleanPath();
+    if (p === '' && hideSite.indexOf('qr') >= 0) {
+      showEl(q('#app a[data-test-id="button-qr"]'), true);
+      relabelManual();
+    }
+    if (p !== '/check-in/checked-in') return;
+    if (hideSite.indexOf('contact') >= 0) {
+      var cs = document.querySelectorAll('#app [data-test-id^="email-"], #app [data-test-id^="phone-"]');
+      for (var i = 0; i < cs.length; i++) showEl(cs[i], true);
+      var ci = q('#app [data-test-id="contactinfo"]');
+      showEl(ci && (ci.closest('div.relative.w-full') || (ci.parentNode && ci.parentNode.parentNode)), true);
+    }
+    var drop = (hideSite.indexOf('time') >= 0 ? 1 : 0) | (hideSite.indexOf('doctor') >= 0 ? 2 : 0) | (hideSite.indexOf('room') >= 0 ? 4 : 0);
+    var msg = drop && q('#app [data-test-id="detailed-message"]');
+    if (!msg) return;
+    var kids = textKids(msg), n = null;
+    if (!kids) return;
+    kids.forEach(function (k) { if (!n && norm(k.__orig != null ? k.__orig : k.nodeValue)) n = k; });
+    if (!n) return;
+    var own = n.__akO !== undefined && n.nodeValue === n.__ak;
+    var src = own ? n.__akO : n.nodeValue;
+    if (n.__akApptKey === src + '|' + drop && own) return;
+    var res = apptWithout(src, drop);
+    if (res == null) return;
+    setNode(n, res); n.__akApptKey = src + '|' + drop;
+  }
   /*__BIRTHDAY__*/
   // Extra flags next to the site's NL/EN, in the same style. Choosing one makes the site Dutch
   // (its own NL flag) and lets the kiosk translate; the site's flags switch back. After a
@@ -526,6 +613,7 @@
     guard('taal', langHook);
     guard('logo', logoHook);
     guard('geslacht', genderHook);
+    guard('verbergen', siteHideHook);
     guard('geboortedatum', birthdayHook);
     guard('stijl', ensureStyle);
     if (!adminPage()) { guard('teksten', function () { applyTexts(document.body); }); guard('welkom', welcomeHook); }
@@ -545,7 +633,7 @@
           own = !!(t && t.closest && t.closest('#ak-bd'));
         }
         if (own) return;
-        genderHook(); try { birthdayHook(); } catch (e) {} schedule();
+        genderHook(); try { siteHideHook(); } catch (e) {} try { birthdayHook(); } catch (e) {} schedule();
       }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
     } catch (e) {}
   }

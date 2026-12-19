@@ -18,4 +18,11 @@ for (const f of ["jsQR.js", "pagecfg.js"]) new vm.Script(fs.readFileSync(path.jo
 // zelfde uitkomst als de generator: cfg-object in enhancer.js = buildPageScript
 const gScript = buildPageScript(c, Object.assign({}, files, { enhancer: fs.readFileSync(path.join(__dirname, "../../docs/qr/kiosk/enhancer.js"), "utf8"), birthday: fs.readFileSync(path.join(__dirname, "../../docs/qr/kiosk/birthday.js"), "utf8") }));
 assert(gScript.includes(JSON.stringify(cfg).replace(/<\//g, "<\\/")));
+// hideSite: de verberg-lijst gaat door naar de paginaconfig (gefilterd, vaste volgorde), standaard leeg, uit zonder siteprofiel
+assert.deepStrictEqual(cfg.hideSite, []);
+assert.deepStrictEqual(bundled.buildPageCfg(Object.assign({}, c, { hideSite: ["contact", "qr", "bogus", "room"] }), files).hideSite, ["qr", "room", "contact"]);
+assert.deepStrictEqual(buildPageCfg(Object.assign({}, c, { hideSite: ["qr"] }), files).hideSite, ["qr"]);
+assert.deepStrictEqual(buildPageCfg(Object.assign({}, c, { hideSite: "qr" }), files).hideSite, []);
+assert.deepStrictEqual(buildPageCfg(Object.assign({}, c, { profile: "geen", hideSite: ["qr"] }), files).hideSite, []);
+assert(buildPageScript(Object.assign({}, c, { hideSite: ["time"] }), Object.assign({}, files, { enhancer: "var c = __CFG__;/*__BIRTHDAY__*/", birthday: "" })).includes('"hideSite":["time"]'));
 console.log("gen.test.js: alles goed");

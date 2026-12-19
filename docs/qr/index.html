@@ -71,6 +71,8 @@
   .chip input:checked { background:var(--ink); border-color:var(--ink); }
   .chip input:checked::after { content:""; width:7px; height:4px; border:2px solid #fff; border-top:0; border-right:0; transform:rotate(-45deg) translate(1px,-1px); }
   .chip:has(input:checked) { color:var(--ink); }
+  .chip:has(input:disabled) { opacity:.5; cursor:not-allowed; }
+  .chip input:disabled { cursor:not-allowed; }
   .chip[hidden] { display:none; }
   #pvStage { display:grid; place-items:center; min-height:0; position:relative; }
   #frame { position:relative; background:#111318; padding:14px; border-radius:30px; box-shadow:0 40px 80px -30px rgba(15,23,42,.45),inset 0 0 0 1px rgba(255,255,255,.06); }
@@ -719,7 +721,7 @@
   </div>
   <div id="pvOpts">
       <div class="pvOpt" data-for="start">
-        <label class="chip" data-tip="Alleen voor het voorbeeld: de knop verschijnt als QR-aanmelding in de instellingen van de aanmeldsite aanstaat." title="Alleen voor het voorbeeld: de knop verschijnt als QR-aanmelding in de instellingen van de aanmeldsite aanstaat."><input type="checkbox" id="pvQr"><span>QR</span></label><label class="chip"><input type="checkbox" id="pvNameShow" data-sel="welcomeNameMode" checked><span>Administratie</span></label><label class="chip"><input type="checkbox" id="pvLocShow" data-sel="welcomeLocationMode" checked><span>Locatie</span></label></div>
+        <label class="chip" data-tip="De knop QR-code op het startscherm. Uit: verborgen op de tablet. Aanzetten kan alleen als QR-aanmelden op de aanmeldsite aanstaat." title="De knop QR-code op het startscherm. Uit: verborgen op de tablet. Aanzetten kan alleen als QR-aanmelden op de aanmeldsite aanstaat."><input type="checkbox" id="pvQr" class="pvDone" checked><span>QR</span></label><label class="chip"><input type="checkbox" id="pvNameShow" data-sel="welcomeNameMode" checked><span>Administratie</span></label><label class="chip"><input type="checkbox" id="pvLocShow" data-sel="welcomeLocationMode" checked><span>Locatie</span></label></div>
       <div class="pvOpt" data-for="done">
         <span class="lbl" id="doneLbl">Zoals in de aanmeldsite</span>
         <label class="chip"><input type="checkbox" id="pvApT" class="pvDone" checked><span>Tijdstip</span></label>
@@ -1274,7 +1276,7 @@ let current = { config: null, text: "" };
 let splitOn = false;
 /** Code 2 = siteprofile (look, layout, texts, languages); code 1 = everything else. Each only holds its own keys, so an import overwrites only those. */
 const SITE_KEYS = new Set(["style", "premiumVariant", "birthday", "practiceBrand", "welcomeNameMode", "welcomeLocationMode", "welcomeName",
-  "welcomeNameText", "welcomeLocationText", "texts", "textsEn", "languages", "langTexts", "hideGender", "layout", "background", "customCss"]);
+  "welcomeNameText", "welcomeLocationText", "texts", "textsEn", "languages", "langTexts", "hideGender", "hideSite", "layout", "background", "customCss"]);
 function splitConfig(c) {
   const base = { v: 1 }, site = { v: 1, profile: c.profile };
   for (const [k, v] of Object.entries(c)) if (k !== "v") (SITE_KEYS.has(k) ? site : base)[k] = v;
@@ -1532,6 +1534,13 @@ function showGender(k) {
   x.dispatchEvent(new Event("change", { bubbles: true }));
 }
 const DONE_KEY = "akQrGenerator.pvDone";
+// Vinkje uit = verborgen op de tablet (hideSite in de config). Een vinkje dat grijs is (staat uit op de aanmeldsite) telt niet mee.
+const HIDE_ID = { qr: "pvQr", time: "pvApT", doctor: "pvApW", room: "pvApR", contact: "pvContact" };
+function hiddenSite() { return Object.entries(HIDE_ID).filter(([, id]) => !$(id).checked && !$(id).disabled).map(([k]) => k); }
+function setHideSite(list) {
+  for (const [k, id] of Object.entries(HIDE_ID)) if (!$(id).disabled) $(id).checked = !(list || []).includes(k);
+  if (followReady) followHints();
+}
 let pvScreen = "start", pvKey = "", pvLang = "nl";
 const bdS = { d: "", m: "", y: "", raw: "" };
 
@@ -1555,6 +1564,7 @@ function formValues() {
     profile: $("profile").value, orientation: $("orientation").value, style: $("style").value, premiumVariant: "auto",
     nightly: $("nightly").value, idleRefreshMin: keptIdle, welcomeNameMode: $("welcomeNameMode").value, welcomeLocationMode: $("welcomeLocationMode").value,
     LT, languages: langs, hideGender: [...document.querySelectorAll(".g:not(:checked)")].map(x => x.value),
+    hideSite: hiddenSite(),
     layTile: $("layTile").value, layLogo: $("layLogo").value, layButtons: $("layButtons").value, layValign: layValign(),
     bgMode: $("bgMode").value, bgColor: $("bgColor").value, bgPattern: $("bgPattern").value,
   };
@@ -1901,7 +1911,6 @@ $("pvRestart").onclick = () => {
   try { sessionStorage.clear(); } catch (_) {}
   location.replace(location.pathname + location.search);
 };
-$("pvQr").onchange = () => { pvKey = ""; renderPreview(); };
 for (const c of document.querySelectorAll("#pvOpts [data-sel]")) c.onchange = () => {
   const sel = $(c.dataset.sel);
   sel.value = c.checked ? "show" : "hide";
@@ -1912,7 +1921,7 @@ function syncShowChips() { for (const c of document.querySelectorAll("#pvOpts [d
 try { const o = JSON.parse(localStorage.getItem(DONE_KEY) || "{}"); for (const x of document.querySelectorAll(".pvDone")) if (typeof o[x.id] === "boolean") x.checked = o[x.id]; } catch (_) {}
 for (const x of document.querySelectorAll(".pvDone")) x.onchange = () => {
   try { localStorage.setItem(DONE_KEY, JSON.stringify(Object.fromEntries([...document.querySelectorAll(".pvDone")].map(c => [c.id, c.checked])))); } catch (_) {}
-  pvKey = ""; renderPreview();
+  pvKey = ""; markDirty(); update();
 };
 $("pvToggle").onclick = () => {
   const closed = $("tabletBox").classList.toggle("closed");
@@ -2599,6 +2608,7 @@ function fillForm(c) {
   langs = v.languages;
   renderLangUi();
   if (v.hideGender) for (const x of document.querySelectorAll(".g")) x.checked = !v.hideGender.includes(x.value);
+  setHideSite(v.hideSite);
   syncGenderChips();
   for (const id of ["layTile", "layLogo", "layButtons"]) if (id in v) $(id).value = v[id];
   if (v.layValign) setValign(v.layValign);
@@ -2758,7 +2768,7 @@ $("f").addEventListener("input", markDirty, true);
 $("f").addEventListener("change", markDirty, true);
 $("f").addEventListener("input", update);
 $("f").addEventListener("change", update);
-for (const t of ["input", "change"]) $("pvOpts").addEventListener(t, e => { if (e.target.id !== "pvQr" && !e.target.dataset.sel && !e.target.classList.contains("pvDone")) { markDirty(); update(); } });
+for (const t of ["input", "change"]) $("pvOpts").addEventListener(t, e => { if (!e.target.dataset.sel && !e.target.classList.contains("pvDone")) { markDirty(); update(); } });
 if (!window.isSecureContext || !crypto.subtle) $("pin").disabled = true, $("pin").placeholder = "PIN kan alleen via https worden ingesteld";
 // ------------------------------------------------------------------ studio: dock, panelen, QR-lade, popovers
 let openPanel = null, urlEditing = false;
@@ -2905,7 +2915,7 @@ async function extConnect() {
 { let v = ""; try { v = localStorage.getItem("akExtId") || ""; } catch (_) {}
   $("extId").value = (v === EXT_STORE_ID || v === EXT_DEV_ID) ? "" : v; }
 $("extId").onchange = () => { try { const v = $("extId").value.trim(); if (v && v !== EXT_STORE_ID && v !== EXT_DEV_ID) localStorage.setItem("akExtId", v); else localStorage.removeItem("akExtId"); } catch (_) {} };
-const CHG = { name: "naam", profile: "siteprofiel", style: "stijl", premiumVariant: "variant", fit: "passend maken (altijd aan)", practiceBrand: "praktijkkleuren", birthday: "geboortedatum", layout: "indeling", background: "achtergrond", languages: "talen", texts: "teksten", textsEn: "Engelse teksten", nightly: "nachtelijk onderhoud", camera: "camera", customCss: "eigen opmaak", errorSelector: "foutdetectie", hideGender: "geslacht verbergen", cultureGuard: "cultuurbewaking", pin: "PIN", autoOpen: "aanmeldsite altijd open", original: "originele weergave" };
+const CHG = { name: "naam", profile: "siteprofiel", style: "stijl", premiumVariant: "variant", fit: "passend maken (altijd aan)", practiceBrand: "praktijkkleuren", birthday: "geboortedatum", layout: "indeling", background: "achtergrond", languages: "talen", texts: "teksten", textsEn: "Engelse teksten", nightly: "nachtelijk onderhoud", camera: "camera", customCss: "eigen opmaak", errorSelector: "foutdetectie", hideGender: "geslacht verbergen", hideSite: "onderdelen van de aanmeldsite verbergen", cultureGuard: "cultuurbewaking", pin: "PIN", autoOpen: "aanmeldsite altijd open", original: "originele weergave" };
 const chgName = k => CHG[k] || k;
 function showApplied(r) {
   const box = $("extDone"), list = $("extDoneList"); list.textContent = "";
@@ -3074,13 +3084,19 @@ function siteBrandCss(r) {
 function followHints() {
   for (const id of Object.keys(FOLLOW)) {
     // Geen zichtbare tekst: "Volgt de aanmeldsite" staat alleen in de tooltip van het vinkje.
-    const lab = $(id).closest("label"), base = lab.dataset.tip || "";
-    const eq = siteVals && $(id).checked === !!siteVals[FOLLOW[id]];
+    const inp = $(id), lab = inp.closest("label"), base = lab.dataset.tip || "";
+    const on = siteVals ? !!siteVals[FOLLOW[id]] : null;
+    // Wat de aanmeldsite niet levert kan niet aan: grijs. Zonder ingelezen instellingen blijft het bedienbaar.
+    const locked = on === false;
+    if (locked) inp.checked = false;
+    inp.disabled = locked;
+    const eq = siteVals && inp.checked === on;
     const differs = !!siteVals && !eq;
-    lab.classList.toggle("follows", !!eq);
+    lab.classList.toggle("follows", !!eq && !locked);
     lab.classList.toggle("differs", differs);
-    lab.title = eq ? (base ? base + "\n\nVolgt nu de aanmeldsite." : "Volgt de aanmeldsite.")
-      : differs ? "Wijkt af van de aanmeldsite: daar staat " + FOLLOW_NAME[id] + " " + (siteVals[FOLLOW[id]] ? "aan" : "uit") + ". Alleen het voorbeeld verandert."
+    lab.title = locked ? "Staat uit op de aanmeldsite; zet het daar aan."
+      : eq ? (base ? base + "\n\nVolgt nu de aanmeldsite." : "Volgt de aanmeldsite.")
+      : differs ? "Verborgen op de tablet. Op de aanmeldsite staat " + FOLLOW_NAME[id] + " aan."
       : base;
   }
 }
@@ -3094,13 +3110,13 @@ function followSite(r) {
   S.name = r.administration || SAMPLE0.name; S.loc = (r.location && r.location.name) || SAMPLE0.loc;
   siteReal = { name: !!r.administration, location: !!(r.location && r.location.name) };
   pvKey = ""; renderPreview();
-  for (const [id, key] of Object.entries(FOLLOW)) {
-    const v = !!s[key];
-    if (!prev || !!prev[key] !== v) { if ($(id).checked !== v) { $(id).checked = v; $(id).dispatchEvent(new Event("change", { bubbles: true })); } }
-  }
+  // Staat iets op de aanmeldsite uit: vinkje uit en grijs. Gaat het daar aan, dan staat het hier weer aan; een eigen keuze (verbergen) blijft staan.
+  for (const [id, key] of Object.entries(FOLLOW)) if (!!s[key] && prev && !prev[key]) $(id).checked = true;
   followHints();
+  update();
 }
 for (const id of Object.keys(FOLLOW)) $(id).addEventListener("change", followHints);
+var followReady = true; followHints();
 let siteLoadAt = 0, siteLoading = false;
 async function siteLoad(auto) {
   if (siteLoading) return;
@@ -3130,7 +3146,7 @@ $("siteGo").onclick = async () => {
   try { const id = await extConnect(), r = await extSendTo(id, { t: "showSite", token: extTok }); if (r && r.needPin) { setExtTok(""); pinGateAsk("Voer de PIN opnieuw in."); } } catch (e) { $("extStat").textContent = e.message; }
 };
 // Eén versienummer voor generator, extensie en Android-app (zie AGENTS.md).
-const GEN_VERSION = "1.3.1";
+const GEN_VERSION = "1.3.2";
 $("genVer").textContent = GEN_VERSION;
 function extOpen(open) { $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); }
 $("extBar").onclick = () => extOpen($("extDetail").hidden);
@@ -3155,7 +3171,7 @@ function extRender() {
   $("extCard").dataset.state = extState.ok ? "ok" : "missing";
   if (extState.ok) $("extBarTxt").textContent = "Extensie actief" + (extState.version ? " · v" + extState.version : "");
   updateSiteLinks();
-  $("doneLbl").title = "Instellingen van de aanmeldsite zelf; ze gaan niet mee in de QR-code. Oranje = wijkt af van de aanmeldsite (alleen het voorbeeld). Aanpassen: " + (extState.ok ? "Wijzigen op de aanmeldsite, onder Extensie actief." : "★ Instellingen aanmeldsite, onderin.");
+  $("doneLbl").title = "Wat de tablet laat zien. Vinkje uit = verborgen op de tablet (gaat mee in de QR-code). Grijs = staat uit op de aanmeldsite en kan alleen daar aan. Oranje = verborgen terwijl de aanmeldsite het wel toont. Aanpassen op de aanmeldsite: " + (extState.ok ? "Wijzigen op de aanmeldsite, onder Extensie actief." : "★ Instellingen aanmeldsite, onderin.");
 }
 let extProbing = false;
 async function extProbe() {

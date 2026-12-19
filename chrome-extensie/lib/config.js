@@ -25,6 +25,7 @@
   const VALIGNS = ["top", "center", "bottom"];
   const BG_PATTERNS = ["none", "dots", "grid", "stripes", "waves", "shapes", "glow"];
   const GENDERS = ["vrouw", "nonbinair", "man"];
+  const HIDE_SITE = ["qr", "time", "doctor", "room", "contact"];
   const SITE_KEYS = ["welcome", "qr_button", "manual_button", "checkin_button", "qr_instruction", "qr_loading", "birthday_title",
     "continue_button", "gender_title", "female", "nonbinary", "male", "checked_in_title", "check_contact", "not_found_title",
     "too_late_title", "wid_title", "error_title", "go_to_desk", "next_patient", "back_button"];
@@ -40,7 +41,7 @@
     errorSelector: "", customCss: "", style: "premium", premiumVariant: "auto", fit: true, practiceBrand: true,
     birthday: true, cultureGuard: true, original: false, autoOpen: true,
     welcomeNameMode: "show", welcomeNameText: "", welcomeLocationMode: "show", welcomeLocationText: "",
-    hideGender: [], layout: { tile: 100, logo: 100, buttons: 100, valign: "center" }, background: { color: "", pattern: "none" },
+    hideGender: [], hideSite: [], layout: { tile: 100, logo: 100, buttons: 100, valign: "center" }, background: { color: "", pattern: "none" },
     languages: [], texts: {}, textsEn: {}, replacements: "", replacementsEn: "", langTexts: {},
     configUrl: "", configRefreshMin: 60,
   });
@@ -280,6 +281,12 @@
       if (!set.every(g => GENDERS.includes(g)) || set.length >= GENDERS.length) return err("Ongeldige geslachtskeuzes");
       patch.hideGender = set;
     }
+    if (has("hideSite")) {
+      if (!Array.isArray(json.hideSite)) return err("hideSite moet een lijst zijn");
+      const set = [...new Set(json.hideSite.map(String))];
+      if (!set.every(g => HIDE_SITE.includes(g))) return err("Ongeldige onderdelen in hideSite");
+      patch.hideSite = HIDE_SITE.filter(g => set.includes(g));
+    }
     if (has("layout")) {
       if (!isObj(json.layout)) return err("layout moet een object zijn");
       const o = json.layout, lay = {};
@@ -382,7 +389,7 @@
     const c = await load(), j = { v: VERSION };
     const keep = ["name", "profile", "pin", "camera", "updateUrl", "nightly", "idleRefreshMin", "wakeReloadMin", "reloadAttempts",
       "softCleanAttempts", "autoFullWipe", "escalationMin", "errorSelector", "customCss", "style", "premiumVariant", "fit", "practiceBrand", "birthday",
-      "welcomeNameMode", "welcomeNameText", "welcomeLocationMode", "welcomeLocationText", "cultureGuard", "hideGender", "layout", "background", "languages"];
+      "welcomeNameMode", "welcomeNameText", "welcomeLocationMode", "welcomeLocationText", "cultureGuard", "hideGender", "hideSite", "layout", "background", "languages"];
     for (const k of keep) {
       const empty = c[k] === "" || (Array.isArray(c[k]) && !c[k].length);
       if (!empty || ["profile", "nightly", "updateUrl", "style"].includes(k)) j[k] = clone(c[k]);

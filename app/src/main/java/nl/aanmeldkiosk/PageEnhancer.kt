@@ -69,6 +69,7 @@ object PageEnhancer {
                 .put("locTextEn", prefs.namedTextsEn[Languages.LOCATION] ?: prefs.welcomeLocationText))
             .put("langs", if (site) Languages.pageData(ctx, prefs) else org.json.JSONArray())
             .put("hideGender", org.json.JSONArray(if (site) prefs.hiddenGenders.toList() else emptyList()))
+            .put("hideSite", org.json.JSONArray(if (site) KioskPrefs.HIDE_SITE.filter { it in prefs.hiddenSite } else emptyList()))
             .put("smartBirthday", site && prefs.smartBirthday)
             .put("fit", site && prefs.fitToScreen)
             .put("brand", site && prefs.enhancedLook && prefs.practiceBrand)

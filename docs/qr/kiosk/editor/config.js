@@ -12,7 +12,7 @@
  *
  * Waarden (values) heten zoals de velden van de generator: name, url, loginUser, profile, orientation, pin (een
  * al berekende hash of ""), style, premiumVariant, BOOLS (birthday, practiceBrand, ...), nightly, idleRefreshMin,
- * welcomeNameMode, welcomeLocationMode, LT (eigen teksten per taal), languages, hideGender, layTile, layLogo,
+ * welcomeNameMode, welcomeLocationMode, LT (eigen teksten per taal), languages, hideGender, hideSite, layTile, layLogo,
  * layButtons, layValign, bgMode ("" | "brand" | "custom"), bgColor, bgPattern en extra (object of null).
  * Controles met een foutmelding (https, PIN, JSON) en de PIN-hash blijven bij de aanroeper.
  *
@@ -45,6 +45,7 @@
     bgPattern: ["none", "dots", "grid", "stripes", "waves", "shapes", "glow"],
   };
   const GENDERS = ["vrouw", "nonbinair", "man"];
+  const HIDE_SITE = ["qr", "time", "doctor", "room", "contact"];
 
   function cleanTexts(o) {
     const out = {};
@@ -86,6 +87,8 @@
     for (const code of Object.keys(LT)) if (code !== "nl" && code !== "en") { const m = cleanTexts(LT[code]); if (Object.keys(m).length) lt[code] = m; }
     if (Object.keys(lt).length || langs.length) c.langTexts = lt;
     c.hideGender = (v.hideGender || []).slice();
+    // Always written out, so a new code also makes hidden parts visible again on a tablet.
+    c.hideSite = HIDE_SITE.filter(k => (v.hideSite || []).includes(k));
     // Always written out, so "Indeling herstellen" and "Zoals de stijl" also reset a tablet.
     c.layout = { tile: +v.layTile, logo: +v.layLogo, buttons: +v.layButtons, valign: v.layValign };
     c.background = { color: v.bgMode === "custom" ? String(v.bgColor).toLowerCase() : v.bgMode, pattern: v.bgPattern };
@@ -138,6 +141,7 @@
     if ((x = take("langTexts", x => plain(x) && Object.entries(x).every(([k, o]) => LANG_CODE.test(k) && k !== "nl" && k !== "en" && plainObj(o)))) !== undefined)
       for (const [k, o] of Object.entries(x)) out.LT[k] = { ...o };
     if ((x = take("hideGender", x => Array.isArray(x) && x.length < 3 && x.every(g => GENDERS.includes(g)))) !== undefined) out.hideGender = x.slice();
+    if ((x = take("hideSite", x => Array.isArray(x) && x.every(g => HIDE_SITE.includes(g)))) !== undefined) out.hideSite = HIDE_SITE.filter(k => x.includes(k));
     const lay = rest.layout;
     if (plain(lay)) {
       const pct = n => Number.isInteger(n) && n >= 60 && n <= 160;
@@ -168,7 +172,7 @@
   /** values with the defaults filled in for everything that is missing. */
   function withDefaults(values) {
     return Object.assign({ layTile: 100, layLogo: 100, layButtons: 100, layValign: "center", bgMode: "", bgColor: "#ffffff", bgPattern: "none",
-      hideGender: [], LT: { nl: {}, en: {} }, languages: [], idleRefreshMin: 0, name: "", loginUser: "", pin: "", extra: null }, DEFAULTS, values);
+      hideGender: [], hideSite: [], LT: { nl: {}, en: {} }, languages: [], idleRefreshMin: 0, name: "", loginUser: "", pin: "", extra: null }, DEFAULTS, values);
   }
 
   E.config = { DEFAULTS, BOOLS, CHOICES, fromValues, toValues, ownTexts, cleanTexts, withDefaults };

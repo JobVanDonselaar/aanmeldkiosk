@@ -28,6 +28,10 @@ require("../lib/log.js");
   assert(config.validate({ v: 1, loginUser: "a@b.nl" }).ignored.some(i => i.key === "loginUser"));
   assert(!config.validate({ v: 2 }).ok && !config.validate({}).ok);
   assert(!config.validate({ v: 1, layout: { tile: 10 } }).ok);
+  // hideSite: lijst met bekende onderdelen, vaste volgorde; oude config zonder sleutel blijft geldig
+  assert.deepStrictEqual(config.validate({ v: 1, hideSite: ["contact", "qr", "qr"] }).patch.hideSite, ["qr", "contact"]);
+  assert(!config.validate({ v: 1, hideSite: ["qr", "foto"] }).ok && !config.validate({ v: 1, hideSite: "qr" }).ok);
+  assert(config.validate({ v: 1, camera: true }).ok && !("hideSite" in config.validate({ v: 1, camera: true }).patch));
   assert(!config.validate({ v: 1, pin: "1234" }).ok);
   // PIN
   const h = await pin.hash("1234");

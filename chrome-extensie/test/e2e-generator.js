@@ -144,12 +144,19 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await send("Page.reload", {}, S); await sleep(3000);
     check("#ak= wordt ingelezen (naam in het formulier)", await waitFor(async () => (await ev("document.getElementById('name').value")) === "Uit extensie", 8000), await ev("document.getElementById('name').value"));
 
+    // config met hideSite laadt: die vinkjes staan uit (zonder ingelezen site bedienbaar), de rest aan
+    const akHide = await AK.config.encode({ v: 1, name: "Verberg", url: URL_, hideSite: ["contact", "room"] });
+    await send("Page.navigate", { url: GEN + "#ak=" + encodeURIComponent(akHide) }, S); await sleep(300);
+    await send("Page.reload", {}, S); await sleep(3000);
+    check("config met hideSite laadt: Kamer en Contactgegevens uit, overige aan", await waitFor(async () => (await ev("document.getElementById('name').value")) === "Verberg" && await ev("(()=>{const c=i=>document.getElementById(i).checked; return !c('pvApR') && !c('pvContact') && c('pvQr') && c('pvApT') && c('pvApW')})()"), 8000));
+    check("export: hideSite = room, contact", await (async () => { await sleep(1500); const d = await AK.config.decode(await ev("(current && current.text) || ''")); return d && JSON.stringify(d.hideSite) === JSON.stringify(["room", "contact"]); })());
     // Oude config met layout.valign "top" laadt zonder fout; nieuwe export zet center, de schuifjes blijven
     const akTop = await AK.config.encode({ v: 1, name: "Oud", url: URL_, layout: { tile: 120, logo: 100, buttons: 100, valign: "top" }, premiumVariant: "lite", fit: false, cultureGuard: false, camera: false });
     await send("Page.navigate", { url: GEN + "#ak=" + encodeURIComponent(akTop) }, S); await sleep(300);
     await send("Page.reload", {}, S); await sleep(3000);
     check("oude config (valign top, fit/cultureGuard/camera false) laadt; schuif Kaart 120", await waitFor(async () => (await ev("document.getElementById('name').value")) === "Oud" && (await ev("document.getElementById('layTile').value")) === "120", 8000));
     check("export van oude config: valign center, fit en cultureGuard true", await (async () => { await sleep(1500); const d = await AK.config.decode(await ev("(current && current.text) || ''")); return d && d.layout && d.layout.valign === "center" && d.premiumVariant === "auto" && d.layout.tile === 120 && d.fit === true && d.cultureGuard === true; })());
+    check("oude config zonder hideSite: export heeft een lege lijst, niets verborgen", await (async () => { const d = await AK.config.decode(await ev("(current && current.text) || ''")); return d && Array.isArray(d.hideSite) && d.hideSite.length === 0 && await ev("['pvQr','pvApT','pvApW','pvApR','pvContact'].every(i=>document.getElementById(i).checked)"); })());
 
     // Doc van een verse (oude) extensie: profile "geen" op de aanmeldfunctie → generator toont de aanmeldfunctie, niet "Gewone website"
     const akGeen = await AK.config.encode({ v: 1, name: "Vers", url: "https://aanmeldfunctie.exquise.nl/", profile: "geen", pin: "" });
@@ -167,7 +174,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     const STUB = `(()=>{ const TOK='a'.repeat(32); let fails=0; window.__calls=[];
       window.chrome = window.chrome || {}; chrome.runtime = chrome.runtime || {};
       chrome.runtime.sendMessage = (id, msg, cb) => { window.__calls.push(msg.t); let r;
-        if (msg.t==='ping') r={ok:true,version:'1.3.1',id,hasPin:true};
+        if (msg.t==='ping') r={ok:true,version:'1.3.2',id,hasPin:true};
         else if (msg.t==='checkPin') { if (msg.pin==='1234') r={ok:true,token:TOK}; else { fails++; r={ok:false,wrong:true,attemptsLeft:5-fails}; } }
         else if (msg.t==='showSite') r={ok:true};
         else if (msg.t==='showPortrait') { window.__avail = msg.avail; r = msg.token===TOK ? {ok:true,width:540,height:864} : {ok:false,needPin:true}; }
@@ -177,7 +184,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
         else if (msg.t==='undoConfig') r = msg.token===TOK ? {ok:true,undone:true} : {ok:false,needPin:true};
         else if (msg.t==='getSiteSettings' && window.__err) r={ok:false,error:window.__err};
         else if (msg.t==='getSiteSettings') r = msg.token===TOK ? {ok:true,location:{id:800000,name:'Kwadijk'},administration:'Praktijk X',licence:'Licentie Y',user:window.__user===undefined?'jan@praktijk.nl':window.__user,
-          settings:{color:window.__color||'#4400FF',logo:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',before:120,after:120,widCheck:true,useQrCode:window.__qr!==false,showAppointmentTime:true,showDoctorName:true,showRoomName:true,showContactInfo:true,secondsOnScreen:25},
+          settings:{color:window.__color||'#4400FF',logo:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',before:120,after:120,widCheck:true,useQrCode:window.__qr!==false,showAppointmentTime:true,showDoctorName:true,showRoomName:window.__room!==false,showContactInfo:true,secondsOnScreen:25},
           welcome:{locationName:'Kwadijk',message:'Welkom in Kwadijk'}} : {ok:false,needPin:true,error:'PIN nodig'};
         else if (msg.t==='openSiteSettings') r = msg.token===TOK ? {ok:true} : {ok:false,needPin:true};
         else r={ok:false,error:'onbekend'};
@@ -291,7 +298,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
       await shot("generator-extensie-uitgeklapt.png");
       await ev("document.querySelector('.dock').click(); true"); await sleep(300);
       check("klik buiten het extensieblok klapt het in", await ev("document.getElementById('extDetail').hidden"));
-      check("help toont versie 1.3.1, gelijk aan manifest", await ev("document.getElementById('genVer').textContent") === JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8")).version);
+      check("help toont versie 1.3.2, gelijk aan manifest", await ev("document.getElementById('genVer').textContent") === JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8")).version);
       check("kop linksboven: 'Tablet installeren' met pijltje", await ev("/Tablet installeren/.test(document.getElementById('bApk').textContent) && !!document.querySelector('#bApk .brandGo')"));
     }
     // PIN van deze browser (hash) gaat mee in de QR; "Andere PIN" om een andere te kiezen
@@ -428,16 +435,30 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     // voorbeeld-opties volgen de aanmeldsite (QR aan op de site → vinkje QR aan, hint), met de hand wijzigen kan
     check("QR-vinkje volgt de site (aan); 'volgt de aanmeldsite' alleen in de tooltip, geen i-tje of zichtbare tekst", await ev("(()=>{const l=document.getElementById('pvQr').closest('label'); return document.getElementById('pvQr').checked && /Volgt nu de aanmeldsite/.test(l.title) && !/volgt/i.test(l.textContent) && !l.querySelector('.info')})()"));
     await ev("document.getElementById('pvQr').click(); true"); await sleep(200);
-    check("met de hand uitzetten kan; oranje waarschuwing met tooltip", await ev("!document.getElementById('pvQr').checked && !/Volgt nu/.test(document.getElementById('pvQr').closest('label').title) && document.getElementById('pvQr').closest('label').classList.contains('differs') && /Wijkt af van de aanmeldsite: daar staat QR-aanmelden aan/.test(document.getElementById('pvQr').closest('label').title)"));
+    check("met de hand uitzetten kan; oranje waarschuwing met nieuwe tooltip (verborgen op de tablet)", await ev("!document.getElementById('pvQr').checked && !/Volgt nu/.test(document.getElementById('pvQr').closest('label').title) && document.getElementById('pvQr').closest('label').classList.contains('differs') && document.getElementById('pvQr').closest('label').title==='Verborgen op de tablet. Op de aanmeldsite staat QR-aanmelden aan.' && !/Alleen het voorbeeld/.test(document.getElementById('pvQr').closest('label').title)"));
+    check("QR uit: hideSite = qr zit in de gedecodeerde QR", await (async () => { await sleep(1500); const d = await AK.config.decode(await ev("(current && current.text) || ''")); return d && JSON.stringify(d.hideSite) === '["qr"]'; })());
     await shot("qr-vinkje-wijkt-af.png");
     await ev("document.getElementById('pvQr').click(); true"); await sleep(200);
     check("terugzetten: waarschuwing weg", await ev("!document.getElementById('pvQr').closest('label').classList.contains('differs')"));
-    check("kopje 'Zoals in de aanmeldsite' zonder i-tje, uitleg in de tooltip", await ev("(()=>{const l=document.getElementById('doneLbl'); return !l.querySelector('.info') && /gaan niet mee in de QR-code/.test(l.title)})()"));
+    check("QR weer aan: hideSite leeg", await (async () => { await sleep(1500); const d = await AK.config.decode(await ev("(current && current.text) || ''")); return d && Array.isArray(d.hideSite) && d.hideSite.length === 0; })());
+    check("QR-chip: tooltip zegt niet meer dat het alleen het voorbeeld is", await ev("(()=>{const l=document.getElementById('pvQr').closest('label'); return !/Alleen voor het voorbeeld/.test(l.dataset.tip) && /verborgen op de tablet/i.test(l.dataset.tip)})()"));
+    check("kopje 'Zoals in de aanmeldsite' zonder i-tje, uitleg in de tooltip", await ev("(()=>{const l=document.getElementById('doneLbl'); return !l.querySelector('.info') && /gaat mee in de QR-code/.test(l.title) && !/niet mee/.test(l.title)})()"));
     check("Aangemeld-vinkjes volgen de site (alle vier aan, geen waarschuwing)", await ev("['pvApT','pvApW','pvApR','pvContact'].every(id=>{const c=document.getElementById(id); return c.checked && !c.closest('label').classList.contains('differs')})"));
     await ev("document.querySelector('[data-tab=done]').click(); document.getElementById('pvApR').click(); true"); await sleep(300);
-    check("Kamer uitzetten: oranje waarschuwing 'daar staat de kamer aan'", await ev("(()=>{const l=document.getElementById('pvApR').closest('label'); return l.classList.contains('differs') && /daar staat de kamer aan/.test(l.title)})()"));
+    check("Kamer uitzetten: oranje waarschuwing 'Op de aanmeldsite staat de kamer aan'", await ev("(()=>{const l=document.getElementById('pvApR').closest('label'); return l.classList.contains('differs') && /Verborgen op de tablet\\. Op de aanmeldsite staat de kamer aan\\./.test(l.title)})()"));
+    check("Kamer uit: hideSite = room in de gedecodeerde QR", await (async () => { await sleep(1500); const d = await AK.config.decode(await ev("(current && current.text) || ''")); return d && JSON.stringify(d.hideSite) === '["room"]'; })());
     await shot("aangemeld-vinkje-wijkt-af.png");
-    await ev("document.getElementById('pvApR').click(); document.querySelector('[data-tab=start]').click(); true"); await sleep(300);
+    await ev("document.getElementById('pvApR').click(); true"); await sleep(300);
+    // Staat de kamer op de aanmeldsite uit: vinkje grijs (disabled) en niet aan te zetten; niet in hideSite
+    await ev("(()=>{window.__room=false; document.getElementById('siteRead').click(); return true})()"); await sleep(1500);
+    check("site zonder kamer: vinkje Kamer uit en disabled, tooltip 'Staat uit op de aanmeldsite; zet het daar aan.', niet oranje", await ev("(()=>{const i=document.getElementById('pvApR'), l=i.closest('label'); return i.disabled && !i.checked && l.title==='Staat uit op de aanmeldsite; zet het daar aan.' && !l.classList.contains('differs')})()"));
+    await ev("document.getElementById('pvApR').click(); true"); await sleep(200);
+    check("grijs vinkje is niet aan te zetten", await ev("!document.getElementById('pvApR').checked"));
+    check("grijs vinkje telt niet mee in hideSite", await (async () => { await sleep(1500); const d = await AK.config.decode(await ev("(current && current.text) || ''")); return d && Array.isArray(d.hideSite) && !d.hideSite.includes("room"); })());
+    await shot("aangemeld-vinkje-grijs.png");
+    await ev("(()=>{window.__room=true; document.getElementById('siteRead').click(); return true})()"); await sleep(1500);
+    check("site met kamer weer aan: vinkje weer bedienbaar en aan", await ev("(()=>{const i=document.getElementById('pvApR'); return !i.disabled && i.checked})()"));
+    await ev("document.querySelector('[data-tab=start]').click(); true"); await sleep(300);
     await ev("document.getElementById('pvQr').click(); true"); await sleep(200);
     check("uitgeklapt blok: knop 'Wijzigen op de aanmeldsite' en de regel over terugkomen", await ev("!!document.getElementById('siteChange') && /Na Opslaan: kom hier terug/.test(document.getElementById('extDetail').textContent) && /Patiëntgegevens in beeld/.test(document.getElementById('extDetail').textContent) && /Accentkleur/.test(document.getElementById('extDetail').textContent)"));
     await ev("document.getElementById('siteChange').click(); true"); await sleep(600);
@@ -457,6 +478,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     check("na tonen staat er 'Voorbeeld sluiten' en de knop is actief", await ev("document.getElementById('pvPortrait').getAttribute('aria-pressed')==='true' && /Voorbeeld sluiten/.test(document.getElementById('pvPortraitTxt').textContent)"));
     await ev("document.getElementById('pvPortrait').click(); true"); await sleep(500);
     check("tweede klik stuurt endPortrait", await ev("window.__calls.includes('endPortrait') && document.getElementById('pvPortraitTxt').textContent==='Voorbeeld'"));
+    await ev("document.getElementById('siteRead').click(); true"); await sleep(800);   // verse uitlezing: het 5-secondenvenster begint nu
     const calls0 = await ev("window.__calls.filter(c=>c==='getSiteSettings').length");
     await ev("window.__color='#112233'; document.dispatchEvent(new Event('visibilitychange')); true"); await sleep(600);
     check("binnen 5 s geen tweede uitleesverzoek", (await ev("window.__calls.filter(c=>c==='getSiteSettings').length")) === calls0);

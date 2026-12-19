@@ -563,14 +563,20 @@ vanzelf naar het scherm waar die instelling over gaat.
 
 **Direct onder het voorbeeld** staan de keuzes die bij het getoonde scherm horen, als vinkjes:
 
-- *Startscherm*: **Knop "Ik heb een QR code" tonen** (alleen voor het voorbeeld; de knop zelf
-  zet je aan in de instellingen van de aanmeldsite);
-- *Aangemeld*: **Tijdstip afspraak**, **Behandelaar naam**, **Kamernaam** en **Contactgegevens
-  patiënt** (standaard aan), onder het label *Zoals in de aanmeldsite*. Dit zijn de instellingen
-  *Bericht* van de aanmeldsite zelf: zet ze gelijk aan wat daar staat, dan klopt het voorbeeld.
-  Ze gaan niet mee in de QR-code (aanpassen doe je in de aanmeldsite: met de extensie via
-  **Wijzigen op de aanmeldsite** in de uitleeskaart, zonder extensie via de bladwijzer
-  *★ Instellingen aanmeldsite* in de zijbalk);
+- *Startscherm*: **QR** (de knop "Ik heb een QR code"). Zet je het vinkje uit, dan is de knop
+  op de tablet verborgen;
+- *Aangemeld*: **Tijdstip**, **Behandelaar**, **Kamer** en **Contactgegevens** (standaard aan),
+  onder het label *Zoals in de aanmeldsite*. Vinkje uit = dat onderdeel is op de tablet
+  verborgen (bij de afspraakzin valt dat stuk uit de zin; zonder QR-knop heet de andere knop
+  *Aanmelden*); dit gaat mee in de QR-code.
+  Aanzetten wat de aanmeldsite zelf niet toont kan niet: de aanmeldsite levert het niet.
+  Met de extensie worden de instellingen van de aanmeldsite uitgelezen: staat iets daar uit,
+  dan is het vinkje grijs en niet aan te zetten (tooltip: *Staat uit op de aanmeldsite; zet
+  het daar aan.*). Zet je een vinkje uit terwijl het daar aan staat, dan kleurt het oranje
+  (*Verborgen op de tablet. Op de aanmeldsite staat … aan.*). Zonder extensie zijn de vinkjes
+  gewoon te bedienen. Aanpassen op de aanmeldsite zelf: met de extensie via **Wijzigen op de
+  aanmeldsite** in de uitleeskaart, zonder extensie via de bladwijzer
+  *★ Instellingen aanmeldsite* in de zijbalk;
 - *Geboortedatum*: **Makkelijke geboortedatum-invoer** (standaard aan) – de datum in één keer
   intikken, met controle op fouten;
 - *Geslacht*: **Non-binair tonen** (standaard aan). Vrouw en Man staan altijd aan. Zet je het

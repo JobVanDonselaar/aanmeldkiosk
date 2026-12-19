@@ -29,6 +29,7 @@ import javax.crypto.spec.SecretKeySpec
  *  premiumVariant    "auto" | "full" | "lite"
  *  orientation       "auto" (follow the tablet) | "landscape" | "portrait"
  *  hideGender        ["vrouw","nonbinair","man"] subset
+ *  hideSite          ["qr","time","doctor","room","contact"] subset: parts of the check-in site hidden on the tablet
  *  layout            {"tile":100,"logo":100,"buttons":100,"valign":"center"}  sizes in % (60–160), valign top|center|bottom
  *  background        {"color":""|"brand"|"#rrggbb","pattern":"none"|"dots"|"grid"|"stripes"|"waves"|"shapes"|"glow"}
  *  updateUrl         https or "" (off)
@@ -153,6 +154,7 @@ object KioskConfig {
             j.put("welcomeName", prefs.welcomeNameMode != "hide")
             j.put("cultureGuard", prefs.cultureGuard)
             j.put("hideGender", JSONArray(prefs.hiddenGenders.toList()))
+            j.put("hideSite", JSONArray(KioskPrefs.HIDE_SITE.filter { it in prefs.hiddenSite }))
             j.put("layout", JSONObject().put("tile", prefs.layoutTile).put("logo", prefs.layoutLogo)
                 .put("buttons", prefs.layoutButtons).put("valign", prefs.layoutValign))
             j.put("background", JSONObject().put("color", prefs.bgColor).put("pattern", prefs.bgPattern))
@@ -256,6 +258,13 @@ object KioskConfig {
             val set = (0 until arr.length()).map { arr.optString(it) }.toSet()
             if (!KioskPrefs.GENDERS.keys.containsAll(set) || set.size >= KioskPrefs.GENDERS.size) return err("Ongeldige geslachtskeuzes")
             if (set != prefs.hiddenGenders) ops += "geslachtsvraag" to { prefs.hiddenGenders = set }
+        }
+
+        if (json.has("hideSite")) {
+            val arr = json.optJSONArray("hideSite") ?: return err("hideSite moet een lijst zijn")
+            val set = (0 until arr.length()).map { arr.optString(it) }.toSet()
+            if (!KioskPrefs.HIDE_SITE.containsAll(set)) return err("Ongeldige onderdelen in hideSite")
+            if (set != prefs.hiddenSite) ops += "verborgen onderdelen" to { prefs.hiddenSite = set }
         }
 
         if (json.has("layout")) {

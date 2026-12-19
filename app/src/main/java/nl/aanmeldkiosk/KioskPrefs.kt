@@ -424,7 +424,13 @@ class KioskPrefs(context: Context) {
         set(v) = sp.edit().putStringSet("hiddenGenders", v.filter { it in GENDERS }.toSet()
             .let { if (it.size >= GENDERS.size) emptySet() else it }).apply()
 
+    /** Parts of the check-in site hidden on the tablet (keys from [HIDE_SITE]): QR button, appointment time/doctor/room, contact details. */
+    var hiddenSite: Set<String>
+        get() = (sp.getStringSet("hiddenSite", emptySet()) ?: emptySet()).filter { it in HIDE_SITE }.toSet()
+        set(v) = sp.edit().putStringSet("hiddenSite", v.filter { it in HIDE_SITE }.toSet()).apply()
+
     companion object {
+        val HIDE_SITE = listOf("qr", "time", "doctor", "room", "contact")
         const val PROFILE_SITE = "blazor-aanmelden"
         /** Earlier id of [PROFILE_SITE]; still accepted on import and in managed config. */
         const val PROFILE_LEGACY = "aanmeldfunctie"
