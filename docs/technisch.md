@@ -165,6 +165,10 @@ zaten beide erin en blokkeerde Play Protect de app. De test moet uitwijzen of Pl
 installer zonder apparaatbeheerder wel toelaat. Gevolg: device owner (hieronder) kan alleen met een
 eigen build met `-PdeviceAdmin=true`.
 
+**Uitkomst (december 2026, update naar 1.4.0):** Play Protect blokkeert variant A niet. Het toont een
+waarschuwing met *Meer details > Toch installeren*; daarna installeert de update gewoon. De
+ingebouwde installer blijft dus aan.
+
 - **Waarschuwing met *Meer details*:** kies *Meer details > Toch installeren*.
 - **Geblokkeerd zonder installatie-optie:** zet tijdelijk *Play Store > profielicoon > Play
   Protect > tandwiel > Apps scannen met Play Protect* uit, installeer en zet het daarna weer aan.

@@ -10,8 +10,9 @@ Antwoord in het Nederlands, kort en zakelijk. De handleiding staat in `README.md
   aanmeldfunctie vooraf in.
 - **In-app installer (Play Protect-test, variant A):** sinds 1.5.3 standaard aan, zonder
   apparaatbeheerder (`-PinAppInstall=false` / `-PdeviceAdmin=true` voor de oude opzet). Play Protect
-  blokkeerde v1.3.5 (installer mét apparaatbeheerder). Blokkeert Play Protect variant A ook, dan
-  de installer weer uitzetten. Er zijn nog geen productietablets.
+  blokkeerde v1.3.5 (installer mét apparaatbeheerder). Variant A getest bij de update naar 1.4.0:
+  alleen een waarschuwing met *Toch installeren*, geen blokkade, dus de installer blijft aan.
+  Er zijn nog geen productietablets.
 - **Echte aanmeldsite:** nooit op *Uitloggen* of *Opnieuw instellen* drukken, `/Licence/Select` niet
   bezoeken, site-instellingen alleen lezen (een POST overschrijft het hele object).
 - **Geen adb** op tablets van de praktijk.
