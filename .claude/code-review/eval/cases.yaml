@@ -1,0 +1,31 @@
+cases:
+  - name: sha-d364eb3
+    base: 1e2e7767e8872a3d7ff8b6652cd29bac9dbb1466
+    head: d364eb37eaaa1e482295e0d651f8d1371704171a
+    expected_findings:
+      - file: docs/qr/index.html
+        line: 1645
+        severity: important
+        summary: "De knoppen Liggend/Staand bij het voorbeeld schrijven nu ook de stand van de tablet weg (setField(\"orientation\", pvOrient)), en de keuze Automatisch is verwijderd. Eén klik om het voorbeeld te bekijken zet de tablet daardoor vast in die stand, en er is geen weg terug naar automatisch; de keuze wordt bovendien bewaard voor volgende QR-codes."
+        failure_scenario: "Iemand klikt op Staand om het voorbeeld staand te bekijken en maakt daarna de QR-code. De tablet blijft dan staand, ook met automatisch draaien aan, en een nieuwe QR-code uit dezelfde generator zet hem opnieuw op staand."
+    source: "fix aa39e9c, 6566c2f"
+  - name: sha-455234f
+    base: 2fb1e85eb77159bd2fa31f1f39de59eca3d8b798
+    head: 455234f2c0e2126f8f543670de9e0d99e07304ff
+    expected_findings:
+      - file: chrome-extensie/lib/config.js
+        line: 37
+        severity: important
+        summary: "Het site-adres ligt nu vast op de aanmeldfunctie, maar DEFAULTS.profile blijft \"geen\" (Gewone website). exportDoc stuurt profile altijd mee, dus een verse extensie geeft de generator \"Gewone website\" door; daar is de profielkeuze verborgen en de QR-code krijgt geen aanmeldfunctie-profiel."
+        failure_scenario: "Een net geïnstalleerde extensie, menu > Openen in generator: de generator toont Gewone website, en een tablet die de daaruit gemaakte QR-code scant, krijgt geen aanpassingen voor de aanmeldfunctie."
+    source: fix c0e8940
+  - name: sha-1ac0b48
+    base: 2c61c1101f7db1f1ed580dd8ddc3d83421f7b44a
+    head: 1ac0b48c09fc001dc063314ea6db1ae5bfb5190a
+    expected_findings: []
+    source: healthy
+  - name: sha-9deee3a
+    base: 4e8e2279e5c12ab83c38abe6add496b2a63d5167
+    head: 9deee3a8ddd16d7ad61249dc2f6606b087172da4
+    expected_findings: []
+    source: healthy
