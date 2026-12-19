@@ -75,9 +75,14 @@ class ApkInstaller : UpdateInstaller {
     override fun onResume(activity: Activity) {
         if (pendingConfirm != null) {
             activityRef = WeakReference(activity)
-            // Back in the kiosk while Android's confirmation is still open-ended (e.g. it was closed
-            // without a choice): offer to show it again instead of waiting forever.
-            main.postDelayed({ if (pendingConfirm != null && busy) offerRetry() }, 4000)
+            // Back in the kiosk after Android's confirmation. After 'Installeren' Android needs a
+            // while before the result arrives (old tablets: 10-30 s); opening the confirmation again
+            // in that time aborts the running install ("Session relinquished"). So wait, and only
+            // offer to show it again when no result came at all (closed without a choice).
+            if (progress == null) showProgress()
+            setStatus("Installeren\u2026 even geduld", -1)
+            main.removeCallbacks(retryCheck)
+            main.postDelayed(retryCheck, RETRY_AFTER_MS)
             return
         }
         val pending = waitingForPermission ?: return
@@ -271,8 +276,16 @@ class ApkInstaller : UpdateInstaller {
         }
     }
 
+    private val retryCheck = Runnable { if (pendingConfirm != null && busy) offerRetry() }
+    private var retryDialog: AlertDialog? = null
+
     private fun handleResult(ctx: Context, status: Int, message: String?, intent: Intent) {
-        if (status != PackageInstaller.STATUS_PENDING_USER_ACTION) pendingConfirm = null
+        if (status != PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            pendingConfirm = null
+            main.removeCallbacks(retryCheck)
+            try { retryDialog?.dismiss() } catch (_: Exception) {}
+            retryDialog = null
+        }
         when (status) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 val confirm = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java)
@@ -375,12 +388,19 @@ class ApkInstaller : UpdateInstaller {
         val confirm = pendingConfirm ?: return
         if (activity.isFinishing || activity.isDestroyed) return
         dismissProgress()
-        AlertDialog.Builder(activity)
+        retryDialog = AlertDialog.Builder(activity)
             .setTitle("Update nog niet bevestigd")
             .setMessage("Het bevestigingsscherm van Android is gesloten zonder keuze. " +
                 "Tik op 'Opnieuw' en kies daar 'Bijwerken'.")
             .setCancelable(false)
             .setPositiveButton("Opnieuw") { _, _ ->
+                retryDialog = null
+                if (activity.packageManager.packageInstaller.getSessionInfo(sessionId) == null) {
+                    // The session is gone (installed, aborted or cleaned up by Android): nothing to confirm.
+                    abandon(activity)
+                    showFailure(Fail("Update niet afgerond", "Android heeft de update afgebroken. Probeer het opnieuw."))
+                    return@setPositiveButton
+                }
                 showProgress()
                 setStatus("Kies 'Bijwerken' in het scherm van Android…", -1)
                 host?.suspendKiosk()
@@ -392,6 +412,7 @@ class ApkInstaller : UpdateInstaller {
                 }
             }
             .setNegativeButton("Annuleren") { _, _ ->
+                retryDialog = null
                 abandon(activity)
                 host?.log("Update geannuleerd")
             }
@@ -423,6 +444,7 @@ class ApkInstaller : UpdateInstaller {
 
     companion object {
         private const val TAG = "Aanmeldkiosk"
+        private const val RETRY_AFTER_MS = 30_000L
         private var current: ApkInstaller? = null
 
         fun onResult(ctx: Context, status: Int, message: String?, intent: Intent) {
