@@ -108,11 +108,11 @@ Alle screenshots zijn 1280×800, 24-bit PNG zonder alfakanaal, met nepgegevens (
 
 | Bestand | Toont |
 |---|---|
-| `screenshot-1-generator.png` | Generator met voorbeeld-tablet en de uitleeskaart "Extensie actief" (instellingen en logo van de aanmeldsite) |
+| `screenshot-1-generator.png` | Generator met de uitleeskaart "Extensie actief" (instellingen en logo van de aanmeldsite) en het paneel Algemeen open |
 | `screenshot-2-eerste-start.png` | Eerste start: Deze computer instellen / Instel-QR-code scannen |
-| `screenshot-3-pin.png` | PIN-scherm met 4 bolletjes en toetsenblok |
-| `screenshot-4-aangemeld-voorbeeld.png` | Voorbeeld van het aangepaste scherm "U bent aangemeld" met logo en accentkleur |
-| `screenshot-5-stijl-en-logo.png` | Stijl, logo en achtergrondkleur kiezen in de generator |
+| `screenshot-3-staand.png` | Generator in staande stand, met de knop "Echte site staand bekijken" linksonder |
+| `screenshot-4-aangemeld-voorbeeld.png` | Voorbeeld van het scherm "U bent aangemeld" in de accentkleur, met het paneel Stijl open |
+| `screenshot-5-android-tablet.png` | Paneel Android-tablet: Microsoft-account, scherm vastzetten, als startscherm, updates melden |
 | `promotegel-440x280.png` | Kleine promotietegel (verplicht) |
 
 Het pictogram van 128×128 komt uit het pakket zelf (`icons/`, door de integratiesessie). De grote
