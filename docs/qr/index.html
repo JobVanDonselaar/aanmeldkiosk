@@ -132,9 +132,7 @@
   #pvFoot { gap:14px; align-items:flex-start; }
   #pvInd { flex:none; padding-top:2px; margin-right:-10px; font-size:12.5px; color:var(--muted); white-space:nowrap; cursor:help; }
   #pvLive { flex:none; border:0; background:none; padding:2px 6px; border-radius:7px; font:inherit; font-size:12.5px; font-weight:600; color:#334155; cursor:pointer; white-space:nowrap; }
-  #pvPortraitBox { flex:0 0 100%; display:flex; }
-  #pvPortrait { width:auto; flex:1; display:inline-flex; align-items:center; justify-content:center; gap:8px; height:34px; padding:0 12px; font:inherit; font-size:13px; font-weight:600; white-space:nowrap; }
-  #pvPortraitBox[hidden] { display:none; }
+  #pvPortrait[aria-pressed=true] { background:var(--ink); color:#fff; }
   #pvLive:hover { background:rgba(15,23,42,.06); color:var(--ink); }
   .note { font-size:12.5px; color:#334155; background:var(--soft); padding:6px 10px; border-radius:9px; margin-left:6px; }
 
@@ -479,7 +477,7 @@
     .tabs button { text-align:left; padding:7px 10px; border-radius:9px; }
     .tabSep { width:auto; height:1px; margin:5px 6px; }
     .tabNav { display:none !important; }
-    .right { margin:0; flex-wrap:wrap; gap:6px; }
+    .right { margin:0; flex-wrap:nowrap; gap:4px; }
     .right .vsep { display:none; }
     #aside { left:var(--side); top:0; }
     #tabletBox { padding-top:10px; }
@@ -592,6 +590,63 @@
     .dock > button[aria-expanded=true]::after { content:""; position:absolute; left:50%; top:-12px; margin-left:-8px; border:8px solid transparent; border-top:0; border-bottom:9px solid var(--ink); }
     .dock > button[aria-expanded=true]:hover { background:var(--ink); color:#fff; }
     .panel { left:calc(50% + var(--side) / 2); bottom:calc(var(--dockH) + 10px); width:min(1400px,calc(100vw - var(--side) - 32px)); max-height:calc(100vh - var(--dockH) - 30px); padding:14px 22px; border-radius:18px; height:176px; }
+
+    /* ===== Eén ontwerp voor alle dockpanelen =====
+       Elk paneel = een rij groepen. Elke groep: klein kopje bovenaan, inhoud eronder, dunne scheidingslijn ertussen.
+       Zelfde breedte, hoogte, binnenruimte en maten in alle panelen. */
+    .panel[data-panel] { --g:28px; display:grid !important; grid-auto-flow:column; align-items:stretch; align-content:stretch;
+      width:min(1160px,calc(100vw - var(--side) - 32px)); height:156px; padding:20px 0 18px; gap:0; overflow:hidden; }
+    .panel[data-panel] > *, .panel[data-panel=stijl] > .row > .f { min-width:0; padding:0 var(--g); border-left:1px solid var(--line); display:flex; flex-direction:column; gap:10px; margin:0 !important; }
+    .panel[data-panel] > :first-child, .panel[data-panel=stijl] > .row > .f:first-child { border-left:0; }
+    .panel[data-panel] > [hidden], .panel[data-panel] > div[hidden] { display:none !important; }
+    .panel[data-panel] .lab { margin:0; height:16px; display:flex; align-items:center; gap:6px; font-size:11px; font-weight:650; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); white-space:nowrap; }
+    .panel[data-panel] input[type=text], .panel[data-panel] input[type=email], .panel[data-panel] input[type=password], .panel[data-panel] input[type=url] { height:36px; font-size:14px; }
+    .panel[data-panel] .f { gap:8px; margin:0 !important; }
+
+    /* Algemeen: Tablet (naam + PIN) | Formaat | Talen */
+    .panel[data-panel=algemeen] { grid-template-columns:1.5fr 1.1fr .8fr; }
+    .panel[data-panel=algemeen] .colA { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; align-content:start; }
+    .panel[data-panel=algemeen] .colA > .f { gap:8px; }
+    .panel[data-panel=algemeen] .colA > #siteLinks { grid-column:1 / -1; margin-top:8px !important; }
+    .panel[data-panel=algemeen] #pinSame, .panel[data-panel=algemeen] #pinKept { font-size:12px; line-height:1.3; margin-top:2px; }
+    .panel[data-panel=algemeen] .colB, .panel[data-panel=algemeen] .colC { gap:10px; }
+    .panel[data-panel=algemeen] .sliders { gap:9px; }
+    .panel[data-panel=algemeen] .sl { grid-template-columns:62px 1fr 38px; }
+    .panel[data-panel=algemeen] #layGroup { gap:8px; }
+    .panel[data-panel=algemeen] .colB { position:relative; }
+    .panel[data-panel=algemeen] #layReset { position:absolute; top:-3px; right:var(--g); height:22px; padding:0 8px; font-size:11.5px; color:var(--muted); }
+
+    /* Stijl: Stijl | (Logo) | Achtergrond + Patroon */
+    .panel[data-panel=stijl] { grid-template-columns:max-content max-content 1fr; }
+    .panel[data-panel=stijl]:has(#logoF[hidden]) { grid-template-columns:max-content 1fr; }
+    .panel[data-panel=stijl] > .row { display:contents; }
+    .panel[data-panel=stijl] > .row > select { display:none; }
+    .panel[data-panel=stijl] #bgGroup { display:flex; flex-direction:row; gap:var(--g); padding:0 var(--g); border-left:1px solid var(--line); }
+    .panel[data-panel=stijl] #bgGroup .f { padding:0; border:0; gap:8px; }
+    .panel[data-panel=stijl] #bgGroup .f + .f { margin-left:0 !important; padding-left:var(--g); border-left:1px solid var(--line); }
+    .panel[data-panel=stijl] .tiles { gap:8px; }
+    .panel[data-panel=stijl] .tile .th { width:60px; height:44px; }
+    .panel[data-panel=stijl] .sw8 { gap:6px; flex-wrap:wrap; max-width:270px; }
+    .panel[data-panel=stijl] .pat { gap:6px; flex-wrap:nowrap; }
+
+    /* Android-tablet: Account | Tablet (schakelaars als lijst) */
+    .panel[data-panel=tablet] { grid-template-columns:1fr 1fr; }
+    .panel[data-panel=tablet] .tabLeft { gap:8px; }
+    .panel[data-panel=tablet] .tabLeft .f { gap:8px; }
+    .panel[data-panel=tablet] .camNote { margin:0; font-size:12px; color:var(--muted); }
+    .panel[data-panel=tablet] .toggles { display:flex !important; flex-direction:column; gap:0; margin:0 !important; align-self:stretch; }
+    .panel[data-panel=tablet] .toggles::before { content:"Tablet"; height:16px; margin-bottom:6px; display:flex; align-items:center; font-size:11px; font-weight:650; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+    .panel[data-panel=tablet] .tg { flex-direction:row; align-items:center; gap:10px; height:32px; padding:0 52px 0 2px; border:0; border-radius:0; background:none; box-shadow:none; border-top:1px solid var(--line); }
+    .panel[data-panel=tablet] .tg:first-of-type { border-top:0; }
+    .panel[data-panel=tablet] .tg svg { width:18px; height:18px; color:var(--muted); flex:none; }
+    .panel[data-panel=tablet] .tg b { font-size:13.5px; font-weight:550; }
+    .panel[data-panel=tablet] .tg input { top:50%; right:2px; margin-top:-9.5px; }
+    .panel[data-panel=tablet] details.sub { display:none !important; }
+    @media (max-width:1340px) {
+      .panel[data-panel] { --g:18px; }
+      .panel[data-panel=stijl] .tile .th { width:50px; height:38px; }
+      .panel[data-panel=stijl] .pat { flex-wrap:wrap; max-width:170px; }
+    }
   }
 
   @media print {
@@ -678,7 +733,6 @@
       <div hidden><select id="nightly"><option value="">Uit</option></select></div>
     </div>
     <span id="pvName" hidden></span>
-    <div id="pvPortraitBox" hidden><button type="button" class="ic" id="pvPortrait" aria-pressed="false" title="Opent de echte site met je stijl in een los, staand tabletvenster."><svg width="12" height="16" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1.5" y="1.5" width="11" height="17" rx="2"/></svg><span id="pvPortraitTxt">Voorbeeld</span></button></div>
     <div class="seg2" id="pvOrient" role="group" aria-label="Stand van de tablet">
       <button type="button" class="ic" data-o="landscape" aria-pressed="true" title="Liggend: ook de stand van de tablet" aria-label="Liggend"><svg width="18" height="13" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="17" height="11" rx="2"/></svg></button>
       <button type="button" class="ic" data-o="portrait" aria-pressed="false" title="Staand: ook de stand van de tablet" aria-label="Staand"><svg width="13" height="18" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="11" height="17" rx="2"/></svg></button>
@@ -688,6 +742,7 @@
     <button type="button" id="pvToggle" hidden>Verbergen</button>
     <span class="vsep"></span>
     <button type="button" class="ic" id="bImp" aria-haspopup="dialog" aria-label="Bestaande instellingen inlezen" title="Bestaande instellingen inlezen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>
+    <button type="button" class="ic" id="pvPortrait" hidden aria-pressed="false" aria-label="Voorbeeld" title="Voorbeeld: de echte site met je stijl in een los, staand tabletvenster"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span id="pvPortraitTxt" class="sr">Voorbeeld</span></button>
     <button type="button" class="ic" id="bHelp" aria-haspopup="dialog" aria-expanded="false" aria-label="Help" title="Help" style="font-weight:700;font-size:16px">?</button>
   </div>
 </header>
@@ -3049,7 +3104,7 @@ $("siteGo").onclick = async () => {
 $("extBar").onclick = () => { const open = $("extDetail").hidden; $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); };
 // Extensie aanwezig? Zo niet: groot installatieblok; zo ja: klein groen regeltje. Bij terugkomen in dit tabblad opnieuw kijken.
 let portraitOn = false;
-function portraitLabel(t) { $("pvPortraitTxt").textContent = t; $("pvPortrait").setAttribute("aria-pressed", String(portraitOn)); }
+function portraitLabel(t) { const b = $("pvPortrait"); $("pvPortraitTxt").textContent = t; b.setAttribute("aria-label", t); b.title = t === "Voorbeeld" ? "Voorbeeld: de echte site met je stijl in een los, staand tabletvenster" : t; b.setAttribute("aria-pressed", String(portraitOn)); }
 $("pvPortrait").onclick = async () => {
   try {
     const id = await extConnect();
@@ -3061,7 +3116,7 @@ $("pvPortrait").onclick = async () => {
   } catch (e) { portraitLabel("Lukt niet"); setTimeout(() => portraitLabel(portraitOn ? "Voorbeeld sluiten" : "Voorbeeld"), 3500); }
 };
 function extRender() {
-  $("pvPortraitBox").hidden = !extState.ok;
+  $("pvPortrait").hidden = !extState.ok;
   $("extCard").hidden = false;
   $("extCard").dataset.state = extState.ok ? "ok" : "missing";
   if (extState.ok) $("extBarTxt").textContent = "Extensie actief" + (extState.version ? " · v" + extState.version : "");

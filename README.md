@@ -549,7 +549,7 @@ kies je **liggend of staand**; het voorbeeld toont dan bijvoorbeeld *800 × 1280
 *Schermstand* op Staand, dan begint het voorbeeld staand. De maten zijn afgeleid; de echte maat
 van jouw tablet staat in Beheermenu › Meer opties › **Info**.
 
-Met de Chrome-extensie staat in de zijbalk, boven de knopjes liggend/staand, de knop **Voorbeeld**:
+Met de Chrome-extensie staat onder in de zijbalk, vóór het vraagteken, het oog-knopje **Voorbeeld**:
 de echte aanmeldsite met jouw stijl in een los, staand venster (verhouding 10:16, op je scherm
 passend), handig voor een Windows-tablet in staande stand zonder de monitor te draaien. Sluit het
 venster of klik op *Voorbeeld sluiten*; de site staat dan weer in een gewoon venster.

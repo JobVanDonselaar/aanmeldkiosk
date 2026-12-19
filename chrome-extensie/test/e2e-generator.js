@@ -71,6 +71,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
           }
           if (pn === "algemeen") await ev("document.getElementById('pinKept').style.display='none'; document.getElementById('pinSame').hidden=true; true");
           if (pn === "algemeen" && w === 1366 && label === "zonder extensie") await shot("paneel-algemeen-zonder-extensie-1366x768.png");
+          if (w === 1920 && label === "zonder extensie") await shot(`paneel-${pn}-zonder-extensie-1920x1080.png`);
         }
         check(`${label}: geen dockpaneel scrolt op ${w}×${h}, alle even hoog`, !bad.length && new Set(hs).size === 1, bad.join(" | ") || hs.join(","));
       }
@@ -185,7 +186,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     // Pagina geladen zonder extensie; daarna verschijnt de extensie + tabblad weer zichtbaar → schakelt om zonder vernieuwen
     await send("Page.navigate", { url: GEN }, S); await sleep(2500);
     check("vooraf: installatieblok zichtbaar", await ev("document.getElementById('extCard').dataset.state==='missing'"));
-    check("zonder extensie: knop 'Voorbeeld' verborgen", await ev("document.getElementById('pvPortraitBox').hidden && document.getElementById('pvPortrait').offsetWidth===0"));
+    check("zonder extensie: knop 'Voorbeeld' verborgen", await ev("document.getElementById('pvPortrait').hidden && document.getElementById('pvPortrait').offsetWidth===0"));
     check("help: geen Koppeling, Indeling of Teksten; wel Algemeen, Stijl, Android-tablet", await ev("(()=>{const t=document.getElementById('popHelp').textContent; return !/Koppeling|Indeling|Teksten/.test(t) && /Algemeen/.test(t) && /Stijl/.test(t) && /Android-tablet/.test(t) && document.querySelectorAll('#popHelp li').length<=12})()"));
     await ev("document.getElementById('bHelp').click(); true"); await sleep(500);
     await shot("generator-help-1920x1080.png");
@@ -193,7 +194,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await panelScrollChecks("zonder extensie");
     await ev(STUB); await ev("document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('focus')); true");
     check("extensie na laden geïnstalleerd + visibilitychange → 'Extensie actief' zonder vernieuwen", await waitFor(() => ev("document.getElementById('extCard').dataset.state==='ok' && /Extensie actief/.test(document.getElementById('extBarTxt').textContent)"), 8000));
-    check("met extensie: knop 'Voorbeeld' zichtbaar, in de zijbalk direct boven liggend/staand", await ev("(()=>{const b=document.getElementById('pvPortrait'), o=document.getElementById('pvOrient'), a=b.getBoundingClientRect(), c=o.getBoundingClientRect(), side=document.getElementById('bar').getBoundingClientRect(); return !document.getElementById('pvPortraitBox').hidden && b.offsetWidth>0 && b.textContent.trim()==='Voorbeeld' && !document.getElementById('pvFoot').contains(b) && a.bottom<=c.top+1 && c.top-a.bottom<24 && a.left>=side.left && a.right<=side.right && b.className===o.querySelector('button').className.replace(/\\s*$/,'')})()"), await ev("JSON.stringify(document.getElementById('pvPortrait').getBoundingClientRect())"));
+    check("met extensie: oog-knop 'Voorbeeld' zichtbaar, even groot als de andere knoppen, direct vóór het vraagteken", await ev("(()=>{const b=document.getElementById('pvPortrait'), h=document.getElementById('bHelp'), r=document.getElementById('pvRestart'), a=b.getBoundingClientRect(), c=r.getBoundingClientRect(); return !b.hidden && b.offsetWidth>0 && b.nextElementSibling===h && Math.abs(h.getBoundingClientRect().top-a.top)<1 && Math.abs(a.width-c.width)<1 && Math.abs(a.height-c.height)<1 && b.getAttribute('aria-label')==='Voorbeeld' && !!b.querySelector('svg circle')})()"), await ev("JSON.stringify(document.getElementById('pvPortrait').getBoundingClientRect())"));
     await panelScrollChecks("met extensie");
     check("installatieblok bevat geen 'pagina vernieuwen'", !/vernieuwen/.test(await ev("document.querySelector('#extCard .extBig').textContent")));
     await send("Page.addScriptToEvaluateOnNewDocument", { source: STUB }, S);
