@@ -11,3 +11,11 @@
 
 /* Koppen (bijv. "Selecteer uw geboortedatum") midden boven het formulier, niet links uitgelijnd. */
 h2.font-display { text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+
+/* Staand (800 px breed): de twee startknoppen (elk w-96) plus tussenruimte zijn breder dan het scherm;
+   laat de kolommen krimpen in plaats van de rechterknop buiten beeld te duwen. */
+@media (min-width: 640px) {
+  #app .grid-cols-1.sm\:grid-cols-2.gap-12:has([data-test-id="button-qr"], [data-test-id="button-manual"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #app .grid-cols-1.sm\:grid-cols-2.gap-12:has([data-test-id="button-qr"], [data-test-id="button-manual"]) > * { min-width: 0; max-width: 100%; }
+  #app [data-test-id="button-qr"], #app [data-test-id="button-manual"] { max-width: 100%; }
+}

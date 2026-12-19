@@ -180,6 +180,9 @@ html.ak-bgp-glow { --ak-bg-pat: radial-gradient(70vmax 50vmax at 0% 0%, color-mi
 @media (orientation: portrait) and (min-width: 641px) {
   #app header { padding: 28px 36px 0 !important; --ak-chip-h: 4rem; --ak-chip-gap: 1rem; }
   #app header > .fixed > .flex { flex-wrap: nowrap; }
+  /* Veel taalvlaggen: kleinere tegels, zodat NL + EN + 6 extra talen + terugknop op één rij binnen 800 px passen */
+  #app header:has(> .fixed > .flex > button:nth-child(6)) { --ak-chip-h: 3.6rem; --ak-chip-gap: .75rem; }
+  #app header:has(> .fixed > .flex > button:nth-child(8)) { --ak-chip-h: 3.2rem; --ak-chip-gap: .6rem; }
   /* Startscherm: de keuzetegels onder elkaar over de breedte van de kaart */
   #app .grid-cols-1.sm\:grid-cols-2.gap-12 { grid-template-columns: minmax(0, 1fr) !important; justify-items: center; }
   #app [data-test-id="button-qr"], #app [data-test-id="button-manual"] { width: min(100%, 36rem) !important; max-width: none !important; }

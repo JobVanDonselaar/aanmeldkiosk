@@ -648,6 +648,15 @@
     .panel[data-panel=algemeen] .colA > #siteLinks { grid-column:1 / -1; margin-top:8px !important; }
     .panel[data-panel=algemeen] #pinSame, .panel[data-panel=algemeen] #pinKept { font-size:12px; line-height:1.3; margin-top:2px; }
     .panel[data-panel=algemeen] .colB, .panel[data-panel=algemeen] .colC { gap:10px; }
+    /* Talen: vast raster van 3 kolommen met compacte knoppen; NL + EN + 6 extra + "+" passen in 3 rijen binnen de paneelhoogte.
+       Het × voor verwijderen staat als rondje op de hoek en verschijnt bij hover/focus of op de gekozen taal. */
+    .panel[data-panel=algemeen] .langtabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+    .panel[data-panel=algemeen] .langtabs button { justify-content:center; gap:6px; height:26px; padding:0 6px; border-radius:8px; font-size:12.5px; min-width:0; }
+    .panel[data-panel=algemeen] .langtabs img { width:18px; height:12px; border-radius:2px; }
+    .panel[data-panel=algemeen] .langtabs .own::after { top:3px; right:3px; width:5px; height:5px; }
+    .panel[data-panel=algemeen] .langtabs .x { position:absolute; top:-6px; right:-6px; width:16px; height:16px; margin:0; font-size:12px; background:#fff; box-shadow:0 0 0 1px var(--line-2), 0 1px 3px rgba(15,23,42,.15); opacity:0; transition:opacity .12s; z-index:1; }
+    .panel[data-panel=algemeen] .langtabs button:hover .x, .panel[data-panel=algemeen] .langtabs button:focus-within .x, .panel[data-panel=algemeen] .langtabs button[aria-selected=true] .x, .panel[data-panel=algemeen] .langtabs .x:focus-visible { opacity:1; }
+    .panel[data-panel=algemeen] .langtabs .add { padding:0; font-size:16px; }
     .panel[data-panel=algemeen] .sliders { gap:9px; }
     .panel[data-panel=algemeen] .sl { grid-template-columns:62px 1fr 38px; }
     .panel[data-panel=algemeen] #layGroup { gap:8px; }
@@ -1758,7 +1767,7 @@ function renderPreview() {
     (on && style === "premium" && $("premiumVariant").value === "auto" ? " · oudere tablets krijgen automatisch de lichte variant" : "");
 }
 
-const PV_V = "6";
+const PV_V = "8";
 
 // ---- Tablet sizes for the preview. Panel px and diagonal come from the maker's spec sheets / GSMArena;
 // css = landscape CSS px = panel px / DPR. Samsung's default display scaling gives the DPR; the CSS size is
@@ -3185,7 +3194,7 @@ $("siteGo").onclick = async () => {
   try { const id = await extConnect(), r = await extSendTo(id, { t: "showSite", token: extTok }); if (r && r.needPin) { setExtTok(""); pinGateAsk("Voer de PIN opnieuw in."); } } catch (e) { $("extStat").textContent = e.message; }
 };
 // Eén versienummer voor generator, extensie en Android-app (zie AGENTS.md).
-const GEN_VERSION = "1.3.6";
+const GEN_VERSION = "1.4.0";
 $("genVer").textContent = GEN_VERSION;
 function extOpen(open) { $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); }
 $("extBar").onclick = () => extOpen($("extDetail").hidden);
