@@ -55,6 +55,27 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     check("generator geladen op 1920×1080", vp.w === 1920 && vp.h === 1080, JSON.stringify(vp));
     const shot = async f => { const r = await send("Page.captureScreenshot", { format: "png" }, S); const p = path.join(SHOTS, f); fs.writeFileSync(p, Buffer.from(r.data, "base64")); console.log("     schermafbeelding: " + p); };
 
+    // Geen enkel dockpaneel scrolt, op meerdere maten; alle panelen even hoog.
+    const panelScrollChecks = async label => {
+      for (const [w, h] of [[1920, 1080], [1536, 864], [1500, 650], [1366, 768], [1280, 720]]) {
+        await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false }, S); await sleep(600);
+        const hs = [], bad = [];
+        for (const pn of ["algemeen", "stijl", "tablet"]) {
+          await ev(`showPanel('${pn}'); true`); await sleep(400);
+          // Algemeen ook in de ongunstigste standen: "PIN behouden" of "Zelfde PIN" zichtbaar (nooit allebei tegelijk).
+          for (const ps of pn === "algemeen" ? ["", "kept", "same"] : [""]) {
+            if (ps) { await ev(`document.getElementById('pinKept').style.display='${ps === "kept" ? "block" : "none"}'; document.getElementById('pinSame').hidden=${ps !== "same"}; document.getElementById('pinSameTxt').hidden=false; true`); await sleep(200); }
+            const m = await ev(`(()=>{const p=document.querySelector('.panel[data-panel=${pn}]'); return {sh:p.scrollHeight,ch:p.clientHeight,sw:p.scrollWidth,cw:p.clientWidth,h:Math.round(p.getBoundingClientRect().height)}})()`);
+            if (m.sh > m.ch || m.sw > m.cw) bad.push(pn + (ps ? "/" + ps : "") + " " + JSON.stringify(m));
+            if (!ps) hs.push(m.h);
+          }
+          if (pn === "algemeen") await ev("document.getElementById('pinKept').style.display='none'; document.getElementById('pinSame').hidden=true; true");
+          if (pn === "algemeen" && w === 1366 && label === "zonder extensie") await shot("paneel-algemeen-zonder-extensie-1366x768.png");
+        }
+        check(`${label}: geen dockpaneel scrolt op ${w}×${h}, alle even hoog`, !bad.length && new Set(hs).size === 1, bad.join(" | ") || hs.join(","));
+      }
+      await send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false }, S); await sleep(600);
+    };
     // bewerken
     const NAME = "E2E Balie 1", URL_ = "https://aanmeldfunctie.exquise.nl/aanmelden";
     await ev(`(()=>{for (const [id,v] of [['name','${NAME}'],['url','${URL_}'],['nightly','04:15']]) { const n=document.getElementById(id); if(!n) continue; n.value=v; n.dispatchEvent(new Event('input',{bubbles:true})); n.dispatchEvent(new Event('change',{bubbles:true})); } return true})()`);
@@ -87,7 +108,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     check("QR-paneel gewone weergave: geen Extensie-id, Inhoud bekijken of aantal tekens", await ev("['extId','preview','cnt'].every(i => document.getElementById(i).offsetParent === null)"));
     await ev("showPanel('tablet'); true"); await sleep(400);
     check("dock heeft precies: Algemeen, Stijl, Android-tablet", await ev("[...document.querySelectorAll('#dock [data-p]')].map(b=>b.textContent.trim()).join('|')==='Algemeen|Stijl|Android-tablet'"));
-    check("Algemeen: naam en PIN onder elkaar in één kolom, schuifjes en talen ernaast", await ev("(()=>{const r=i=>document.getElementById(i).getBoundingClientRect(); const n=r('name'),p=r('pin'),k=r('layTile'),t=document.getElementById('langTabs').getBoundingClientRect(); return p.top>n.bottom-2 && Math.abs(n.left-p.left)<2 && k.left>n.right && t.left>k.right})()"));
+    check("Algemeen: naam en PIN naast elkaar, schuifjes en talen ernaast", await ev("(()=>{const r=i=>document.getElementById(i).getBoundingClientRect(); const n=r('name'),p=r('pin'),k=r('layTile'),t=document.getElementById('langTabs').getBoundingClientRect(); return Math.abs(p.top-n.top)<2 && p.left>n.right-1 && k.left>p.right && t.left>k.right})()"));
     check("Positie is weg (geen layValign-keuze, geen Boven/Midden/Onder)", await ev("!document.querySelector('input[name=layValign]') && !/Boven|Onder/.test(document.querySelector('.panel[data-panel=algemeen]').textContent)"));
     check("dock-tab heet 'Android-tablet'", await ev("[...document.querySelectorAll('#dock [data-p]')].some(b => b.dataset.p==='tablet' && b.textContent.trim()==='Android-tablet') && ![...document.querySelectorAll('#dock [data-p]')].some(b => b.textContent.trim()==='Tablet')"));
     check("Microsoft-account staat op Android-tablet, niet in Algemeen", await ev("document.getElementById('loginUser').closest('[data-panel]').dataset.panel==='tablet' && !document.querySelector('[data-panel=algemeen] #loginUser')"));
@@ -164,10 +185,16 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     // Pagina geladen zonder extensie; daarna verschijnt de extensie + tabblad weer zichtbaar → schakelt om zonder vernieuwen
     await send("Page.navigate", { url: GEN }, S); await sleep(2500);
     check("vooraf: installatieblok zichtbaar", await ev("document.getElementById('extCard').dataset.state==='missing'"));
-    check("zonder extensie: knop 'Echte site staand bekijken' verborgen", await ev("document.getElementById('pvPortraitBox').hidden"));
+    check("zonder extensie: knop 'Voorbeeld' verborgen", await ev("document.getElementById('pvPortraitBox').hidden && document.getElementById('pvPortrait').offsetWidth===0"));
+    check("help: geen Koppeling, Indeling of Teksten; wel Algemeen, Stijl, Android-tablet", await ev("(()=>{const t=document.getElementById('popHelp').textContent; return !/Koppeling|Indeling|Teksten/.test(t) && /Algemeen/.test(t) && /Stijl/.test(t) && /Android-tablet/.test(t) && document.querySelectorAll('#popHelp li').length<=12})()"));
+    await ev("document.getElementById('bHelp').click(); true"); await sleep(500);
+    await shot("generator-help-1920x1080.png");
+    await ev("document.getElementById('bHelp').click(); true"); await sleep(300);
+    await panelScrollChecks("zonder extensie");
     await ev(STUB); await ev("document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('focus')); true");
     check("extensie na laden geïnstalleerd + visibilitychange → 'Extensie actief' zonder vernieuwen", await waitFor(() => ev("document.getElementById('extCard').dataset.state==='ok' && /Extensie actief/.test(document.getElementById('extBarTxt').textContent)"), 8000));
-    check("met extensie: knop 'Echte site staand bekijken' zichtbaar", await ev("(()=>{const b=document.getElementById('pvPortrait'); return !document.getElementById('pvPortraitBox').hidden && b.offsetWidth>0 && /Echte site staand bekijken/.test(b.textContent)})()"));
+    check("met extensie: knop 'Voorbeeld' zichtbaar, in de zijbalk direct boven liggend/staand", await ev("(()=>{const b=document.getElementById('pvPortrait'), o=document.getElementById('pvOrient'), a=b.getBoundingClientRect(), c=o.getBoundingClientRect(), side=document.getElementById('bar').getBoundingClientRect(); return !document.getElementById('pvPortraitBox').hidden && b.offsetWidth>0 && b.textContent.trim()==='Voorbeeld' && !document.getElementById('pvFoot').contains(b) && a.bottom<=c.top+1 && c.top-a.bottom<24 && a.left>=side.left && a.right<=side.right && b.className===o.querySelector('button').className.replace(/\\s*$/,'')})()"), await ev("JSON.stringify(document.getElementById('pvPortrait').getBoundingClientRect())"));
+    await panelScrollChecks("met extensie");
     check("installatieblok bevat geen 'pagina vernieuwen'", !/vernieuwen/.test(await ev("document.querySelector('#extCard .extBig').textContent")));
     await send("Page.addScriptToEvaluateOnNewDocument", { source: STUB }, S);
     await send("Page.navigate", { url: GEN }, S); await sleep(3500);
@@ -402,14 +429,13 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     check("Ongedaan maken: stuurt undoConfig, bevestiging weg", await ev("window.__calls.includes('undoConfig') && document.getElementById('extDone').hidden && /Ongedaan gemaakt/.test(document.getElementById('extStatus').textContent)"));
     // automatisch herlezen bij terugkeren in het tabblad (hooguit eens per 5 s); wijziging wordt gemeld
     // knop staand: eerst tonen (met schermmaat), daarna sluiten
-    await ev("document.querySelector('#pvPortraitBox .info').focus(); true"); await sleep(300);
-    await shot("generator-knop-staand-1920x1080.png");
-    await ev("document.activeElement.blur(); true");
+    await ev("if(!document.getElementById('extDetail').hidden) document.getElementById('extBar').click(); true"); await sleep(300);
+    await shot("generator-zijbalk-voorbeeld-1920x1080.png");
     await ev("document.getElementById('pvPortrait').click(); true"); await sleep(500);
     check("knop stuurt showPortrait met token en schermmaat", await ev("window.__calls.includes('showPortrait') && !!window.__avail && window.__avail.h > 0 && window.__avail.w > 0"), await ev("JSON.stringify(window.__avail)"));
-    check("na tonen staat er 'Staand sluiten'", await ev("/Staand sluiten/.test(document.getElementById('pvPortraitTxt').textContent)"));
+    check("na tonen staat er 'Voorbeeld sluiten' en de knop is actief", await ev("document.getElementById('pvPortrait').getAttribute('aria-pressed')==='true' && /Voorbeeld sluiten/.test(document.getElementById('pvPortraitTxt').textContent)"));
     await ev("document.getElementById('pvPortrait').click(); true"); await sleep(500);
-    check("tweede klik stuurt endPortrait", await ev("window.__calls.includes('endPortrait') && /Echte site staand bekijken/.test(document.getElementById('pvPortraitTxt').textContent)"));
+    check("tweede klik stuurt endPortrait", await ev("window.__calls.includes('endPortrait') && document.getElementById('pvPortraitTxt').textContent==='Voorbeeld'"));
     const calls0 = await ev("window.__calls.filter(c=>c==='getSiteSettings').length");
     await ev("window.__color='#112233'; document.dispatchEvent(new Event('visibilitychange')); true"); await sleep(600);
     check("binnen 5 s geen tweede uitleesverzoek", (await ev("window.__calls.filter(c=>c==='getSiteSettings').length")) === calls0);

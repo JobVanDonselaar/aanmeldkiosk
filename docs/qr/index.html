@@ -132,9 +132,9 @@
   #pvFoot { gap:14px; align-items:flex-start; }
   #pvInd { flex:none; padding-top:2px; margin-right:-10px; font-size:12.5px; color:var(--muted); white-space:nowrap; cursor:help; }
   #pvLive { flex:none; border:0; background:none; padding:2px 6px; border-radius:7px; font:inherit; font-size:12.5px; font-weight:600; color:#334155; cursor:pointer; white-space:nowrap; }
-  #pvPortraitBox { flex:none; display:inline-flex; align-items:center; gap:4px; }
-  #pvPortrait { display:inline-flex; align-items:center; gap:6px; border:0; background:none; padding:2px 6px; border-radius:7px; font:inherit; font-size:12.5px; font-weight:600; color:#334155; cursor:pointer; white-space:nowrap; }
-  #pvPortrait:hover { background:rgba(15,23,42,.06); color:var(--ink); }
+  #pvPortraitBox { flex:0 0 100%; display:flex; }
+  #pvPortrait { width:auto; flex:1; display:inline-flex; align-items:center; justify-content:center; gap:8px; height:34px; padding:0 12px; font:inherit; font-size:13px; font-weight:600; white-space:nowrap; }
+  #pvPortraitBox[hidden] { display:none; }
   #pvLive:hover { background:rgba(15,23,42,.06); color:var(--ink); }
   .note { font-size:12.5px; color:#334155; background:var(--soft); padding:6px 10px; border-radius:9px; margin-left:6px; }
 
@@ -358,8 +358,7 @@
   .pop.popL { right:auto; left:22px; top:60px; transform-origin:top left; transform:translateY(-10px) scale(.97); }
   .pop.popL.open { transform:none; }
   #popHelp { width:440px; max-height:calc(100vh - 90px); overflow:auto; }
-  #popHelp h4 { margin:16px 0 6px; font-size:13.5px; font-weight:650; display:flex; align-items:center; gap:8px; }
-  #popHelp h4 i { font-style:normal; display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--ink); color:#fff; font-size:11px; }
+  #popHelp h4 { margin:14px 0 6px; font-size:13.5px; font-weight:650; }
   #popHelp h3 + h4 { margin-top:0; }
   #popHelp p, #popHelp li { font-size:12.5px; line-height:1.5; color:var(--muted); margin:0 0 6px; }
   #popHelp ol, #popHelp ul { margin:0 0 6px; padding-left:18px; } #popHelp b { color:var(--ink); font-weight:600; }
@@ -539,8 +538,18 @@
     /* Alle dockpanelen: zelfde hoogte, zelfde bovenrand (kopjes op dezelfde hoogte), inhoud over de volle breedte in gelijke kolommen, geen scroll. */
     .panel { padding-top:22px; align-content:start; }
     .panel[data-panel=algemeen] { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; align-items:start; }
-    .panel[data-panel=algemeen] .colA { display:flex; flex-direction:column; gap:8px; min-width:0; }
-    .panel[data-panel=algemeen] .colA input { height:36px; }
+    /* Naam en PIN naast elkaar: ook met "PIN behouden" of "Zelfde PIN" eronder past het zonder scroll. */
+    .panel[data-panel=algemeen] .colA { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px 12px; align-items:start; min-width:0; }
+    .panel[data-panel=algemeen] .colA > .f { gap:6px; min-width:0; }
+    .panel[data-panel=algemeen] .colA > #siteLinks { grid-column:1 / -1; order:3; }
+    .panel[data-panel=algemeen] .colA input[type=text], .panel[data-panel=algemeen] .colA input[type=password], .panel[data-panel=algemeen] .colA input[type=url] { height:34px; }
+    .panel[data-panel=algemeen] #pinSame, .panel[data-panel=algemeen] #pinKept { font-size:12px; line-height:1.3; }
+    .panel[data-panel=algemeen] #pinSame button { margin:4px 0 0; }
+    @media (max-width:1340px) {
+      .panel[data-panel=algemeen] #pinSame, .panel[data-panel=algemeen] #pinKept { font-size:11.5px; line-height:1.2; }
+      .panel[data-panel=algemeen] #pinSame button { margin:2px 0 0; padding:1px 8px; font-size:11.5px; }
+      .panel[data-panel=algemeen] .colA { row-gap:4px; }
+    }
     .panel[data-panel=algemeen] .colB, .panel[data-panel=algemeen] .colC { display:flex; flex-direction:column; gap:10px; min-width:0; }
     .panel[data-panel=algemeen] .sliders { gap:8px; }
     .panel[data-panel=algemeen] .sl { grid-template-columns:58px 1fr 40px; }
@@ -568,6 +577,13 @@
       .panel[data-panel=stijl] .sw8 > button, .panel[data-panel=stijl] .swatches button, .panel[data-panel=stijl] .sw8 .pick { width:24px; height:24px; }
       .panel[data-panel=stijl] .logoPick { flex-wrap:nowrap; }
     }
+    @media (max-width:1340px) {
+      .panel[data-panel=stijl] { gap:12px 14px; }
+      .panel[data-panel=stijl] #bgGroup { padding-left:12px; }
+      .panel[data-panel=stijl] .tiles { gap:5px; }
+      .panel[data-panel=stijl] .tile .th { width:48px; }
+      .panel[data-panel=stijl] .sw8 { gap:4px; }
+    }
     .panel[data-panel=stijl] .sw8 { flex-wrap:nowrap; }
     .panel[data-panel=stijl] .sw8 > button, .panel[data-panel=indeling] .swatches button, .panel[data-panel=stijl] .sw8 .pick { width:26px; height:26px; }
     .panel[data-panel=indeling] .offNote { grid-column:1 / -1; }
@@ -575,7 +591,7 @@
     .dock > button[aria-expanded=true] { background:var(--ink); color:#fff; box-shadow:0 4px 14px -6px rgba(15,23,42,.5); position:relative; }
     .dock > button[aria-expanded=true]::after { content:""; position:absolute; left:50%; top:-12px; margin-left:-8px; border:8px solid transparent; border-top:0; border-bottom:9px solid var(--ink); }
     .dock > button[aria-expanded=true]:hover { background:var(--ink); color:#fff; }
-    .panel { left:calc(50% + var(--side) / 2); bottom:calc(var(--dockH) + 10px); width:min(1400px,calc(100vw - var(--side) - 32px)); max-height:calc(100vh - var(--dockH) - 30px); padding:14px 22px; border-radius:18px; height:166px; }
+    .panel { left:calc(50% + var(--side) / 2); bottom:calc(var(--dockH) + 10px); width:min(1400px,calc(100vw - var(--side) - 32px)); max-height:calc(100vh - var(--dockH) - 30px); padding:14px 22px; border-radius:18px; height:176px; }
   }
 
   @media print {
@@ -662,6 +678,7 @@
       <div hidden><select id="nightly"><option value="">Uit</option></select></div>
     </div>
     <span id="pvName" hidden></span>
+    <div id="pvPortraitBox" hidden><button type="button" class="ic" id="pvPortrait" aria-pressed="false" title="Opent de echte site met je stijl in een los, staand tabletvenster."><svg width="12" height="16" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1.5" y="1.5" width="11" height="17" rx="2"/></svg><span id="pvPortraitTxt">Voorbeeld</span></button></div>
     <div class="seg2" id="pvOrient" role="group" aria-label="Stand van de tablet">
       <button type="button" class="ic" data-o="landscape" aria-pressed="true" title="Liggend: ook de stand van de tablet" aria-label="Liggend"><svg width="18" height="13" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="17" height="11" rx="2"/></svg></button>
       <button type="button" class="ic" data-o="portrait" aria-pressed="false" title="Staand: ook de stand van de tablet" aria-label="Staand"><svg width="13" height="18" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="11" height="17" rx="2"/></svg></button>
@@ -701,7 +718,7 @@
     
   </div>
 </aside>
-    <div id="pvFoot"><p id="pvHint"></p><span id="pvInd" title="Het voorbeeld bootst de aanmeldsite na: lettertypen, afstanden en details kunnen afwijken. Het echte resultaat zie je met Op de echte site bekijken.">Voorbeeld is een indicatie ·</span><button type="button" id="pvLive" hidden title="De echte site met deze instellingen, op de maat van deze tablet">Op de echte site bekijken ↗</button><span id="pvPortraitBox" hidden><button type="button" id="pvPortrait" title="De echte site met je stijl in een staand tabletvenster"><svg width="10" height="14" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="1.5" y="1.5" width="11" height="17" rx="2"/></svg><span id="pvPortraitTxt">Echte site staand bekijken</span></button><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Zet het tabblad van de aanmeldsite in een los, staand venster (verhouding 10:16, op je scherm passend), met de instellingen die nu zijn toegepast. Handig als je de monitor niet kunt draaien. Sluit het venster of klik op Staand sluiten: de site staat dan weer in een gewoon venster.</span></span></span><span id="pvInfo" class="sr">Standaard tablet, liggend (1280 × 800) · nepgegevens</span></div>
+    <div id="pvFoot"><p id="pvHint"></p><span id="pvInd" title="Het voorbeeld bootst de aanmeldsite na: lettertypen, afstanden en details kunnen afwijken. Het echte resultaat zie je met Op de echte site bekijken.">Voorbeeld is een indicatie ·</span><button type="button" id="pvLive" hidden title="De echte site met deze instellingen, op de maat van deze tablet">Op de echte site bekijken ↗</button><span id="pvInfo" class="sr">Standaard tablet, liggend (1280 × 800) · nepgegevens</span></div>
 
 <form id="f" autocomplete="off" onsubmit="return false">
   <!-- Stijl -->
@@ -885,22 +902,25 @@
 
   <div class="pop" id="popHelp" role="dialog" aria-label="Help">
     <h3>Zo werkt het</h3>
-    <h4><i>1</i>Alleen de app installeren</h4>
-    <ol>
-      <li>Open op de tablet de <b>downloadlink</b> (knop linksboven) en tik op <b>Installeren</b>. Sta <b>onbekende apps</b> toe als Android daarom vraagt.</li>
-      <li>Open de app, typ het <b>adres van de aanmeldfunctie</b> van de praktijk en tik op <b>Volgende</b>.</li>
-      <li>Doorloop de wizard: kies een <b>beheer-PIN</b> (4 cijfers, schrijf hem op), laat <b>startscherm</b> en <b>scherm vastzetten</b> aan en kies de schermstand en de camera.</li>
-      <li>Log eenmalig in met het praktijkaccount en kies licentie, administratie en locatie.</li>
-    </ol>
-    <h4><i>2</i>Met instel-QR-code (aanbevolen)</h4>
-    <ol>
-      <li>Pas hier het voorbeeld aan: <b>Koppeling</b>, <b>Stijl</b>, <b>Indeling</b>, <b>Teksten</b> en <b>Android-tablet</b> onderin. Het voorbeeld verandert meteen mee.</li>
-      <li>Open de app op de tablet en kies <b>Scan instel-QR-code</b>. Houd de tablet voor het scherm (of voor een uitdraai) en bevestig wat er verandert.</li>
-    </ol>
-    <p>Aanpasbaar: logo en kleuren, teksten en talen, de knoppen en schermen, de geslachtsvraag, updates, PIN en schermstand.</p>
-    <p><b>Privacy:</b> alles gebeurt in deze browser. Er wordt niets online opgeslagen of verstuurd. De instellingen zitten in de QR-code zelf en komen via de scan op de tablet. De PIN gaat versleuteld mee, dus hang de code niet op in de wachtkamer.</p>
-    <p><b>Opslaan:</b> deze pagina onthoudt je keuzes in deze browser. Wil je ze bewaren of delen, download dan de <b>PNG</b> of het <b>bestand (.akcfg)</b> via de QR-code-knop onderin. Later lees je dat weer in met <b>Inlezen</b> (pijltje linksonder).</p>
-    <p><b>Meer tablets:</b> scan dezelfde code op elke tablet; ze worden dan identiek ingesteld. Heeft een tablet een andere locatie of PIN nodig, maak dan een aparte code (lees de eerste in, pas aan, sla op). Bij een te grote code: kies <b>In twee codes splitsen</b> of gebruik het bestand.</p>
+    <h4>Instellen op deze computer</h4>
+    <ul>
+      <li>Open de aanmeldsite en lees de instellingen uit met de extensie.</li>
+      <li>Pas <b>Algemeen</b>, <b>Stijl</b> en <b>Android-tablet</b> onderin aan.</li>
+      <li>Het voorbeeld verandert direct mee.</li>
+      <li>Zet de wijzigingen met <b>Toepassen in deze browser</b> op de site.</li>
+    </ul>
+    <h4>Instellen op de Android-tablet</h4>
+    <ul>
+      <li>Installeer de app via de downloadlink linksboven.</li>
+      <li>Kies in de app <b>Scan instel-QR-code</b> en scan de <b>QR-code</b> onderin.</li>
+      <li>Eén code werkt voor meerdere tablets; maak een aparte code per afwijkende locatie of PIN.</li>
+    </ul>
+    <h4>Bewaren en delen</h4>
+    <ul>
+      <li>Download de code als <b>PNG</b> of als bestand (.akcfg).</li>
+      <li>Lees een bestaande code of bestand weer in met <b>Inlezen</b>.</li>
+      <li>Alles blijft in deze browser; de PIN gaat versleuteld in de code mee.</li>
+    </ul>
   </div>
 
   <!-- TIJDELIJK: APK-download. Vervang dit blok (plus het script "TIJDELIJK" onderaan) door een Play Store-link zodra de app daar staat. -->
@@ -3029,16 +3049,16 @@ $("siteGo").onclick = async () => {
 $("extBar").onclick = () => { const open = $("extDetail").hidden; $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); };
 // Extensie aanwezig? Zo niet: groot installatieblok; zo ja: klein groen regeltje. Bij terugkomen in dit tabblad opnieuw kijken.
 let portraitOn = false;
-function portraitLabel(t) { $("pvPortraitTxt").textContent = t; }
+function portraitLabel(t) { $("pvPortraitTxt").textContent = t; $("pvPortrait").setAttribute("aria-pressed", String(portraitOn)); }
 $("pvPortrait").onclick = async () => {
   try {
     const id = await extConnect();
     const msg = portraitOn ? { t: "endPortrait", token: extTok } : { t: "showPortrait", token: extTok, avail: { w: screen.availWidth, h: screen.availHeight, left: screen.availLeft || 0, top: screen.availTop || 0 } };
     const r = await extSendTo(id, msg);
     if (r && r.needPin) { setExtTok(""); return pinGateAsk("Voer de PIN opnieuw in."); }
-    if (r && r.ok) { portraitOn = !portraitOn && msg.t === "showPortrait"; portraitLabel(portraitOn ? "Staand sluiten" : "Echte site staand bekijken"); }
-    else { portraitLabel(r && r.error === "geen-tab" ? "Open eerst de aanmeldsite" : "Lukt niet"); setTimeout(() => portraitLabel(portraitOn ? "Staand sluiten" : "Echte site staand bekijken"), 3500); }
-  } catch (e) { portraitLabel("Lukt niet"); $("pvPortrait").title = e.message; setTimeout(() => portraitLabel("Echte site staand bekijken"), 3500); }
+    if (r && r.ok) { portraitOn = !portraitOn && msg.t === "showPortrait"; portraitLabel(portraitOn ? "Voorbeeld sluiten" : "Voorbeeld"); }
+    else { portraitLabel(r && r.error === "geen-tab" ? "Open eerst de aanmeldsite" : "Lukt niet"); setTimeout(() => portraitLabel(portraitOn ? "Voorbeeld sluiten" : "Voorbeeld"), 3500); }
+  } catch (e) { portraitLabel("Lukt niet"); setTimeout(() => portraitLabel(portraitOn ? "Voorbeeld sluiten" : "Voorbeeld"), 3500); }
 };
 function extRender() {
   $("pvPortraitBox").hidden = !extState.ok;
