@@ -508,6 +508,8 @@
     #pvOpts { display:block; min-height:0; padding:0 2px; }
     #pvOpts .pvOpt.on { flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:6px; }
     #pvOpts .chip { white-space:normal; }
+    .tabs > #pvOpts { padding:4px 0 8px 10px; }
+    .tabs > #pvOpts:not(:has(.pvOpt.on)) { display:none; }
     #pvFoot { position:fixed; left:calc(var(--side) + 18px); bottom:0; height:var(--dockH); max-width:calc(100vw - var(--side) - 640px); padding:0; min-height:0; align-items:center; justify-content:flex-start; z-index:13; }
     #pvHint { text-align:left; font-size:12px; line-height:1.3; }
     .dock { left:var(--side); right:0; bottom:0; transform:none; height:var(--dockH); justify-content:center; padding:0 14px; border-radius:0; backdrop-filter:blur(14px);
@@ -1744,6 +1746,7 @@ function renderPreview() {
     b.title = off ? "Staat uit: de knop QR-code is niet zichtbaar op het startscherm (zie de optie onder het voorbeeld)" : "";
   }
   for (const o of document.querySelectorAll(".pvOpt")) o.classList.toggle("on", site && o.dataset.for === pvScreen);
+  placePvOpts();
   const at = TAB_ORDER.indexOf(pvScreen);
   $("tabPrev").disabled = at <= 0;
   $("tabNext").disabled = at >= TAB_ORDER.length - 1;
@@ -2801,6 +2804,13 @@ for (const t of ["input", "change"]) $("pvOpts").addEventListener(t, e => { if (
 if (!window.isSecureContext || !crypto.subtle) $("pin").disabled = true, $("pin").placeholder = "PIN kan alleen via https worden ingesteld";
 // ------------------------------------------------------------------ studio: dock, panelen, QR-lade, popovers
 let openPanel = null, urlEditing = false;
+// Met de zijbalk staan de opties van een scherm direct onder dat scherm in het menu; smal staan ze onder de schermknoppen.
+function placePvOpts() {
+  const o = $("pvOpts"), act = document.querySelector(`.tabs button[data-tab="${pvScreen}"]`);
+  if (matchMedia("(min-width:901px)").matches && act) { if (act.nextElementSibling !== o) act.after(o); }
+  else if ($("pvTabs").nextElementSibling !== o) $("pvTabs").after(o);
+}
+addEventListener("resize", () => placePvOpts());
 function placeStage() {
   if (!matchMedia("(min-width:901px)").matches) { $("aside").style.bottom = ""; return; }
   const el = openPanel && document.querySelector(`.panel[data-panel="${openPanel}"]`);
@@ -3175,7 +3185,7 @@ $("siteGo").onclick = async () => {
   try { const id = await extConnect(), r = await extSendTo(id, { t: "showSite", token: extTok }); if (r && r.needPin) { setExtTok(""); pinGateAsk("Voer de PIN opnieuw in."); } } catch (e) { $("extStat").textContent = e.message; }
 };
 // Eén versienummer voor generator, extensie en Android-app (zie AGENTS.md).
-const GEN_VERSION = "1.3.5";
+const GEN_VERSION = "1.3.6";
 $("genVer").textContent = GEN_VERSION;
 function extOpen(open) { $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); }
 $("extBar").onclick = () => extOpen($("extDetail").hidden);
