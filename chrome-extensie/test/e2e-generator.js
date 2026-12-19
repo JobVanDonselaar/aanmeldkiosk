@@ -132,9 +132,19 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     check("‘Toepassen in deze browser’ zonder extensie: duidelijke melding", /extensie/i.test(msg || ""), msg);
     check("zonder extensie: groot installatieblok met Store-link", await ev("document.getElementById('extCard').dataset.state==='missing' && getComputedStyle(document.querySelector('#extCard .extBig')).display!=='none' && /chromewebstore/.test(document.getElementById('extInstall').href)"));
     check("zonder extensie: bladwijzerknop zoals voorheen (sleepbaar)", await ev("!document.getElementById('openSettings').classList.contains('viaExt') && document.getElementById('openSettings').draggable"));
-    check("zonder extensie: blokken 'Site-instellingen openen' en 'Echte site met jouw stijl' zichtbaar", await ev("!document.getElementById('secSite').hidden && !document.getElementById('secLive').hidden && document.getElementById('openSettings').offsetParent !== null && document.getElementById('openLive').offsetParent !== null"));
-    check("zonder extensie: Android-paneel dicht", await ev("!document.getElementById('popApk').classList.contains('open')"));
+    check("zonder extensie: standaard geen bladwijzerblokken, wel linkje 'Kan of mag je geen extensie installeren?'", await ev("document.getElementById('secSite').offsetParent===null && document.getElementById('secLive').offsetParent===null && document.getElementById('noExt').offsetParent!==null && document.getElementById('noExtInfo').hidden"));
     await shot("generator-zonder-extensie.png");
+    await ev("document.getElementById('noExt').click(); true"); await sleep(300);
+    check("linkje opent uitleg met knop 'Bladwijzers gebruiken'", await ev("!document.getElementById('noExtInfo').hidden && document.getElementById('useBm').offsetParent!==null && /twee bladwijzers/.test(document.getElementById('noExtInfo').textContent)"));
+    await shot("generator-zonder-extensie-uitleg.png");
+    await ev("document.getElementById('useBm').click(); true"); await sleep(400);
+    check("Bladwijzers gebruiken: beide blokken zichtbaar, installatieblok weg", await ev("document.getElementById('openSettings').offsetParent!==null && document.getElementById('openLive').offsetParent!==null && getComputedStyle(document.querySelector('#extCard .extBig')).display==='none' && document.getElementById('bmBack').offsetParent!==null"));
+    await shot("generator-bladwijzers-gekozen.png");
+    await send("Page.navigate", { url: GEN }, S); await sleep(3000);
+    check("keuze onthouden na herladen", await ev("document.getElementById('openSettings').offsetParent!==null && document.getElementById('openLive').offsetParent!==null"));
+    await ev("document.getElementById('backExt').click(); true"); await sleep(400);
+    check("Toch de extensie: blokken weer weg, installatieblok terug", await ev("document.getElementById('secSite').offsetParent===null && document.getElementById('secLive').offsetParent===null && getComputedStyle(document.querySelector('#extCard .extBig')).display!=='none'"));
+    check("zonder extensie: Android-paneel dicht", await ev("!document.getElementById('popApk').classList.contains('open')"));
     check("zonder extensie: logoveld staat in Stijl (compact, zonder uitleg)", await ev("(()=>{const f=document.getElementById('logoF'); return !f.hidden && f.offsetParent!==null && !f.querySelector('.info')})()"));
     check("geen Variant in de UI; premiumVariant staat op auto", await ev("!document.getElementById('variantBox') && !/Variant/.test(document.querySelector('.panel[data-panel=stijl]').textContent) && document.getElementById('premiumVariant').value==='auto'"));
 
@@ -298,7 +308,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
       await shot("generator-extensie-uitgeklapt.png");
       await ev("document.querySelector('.dock').click(); true"); await sleep(300);
       check("klik buiten het extensieblok klapt het in", await ev("document.getElementById('extDetail').hidden"));
-      check("help toont versie 1.3.2, gelijk aan manifest", await ev("document.getElementById('genVer').textContent") === JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8")).version);
+      check("help toont versie 1.3.3 (hoogste van de reeks; manifest hoogstens gelijk)", await ev("document.getElementById('genVer').textContent") === "1.3.3" && JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8")).version.split(".").slice(0, 2).join(".") === "1.3");
       check("kop linksboven: 'Tablet installeren' met pijltje", await ev("/Tablet installeren/.test(document.getElementById('bApk').textContent) && !!document.querySelector('#bApk .brandGo')"));
     }
     // PIN van deze browser (hash) gaat mee in de QR; "Andere PIN" om een andere te kiezen

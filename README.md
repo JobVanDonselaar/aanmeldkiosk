@@ -575,7 +575,7 @@ vanzelf naar het scherm waar die instelling over gaat.
   het daar aan.*). Zet je een vinkje uit terwijl het daar aan staat, dan kleurt het oranje
   (*Verborgen op de tablet. Op de aanmeldsite staat … aan.*). Zonder extensie zijn de vinkjes
   gewoon te bedienen. Aanpassen op de aanmeldsite zelf: met de extensie via **Wijzigen op de
-  aanmeldsite** in de uitleeskaart, zonder extensie via de bladwijzer
+  aanmeldsite** in de uitleeskaart, zonder extensie (na *Bladwijzers gebruiken*) via de bladwijzer
   *★ Instellingen aanmeldsite* in de zijbalk;
 - *Geboortedatum*: **Makkelijke geboortedatum-invoer** (standaard aan) – de datum in één keer
   intikken, met controle op fouten;
@@ -609,7 +609,11 @@ variant, logo, achtergrond en patroon; *Android-tablet*: account en schakelaars)
     al is ingesteld, houdt zijn eigen PIN;
   - Met de Chrome-extensie open je de instellingen van de aanmeldsite via **Wijzigen op de
     aanmeldsite** in de uitleeskaart linksboven; de bladwijzerkaartjes hieronder verschijnen dan
-    niet. Zonder extensie staan onderaan de zijbalk twee kaartjes, elk met twee stappen:
+    niet. Zonder extensie toont de zijbalk alleen de kaart *Installeer de extensie*. Kan of mag je
+    geen extensie installeren, klik dan op *Kan of mag je geen extensie installeren?* en kies
+    **Bladwijzers gebruiken** (wordt onthouden; *Toch de extensie* zet het terug). Dan staan onderaan
+    de zijbalk twee kaartjes, elk met twee stappen (je ziet dan minder: de instellingen van de
+    aanmeldsite worden niet automatisch uitgelezen):
     - **Site-instellingen openen** – de instellingen van de aanmeldsite zelf (logo, kleur,
       welkomstbericht, tijdvak, QR-aanmelding):
       1. Sleep **★ Instellingen aanmeldsite** eenmalig naar de bladwijzerbalk.

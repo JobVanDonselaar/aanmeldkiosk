@@ -299,6 +299,11 @@
   .userUse { margin-top:4px; padding:0; border:0; background:none; font:inherit; font-size:11.5px; color:#175cd3; cursor:pointer; text-align:left; text-decoration:underline; }
   #extDetail .small, #extDone .small { margin:6px 0 0; font-size:11.5px; color:#64748b; }
   #extDone { margin-top:8px; font-size:12.5px; } #extDone .acts { display:flex; gap:6px; margin-top:6px; }
+  #noExtWrap a, #bmBack a { color:#64748b; text-decoration:underline; }
+  #noExtInfo { margin-top:8px; }
+  #noExtInfo p { margin:0 0 8px; }
+  #useBm { display:block; width:100%; padding:9px 12px; border-radius:10px; border:1px solid #bfd4fb; background:#fff; color:#175cd3; font-weight:650; font-size:13px; cursor:pointer; }
+  #bmBack { margin:6px 2px 0; font-size:11.5px; text-align:center; }
   #extCard .extBig .small { margin:8px 0 0; font-size:11.5px; color:#64748b; text-align:center; }
   #extBar { display:none; width:100%; align-items:center; gap:8px; padding:7px 10px; border-radius:10px; border:0; background:#ecfdf3; box-shadow:0 0 0 1px #abefc6; color:#067647; font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; text-align:left; }
   #extCard[data-state=ok] #extBar { display:flex; }
@@ -694,8 +699,11 @@
       <p>Zonder extensie kan deze pagina niet bij de aanmeldsite.</p>
       <ul><li>leest de instellingen van de aanmeldsite uit</li><li>past je instellingen toe in deze browser</li><li>maakt van Chrome of Edge een aanmeldkiosk</li></ul>
       <a id="extInstall" href="https://chromewebstore.google.com/detail/aanmeldkiosk/jaifgeppkfmefpojffmgnkamobaebkbj" target="_blank" rel="noopener">Extensie installeren</a>
+      <p class="small" id="noExtWrap"><a href="#" id="noExt">Kan of mag je geen extensie installeren?</a></p>
+      <div id="noExtInfo" hidden><p>Zonder extensie werkt het met twee bladwijzers. Sleep ze naar je bladwijzerbalk. Je ziet dan minder: de instellingen van de aanmeldsite worden niet automatisch uitgelezen.</p><button type="button" id="useBm">Bladwijzers gebruiken</button></div>
           </div>
     <button type="button" id="extBar" aria-expanded="false" aria-controls="extDetail"><span class="dot" aria-hidden="true"></span><span id="extBarTxt">Extensie actief</span><span class="chev" aria-hidden="true">▾</span></button>
+    <p class="small" id="bmBack" hidden><a href="#" id="backExt">Toch de extensie</a></p>
     <div id="extDetail" hidden>
       <div id="extStat" role="status">Uitlezen…</div>
       <div id="siteSum"></div>
@@ -737,13 +745,13 @@
         <label class="chip gOld" hidden><input type="checkbox" class="g" form="f" value="man" checked data-screen="gender"><span>Man tonen</span></label></div>
     </div>
   <div class="links">
-    <section class="kaart" id="secSite" aria-label="Instellingen van de aanmeldsite openen">
+    <section class="kaart" id="secSite" aria-label="Instellingen van de aanmeldsite openen" hidden>
       <h3>Site-instellingen openen</h3>
       <span id="bmBox" class="st bmBox"><a id="openSettings" class="ghost bmLink" data-m="★" draggable="true" title="Sleep naar de bladwijzerbalk">Instellingen aanmeldsite<span class="viaPill" title="Via de extensie, geen bladwijzer nodig">extensie</span></a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" id="bmTip" role="tooltip"><b>Stap 1:</b> sleep deze knop eenmalig naar de bladwijzerbalk. <br><b>Stap 2:</b> open het aanmeldscherm, log in en klik op de bladwijzer: je komt bij de instellingen van de aanmeldsite (logo, kleur, velden, QR-aanmelding).</span></span>
         <span id="bmHelp" class="note" hidden>Sleep naar de bladwijzerbalk en klik daar op de site.</span></span>
       <span class="st"><a id="openSite" class="ghost" target="_blank" title="Opent het echte aanmeldscherm in een nieuw tabblad" rel="noopener" data-m="↗">Aanmeldscherm</a></span>
     </section>
-    <section class="kaart" id="secLive" aria-label="De echte site met jouw stijl">
+    <section class="kaart" id="secLive" aria-label="De echte site met jouw stijl" hidden>
       <h3>Echte site met jouw stijl</h3>
       <span class="st bmBox" id="liveBox"><a id="openLive" class="ghost bmLink" data-m="★" draggable="true" title="Sleep naar de bladwijzerbalk">Kioskweergave</a><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Zie de echte site precies zoals de tablet hem toont, met deze instellingen.<br><br>1. Sleep <b>★ Kioskweergave</b> eenmalig naar de bladwijzerbalk.<br>2. Klik op <b>Echte site</b> en log in op het nieuwe tabblad.<br>3. Klik daar op de bladwijzer.<br><br>De site draait dan met hetzelfde script en dezelfde stijl als de app, op de maat van de gekozen tablet. Wat je hier verandert, zie je daar meteen. Er gaat niets naar de tablet.</span></span></span>
       <span class="st"><button type="button" id="liveOpen" class="ghost" data-m="↗" title="Opent de echte site in een nieuw tabblad">Echte site</button></span>
@@ -1320,6 +1328,9 @@ function forgetState() {
 }
 /** Links next to the address: open the check-in screen (and, for the check-in site, its own settings page) in a new tab. */
 var extState = { ok: false, version: "" };
+// Zonder extensie: de bladwijzerblokken staan standaard weg; de keuze "Bladwijzers gebruiken" wordt onthouden.
+function bmChosen() { try { return localStorage.getItem("ak.bookmarks") === "1"; } catch (_) { return false; } }
+function bmChoose(on) { try { if (on) localStorage.setItem("ak.bookmarks", "1"); else localStorage.removeItem("ak.bookmarks"); } catch (_) {} $("noExtInfo").hidden = true; $("noExtWrap").hidden = false; updateSiteLinks(); }
 function updateSiteLinks() {
   let u = null;
   try { u = new URL($("url").value.trim()); if (u.protocol !== "https:") u = null; } catch (_) {}
@@ -1341,8 +1352,12 @@ function updateSiteLinks() {
   $("bmBox").hidden = !checkin;
   if (!checkin) $("bmHelp").hidden = true;
   // Met de extensie zijn de bladwijzer-blokken overbodig: die verdwijnen helemaal (de uitleeskaart blijft de weg).
-  $("secSite").hidden = !!extState.ok;
-  $("secLive").hidden = !!extState.ok;
+  const showBm = !extState.ok && bmChosen();
+  $("secSite").hidden = !showBm;
+  $("secLive").hidden = !showBm;
+  $("extCard").dataset.bm = showBm ? "1" : "";
+  $("bmBack").hidden = !showBm;
+  $("extCard").querySelector(".extBig").style.display = showBm ? "none" : "";
 }
 { $("bmTip").dataset.orig = $("bmTip").innerHTML; }
 $("openSettings").addEventListener("click", async e => {
@@ -1357,6 +1372,9 @@ $("openSettings").addEventListener("click", async e => {
   } catch (err) { $("bmHelp").textContent = err.message; }
 });
 // Live view (live.js): the real site with this page's settings, in a tab of its own.
+$("noExt").addEventListener("click", e => { e.preventDefault(); $("noExtInfo").hidden = false; $("noExtWrap").hidden = true; });
+$("useBm").addEventListener("click", () => bmChoose(true));
+$("backExt").addEventListener("click", e => { e.preventDefault(); bmChoose(false); });
 $("openLive").addEventListener("click", e => { e.preventDefault(); $("liveStatus").hidden = false; $("liveStatus").dataset.kind = ""; $("liveStatus").textContent = "Sleep naar de bladwijzerbalk."; });
 $("liveOpen").onclick = () => akLive.open();
 $("pvLive").onclick = () => { if (openPanel !== "algemeen") showPanel("algemeen"); akLive.open(); };
@@ -3146,7 +3164,7 @@ $("siteGo").onclick = async () => {
   try { const id = await extConnect(), r = await extSendTo(id, { t: "showSite", token: extTok }); if (r && r.needPin) { setExtTok(""); pinGateAsk("Voer de PIN opnieuw in."); } } catch (e) { $("extStat").textContent = e.message; }
 };
 // Eén versienummer voor generator, extensie en Android-app (zie AGENTS.md).
-const GEN_VERSION = "1.3.2";
+const GEN_VERSION = "1.3.3";
 $("genVer").textContent = GEN_VERSION;
 function extOpen(open) { $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); }
 $("extBar").onclick = () => extOpen($("extDetail").hidden);
