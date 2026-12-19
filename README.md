@@ -519,11 +519,11 @@ de samenvatting ter controle. Logo, kleuren en teksten pas je later aan met de v
 **Zo ziet de generator eruit.** Links staat een **zijbalk** met de schermen (Startscherm, QR-code, Geboortedatum…),
 de opties die bij het gekozen scherm horen, de snelkoppelingen naar de echte site, de stand, opnieuw beginnen, inlezen en help.
 Het **tabletvoorbeeld** staat groot in het midden en verandert meteen mee. Onderin staat, in het midden, een lage balk
-met vijf onderdelen: **Koppeling**, **Stijl**, **Indeling**, **Teksten** en **Android-tablet**. Een klik opent
+met drie onderdelen: **Algemeen**, **Stijl** en **Android-tablet**. Een klik opent
 het paneel van dat onderdeel boven de balk; nog een klik (of **Esc**) sluit het. Het gekozen onderdeel is donker gevuld, met een pijltje naar het open paneel. Beweeg over een **(i)** voor een
 korte uitleg.
 
-- **QR-code** (midden in de balk onderin, naast de vijf onderdelen) – toont de actuele code in het klein met het aantal tekens.
+- **QR-code** (midden in de balk onderin, naast de drie onderdelen) – toont de actuele code in het klein met het aantal tekens.
   Een klik opent de lade met de instel-QR-code, **PNG**, **Afdrukken** en **Bestand**. Scan hem
   in de app met *Scan instel-QR-code*. Bij afdrukken komt alleen de instel-QR-code op papier.
 - **App op een nieuwe tablet** (knop met titel en downloadicoon linksboven; staat bij het openen uitgeklapt en verdwijnt zodra je iets anders doet) – een QR-code naar de app, drie korte stappen
@@ -576,7 +576,7 @@ vanzelf naar het scherm waar die instelling over gaat.
 **In het voorbeeld** klik je op een tekst om hem direct aan te passen (zie
 [Teksten en talen](#teksten-en-talen-in-de-generator)). Klik naast de tekst op de **kaart**,
 het **logo** of een **knop** om die te selecteren en sleep aan het hoekje om hem groter of
-kleiner te maken (zie *Indeling* hieronder). Knoppen die naar een ander scherm gaan, doen
+kleiner te maken (zie *Formaat* hieronder). Knoppen die naar een ander scherm gaan, doen
 niets; kies het scherm met de tabs. Met de NL/EN-vlag kies je de taal die je bewerkt;
 **↺** linksonder brengt je terug naar het startscherm.
 
@@ -586,10 +586,10 @@ details kunnen afwijken. Het echte resultaat zie je met **Kioskweergave** (zie h
 De panelen in het dock zijn allemaal even hoog en passen zonder scrollen (ook op 1366 × 768). De tablet opent altijd
 de standaard aanmeldfunctie; dat adres stel je niet in de generator in.
 
-De panelen in het dock (*Koppeling*: naam en PIN; *Stijl*: stijl, variant, logo, achtergrond en patroon;
-*Indeling*: formaat en positie; *Teksten*: talen; *Android-tablet*: account en schakelaars):
+De panelen in het dock (*Algemeen*: naam en PIN | formaat | talen, in drie kolommen; *Stijl*: stijl,
+variant, logo, achtergrond en patroon; *Android-tablet*: account en schakelaars):
 
-- **Koppeling** (staat open bij de eerste keer):
+- **Algemeen** (staat open bij de eerste keer), kolom *Naam en PIN*:
   - **Naam tablet** (bijvoorbeeld *Wachtkamer 1*; alleen voor beheer, je ziet hem in
     Beheermenu > Info);
   - **Beheer-PIN** (*precies 4 cijfers*) – de PIN waarmee je het beheermenu op de tablet opent. Er
@@ -627,22 +627,24 @@ De panelen in het dock (*Koppeling*: naam en PIN; *Stijl*: stijl, variant, logo,
   Microsoft-aanmelding niet binnen een andere pagina werkt.
 - **Stijl** – wat patiënten zien, elke keuze met één klik:
   - **Stijl**: tegels voor *Premium* (standaard), *Modern*, *Compact*, *Contrast* en
-    *Origineel*. Bij Premium kies je de **Variant**: *Auto* (standaard: de lichte variant op
-    oudere, tragere tablets), *Volledig* of *Licht*;
-  - **Logo** (**+**) – een voorbeeldlogo, alleen voor het voorbeeld. Het blijft in je browser (tot
-    je op **×** of **Standaard** drukt) en gaat **niet** mee in de QR-code. Het echte logo en de accentkleur zet je in de instellingen
-    van de aanmeldsite: op de tablet via Beheermenu › Meer opties › **Instellingen van de aanmeldsite**, of met de
-    bladwijzer;
+    *Origineel*. De Premium-variant is altijd *Auto* (lichte variant op oudere, tragere tablets);
+    een keuze is er niet meer;
+  - **Logo** – het logo van de aanmeldsite wordt vanzelf gebruikt zodra de generator de
+    site-instellingen heeft uitgelezen (met de extensie); dan is er geen logoveld. Zonder extensie
+    of zonder site-logo staat er een klein veld (**+**) voor een voorbeeldlogo; dat blijft alleen
+    in je browser en gaat **niet** mee in de QR-code. Het echte logo en de accentkleur zet je in de
+    instellingen van de aanmeldsite;
   - **Achtergrond** – een rij rondjes: **A** (zoals de stijl), **praktijkkleur** (een zachte tint
     van de accentkleur uit de aanmeldsite), zeven rustige kleuren en een **kleurkiezer**;
   - **Patroon** – *Geen*, *Stippen*, *Raster*, *Strepen*, *Golven*, *Vormen* of *Zachte gloed*.
     De patronen zijn heel licht, zodat de tekst goed leesbaar blijft. Bij *Contrast* en
     *Origineel* blijft de achtergrond zoals hij is.
-- **Indeling** – maak de **Kaart**, het **Logo** en de **Knoppen** groter of kleiner
-  (60–160%) en kies de **Positie** van de kaart: *Boven*, *Midden* of *Onder*. Dit kan ook
-  door in het voorbeeld te slepen. Met **Herstellen** zet je alles terug. De kiosk schaalt mee
-  met elk scherm, liggend en staand. Bij de stijl *Origineel* is er geen indeling.
-- **Teksten** – kies welke taal je in het voorbeeld bewerkt en voeg met **+** extra taalvlaggen
+- **Algemeen**, kolom *Formaat* – maak de **Kaart**, het **Logo** en de **Knoppen** groter of kleiner
+  (60–160%). Dit kan ook door in het voorbeeld te slepen. Met **Herstellen** zet je alles terug.
+  De kaart staat altijd in het midden (een *Positie*-keuze bestaat niet meer; oude bestanden
+  met een andere positie laden gewoon). De kiosk schaalt mee met elk scherm, liggend en staand.
+  Bij de stijl *Origineel* is er geen indeling.
+- **Algemeen**, kolom *Talen* – kies welke taal je in het voorbeeld bewerkt en voeg met **+** extra taalvlaggen
   toe. De teksten zelf pas je aan in het voorbeeld (zie
   [hieronder](#teksten-en-talen-in-de-generator)).
 - **Android-tablet** – alleen voor de Android-app (de Chrome-extensie negeert dit):

@@ -86,8 +86,11 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await ev("document.querySelector('#apkTabs [data-t=android]').click(); document.body.click(); true");
     check("QR-paneel gewone weergave: geen Extensie-id, Inhoud bekijken of aantal tekens", await ev("['extId','preview','cnt'].every(i => document.getElementById(i).offsetParent === null)"));
     await ev("showPanel('tablet'); true"); await sleep(400);
+    check("dock heeft precies: Algemeen, Stijl, Android-tablet", await ev("[...document.querySelectorAll('#dock [data-p]')].map(b=>b.textContent.trim()).join('|')==='Algemeen|Stijl|Android-tablet'"));
+    check("Algemeen: naam en PIN onder elkaar in één kolom, schuifjes en talen ernaast", await ev("(()=>{const r=i=>document.getElementById(i).getBoundingClientRect(); const n=r('name'),p=r('pin'),k=r('layTile'),t=document.getElementById('langTabs').getBoundingClientRect(); return p.top>n.bottom-2 && Math.abs(n.left-p.left)<2 && k.left>n.right && t.left>k.right})()"));
+    check("Positie is weg (geen layValign-keuze, geen Boven/Midden/Onder)", await ev("!document.querySelector('input[name=layValign]') && !/Boven|Onder/.test(document.querySelector('.panel[data-panel=algemeen]').textContent)"));
     check("dock-tab heet 'Android-tablet'", await ev("[...document.querySelectorAll('#dock [data-p]')].some(b => b.dataset.p==='tablet' && b.textContent.trim()==='Android-tablet') && ![...document.querySelectorAll('#dock [data-p]')].some(b => b.textContent.trim()==='Tablet')"));
-    check("Microsoft-account staat op Android-tablet, niet in Koppeling", await ev("document.getElementById('loginUser').closest('[data-panel]').dataset.panel==='tablet' && !document.querySelector('[data-panel=koppeling] #loginUser')"));
+    check("Microsoft-account staat op Android-tablet, niet in Algemeen", await ev("document.getElementById('loginUser').closest('[data-panel]').dataset.panel==='tablet' && !document.querySelector('[data-panel=algemeen] #loginUser')"));
     check("Android-tablet: Scherm vastzetten, Als startscherm, Updates melden zichtbaar", await ev("['lockTask','home','autoUpdate'].every(i => { const e=document.getElementById(i); return e && e.closest('label').offsetParent!==null })"));
     check("zonder ?dev=1: fit, cultureGuard en camera niet zichtbaar", await ev("['fit','cultureGuard','camera'].every(i => document.getElementById(i).closest('label').offsetParent===null)"));
     check("modellenmenu bestaat niet meer; liggend/staand werkt", await ev("!document.getElementById('pvDevice')") && await ev("(()=>{const w0=document.getElementById('pv').offsetWidth; document.querySelector('#pvOrient [data-o=portrait]').click(); const p=document.getElementById('pv').offsetWidth<document.getElementById('pv').offsetHeight; document.querySelector('#pvOrient [data-o=landscape]').click(); return p && document.getElementById('pv').offsetWidth===w0})()"));
@@ -110,12 +113,21 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     check("zonder extensie: blokken 'Site-instellingen openen' en 'Echte site met jouw stijl' zichtbaar", await ev("!document.getElementById('secSite').hidden && !document.getElementById('secLive').hidden && document.getElementById('openSettings').offsetParent !== null && document.getElementById('openLive').offsetParent !== null"));
     check("zonder extensie: Android-paneel dicht", await ev("!document.getElementById('popApk').classList.contains('open')"));
     await shot("generator-zonder-extensie.png");
+    check("zonder extensie: logoveld staat in Stijl (compact, zonder uitleg)", await ev("(()=>{const f=document.getElementById('logoF'); return !f.hidden && f.offsetParent!==null && !f.querySelector('.info')})()"));
+    check("geen Variant in de UI; premiumVariant staat op auto", await ev("!document.getElementById('variantBox') && !/Variant/.test(document.querySelector('.panel[data-panel=stijl]').textContent) && document.getElementById('premiumVariant').value==='auto'"));
 
     // #ak= (Openen in generator vanuit de extensie)
     const ak1 = await AK.config.encode({ v: 1, name: "Uit extensie", url: URL_ });
     await send("Page.navigate", { url: GEN + "#ak=" + encodeURIComponent(ak1) }, S); await sleep(300);
     await send("Page.reload", {}, S); await sleep(3000);
     check("#ak= wordt ingelezen (naam in het formulier)", await waitFor(async () => (await ev("document.getElementById('name').value")) === "Uit extensie", 8000), await ev("document.getElementById('name').value"));
+
+    // Oude config met layout.valign "top" laadt zonder fout; nieuwe export zet center, de schuifjes blijven
+    const akTop = await AK.config.encode({ v: 1, name: "Oud", url: URL_, layout: { tile: 120, logo: 100, buttons: 100, valign: "top" }, premiumVariant: "lite", fit: false, cultureGuard: false, camera: false });
+    await send("Page.navigate", { url: GEN + "#ak=" + encodeURIComponent(akTop) }, S); await sleep(300);
+    await send("Page.reload", {}, S); await sleep(3000);
+    check("oude config (valign top, fit/cultureGuard/camera false) laadt; schuif Kaart 120", await waitFor(async () => (await ev("document.getElementById('name').value")) === "Oud" && (await ev("document.getElementById('layTile').value")) === "120", 8000));
+    check("export van oude config: valign center, fit en cultureGuard true", await (async () => { await sleep(1500); const d = await AK.config.decode(await ev("(current && current.text) || ''")); return d && d.layout && d.layout.valign === "center" && d.premiumVariant === "auto" && d.layout.tile === 120 && d.fit === true && d.cultureGuard === true; })());
 
     // Doc van een verse (oude) extensie: profile "geen" op de aanmeldfunctie → generator toont de aanmeldfunctie, niet "Gewone website"
     const akGeen = await AK.config.encode({ v: 1, name: "Vers", url: "https://aanmeldfunctie.exquise.nl/", profile: "geen", pin: "" });
@@ -147,6 +159,12 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
         else r={ok:false,error:'onbekend'};
         setTimeout(()=>cb(r),5); };
     })()`;
+    // Pagina geladen zonder extensie; daarna verschijnt de extensie + tabblad weer zichtbaar → schakelt om zonder vernieuwen
+    await send("Page.navigate", { url: GEN }, S); await sleep(2500);
+    check("vooraf: installatieblok zichtbaar", await ev("document.getElementById('extCard').dataset.state==='missing'"));
+    await ev(STUB); await ev("document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('focus')); true");
+    check("extensie na laden geïnstalleerd + visibilitychange → 'Extensie actief' zonder vernieuwen", await waitFor(() => ev("document.getElementById('extCard').dataset.state==='ok' && /Extensie actief/.test(document.getElementById('extBarTxt').textContent)"), 8000));
+    check("installatieblok bevat geen 'pagina vernieuwen'", !/vernieuwen/.test(await ev("document.querySelector('#extCard .extBig').textContent")));
     await send("Page.addScriptToEvaluateOnNewDocument", { source: STUB }, S);
     await send("Page.navigate", { url: GEN }, S); await sleep(3500);
     // eerste start: #tok=<token> van de extensie → geen PIN-vraag, siteinstellingen meteen gelezen, token uit de url
@@ -174,16 +192,15 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     const info = await ev("document.getElementById('extDetail').textContent");
     check("siteinstellingen automatisch uitgelezen (locatie, tijdvak, welkomstbericht)", /Kwadijk/.test(info) && /120 min/.test(info) && /Welkom in Kwadijk/.test(info) && /Uitgelezen \d\d:\d\d/.test(info), info);
     check("logo van de site meteen in het voorbeeld (geen eigen logo)", await ev("userLogo && userLogo.startsWith('data:image/png;base64,')"));
+    check("met site-logo: geen logoveld in Stijl", await ev("document.getElementById('logoF').offsetParent===null"));
     check("bladwijzerknop: via extensie, niet sleepbaar", await ev("document.getElementById('openSettings').classList.contains('viaExt') && !document.getElementById('openSettings').draggable"));
     check("extensie actief: blokken 'Site-instellingen openen' en 'Echte site met jouw stijl' verborgen", await ev("document.getElementById('secSite').hidden && document.getElementById('secLive').hidden && document.getElementById('secSite').offsetParent === null && document.getElementById('secLive').offsetParent === null"));
     check("extensie actief: uitleeskaart 'Wijzigen op de aanmeldsite' blijft de weg", await ev("!!document.getElementById('siteChange') && document.getElementById('siteChange').offsetParent !== null"));
     await ev("document.getElementById('openSettings').click(); true"); await sleep(800);
     check("klik op Instellingen aanmeldsite → bericht openSiteSettings met token", await ev("window.__calls.includes('openSiteSettings')") && /geopend/.test(await ev("document.getElementById('bmHelp').textContent")), await ev("document.getElementById('bmHelp').textContent"));
-    // eigen logo: niet overschrijven, wel aanbieden
-    await ev("setUserLogo('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='); document.getElementById('siteRead').click(); true"); await sleep(800);
-    check("eigen logo blijft; knop 'Logo van de aanmeldsite gebruiken' aangeboden", !(await ev("document.getElementById('logoUseSite').hidden")));
-    await ev("document.getElementById('logoUseSite').click(); true"); await sleep(300);
-    check("knop zet het logo van de site", await ev("userLogo.endsWith('KmMIQAAAABJRU5ErkJggg==')") && await ev("document.getElementById('logoUseSite').hidden"));
+    // eigen logo wordt vervangen door het logo van de site (geen keuzeveld)
+    await ev("setUserLogo('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='); document.getElementById('siteRead').click(); true"); await sleep(1000);
+    check("site-logo gebruikt na uitlezen, logoveld blijft weg", await ev("userLogo.endsWith('KmMIQAAAABJRU5ErkJggg==') && document.getElementById('logoF').offsetParent===null"));
     // Microsoft-account: leeg veld wordt ingevuld met de gebruikersnaam van de site; eigen invoer wordt niet overschreven
     check("Microsoft-account leeg → ingevuld met de naam van de aanmeldsite, label 'van de aanmeldsite', geen knop", await ev("document.getElementById('loginUser').value==='jan@praktijk.nl' && !document.getElementById('userFollow').hidden && document.getElementById('userUse').hidden"), await ev("JSON.stringify([document.getElementById('userFollow').hidden,document.getElementById('userUse').hidden,siteUser])"));
     check("uitleeskaart toont 'Ingelogd als' de naam", await ev("/Ingelogd als jan@praktijk\\.nl/.test(document.getElementById('extDetail').textContent)"));
@@ -193,13 +210,13 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     for (const [w, h] of [[1366, 768], [1920, 1080]]) {
       await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false }, S); await sleep(700);
       const hs = [];
-      for (const pn of ["koppeling", "stijl", "indeling", "teksten", "tablet"]) {
+      for (const pn of ["algemeen", "stijl", "tablet"]) {
         await ev(`if(!document.querySelector('.panel[data-panel=${pn}].open')) showPanel('${pn}'); true`); await sleep(500);
         const m = await ev(`(()=>{const p=document.querySelector('.panel[data-panel=${pn}]'); const b=document.querySelector('#dock [data-p=${pn}]'); const o=[...document.querySelectorAll('#dock [data-p]')].filter(x=>x!==b).map(x=>getComputedStyle(x).backgroundColor); return {sh:p.scrollHeight,ch:p.clientHeight,h:Math.round(p.getBoundingClientRect().height),act:getComputedStyle(b).backgroundColor,others:o,exp:b.getAttribute('aria-expanded')}})()`);
         check(`paneel ${pn} zonder scroll op ${w}×${h}`, m.sh <= m.ch, JSON.stringify(m));
         check(`actieve tab ${pn} heeft andere achtergrond dan de rest (${w}×${h})`, m.exp === "true" && m.others.every(c => c !== m.act));
         hs.push(m.h);
-        if (w === 1920 || pn === "stijl" || pn === "tablet") await shot(`paneel-${pn}-${w}x${h}.png`);
+        if (w === 1920 || pn === "algemeen" || pn === "stijl" || pn === "tablet") await shot(`paneel-${pn}-${w}x${h}.png`);
       }
       check(`alle panelen even hoog op ${w}×${h}`, new Set(hs).size === 1, hs.join(","));
     }
@@ -212,8 +229,8 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     }
     check("camera-regel op het Android-paneel volgt de site", await ev("/^Camera: aan · volgt QR-aanmelden op de aanmeldsite$/.test(document.getElementById('camNote').textContent)"));
     await shot("generator-android-tablet.png");
-    await ev("showPanel('koppeling'); true"); await sleep(500);
-    await shot("generator-koppeling.png");
+    await ev("showPanel('algemeen'); true"); await sleep(500);
+    await shot("generator-algemeen.png");
     await ev("showPanel('tablet'); true"); await sleep(300);
     await ev("(()=>{const n=document.getElementById('loginUser'); n.value='eigen@praktijk.nl'; n.dispatchEvent(new Event('input',{bubbles:true})); document.getElementById('siteRead').click(); return true})()"); await sleep(900);
     check("eigen invoer niet overschreven; knop 'Gebruik jan@praktijk.nl'; label weg", await ev("document.getElementById('loginUser').value==='eigen@praktijk.nl' && document.getElementById('userFollow').hidden && !document.getElementById('userUse').hidden && document.getElementById('userUse').textContent==='Gebruik jan@praktijk.nl'"));
@@ -239,7 +256,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await sleep(1200);
     const decPin = async () => { const t = await ev("(current && current.text) || ''"); const d = await AK.config.decode(t); return d && d.pin; };
     check("Beheer-PIN: 'Zelfde PIN als deze computer', veld verborgen, QR bevat de hash van de extensie", await ev("!document.getElementById('pinSame').hidden && !document.getElementById('pinSameTxt').hidden && document.getElementById('pin').hidden") && (await decPin()) === PH, String(await decPin()).slice(0, 30));
-    await ev("showPanel('koppeling'); document.getElementById('pinSection').scrollIntoView({block:'center'}); true"); await sleep(600);
+    await ev("showPanel('algemeen'); document.getElementById('pinSection').scrollIntoView({block:'center'}); true"); await sleep(600);
     await shot("beheer-pin-zelfde.png");
     await ev("document.getElementById('pinOther').click(); true"); await sleep(300);
     await ev("(()=>{const n=document.getElementById('pin'); n.value='5678'; n.dispatchEvent(new Event('input',{bubbles:true})); return true})()"); await sleep(1800);
@@ -254,7 +271,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await ev("setPvMode(true); true"); await sleep(500);
     const BOX = "(()=>{const r=document.getElementById('frame').getBoundingClientRect(); return [r.left,r.top,r.width,r.height]})()";
     const RECT = sel => `(()=>{const r=document.querySelector('${sel}').getBoundingClientRect(); return [r.left,r.top,r.width,r.height]})()`;
-    await ev("if(!document.querySelector('.panel.open')) showPanel('koppeling'); true"); await sleep(500);
+    await ev("if(!document.querySelector('.panel.open')) showPanel('algemeen'); true"); await sleep(500);
     const tab0 = await ev(BOX), tile = await ev(RECT(".panel.open")), tileSh = await ev("document.querySelector('.panel.open').dataset.panel");
     await ev(`${PVD}.querySelector('[data-ed=welcome]').click(); true`); await sleep(700);
     const tab1 = await ev(BOX), pop = await ev(RECT("#edPop")), near = (x, y, t) => x.every((v, i) => Math.abs(v - y[i]) <= t);
@@ -370,7 +387,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     check("QR-vinkje volgt de site (aan) met hint 'volgt de aanmeldsite'", await ev("document.getElementById('pvQr').checked && /volgt de aanmeldsite/.test(document.getElementById('pvQr').closest('label').textContent)"));
     await ev("document.getElementById('pvQr').click(); true"); await sleep(200);
     check("met de hand uitzetten kan; hint weg", await ev("!document.getElementById('pvQr').checked && !document.getElementById('pvQr').closest('label').querySelector('.follow')"));
-    check("uitgeklapt blok: knop 'Wijzigen op de aanmeldsite' en de regel over terugkomen", await ev("!!document.getElementById('siteChange') && /Na Opslaan op de aanmeldsite/.test(document.getElementById('extDetail').textContent) && /Patiëntgegevens in beeld/.test(document.getElementById('extDetail').textContent) && /Accentkleur/.test(document.getElementById('extDetail').textContent)"));
+    check("uitgeklapt blok: knop 'Wijzigen op de aanmeldsite' en de regel over terugkomen", await ev("!!document.getElementById('siteChange') && /Na Opslaan: kom hier terug/.test(document.getElementById('extDetail').textContent) && /Patiëntgegevens in beeld/.test(document.getElementById('extDetail').textContent) && /Accentkleur/.test(document.getElementById('extDetail').textContent)"));
     await ev("document.getElementById('siteChange').click(); true"); await sleep(600);
     check("'Wijzigen op de aanmeldsite' stuurt openSiteSettings", await ev("window.__calls.filter(c=>c==='openSiteSettings').length>=2"));
     // direct toepassen met token: geen PIN-vraag/menu, bevestiging met wijzigingen en 'Ongedaan maken'
