@@ -432,6 +432,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await shot("qr-vinkje-wijkt-af.png");
     await ev("document.getElementById('pvQr').click(); true"); await sleep(200);
     check("terugzetten: waarschuwing weg", await ev("!document.getElementById('pvQr').closest('label').classList.contains('differs')"));
+    check("kopje 'Zoals in de aanmeldsite' zonder i-tje, uitleg in de tooltip", await ev("(()=>{const l=document.getElementById('doneLbl'); return !l.querySelector('.info') && /gaan niet mee in de QR-code/.test(l.title)})()"));
     check("Aangemeld-vinkjes volgen de site (alle vier aan, geen waarschuwing)", await ev("['pvApT','pvApW','pvApR','pvContact'].every(id=>{const c=document.getElementById(id); return c.checked && !c.closest('label').classList.contains('differs')})"));
     await ev("document.querySelector('[data-tab=done]').click(); document.getElementById('pvApR').click(); true"); await sleep(300);
     check("Kamer uitzetten: oranje waarschuwing 'daar staat de kamer aan'", await ev("(()=>{const l=document.getElementById('pvApR').closest('label'); return l.classList.contains('differs') && /daar staat de kamer aan/.test(l.title)})()"));

@@ -721,7 +721,7 @@
       <div class="pvOpt" data-for="start">
         <label class="chip" data-tip="Alleen voor het voorbeeld: de knop verschijnt als QR-aanmelding in de instellingen van de aanmeldsite aanstaat." title="Alleen voor het voorbeeld: de knop verschijnt als QR-aanmelding in de instellingen van de aanmeldsite aanstaat."><input type="checkbox" id="pvQr"><span>QR</span></label><label class="chip"><input type="checkbox" id="pvNameShow" data-sel="welcomeNameMode" checked><span>Administratie</span></label><label class="chip"><input type="checkbox" id="pvLocShow" data-sel="welcomeLocationMode" checked><span>Locatie</span></label></div>
       <div class="pvOpt" data-for="done">
-        <span class="lbl">Zoals in de aanmeldsite<span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Instellingen van de aanmeldsite zelf. Zet ze gelijk aan wat daar staat, dan klopt het voorbeeld. Ze gaan niet mee in de QR-code; aanpassen doe je in de aanmeldsite (<span id="doneHint">★ Instellingen aanmeldsite, onderin</span>).</span></span></span>
+        <span class="lbl" id="doneLbl">Zoals in de aanmeldsite</span>
         <label class="chip"><input type="checkbox" id="pvApT" class="pvDone" checked><span>Tijdstip</span></label>
         <label class="chip"><input type="checkbox" id="pvApW" class="pvDone" checked><span>Behandelaar</span></label>
         <label class="chip"><input type="checkbox" id="pvApR" class="pvDone" checked><span>Kamer</span></label>
@@ -3155,7 +3155,7 @@ function extRender() {
   $("extCard").dataset.state = extState.ok ? "ok" : "missing";
   if (extState.ok) $("extBarTxt").textContent = "Extensie actief" + (extState.version ? " · v" + extState.version : "");
   updateSiteLinks();
-  $("doneHint").textContent = extState.ok ? "Wijzigen op de aanmeldsite, in de uitleeskaart linksboven" : "★ Instellingen aanmeldsite, onderin";
+  $("doneLbl").title = "Instellingen van de aanmeldsite zelf; ze gaan niet mee in de QR-code. Oranje = wijkt af van de aanmeldsite (alleen het voorbeeld). Aanpassen: " + (extState.ok ? "Wijzigen op de aanmeldsite, onder Extensie actief." : "★ Instellingen aanmeldsite, onderin.");
 }
 let extProbing = false;
 async function extProbe() {
