@@ -85,7 +85,16 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await shot("apk-windows.png");
     await ev("document.querySelector('#apkTabs [data-t=android]').click(); document.body.click(); true");
     check("QR-paneel gewone weergave: geen Extensie-id, Inhoud bekijken of aantal tekens", await ev("['extId','preview','cnt'].every(i => document.getElementById(i).offsetParent === null)"));
+    await ev("showPanel('tablet'); true"); await sleep(400);
+    check("dock-tab heet 'Android-tablet'", await ev("[...document.querySelectorAll('#dock [data-p]')].some(b => b.dataset.p==='tablet' && b.textContent.trim()==='Android-tablet') && ![...document.querySelectorAll('#dock [data-p]')].some(b => b.textContent.trim()==='Tablet')"));
+    check("Microsoft-account staat op Android-tablet, niet in Koppeling", await ev("document.getElementById('loginUser').closest('[data-panel]').dataset.panel==='tablet' && !document.querySelector('[data-panel=koppeling] #loginUser')"));
+    check("Android-tablet: Scherm vastzetten, Als startscherm, Updates melden zichtbaar", await ev("['lockTask','home','autoUpdate'].every(i => { const e=document.getElementById(i); return e && e.closest('label').offsetParent!==null })"));
+    check("zonder ?dev=1: fit, cultureGuard en camera niet zichtbaar", await ev("['fit','cultureGuard','camera'].every(i => document.getElementById(i).closest('label').offsetParent===null)"));
+    check("modellenmenu bestaat niet meer; liggend/staand werkt", await ev("!document.getElementById('pvDevice')") && await ev("(()=>{const w0=document.getElementById('pv').offsetWidth; document.querySelector('#pvOrient [data-o=portrait]').click(); const p=document.getElementById('pv').offsetWidth<document.getElementById('pv').offsetHeight; document.querySelector('#pvOrient [data-o=landscape]').click(); return p && document.getElementById('pv').offsetWidth===w0})()"));
+    check("nieuwe export: fit en cultureGuard true", await (async () => { await sleep(1200); const d = await AK.config.decode(await ev("(current && current.text) || ''")); return d && d.fit === true && d.cultureGuard === true; })());
     await send("Page.navigate", { url: GEN + "?dev=1" }, S); await sleep(3000);
+    await ev("showPanel('tablet'); true"); await sleep(400);
+    check("?dev=1: fit, cultureGuard en camera wel zichtbaar", await ev("['fit','cultureGuard','camera'].every(i => document.getElementById(i).closest('label').offsetParent!==null)"));
     await ev("document.getElementById('bQr').click(); true"); await sleep(600);
     check("?dev=1: ontwikkelaarsstand toont ze wel", await ev("['extId','preview','cnt'].every(i => document.getElementById(i).offsetParent !== null || document.getElementById(i).closest('details'))") && await ev("document.body.classList.contains('dev') && getComputedStyle(document.querySelector('#extBox .devOnly')).display !== 'none'"));
     await send("Page.navigate", { url: GEN }, S); await sleep(3000);
@@ -179,8 +188,33 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     check("Microsoft-account leeg → ingevuld met de naam van de aanmeldsite, label 'van de aanmeldsite', geen knop", await ev("document.getElementById('loginUser').value==='jan@praktijk.nl' && !document.getElementById('userFollow').hidden && document.getElementById('userUse').hidden"), await ev("JSON.stringify([document.getElementById('userFollow').hidden,document.getElementById('userUse').hidden,siteUser])"));
     check("uitleeskaart toont 'Ingelogd als' de naam", await ev("/Ingelogd als jan@praktijk\\.nl/.test(document.getElementById('extDetail').textContent)"));
     check("naam zit in de QR (loginUser)", await (async () => { await sleep(1500); const d = await AK.config.decode(await ev("(current && current.text) || ''")); return d && d.loginUser === 'jan@praktijk.nl'; })());
-    await ev("showPanel('koppeling'); document.getElementById('loginUser').scrollIntoView({block:'center'}); true"); await sleep(500);
+    await ev("showPanel('tablet'); document.getElementById('loginUser').scrollIntoView({block:'center'}); true"); await sleep(500);
     await shot("generator-microsoft-account-van-site.png");
+    for (const [w, h] of [[1366, 768], [1920, 1080]]) {
+      await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false }, S); await sleep(700);
+      const hs = [];
+      for (const pn of ["koppeling", "stijl", "indeling", "teksten", "tablet"]) {
+        await ev(`if(!document.querySelector('.panel[data-panel=${pn}].open')) showPanel('${pn}'); true`); await sleep(500);
+        const m = await ev(`(()=>{const p=document.querySelector('.panel[data-panel=${pn}]'); const b=document.querySelector('#dock [data-p=${pn}]'); const o=[...document.querySelectorAll('#dock [data-p]')].filter(x=>x!==b).map(x=>getComputedStyle(x).backgroundColor); return {sh:p.scrollHeight,ch:p.clientHeight,h:Math.round(p.getBoundingClientRect().height),act:getComputedStyle(b).backgroundColor,others:o,exp:b.getAttribute('aria-expanded')}})()`);
+        check(`paneel ${pn} zonder scroll op ${w}×${h}`, m.sh <= m.ch, JSON.stringify(m));
+        check(`actieve tab ${pn} heeft andere achtergrond dan de rest (${w}×${h})`, m.exp === "true" && m.others.every(c => c !== m.act));
+        hs.push(m.h);
+        if (w === 1920 || pn === "stijl" || pn === "tablet") await shot(`paneel-${pn}-${w}x${h}.png`);
+      }
+      check(`alle panelen even hoog op ${w}×${h}`, new Set(hs).size === 1, hs.join(","));
+    }
+    for (const [w, h] of [[1366, 768], [1920, 1080]]) {
+      await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false }, S); await sleep(700);
+      await ev("if(!document.querySelector('.panel[data-panel=tablet].open')) showPanel('tablet'); true"); await sleep(500);
+      check(`Android-paneel zonder verticale scroll op ${w}×${h}`, await ev("(()=>{const p=document.querySelector('.panel[data-panel=tablet]'); return p.scrollHeight<=p.clientHeight})()"));
+      check(`Android-paneel past in beeld op ${w}×${h}`, await ev("(()=>{const r=document.querySelector('.panel[data-panel=tablet]').getBoundingClientRect(); return r.top>=0 && r.right<=innerWidth && r.left>=0})()"));
+      if (w === 1366) await shot("generator-android-tablet-1366x768.png");
+    }
+    check("camera-regel op het Android-paneel volgt de site", await ev("/^Camera: aan · volgt QR-aanmelden op de aanmeldsite$/.test(document.getElementById('camNote').textContent)"));
+    await shot("generator-android-tablet.png");
+    await ev("showPanel('koppeling'); true"); await sleep(500);
+    await shot("generator-koppeling.png");
+    await ev("showPanel('tablet'); true"); await sleep(300);
     await ev("(()=>{const n=document.getElementById('loginUser'); n.value='eigen@praktijk.nl'; n.dispatchEvent(new Event('input',{bubbles:true})); document.getElementById('siteRead').click(); return true})()"); await sleep(900);
     check("eigen invoer niet overschreven; knop 'Gebruik jan@praktijk.nl'; label weg", await ev("document.getElementById('loginUser').value==='eigen@praktijk.nl' && document.getElementById('userFollow').hidden && !document.getElementById('userUse').hidden && document.getElementById('userUse').textContent==='Gebruik jan@praktijk.nl'"));
     await shot("generator-microsoft-account-eigen.png");
@@ -189,6 +223,14 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await ev("(()=>{window.__user=''; const n=document.getElementById('loginUser'); n.value='eigen@praktijk.nl'; n.dispatchEvent(new Event('input',{bubbles:true})); document.getElementById('siteRead').click(); return true})()"); await sleep(900);
     check("site zonder naam: niets overschreven, geen knop", await ev("document.getElementById('loginUser').value==='eigen@praktijk.nl' && document.getElementById('userUse').hidden && document.getElementById('userFollow').hidden"));
     await ev("(()=>{window.__user='jan@praktijk.nl'; const n=document.getElementById('loginUser'); n.value=''; n.dispatchEvent(new Event('input',{bubbles:true})); document.getElementById('siteRead').click(); return true})()"); await sleep(900);
+    // camera volgt de aanmeldsite (useQrCode)
+    const camCfg = async () => { await sleep(1500); const d = await AK.config.decode(await ev("(current && current.text) || ''")); return d && d.camera; };
+    check("site met QR-aanmelden aan → camera true", await camCfg() === true);
+    await ev("(()=>{window.__qr=false; document.getElementById('siteRead').click(); return true})()"); await sleep(1200);
+    check("site met QR-aanmelden uit → camera false", await camCfg() === false);
+    check("camera-regel: uit · volgt QR-aanmelden", await ev("document.getElementById('camNote').textContent==='Camera: uit · volgt QR-aanmelden op de aanmeldsite'"));
+    await ev("(()=>{window.__qr=true; document.getElementById('siteRead').click(); return true})()"); await sleep(1200);
+    check("site met QR-aanmelden weer aan → camera true", await camCfg() === true);
     await shot("generator-siteinstellingen.png");
     check("voorbeeld na uitlezen met QR aan: QR-tegel op het startscherm en tab QR-code niet grijs", await ev("(()=>{const d=document.getElementById('pv')||document; const f=document.querySelector('iframe'); const doc=f&&f.contentDocument||document; return !!doc.querySelector('[data-test-id=button-qr]') && !document.querySelector('.tabs button[data-tab=qr]').classList.contains('off')})()"));
     check("voorbeeld-kop toont administratie en gekozen locatie van de site", await ev("(()=>{const f=document.querySelector('iframe'); const t=(f&&f.contentDocument||document).body.innerText; return /Praktijk X/.test(t) && /Kwadijk/.test(t) && !/Praktijk Voorbeeld/.test(t)})()"));

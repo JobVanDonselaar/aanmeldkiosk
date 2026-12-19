@@ -81,10 +81,10 @@ Elke stap legt kort uit wat hij doet en markeert de aanbevolen keuze met **Aanbe
 | Stap | Wat stel je in? | Standaard |
 |---|---|---|
 | **Welkom** | Het **adres** van de website, of **Scan instel-QR-code**. Ook uitleg over hoe je de kiosk later weer verlaat. **Onthoud dit!** | – |
-| **Beheer-PIN** | Een PIN van 4 tot 12 cijfers voor het beheermenu. Verplicht. | Schrijf hem op een veilige plek op. |
+| **Beheer-PIN** | Een PIN van 4 tot 12 cijfers voor het beheermenu (de generator en de extensie maken er precies 4). Verplicht. | Schrijf hem op een veilige plek op. |
 | **Als startscherm instellen** | De kiosk start vanzelf na een herstart of stroomstoring en komt terug na Home. | Aan |
 | **Scherm vastzetten** | Patiënten kunnen geen andere apps openen. | Aan |
-| **Schermstand** | *Liggend* of *Staand*: de twee knoppen links in de zijbalk, onder de tabletkeuze. Zolang je er niet op klikt, draait de tablet mee (*automatisch*). | Automatisch |
+| **Schermstand** | *Liggend* of *Staand*: de twee knoppen naast het voorbeeld. Zolang je er niet op klikt, draait de tablet mee (*automatisch*). | Automatisch |
 | **Camera** | De website mag de camera gebruiken (bijvoorbeeld voor QR-codes). | Uit |
 | **Klaar om te starten** | Controleer je keuzes en tik op *Kiosk starten*. | – |
 
@@ -282,7 +282,7 @@ aanpassingen uit, zonder je instellingen te verliezen (zie
 aanmeldsite vreemd uit? Kijk dan eerst met *Even origineel bekijken* in het beheermenu.
 
 **Tablet.**
-- *Beheer-PIN (4 tot 12 cijfers)* – de PIN voor het beheermenu.
+- *Beheer-PIN (4 tot 12 cijfers; de generator maakt er precies 4)* – de PIN voor het beheermenu.
 - *Kioskmodus (scherm vastzetten)* – laat dit aan.
 - *Camera automatisch toestaan (voor de QR-code)* – laat dit aan.
 - *Schermstand* – *Automatisch* (standaard, de tablet draait mee), *Liggend* of *Staand*. De wijziging werkt direct.
@@ -504,9 +504,10 @@ Daar staan alleen:
 
 - de download van de app (met uitleg);
 - het adres van de aanmeldpagina;
-- het *Microsoft-account* en de *Beheer-PIN* (allebei optioneel; de PIN gaat versleuteld mee);
-- de tabletinstellingen (*Scherm vastzetten*, *Als startscherm*, *Camera toestaan*, *Updates melden*,
-  *Passend maken*, *Extra robuust*, schermstand);
+- de *Beheer-PIN* (optioneel; de PIN gaat versleuteld mee);
+- de instellingen van de Android-tablet (*Microsoft-account*, *Scherm vastzetten*, *Als startscherm*,
+  *Updates melden*, schermstand). *Passend maken* en *Extra robuust* staan altijd aan; *Camera* volgt
+  de aanmeldsite (aan als aanmelden met QR-code aan staat);
 - de instel-QR-code.
 
 De tablet toont dan de aanmeldsite zoals hij is (stijl *Origineel*). Na het scannen stelt de
@@ -516,10 +517,10 @@ de samenvatting ter controle. Logo, kleuren en teksten pas je later aan met de v
 <p align="center"><img src="docs/img/qr-generator.png" width="85%" alt="De QR-generator: zijbalk met de schermen links, het tabletvoorbeeld groot in beeld, eronder een lage balk met het paneel en de knoppen"></p>
 
 **Zo ziet de generator eruit.** Links staat een **zijbalk** met de schermen (Startscherm, QR-code, Geboortedatum…),
-de opties die bij het gekozen scherm horen, de snelkoppelingen naar de echte site, de keuze van de tablet, de stand, opnieuw beginnen, inlezen en help.
+de opties die bij het gekozen scherm horen, de snelkoppelingen naar de echte site, de stand, opnieuw beginnen, inlezen en help.
 Het **tabletvoorbeeld** staat groot in het midden en verandert meteen mee. Onderin staat, in het midden, een lage balk
-met vijf onderdelen: **Koppeling**, **Stijl**, **Indeling**, **Teksten** en **Tablet**. Een klik opent
-het paneel van dat onderdeel boven de balk; nog een klik (of **Esc**) sluit het. Beweeg over een **(i)** voor een
+met vijf onderdelen: **Koppeling**, **Stijl**, **Indeling**, **Teksten** en **Android-tablet**. Een klik opent
+het paneel van dat onderdeel boven de balk; nog een klik (of **Esc**) sluit het. Het gekozen onderdeel is donker gevuld, met een pijltje naar het open paneel. Beweeg over een **(i)** voor een
 korte uitleg.
 
 - **QR-code** (midden in de balk onderin, naast de vijf onderdelen) – toont de actuele code in het klein met het aantal tekens.
@@ -543,9 +544,8 @@ Klik op een QR-code om hem groot te tonen. De vergrote code wordt scherp opgebou
 schermpixels per blokje, met een witte rand eromheen, zodat ook een volle code goed scant.
 Sluiten kan met **Esc**, met een klik ernaast of met **×**.
 
-**Tablet en stand.** Rechtsboven kies je de tablet (standaard **Galaxy Tab A11+**, plus
-acht vergelijkbare Samsung-modellen; de CSS-maat volgt uit het scherm) en met de twee tabletjes
-**liggend of staand**. Het voorbeeld toont dan die maat, bijvoorbeeld *800 × 1280* staand. Staat
+**Stand.** Het voorbeeld heeft één vaste maat (16:10, als de Galaxy Tab A11+). Met de twee tabletjes
+kies je **liggend of staand**; het voorbeeld toont dan bijvoorbeeld *800 × 1280* staand. Staat
 *Schermstand* op Staand, dan begint het voorbeeld staand. De maten zijn afgeleid; de echte maat
 van jouw tablet staat in Beheermenu › Meer opties › **Info**.
 
@@ -583,17 +583,16 @@ niets; kies het scherm met de tabs. Met de NL/EN-vlag kies je de taal die je bew
 Het voorbeeld bootst de aanmeldsite na en is **een indicatie**: lettertypen, afstanden en
 details kunnen afwijken. Het echte resultaat zie je met **Kioskweergave** (zie hieronder).
 
-De panelen in het dock zijn allemaal even hoog; wat niet past, scrolt in het paneel. De tablet opent altijd
+De panelen in het dock zijn allemaal even hoog en passen zonder scrollen (ook op 1366 × 768). De tablet opent altijd
 de standaard aanmeldfunctie; dat adres stel je niet in de generator in.
 
-De panelen in het dock:
+De panelen in het dock (*Koppeling*: naam en PIN; *Stijl*: stijl, variant, logo, achtergrond en patroon;
+*Indeling*: formaat en positie; *Teksten*: talen; *Android-tablet*: account en schakelaars):
 
 - **Koppeling** (staat open bij de eerste keer):
   - **Naam tablet** (bijvoorbeeld *Wachtkamer 1*; alleen voor beheer, je ziet hem in
     Beheermenu > Info);
-  - **Microsoft-account** (bijv. naam@organisatie.nl): de kiosk vult dat in op de inlogpagina
-    (zie [Eenmalig inloggen](#4-eenmalig-inloggen-op-de-aanmeldpagina)); het wachtwoord nooit;
-  - **Beheer-PIN** (*4–12 cijfers*) – de PIN waarmee je het beheermenu op de tablet opent. Er
+  - **Beheer-PIN** (*precies 4 cijfers*) – de PIN waarmee je het beheermenu op de tablet opent. Er
     is **geen standaard-PIN**. Laat je het veld leeg, dan staat er *geen PIN*: een nieuwe tablet
     vraagt dan tijdens het instellen zelf om een PIN en start de kiosk pas daarna. Een tablet die
     al is ingesteld, houdt zijn eigen PIN;
@@ -646,15 +645,22 @@ De panelen in het dock:
 - **Teksten** – kies welke taal je in het voorbeeld bewerkt en voeg met **+** extra taalvlaggen
   toe. De teksten zelf pas je aan in het voorbeeld (zie
   [hieronder](#teksten-en-talen-in-de-generator)).
-- **Tablet** – zes tegels die je met één klik aan- of uitzet:
+- **Android-tablet** – alleen voor de Android-app (de Chrome-extensie negeert dit):
+  - **Microsoft-account** (bijv. naam@organisatie.nl): de kiosk vult dat in op de inlogpagina
+    (zie [Eenmalig inloggen](#4-eenmalig-inloggen-op-de-aanmeldpagina)); het wachtwoord nooit.
+    Na uitlezen van de aanmeldsite staat hier *van de aanmeldsite*;
   - **Scherm vastzetten** (standaard **aan**; zet het uit om te testen);
   - **Als startscherm** (standaard **aan**): de kiosk start vanzelf na een herstart en komt terug
     na de Home-knop. Android vraagt na het scannen één keer om Aanmeldkiosk als startscherm te
     kiezen. Uit = het gewone startscherm van Android komt terug;
-  - **Camera toestaan** (standaard **aan**, nodig voor de QR-code van de patiënt);
-  - **Updates melden**, **Passend maken** en **Extra robuust** (alle drie aan).
+  - **Updates melden** (standaard **aan**).
 
-  De **Schermstand** kies je met de knoppen *Liggend* en *Staand* links in de zijbalk, onder de tabletkeuze: het voorbeeld én de tablet volgen.
+  *Passend maken* en *Extra robuust* staan altijd aan en *Camera toestaan* volgt de aanmeldsite
+  (`camera` = aanmelden met QR-code; zonder uitgelezen site aan). De schakelaars zijn alleen
+  zichtbaar met `?dev=1`. Oude bestanden of QR-codes met `false` laden gewoon, maar een nieuwe
+  export zet `fit` en `cultureGuard` weer op aan.
+
+  De **Schermstand** kies je met de knoppen *Liggend* en *Staand* links in de zijbalk, naast het voorbeeld: het voorbeeld én de tablet volgen.
 
 **Inlezen** (knop met de pijl linksonder) – om een QR-code of bestand van een andere tablet aan
 te passen: **Bestand**, **Webcam** of **Plakken** (AK1-tekst, JSON of setup-link). Je kunt een

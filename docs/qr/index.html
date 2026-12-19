@@ -285,6 +285,9 @@
   #extInstall { display:block; text-align:center; padding:11px 12px; border-radius:11px; background:#175cd3; color:#fff; font-weight:650; font-size:14px; text-decoration:none; box-shadow:0 6px 14px -6px rgba(23,92,211,.7); }
   #extInstall:hover { background:#1349a8; }
   body:not(.dev) .devOnly { display:none !important; }
+  .panel[data-panel=tablet] { display:grid; grid-template-columns:minmax(240px,340px) 1fr; gap:14px 22px; align-items:start; }
+  .panel[data-panel=tablet] .toggles { grid-template-columns:repeat(3,1fr); align-self:center; }
+  .camNote { margin:8px 0 0; font-size:11.5px; color:#64748b; }
   .follow { font-size:10.5px; color:#64748b; margin-left:4px; font-weight:400; }
   .follow.green { color:#067647; background:#ecfdf3; border-radius:999px; padding:1px 7px; font-weight:600; }
   .userUse { margin-top:4px; padding:0; border:0; background:none; font:inherit; font-size:11.5px; color:#175cd3; cursor:pointer; text-align:left; text-decoration:underline; }
@@ -432,7 +435,7 @@
   /* Brede schermen: het paneel neemt de plek en maat van het onderste vak in (positie via JS: edDock), de tablet blijft even groot. */
   body.ed-on .panel.open { opacity:0; visibility:hidden; pointer-events:none; transition:none; }
   @media (min-width:901px) {
-    #edPop { left:calc(50% + var(--side) / 2); right:auto; margin:0; transform:translateX(-50%); bottom:calc(var(--dockH) + 10px); width:min(1400px,calc(100vw - var(--side) - 32px)); height:130px; border-radius:18px; border-top-width:4px; overflow:auto; }
+    #edPop { left:calc(50% + var(--side) / 2); right:auto; margin:0; transform:translateX(-50%); bottom:calc(var(--dockH) + 10px); width:min(1400px,calc(100vw - var(--side) - 32px)); height:150px; border-radius:18px; border-top-width:4px; overflow:auto; }
     #edPop.open { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr); align-content:start; }
     #edPop .edHead { grid-column:1/-1; padding:5px 14px; }
     #edPop .edBody { display:contents; }
@@ -476,7 +479,6 @@
     .tabNav { display:none !important; }
     .right { margin:0; flex-wrap:wrap; gap:6px; }
     .right .vsep { display:none; }
-    #pvDevice { flex:1 0 100%; max-width:none; width:100%; }
     #aside { left:var(--side); top:0; }
     #tabletBox { padding-top:10px; }
     #pvOpts { display:block; min-height:0; padding:0 2px; }
@@ -531,7 +533,45 @@
     .panel[data-panel=stijl] .pat button { width:28px; height:26px; }
     .panel[data-panel=stijl] .logo { width:44px; height:44px; }
     .pop, .pop.popL { left:calc(var(--side) + 10px); right:auto; top:14px; transform-origin:top left; }
-    .panel { left:calc(50% + var(--side) / 2); bottom:calc(var(--dockH) + 10px); width:min(1400px,calc(100vw - var(--side) - 32px)); max-height:calc(100vh - var(--dockH) - 30px); padding:14px 22px; border-radius:18px; height:130px; }
+    /* Alle dockpanelen: zelfde hoogte, zelfde bovenrand (kopjes op dezelfde hoogte), inhoud over de volle breedte in gelijke kolommen, geen scroll. */
+    .panel { padding-top:22px; align-content:start; }
+    .panel[data-panel=koppeling], .panel[data-panel=teksten] { display:flex; flex-direction:column; justify-content:flex-start; }
+    .panel[data-panel=koppeling] .grid4 { grid-template-columns:repeat(3,1fr); gap:22px; }
+    .panel[data-panel=koppeling] .grid4:has(#siteLinks[hidden]) { grid-template-columns:repeat(2,1fr); }
+    .panel[data-panel=teksten] .row.mid { display:grid; grid-template-columns:1fr 1fr; gap:22px; align-items:start; }
+    .panel[data-panel=teksten] .edTip { margin:0; align-self:end; }
+    .panel[data-panel=tablet] { grid-template-columns:1fr 2fr; gap:22px; align-items:start; }
+    .panel[data-panel=tablet] .tabLeft .f { gap:8px; }
+    .panel[data-panel=tablet] .toggles { align-self:start; margin-top:23px; }
+    .panel[data-panel=indeling] { display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:auto auto; gap:8px 22px; align-items:start; }
+    .panel[data-panel=indeling] #layGroup { display:contents; }
+    .panel[data-panel=indeling] #layGroup[hidden] { display:none !important; }
+    .panel[data-panel=indeling] .sliders { grid-column:1; grid-row:1 / 3; gap:8px; padding-top:4px; }
+    .panel[data-panel=indeling] .sl { grid-template-columns:58px 1fr 40px; }
+    .panel[data-panel=indeling] #layGroup > .f:not(.sliders) { grid-column:2; grid-row:1; }
+    .panel[data-panel=indeling] #layGroup > .hint.box { grid-column:3; grid-row:1; align-self:end; margin:0; }
+    .panel[data-panel=indeling] #layReset { grid-column:2; grid-row:2; justify-self:start; height:28px; padding:0 12px; font-size:12px; }
+    .panel[data-panel=indeling] .offNote { grid-column:1 / -1; }
+    .panel[data-panel=stijl] { justify-content:space-between; }
+    .panel[data-panel=stijl] #bgGroup { display:flex; flex-direction:column; flex-wrap:nowrap; gap:10px; margin:0; padding:0 0 0 30px; border:0; border-left:1px solid var(--line); }
+    .panel[data-panel=stijl] #bgGroup .f { margin:0 !important; gap:6px; }
+    .panel[data-panel=stijl] #bgGroup[hidden] { display:none !important; }
+    @media (max-width:1500px) {
+      .panel[data-panel=stijl] { flex-wrap:nowrap; gap:12px 18px; }
+      .panel[data-panel=stijl] .tile .th { width:52px; }
+      .panel[data-panel=stijl] #bgGroup { padding-left:16px; }
+      .panel[data-panel=stijl] .sw8 { gap:5px; }
+      .panel[data-panel=stijl] .sw8 > button, .panel[data-panel=stijl] .swatches button, .panel[data-panel=stijl] .sw8 .pick { width:24px; height:24px; }
+      .panel[data-panel=stijl] .logoPick { flex-wrap:nowrap; }
+    }
+    .panel[data-panel=stijl] .sw8 { flex-wrap:nowrap; }
+    .panel[data-panel=stijl] .sw8 > button, .panel[data-panel=indeling] .swatches button, .panel[data-panel=stijl] .sw8 .pick { width:26px; height:26px; }
+    .panel[data-panel=indeling] .offNote { grid-column:1 / -1; }
+    /* Actieve tab in de onderste balk: donker gevuld, met een pijltje naar het open paneel (zoals het actieve scherm in de zijbalk). */
+    .dock > button[aria-expanded=true] { background:var(--ink); color:#fff; box-shadow:0 4px 14px -6px rgba(15,23,42,.5); position:relative; }
+    .dock > button[aria-expanded=true]::after { content:""; position:absolute; left:50%; top:-12px; margin-left:-8px; border:8px solid transparent; border-top:0; border-bottom:9px solid var(--ink); }
+    .dock > button[aria-expanded=true]:hover { background:var(--ink); color:#fff; }
+    .panel { left:calc(50% + var(--side) / 2); bottom:calc(var(--dockH) + 10px); width:min(1400px,calc(100vw - var(--side) - 32px)); max-height:calc(100vh - var(--dockH) - 30px); padding:14px 22px; border-radius:18px; height:150px; }
   }
 
   @media print {
@@ -619,7 +659,6 @@
       <div hidden><select id="nightly"><option value="">Uit</option></select></div>
     </div>
     <span id="pvName" hidden></span>
-    <select id="pvDevice" aria-label="Tablet in het voorbeeld"></select>
     <div class="seg2" id="pvOrient" role="group" aria-label="Stand van de tablet">
       <button type="button" class="ic" data-o="landscape" aria-pressed="true" title="Liggend: ook de stand van de tablet" aria-label="Liggend"><svg width="18" height="13" viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="17" height="11" rx="2"/></svg></button>
       <button type="button" class="ic" data-o="portrait" aria-pressed="false" title="Staand: ook de stand van de tablet" aria-label="Staand"><svg width="13" height="18" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="11" height="17" rx="2"/></svg></button>
@@ -667,13 +706,10 @@
     <div class="grid4">
       <div class="f"><label class="lab" for="name">Naam tablet <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Alleen voor beheer: staat in Beheermenu › Info, niet op het scherm. Handig als je meerdere tablets hebt, bijv. Wachtkamer 1.</span></span></label>
         <input id="name" type="text" maxlength="60" placeholder="Wachtkamer 1"></div>
-      <div class="f"><label class="lab" for="loginUser">Microsoft-account <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De tablet vult deze gebruikersnaam in bij de Microsoft-aanmelding. Wachtwoord en Authenticator blijven handwerk. Wordt gebruikt door de Android-app. De Windows-extensie vult geen gebruikersnaam in; daar log je op de tablet zelf in.</span></span><span class="follow green" id="userFollow" hidden>van de aanmeldsite</span></label>
-        <input id="loginUser" type="email" autocomplete="off" spellcheck="false" maxlength="256" placeholder="naam@organisatie.nl">
-        <button type="button" class="userUse" id="userUse" hidden></button></div>
       <div class="f" id="siteLinks" hidden><label class="lab" for="url">Aanmeldscherm <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Het adres dat de tablet opent. Laat dit staan voor de aanmeldfunctie; vul een ander adres in voor een andere dienst.</span></span></label>
         <div class="urlWrap"><input id="url" type="url" placeholder="https://">
           <button type="button" class="urlChip" id="urlChip" title="Ander adres invullen"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Standaard aanmeldfunctie<svg class="pen" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div></div>
-      <div class="f" id="pinSection"><label class="lab" for="pin">Beheer-PIN <span id="pinWarn" class="pinWarn">geen PIN</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Met deze PIN open je het beheermenu op de tablet. Er is geen standaard-PIN.<br><br><b>Leeg gelaten?</b> Een nieuwe tablet vraagt dan zelf om een PIN; een ingestelde tablet houdt zijn eigen PIN.<br><br><b>PIN behouden</b> verschijnt als de ingelezen instellingen al een PIN bevatten: die gaat mee, tenzij je een nieuwe invult of "niet meenemen" aanvinkt.<br><br>De PIN gaat versleuteld mee in de QR-code.</span></span></label>
+      <div class="f" id="pinSection"><label class="lab" for="pin">Beheer-PIN <span id="pinWarn" class="pinWarn">geen PIN</span><span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Met deze PIN open je het beheermenu op de tablet: precies 4 cijfers. Er is geen standaard-PIN.<br><br><b>Leeg gelaten?</b> Een nieuwe tablet vraagt dan zelf om een PIN; een ingestelde tablet houdt zijn eigen PIN.<br><br><b>PIN behouden</b> verschijnt als de ingelezen instellingen al een PIN bevatten: die gaat mee, tenzij je een nieuwe invult of "niet meenemen" aanvinkt.<br><br>De PIN gaat versleuteld mee in de QR-code.</span></span></label>
         <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Leeg = eigen PIN">
         <div id="pinSame" hidden><span id="pinSameTxt">Zelfde PIN als deze computer</span> <button type="button" id="pinOther">Andere PIN</button></div>
         <div id="pinKept">PIN behouden · <label><input type="checkbox" id="pinDrop"> niet meenemen</label></div></div>
@@ -742,6 +778,7 @@
       <p class="hint box">Of klik in het voorbeeld naast de tekst op de kaart, het logo of een knop en sleep aan het hoekje.</p>
       <button type="button" id="layReset" class="ghost">Herstellen</button>
     </div>
+
     <p class="hint box offNote">Indeling en achtergrond horen bij een aangepaste stijl, niet bij Origineel.</p>
   </section>
 
@@ -764,14 +801,18 @@
   </section>
 
   <!-- Tablet -->
-  <section class="panel" data-panel="tablet" aria-label="Tablet" id="advFold">
+  <section class="panel" data-panel="tablet" aria-label="Android-tablet" id="advFold">
+    <div class="tabLeft"><div class="f"><label class="lab" for="loginUser">Microsoft-account <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De tablet vult deze gebruikersnaam in bij de Microsoft-aanmelding. Wachtwoord en Authenticator blijven handwerk. Wordt gebruikt door de Android-app. De Windows-extensie vult geen gebruikersnaam in; daar log je op de tablet zelf in.</span></span><span class="follow green" id="userFollow" hidden>van de aanmeldsite</span></label>
+        <input id="loginUser" type="email" autocomplete="off" spellcheck="false" maxlength="256" placeholder="naam@organisatie.nl">
+        <button type="button" class="userUse" id="userUse" hidden></button></div>
+      <p class="camNote" id="camNote"></p></div>
     <div class="toggles">
       <label class="tg"><input type="checkbox" id="lockTask" data-bool><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><b>Scherm vastzetten <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Patiënten kunnen de app niet verlaten. Zet dit aan als de tablet klaar is voor de wachtkamer.</span></span></b></label>
       <label class="tg"><input type="checkbox" id="home" data-bool checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><b>Als startscherm <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De kiosk start vanzelf na een herstart of stroomstoring en komt terug na de Home-knop. Android vraagt na het scannen één keer om Aanmeldkiosk als startscherm te kiezen.</span></span></b></label>
-      <label class="tg"><input type="checkbox" id="camera" data-bool checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Camera toestaan <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Geeft de website automatisch toegang tot de camera. Nodig voor aanmelden met de QR-code van de patiënt.</span></span></b></label>
+      <label class="tg devOnly"><input type="checkbox" id="camera" data-bool checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Camera toestaan <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Volgt de aanmeldsite: aan als aanmelden met QR-code aan staat. Alleen in dev-modus aanpasbaar.</span></span></b></label>
       <label class="tg"><input type="checkbox" id="autoUpdate" data-bool checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg><b>Updates melden <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">De app zoekt 's nachts of op rustige momenten naar nieuwe versies en toont dan een klein icoon. Bijwerken doet de praktijk zelf, na de PIN.</span></span></b></label>
-      <label class="tg"><input type="checkbox" id="fit" data-bool checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><b>Passend maken <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Verkleint de pagina op kleine schermen als die niet past, zodat patiënten niet hoeven te scrollen.</span></span></b></label>
-      <label class="tg"><input type="checkbox" id="cultureGuard" data-bool checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg><b>Extra robuust <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Vangt bekende problemen van de aanmeldpagina op, zoals bij het wisselen van taal, zodat het aanmeldscherm altijd blijft werken.</span></span></b></label>
+      <label class="tg devOnly"><input type="checkbox" id="fit" data-bool checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><b>Passend maken <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Verkleint de pagina op kleine schermen als die niet past, zodat patiënten niet hoeven te scrollen.</span></span></b></label>
+      <label class="tg devOnly"><input type="checkbox" id="cultureGuard" data-bool checked><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg><b>Extra robuust <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Vangt bekende problemen van de aanmeldpagina op, zoals bij het wisselen van taal, zodat het aanmeldscherm altijd blijft werken.</span></span></b></label>
     </div>
     <details class="sub" hidden><summary>Extra instellingen</summary><textarea id="extra" spellcheck="false"></textarea></details>
   </section>
@@ -781,7 +822,7 @@
     <button type="button" data-p="stijl" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-2 0-1.4-1-1.6-1-3 0-1 .8-2 2-2h2a4 4 0 0 0 4-4c0-4-4-7-9-7z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></svg>Stijl</button>
     <button type="button" data-p="indeling" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M3.5 9.5h17M9.5 9.5v11"/></svg>Indeling</button>
     <button type="button" data-p="teksten" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 6h14M12 6v13M8 19h8"/></svg>Teksten</button>
-    <button type="button" data-p="tablet" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M11 18.5h2"/></svg>Tablet</button>
+    <button type="button" data-p="tablet" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M11 18.5h2"/></svg>Android-tablet</button>
     <span class="dsep"></span>
     <button type="button" class="qrb" id="bQr" aria-haspopup="dialog"><canvas width="120" height="120" id="qrMini" aria-hidden="true"></canvas><span>QR-code<small id="qrMiniTxt">…</small></span></button>
   </nav>
@@ -866,7 +907,7 @@
     </ol>
     <h4><i>2</i>Met instel-QR-code (aanbevolen)</h4>
     <ol>
-      <li>Pas hier het voorbeeld aan: <b>Koppeling</b>, <b>Stijl</b>, <b>Indeling</b>, <b>Teksten</b> en <b>Tablet</b> onderin. Het voorbeeld verandert meteen mee.</li>
+      <li>Pas hier het voorbeeld aan: <b>Koppeling</b>, <b>Stijl</b>, <b>Indeling</b>, <b>Teksten</b> en <b>Android-tablet</b> onderin. Het voorbeeld verandert meteen mee.</li>
       <li>Open de app op de tablet en kies <b>Scan instel-QR-code</b>. Houd de tablet voor het scherm (of voor een uitdraai) en bevestig wat er verandert.</li>
     </ol>
     <p>Aanpasbaar: logo en kleuren, teksten en talen, de knoppen en schermen, de geslachtsvraag, updates, PIN en schermstand.</p>
@@ -1416,6 +1457,14 @@ function pvExtra() {
 
 // The screen mock-up lives in kiosk/editor/*.js (shared with the edit page of the extension);
 // this gathers the form state for it. The preview shows the configuration the tablet would get (without PIN).
+/** Passend maken, Extra robuust en Camera zijn geen keuze meer (alleen met ?dev=1): fit/cultureGuard altijd aan, camera volgt QR-aanmelden van de aanmeldsite. Oude bestanden met false laden gewoon; ze worden hier rechtgezet. */
+function syncAuto() {
+  if (!devMode) {
+    $("fit").checked = true; $("cultureGuard").checked = true;
+    $("camera").checked = siteVals ? !!siteVals.useQrCode : true;
+  }
+  $("camNote").textContent = "Camera: " + ($("camera").checked ? "aan" : "uit") + (siteVals ? " · volgt QR-aanmelden op de aanmeldsite" : "");
+}
 function formValues() {
   const v = {
     name: $("name").value.trim(), url: $("url").value.trim(), loginUser: $("loginUser").value.trim(),
@@ -1425,6 +1474,7 @@ function formValues() {
     layTile: $("layTile").value, layLogo: $("layLogo").value, layButtons: $("layButtons").value, layValign: layValign(),
     bgMode: $("bgMode").value, bgColor: $("bgColor").value, bgPattern: $("bgPattern").value,
   };
+  syncAuto();
   for (const id of BOOLS) v[id] = $(id).checked;
   return v;
 }
@@ -1603,8 +1653,8 @@ const PV_DEVICES = [
   { id: "s10fe", name: "Galaxy Tab S10 FE", inch: 10.9, year: 2024, panel: [2304, 1440], dpr: 1.8, css: [1280, 800], src: "samsung.com; zelfde paneel als S9 FE; DPR afgeleid" },
 ];
 const PV_KEY = "akQrGenerator.pv";
-let pvDevId = PV_DEVICES[0].id, pvOrient = "landscape";
-try { const o = JSON.parse(localStorage.getItem(PV_KEY) || "{}"); if (PV_DEVICES.some(d => d.id === o.dev)) pvDevId = o.dev; if (o.orient === "portrait" || o.orient === "landscape") pvOrient = o.orient; } catch (_) {}
+const pvDevId = PV_DEVICES[0].id; let pvOrient = "landscape";
+try { const o = JSON.parse(localStorage.getItem(PV_KEY) || "{}"); if (o.orient === "portrait" || o.orient === "landscape") pvOrient = o.orient; } catch (_) {}
 let PV_DEV = PV_DEVICES[0], PV_W = 1280, PV_H = 800;
 function setPvSize() {
   PV_DEV = PV_DEVICES.find(d => d.id === pvDevId) || PV_DEVICES[0];
@@ -1614,14 +1664,11 @@ function setPvSize() {
   const pv = $("pv");
   pv.style.width = PV_W + "px"; pv.style.height = PV_H + "px";
   $("tabletBox").classList.toggle("portrait", pvOrient === "portrait");
-  $("pvDevice").value = pvDevId;
   for (const x of document.querySelectorAll("#pvOrient button")) x.setAttribute("aria-pressed", String(x.dataset.o === pvOrient));
   $("pvSizeNote").textContent = `${PV_DEV.inch}" · ${PV_DEV.panel[0]}×${PV_DEV.panel[1]} px · ${PV_W}×${PV_H} CSS px`;
-  $("pvDevice").title = $("pvSizeNote").textContent;
   $("pvSizeNote").title = PV_DEV.src + ". CSS-maat afgeleid, niet officieel gepubliceerd.";
-  try { localStorage.setItem(PV_KEY, JSON.stringify({ dev: pvDevId, orient: pvOrient })); } catch (_) {}
+  try { localStorage.setItem(PV_KEY, JSON.stringify({ orient: pvOrient })); } catch (_) {}
 }
-$("pvDevice").innerHTML = PV_DEVICES.map(d => `<option value="${d.id}">${d.name} (${d.inch}\u2033, ${d.year})${d.id === "a11plus" ? " · standaard" : ""}</option>`).join("");
 /** The "Schermstand" field of the config steers the preview too (auto leaves the user's own choice alone). */
 function pvOrientFromForm() {
   const o = $("orientation").value;
@@ -1635,7 +1682,6 @@ function pvResize() {
   renderPreview();
   fitPreview();
 }
-$("pvDevice").onchange = () => { pvDevId = $("pvDevice").value; pvResize(); };
 for (const x of document.querySelectorAll("#pvOrient button")) x.onclick = () => { pvOrient = x.dataset.o; pvResize(); setField("orientation", pvOrient); };
 $("orientation").addEventListener("change", pvOrientFromForm);
 setPvSize();
@@ -2455,6 +2501,7 @@ function fillForm(c) {
   if ("orientation" in v) { $("orientation").value = v.orientation; pvOrientFromForm(); }
   if ("pin" in v) keptPin = v.pin;
   for (const id of BOOLS) if (id in v) $(id).checked = v[id];
+  syncAuto();
   if ("nightly" in v) {
     if (!setSelect("nightly", v.nightly)) {
       $("nightly").insertAdjacentHTML("beforeend", `<option value="${v.nightly}">Elke nacht om ${v.nightly}</option>`);
@@ -2772,7 +2819,7 @@ async function extConnect() {
 { let v = ""; try { v = localStorage.getItem("akExtId") || ""; } catch (_) {}
   $("extId").value = (v === EXT_STORE_ID || v === EXT_DEV_ID) ? "" : v; }
 $("extId").onchange = () => { try { const v = $("extId").value.trim(); if (v && v !== EXT_STORE_ID && v !== EXT_DEV_ID) localStorage.setItem("akExtId", v); else localStorage.removeItem("akExtId"); } catch (_) {} };
-const CHG = { name: "naam", profile: "siteprofiel", style: "stijl", premiumVariant: "variant", fit: "passend maken", practiceBrand: "praktijkkleuren", birthday: "geboortedatum", layout: "indeling", background: "achtergrond", languages: "talen", texts: "teksten", textsEn: "Engelse teksten", nightly: "nachtelijk onderhoud", camera: "camera", customCss: "eigen opmaak", errorSelector: "foutdetectie", hideGender: "geslacht verbergen", cultureGuard: "cultuurbewaking", pin: "PIN", autoOpen: "aanmeldsite altijd open", original: "originele weergave" };
+const CHG = { name: "naam", profile: "siteprofiel", style: "stijl", premiumVariant: "variant", fit: "passend maken (altijd aan)", practiceBrand: "praktijkkleuren", birthday: "geboortedatum", layout: "indeling", background: "achtergrond", languages: "talen", texts: "teksten", textsEn: "Engelse teksten", nightly: "nachtelijk onderhoud", camera: "camera", customCss: "eigen opmaak", errorSelector: "foutdetectie", hideGender: "geslacht verbergen", cultureGuard: "cultuurbewaking", pin: "PIN", autoOpen: "aanmeldsite altijd open", original: "originele weergave" };
 const chgName = k => CHG[k] || k;
 function showApplied(r) {
   const box = $("extDone"), list = $("extDoneList"); list.textContent = "";
@@ -2927,7 +2974,7 @@ $("userUse").onclick = () => { const inp = $("loginUser"); inp.value = siteUser;
 $("loginUser").addEventListener("input", userHints);
 // Voorbeeld-opties die 1-op-1 een site-instelling zijn volgen de aanmeldsite; met de hand wijzigen blijft kunnen (alleen voorbeeld).
 const FOLLOW = { pvQr: "useQrCode", pvApT: "showAppointmentTime", pvApW: "showDoctorName", pvApR: "showRoomName", pvContact: "showContactInfo" };
-let siteVals = null;
+var siteVals = null;
 var siteReal = { name: false, location: false };   // echte naam/locatie uit de aanmeldsite gelezen? (voor de uitleg in het teksteditor-paneel)
 var pvSiteCss = "";   // accentkleur van de aanmeldsite, alleen voor het voorbeeld
 function siteBrandCss(r) {
@@ -2948,6 +2995,7 @@ function followHints() {
 const SAMPLE0 = Object.assign({}, akEditor.screens.SAMPLE);
 function followSite(r) {
   const s = r.settings, prev = siteVals; siteVals = s;
+  const camBefore = $("camera").checked; syncAuto(); if ($("camera").checked !== camBefore) update();
   // Kop van het voorbeeld: naam van de administratie en de gekozen locatie, zoals de aanmeldsite die toont (alleen voorbeeld, niet in de config of QR).
   pvSiteCss = siteBrandCss(r);
   const S = akEditor.screens.SAMPLE;
