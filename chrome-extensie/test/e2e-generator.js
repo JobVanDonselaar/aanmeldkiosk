@@ -308,7 +308,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
       await shot("generator-extensie-uitgeklapt.png");
       await ev("document.querySelector('.dock').click(); true"); await sleep(300);
       check("klik buiten het extensieblok klapt het in", await ev("document.getElementById('extDetail').hidden"));
-      check("help toont versie 1.3.4 (hoogste van de reeks; manifest hoogstens gelijk)", await ev("document.getElementById('genVer').textContent") === "1.3.4" && JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8")).version.split(".").slice(0, 2).join(".") === "1.3");
+      check("help toont versie 1.3.5 (hoogste van de reeks; manifest hoogstens gelijk)", await ev("document.getElementById('genVer').textContent") === "1.3.5" && JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8")).version.split(".").slice(0, 2).join(".") === "1.3");
       check("kop linksboven: 'Tablet installeren' met pijltje", await ev("/Tablet installeren/.test(document.getElementById('bApk').textContent) && !!document.querySelector('#bApk .brandGo')"));
     }
     // PIN van deze browser (hash) gaat mee in de QR; "Andere PIN" om een andere te kiezen

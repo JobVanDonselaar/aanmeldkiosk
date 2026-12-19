@@ -211,6 +211,8 @@
   .langtabs button[aria-selected=true] { box-shadow:inset 0 0 0 2px var(--ink); }
   .langtabs img { width:22px; height:15px; object-fit:cover; border-radius:3px; box-shadow:0 0 0 1px rgba(0,0,0,.08); }
   .langtabs .own::after { content:""; position:absolute; top:4px; right:4px; width:6px; height:6px; border-radius:50%; background:var(--ink); }
+  .langtabs .x { display:inline-grid; place-items:center; width:18px; height:18px; margin:0 -5px 0 1px; border-radius:50%; color:var(--muted); font-size:15px; line-height:1; }
+  .langtabs .x:hover, .langtabs .x:focus-visible { background:#fee4e2; color:#b42318; outline:0; }
   .langtabs .add { padding:5px 12px; color:var(--muted); font-size:15px; }
   .edTip { margin-left:auto; }
   #langAdd { margin-top:14px; padding:12px; border-radius:14px; background:#fff; box-shadow:0 0 0 1px var(--line); }
@@ -2369,7 +2371,7 @@ function renderLangUi() {
   if (!tabs) return;
   if (activeTab !== "nl" && activeTab !== "en" && !langs.includes(activeTab)) activeTab = "nl";
   tabs.innerHTML = ["nl", "en", ...langs].map(c =>
-    `<button type="button" role="tab" data-ltab="${c}" aria-selected="${c === activeTab}" title="${esc(langName(c))}"><img src="${langFlag(c)}" alt="">${esc(langLabel(c))}</button>`).join("") +
+    `<button type="button" role="tab" data-ltab="${c}" aria-selected="${c === activeTab}" title="${esc(langName(c))}"><img src="${langFlag(c)}" alt="">${esc(langLabel(c))}${isExtra(c) ? `<span class="x" data-rmlang="${c}" role="button" tabindex="0" aria-label="${esc(langName(c))} verwijderen" title="${esc(langName(c))} verwijderen">×</span>` : ""}</button>`).join("") +
     (langs.length < MAX_LANGS ? `<button type="button" class="add" id="langPlus" title="Taal toevoegen" aria-expanded="${!$("langAdd").hidden}">+</button>` : "");
   markOwnTabs();
   renderLangAdd();
@@ -2412,7 +2414,6 @@ function renderLangPanel() {
     }
   }
   h += `<details class="sub" id="txMore"${txMoreOpen ? " open" : ""}><summary>Alle teksten op de schermen${n ? ` (${n} aangepast)` : ""}</summary>${more}</details>`;
-  if (extra) h += `<button type="button" class="rm" data-rmlang="${code}">${esc(langName(code))} verwijderen</button>`;
   const modes = $("nameModes");
   $("langPanel").innerHTML = h;
   if (modes) $("langPanel").querySelector("[data-slot=modes]").appendChild(modes);
@@ -2438,6 +2439,8 @@ function addLang(code) {
 $("langTabs").addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
+  const x = e.target.closest("[data-rmlang]");
+  if (x) { e.stopPropagation(); removeLang(x.dataset.rmlang); return; }
   if (b.id === "langPlus") { $("langAdd").hidden = !$("langAdd").hidden; b.setAttribute("aria-expanded", String(!$("langAdd").hidden)); return; }
   if (b.dataset.ltab) selectTab(b.dataset.ltab);
 });
@@ -2447,6 +2450,7 @@ $("langAdd").addEventListener("click", e => {
   if (b.dataset.addlang) addLang(b.dataset.addlang);
   else if (b.id === "langCodeGo" && !addLang($("langCode").value)) $("langCode").focus();
 });
+$("langTabs").addEventListener("keydown", e => { const x = e.target.closest && e.target.closest("[data-rmlang]"); if (x && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.stopPropagation(); removeLang(x.dataset.rmlang); } });
 $("langAdd").addEventListener("keydown", e => { if (e.target.id === "langCode" && e.key === "Enter") { e.preventDefault(); $("langCodeGo").click(); } });
 // De talenkeuze is een pop-up: klik ernaast of Escape sluit hem.
 function langAddClose() { if ($("langAdd").hidden) return; $("langAdd").hidden = true; const p = $("langPlus"); if (p) p.setAttribute("aria-expanded", "false"); }
@@ -2458,10 +2462,8 @@ $("langPanel").addEventListener("input", e => {
   (LT[activeTab] = LT[activeTab] || {})[k] = e.target.value;
 });
 $("langPanel").addEventListener("toggle", e => { if (e.target.id === "txMore") txMoreOpen = e.target.open; }, true);
-$("langPanel").addEventListener("click", e => {
-  const b = e.target.closest("[data-rmlang]");
-  if (!b) return;
-  const code = b.dataset.rmlang;
+function removeLang(code) {
+  if (Object.keys(cleanTexts(LT[code])).length && !confirm(`${langName(code)} verwijderen? Je eigen teksten in deze taal gaan verloren.`)) return;
   langs = langs.filter(c => c !== code);
   delete LT[code];
   stateDirty = true;
@@ -2469,7 +2471,7 @@ $("langPanel").addEventListener("click", e => {
   activeTab = "nl";
   renderLangUi();
   update();
-});
+}
 $("welcomeNameMode").addEventListener("change", () => renderLangPanel());
 $("welcomeLocationMode").addEventListener("change", () => renderLangPanel());
 
@@ -3173,7 +3175,7 @@ $("siteGo").onclick = async () => {
   try { const id = await extConnect(), r = await extSendTo(id, { t: "showSite", token: extTok }); if (r && r.needPin) { setExtTok(""); pinGateAsk("Voer de PIN opnieuw in."); } } catch (e) { $("extStat").textContent = e.message; }
 };
 // Eén versienummer voor generator, extensie en Android-app (zie AGENTS.md).
-const GEN_VERSION = "1.3.4";
+const GEN_VERSION = "1.3.5";
 $("genVer").textContent = GEN_VERSION;
 function extOpen(open) { $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); }
 $("extBar").onclick = () => extOpen($("extDetail").hidden);
