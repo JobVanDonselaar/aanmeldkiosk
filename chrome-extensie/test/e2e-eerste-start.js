@@ -83,6 +83,10 @@ async function waitFor(fn, ms) { const end = Date.now() + ms; let v; while (Date
     const setNormal = () => sw(`chrome.storage.session.get('kioskTabId').then(x => chrome.tabs.get(x.kioskTabId)).then(t => chrome.windows.update(t.windowId, { state: "normal" }))`);
     await setNormal();
     check("met F11 uit zonder PIN: meteen weer schermvullend", (await waitFor(async () => (await winState()) === "fullscreen" || null, 5000)) === true, await winState());
+    check("... en de PIN-vraag staat in de kiosktab", (await waitFor(async () => (await sw(`chrome.storage.session.get('kioskTabId').then(x => chrome.tabs.get(x.kioskTabId)).then(t => t.url || t.pendingUrl)`)).includes("f11=1") || null, 5000)) === true);
+    await sw(`chrome.runtime.sendMessage({ t: "unlockFull", leave: true })`).catch(() => {});
+    await sw("self.akUnlock && self.akUnlock(true)");
+    check("goede PIN via F11: uit volledig scherm", (await waitFor(async () => (await winState()) !== "fullscreen" || null, 5000)) === true, await winState());
     await sw(`chrome.runtime.sendMessage({ t: "unlockFull" })`).catch(() => {});
     await sw("chrome.storage.session.set({ fullUnlockUntil: Date.now() + 300000 })");
     await setNormal();

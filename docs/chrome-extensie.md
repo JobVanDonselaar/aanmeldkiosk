@@ -141,8 +141,8 @@ een **PIN van 4 cijfers**. Na *PIN opslaan* kom je in het **menu**; de generator
   als dat nog niet is gedaan; de generator leest dan de instellingen en het logo uit. Kies **Toepassen in deze browser**.
 - **QR-code scannen** (webcam) voor een instel-QR-code die elders is gemaakt of geprint.
 - Vinkje **Altijd volledig scherm (aanmeldtablet)**: zet het venster van de kiosktab schermvullend (zoals F11), bij het starten van de browser en
-  telkens als iemand het met F11 uitzet: de extensie zet het na 0,4 s terug (`windows.onBoundsChanged`). Uitzondering: na een correcte PIN in het
-  menu is het 5 minuten vrij (`sessie fullUnlockUntil`, bericht `unlockFull`); daarna zet de minuuttik het weer aan. Schermvullend is ook de vergrendelde stand:
+  telkens als iemand het met F11 uitzet: de extensie zet het na 0,4 s terug (`windows.onBoundsChanged`) en toont het PINmenu (`?f11=1`);
+  na een goede PIN gaat het venster alsnog uit volledig scherm. Ook na een PIN in het menu is het 5 minuten vrij (`sessie fullUnlockUntil`, bericht `unlockFull`); daarna zet de minuuttik het weer aan. Schermvullend is ook de vergrendelde stand:
   andere tabbladen en vensters gaan dicht. Standaard uit; alleen lokaal opgeslagen (`storage.local.fullscreen`), niet in de generator of QR.
 
 Vanaf dat moment kom je in deze browser **nooit meer zonder PIN** bij het menu of de generator; zelf de generator openen vraagt wel de PIN.

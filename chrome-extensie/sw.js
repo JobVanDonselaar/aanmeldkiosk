@@ -338,7 +338,12 @@ function startServiceWorker() {
   }
   /** Na de PIN mag het venster even uit volledig scherm (F11); daarna keert het vanzelf terug. */
   const FULL_UNLOCK_MS = 5 * 60 * 1000;
-  async function unlockFull() { await setSess({ fullUnlockUntil: now() + FULL_UNLOCK_MS }); await log("Volledig scherm: even vrijgegeven na PIN"); return { ok: true }; }
+  async function unlockFull(leave) {
+    await setSess({ fullUnlockUntil: now() + FULL_UNLOCK_MS });
+    await log("Volledig scherm: even vrijgegeven na PIN");
+    if (leave) { const tab = await kioskTab(); if (tab) { try { await chrome.windows.update(tab.windowId, { state: "maximized" }); } catch (_) { /* */ } } }
+    return { ok: true };
+  }
   async function fullUnlocked() { return ((await sess("fullUnlockUntil")) || 0) > now(); }
   // F11 (of een andere manier om uit volledig scherm te gaan) zonder PIN: meteen terug naar volledig scherm.
   let backTimer = 0;
@@ -348,7 +353,12 @@ function startServiceWorker() {
       try {
         if (!(await wantFull()) || (await fullUnlocked())) return;
         const tab = await kioskTab();
-        if (tab && tab.windowId === w.id && w.state !== "fullscreen") await ensureFull("F11 zonder PIN");
+        if (tab && tab.windowId === w.id && w.state !== "fullscreen") {
+          await ensureFull("F11 zonder PIN");
+          // Meteen de PIN vragen: na een goede PIN gaat het venster alsnog uit volledig scherm.
+          const cfg = await loadCfg();
+          if (SW.classify(tab.url, SW.originOf(cfg.url), EXT) !== "ext") await openMenu(tab.id, tab.url, "F11");
+        }
       } catch (_) { /* */ }
     }, 400);
   });
@@ -1019,7 +1029,7 @@ function startServiceWorker() {
     if (msg.t === "firstStart") return firstStart();
     if (msg.t === "openGenerator") return openGeneratorTok(typeof msg.ak === "string" ? msg.ak : "");
     if (msg.t === "setFullscreen") return setFullscreen(msg.on === true, "menu");
-    if (msg.t === "unlockFull") return unlockFull();
+    if (msg.t === "unlockFull") return unlockFull(msg.leave === true);
     if (msg.t === "getFullscreen") return { ok: true, fullscreen: await wantFull() };
     if (msg.t === "siteInfo") return readSite();   // menu: gekozen locatie tonen
     if (msg.t === "online") {
@@ -1347,13 +1357,14 @@ function startServiceWorker() {
     const cfg = await loadCfg();
     const back = from && SW.classify(from, SW.originOf(cfg.url), EXT) === "site" ? from : cfg.url;
     await log("Menu geopend (" + how + ")");
-    await chrome.tabs.update(tabId, { url: MENU + "?return=" + encodeURIComponent(back || ""), active: true });
+    await chrome.tabs.update(tabId, { url: MENU + "?return=" + encodeURIComponent(back || "") + (how === "F11" ? "&f11=1" : ""), active: true });
   }
   self.akOpenMenu = openMenu;   // voor de E2E-test
   self.akIconOn = () => iconOn;
   self.akShowSite = showSite;   // voor de E2E-test
   self.akIconTitle = () => iconTitle;   // voor de E2E-test
   self.akSetFullscreen = on => setFullscreen(on, "test");   // voor de E2E-test
+  self.akUnlock = leave => unlockFull(leave === true);   // voor de E2E-test
   self.akTick = () => tick();   // voor de E2E-test
 
   // Badge op de extensieknop zolang er instellingen van de generator wachten.
