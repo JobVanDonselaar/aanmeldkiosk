@@ -1069,7 +1069,7 @@
         <div id="winSteps"><ol>
           <li>Scan de code met de tablet, of open de link in <b>Chrome</b> of <b>Edge</b>.</li>
           <li>Kies <b>Toevoegen aan Chrome</b> (in Edge eerst <b>Extensies uit andere winkels toestaan</b>).</li>
-          <li>Kies op het eerste scherm <b>Instel-QR-code scannen</b> en houd de instel-QR voor de camera.</li>
+          <li>De aanmeldsite opent meteen, zoals hij is. Tik 5 keer in de hoek linksonder (of Ctrl+Shift+K) en kies een PIN: de generator opent. Maak de instellingen of lees een instel-QR in en kies <b>Toepassen in deze browser</b>.</li>
         </ol></div>
       </div>
       <a id="winMain" href="https://chromewebstore.google.com/detail/aanmeldkiosk/jaifgeppkfmefpojffmgnkamobaebkbj" target="_blank" rel="noopener">Extensie installeren</a>
@@ -3231,7 +3231,7 @@ $("siteGo").onclick = async () => {
   try { const id = await extConnect(), r = await extSendTo(id, { t: "showSite", token: extTok }); if (r && r.needPin) { setExtTok(""); pinGateAsk("Voer de PIN opnieuw in."); } } catch (e) { $("extStat").textContent = e.message; }
 };
 // Eén versienummer voor generator, extensie en Android-app (zie AGENTS.md).
-const GEN_VERSION = "1.6.0";
+const GEN_VERSION = "1.6.1";
 $("genVer").textContent = GEN_VERSION;
 function extOpen(open) { $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); }
 $("extBar").onclick = () => extOpen($("extDetail").hidden);

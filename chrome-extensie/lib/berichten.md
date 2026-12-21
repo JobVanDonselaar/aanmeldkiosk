@@ -184,7 +184,9 @@ Direct gebruik na `bouw.ps1`: de map `chrome-extensie/` zelf laden als uitgepakt
 
 ## Eerste start (na 1.3.0)
 
-Menu → sw: `{t:'firstStart'}` (na de eerste PIN): `state.setup='login'`, de kiosktab (het menutabblad) gaat naar `cfg.url`.
+Sinds 1.6.0: menu → sw: `{t:'firstStart'}` (na de eerste PIN): `state.setup='done'`, een generatortoken en meteen de generator
+`<generator>#tok=…`: in de kiosktab zelf als de kioskstand vergrendeld is, anders in een nieuw tabblad (de kiosktab blijft op `cfg.url`).
+`setupReady` hieronder doet alleen nog iets bij een oude stand `setup='login'|'qr'` van vóór 1.6.0.
 Contentscript → sw: `{t:'setupReady'}` (alleen kiosktab, alleen ja/nee, geen tokens): één keer `state.setup='done'`, een generatortoken (zoals `checkPin`, 2 uur) en een nieuw tabblad
 `<generator>#tok=<32 hex>`. De generator haalt `#tok=` meteen uit de url, bewaart het in sessionStorage en slaat de PIN-poort over. Testhaak: `storage.local.testGen` (alleen met TEST_OVERRIDE, alleen localhost).
 
@@ -194,9 +196,9 @@ Contentscript → sw: `{t:'setupReady'}` (alleen kiosktab, alleen ja/nee, geen t
 Antwoord `{ok:true, applied:true, changes:[…], ignored:[…], canUndo}`. Zonder (geldig) token het oude pad: `pendingImport` + menu `#import`, antwoord `{ok:true, pending:true}`.
 `undoConfig` `{token}`: zet `prevCfg` terug (`{ok:true, undone:true}`); zonder token `{ok:false, needPin:true}`.
 
-## Eerste start: twee routes (na 1.3.0)
+## Eerste start: twee routes (1.3.0 t/m 1.4.x, vervallen in 1.6.0)
 
-Menu `s-start`: *Deze computer instellen* (PIN → `firstStart {mode:'pc'}`, `state.setup='login'`) of *Instel-QR-code scannen* (`firstStart {mode:'qr'}`, `state.setup='qr'`).
+Vervallen: het menu heeft geen `s-start` meer; de eerste start vraagt meteen een PIN (zie hierboven). Oude beschrijving: menu `s-start`: *Deze computer instellen* (PIN → `firstStart {mode:'pc'}`, `state.setup='login'`) of *Instel-QR-code scannen* (`firstStart {mode:'qr'}`, `state.setup='qr'`).
 QR-route: bevat het document een PIN-hash, dan wordt het direct toegepast (bron `qr`); anders eerst een PIN kiezen en dan toepassen met die hash. Geen menu, geen vergelijking. `hello` geeft `setup:'login'|'qr'|false`; bij `qr` toont het balkje "…de locatie waar deze tablet staat" en opent `setupReady` de generator niet. Testhaak: `window.akFirstQr(doc)` op de menupagina (in plaats van de camera).
 
 `getPinHash` `{token}` (na 1.3.0): `{ok:true, hash}` (de PBKDF2-hash van de PIN, nooit de PIN; leeg zonder PIN); zonder geldig token `{ok:false, needPin:true}`. De generator gebruikt de hash als standaard Beheer-PIN in de instel-QR.

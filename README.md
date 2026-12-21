@@ -40,10 +40,10 @@ is alleen nodig voor eigen vormgeving en instellingen.
 
 Open op de tablet deze link; de download van de nieuwste versie start meteen:
 
-**➜ [Aanmeldkiosk downloaden](https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest/download/Aanmeldkiosk.apk)**
+**➜ [apk.vandonselaar.nl](https://apk.vandonselaar.nl)**
 
-`https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest/download/Aanmeldkiosk.apk` wijst altijd naar de
-nieuwste versie. Liever eerst de releasenotes lezen? Die staan op de
+Dat korte adres wijst altijd naar de nieuwste versie
+(`https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest/download/Aanmeldkiosk.apk`). Liever eerst de releasenotes lezen? Die staan op de
 [pagina met de nieuwste versie](https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest).
 
 ### 2. Installeer de app
@@ -513,7 +513,7 @@ korte uitleg.
 
 - **QR-code** (midden in de balk onderin, naast de drie onderdelen) – toont de actuele code in het klein met het aantal tekens.
   Een klik opent de lade met de instel-QR-code, **PNG**, **Afdrukken** en **Bestand**. Scan hem
-  in de app met *Scan instel-QR-code*. Bij afdrukken komt alleen de instel-QR-code op papier.
+  in de app via het beheermenu (5 keer linksonder) › *Instel-QR-code scannen*. Bij afdrukken komt alleen de instel-QR-code op papier.
   Open je de generator op de Android-tablet zelf, dan staat in de lade **Instellen op deze tablet**:
   dat opent de app op dat apparaat met deze instellingen, zonder scannen. Dat werkt bij een nieuwe
   of nog niet ingestelde app. Is de app al ingesteld, tik dan op **Bestand** en open dat via
