@@ -2,6 +2,9 @@
 
 **Een betrouwbare aanmeldzuil in de wachtkamer – die gewoon blijft werken.**
 
+> **Proof of concept (testversie).** Aanmeldkiosk wordt eerst getest bij praktijken waar deze problemen spelen.
+> Werkt alles goed, dan volgt mogelijk later publicatie in de officiële store.
+
 Aanmeldkiosk maakt van een gewone Android-tablet een robuuste aanmeldzuil. De app toont de
 aanmeldpagina van je praktijk schermvullend, liggend of staand, en houdt hem de hele dag in de
 lucht. Patiënten melden zich aan met hun QR-code of hun geboortedatum.
@@ -12,7 +15,7 @@ Zo kunnen patiënten zich altijd aanmelden, en hoef jij er niet naar om te kijke
 - 🛡️ **Zorgeloos** – kleine haperingen worden vanzelf opgelost, je inlog blijft bewaard.
 - 🔒 **Veilig vergrendeld** – patiënten zien alleen de aanmeldpagina; alleen een beheerder kan eruit.
 - ✨ **Altijd fris** – staat de tablet even stil, dan begint hij vanzelf weer met een schoon scherm.
-- 🚀 **Snel klaar** – app installeren, instel-QR-code scannen, klaar.
+- 🚀 **Snel klaar** – app installeren, één keer inloggen, klaar. Eigen vormgeving kan later.
 
 ---
 
@@ -41,6 +44,8 @@ Korte uitleg voor praktijken: **[hl.vandonselaar.nl](https://hl.vandonselaar.nl)
 2. **Windows-tablet (bijvoorbeeld een Surface).** Minder gangbaar voor een aanmeldzuil; kies dit alleen als de tablet er al is.
    Dit werkt met de Chrome-extensie in Chrome of Edge. Zie **[docs/chrome-extensie.md](docs/chrome-extensie.md)**.
 3. **De generator** ([qr.vandonselaar.nl](https://qr.vandonselaar.nl/)): voor aanvullende instellingen, zoals eigen stijl, teksten en talen.
+   **Later en optioneel:** begin met de standaard aanmeldsite zoals hij is (dat doet de app vanzelf). Pas een eigen layout toe
+   als blijkt dat een aangepast aanmeldscherm voor je patiënten beter werkt.
    Bij Android scan je de instel-QR-code op de tablet; bij Windows kies je *Toepassen in deze browser*.
    Zie [Een tablet inrichten met een QR-code](#een-tablet-inrichten-met-een-qr-code).
 
@@ -51,7 +56,7 @@ Korte uitleg voor praktijken: **[hl.vandonselaar.nl](https://hl.vandonselaar.nl)
 Je hebt nodig: een Android-tablet (Android 7 of nieuwer) met wifi, een lader en de
 inloggegevens van het praktijkaccount (Microsoft-account + Authenticator-app). De app toont
 meteen de aanmeldsite; een **instel-QR-code** uit de [QR-generator](#een-tablet-inrichten-met-een-qr-code)
-is alleen nodig voor eigen vormgeving en instellingen.
+is alleen nodig voor eigen vormgeving en instellingen, en dus pas later, als blijkt dat een aangepast scherm beter werkt.
 
 ### 1. Download de app
 

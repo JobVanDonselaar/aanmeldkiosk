@@ -32,8 +32,9 @@
   footer { margin-top: auto; padding-top: 3mm; border-top: 0.3mm solid #e2e8f0; display: flex; justify-content: space-between; font-size: 8.5pt; color: #64748b; }
   .page { page-break-after: always; }
   .page:last-child { page-break-after: auto; }
-  .shot img { width: 100%; border-radius: 3mm; border: 0.3mm solid #e2e8f0; display: block; }
+  .shot img { width: 100%; max-height: 88mm; object-fit: cover; object-position: top; border-radius: 3mm; border: 0.3mm solid #e2e8f0; display: block; }
   .shot figcaption { font-size: 9.5pt; color: #475569; margin-top: 2mm; }
+  .poc { background: #fef3c7; border: 0.3mm solid #fcd34d; border-radius: 3mm; padding: 3mm 5mm; color: #78350f; }
   .choose { background: #f8fafc; }
   .p2 figure img { width: 100%; border-radius: 3mm; border: 0.3mm solid #e2e8f0; display: block; }
   .p2 figcaption { font-size: 9.5pt; color: #475569; margin-top: 2mm; }
@@ -59,6 +60,11 @@
     </div>
   </header>
 
+  <section class="poc">
+    <p><b>Proof of concept (testversie).</b> Ik test Aanmeldkiosk eerst bij praktijken waar deze problemen spelen. Werkt alles goed,
+      dan volgt mogelijk later publicatie in de officiële store.</p>
+  </section>
+
   <section class="why">
     <h2>Waarom</h2>
     <p>Praktijken en systeembeheerders melden steeds dezelfde problemen met de aanmeldtablet:</p>
@@ -69,7 +75,6 @@
     </ul>
     <p style="margin-top:2mm">Aanmeldkiosk lost dit op. De tablet start vanzelf op het aanmeldscherm, ook na een herstart of stroomstoring.
       Het scherm blijft aan, patiënten kunnen de app niet verlaten en beheer kan alleen met een PIN. Ontwikkelaarsopties zijn niet nodig.</p>
-    <p style="margin-top:2mm"><b>Status:</b> Ik test Aanmeldkiosk eerst bij praktijken waar deze problemen spelen. Tot die tijd is het een proof of concept.</p>
   </section>
 
   <section class="card choose">
@@ -77,7 +82,7 @@
     <ol>
       <li><b>Android-tablet met de app: de standaard.</b> Hier gaat deze uitleg standaard vanuit. Zie hieronder.</li>
       <li><b>Windows-tablet (bijvoorbeeld een Surface):</b> minder gangbaar voor een aanmeldzuil. Zie pagina 2.</li>
-      <li><b>De generator:</b> voor aanvullende instellingen, zoals eigen stijl, teksten en talen. Zie pagina 3.</li>
+      <li><b>De generator, later en optioneel:</b> eigen stijl, teksten en talen. Zie pagina 3.</li>
     </ol>
   </section>
 
@@ -88,17 +93,17 @@
         <li><b>Echt vergrendeld.</b> De app zet het scherm vast; patiënten komen er niet uit, beheer alleen met een PIN.</li>
         <li><b>Start vanzelf</b> na een herstart of stroomstoring, en blijft de hele dag aan.</li>
         <li><b>Geen ontwikkelaarsopties</b> en geen aparte beheersoftware nodig.</li>
-        <li><b>Gewone, voordelige tablet</b> (Android 7 of nieuwer).</li>
+        <li><b>Gewone tablet</b> (Android 7 of nieuwer).</li>
       </ul>
     </section>
     <section class="card">
       <h2>1. Android-app: hoe</h2>
       <ol class="steps">
         <li><b>Downloaden.</b> Open op de tablet <span class="url">apk.vandonselaar.nl</span>; de nieuwste versie wordt direct gedownload.</li>
-        <li><b>Installeren.</b> Open het bestand, sta <i>installeren uit onbekende bronnen</i> toe en tik <i>Installeren</i> en <i>Openen</i>. Waarschuwt Play Protect, kies dan <i>Meer details › Toch installeren</i>.</li>
-        <li><b>Inloggen.</b> De aanmeldsite opent meteen. Log eenmalig in met het praktijkaccount en kies licentie, administratie en locatie.</li>
-        <li><b>PIN kiezen.</b> Tik 5 keer snel in de hoek linksonder en kies een beheer-PIN. Het scherm wordt nu vastgezet. Kies in het menu <i>Kiosk als startscherm</i>.</li>
-        <li><b>Eigen vormgeving (optioneel).</b> Tik in hetzelfde menu <i>Instel-QR-code scannen</i> en scan de code uit de generator (pagina 3).</li>
+        <li><b>Installeren.</b> Open het bestand, sta <i>onbekende bronnen</i> toe en tik <i>Installeren</i>. Waarschuwt Play Protect: <i>Meer details › Toch installeren</i>.</li>
+        <li><b>Inloggen.</b> De aanmeldsite opent meteen, zoals hij is (de standaard). Log eenmalig in en kies licentie, administratie en locatie.</li>
+        <li><b>PIN kiezen.</b> Tik 5 keer in de hoek linksonder en kies een beheer-PIN. Het scherm wordt vastgezet. Kies <i>Kiosk als startscherm</i>.</li>
+        <li><b>Eigen vormgeving (later, optioneel).</b> Pas als een aangepast scherm beter blijkt te werken: <i>Instel-QR-code scannen</i> in hetzelfde menu (pagina 3).</li>
       </ol>
     </section>
   </div>
@@ -141,8 +146,8 @@
   </div>
 
   <section class="card">
-    <h2>Eigen vormgeving (optioneel)</h2>
-    <p>Kies in hetzelfde menu <i>Generator openen</i> en klik daar <i>Toepassen in deze browser</i>, of kies <i>QR-code scannen</i>. Zie pagina 3.
+    <h2>Eigen vormgeving (later, optioneel)</h2>
+    <p>Begin met de aanmeldsite zoals hij is. Kies in hetzelfde menu <i>Generator openen</i> en klik daar <i>Toepassen in deze browser</i>, of kies <i>QR-code scannen</i>. Zie pagina 3.
       Het icoon van de extensie wordt dan groen. Zonder eigen vormgeving blijft het blauw; het herstel werkt dan ook.</p>
   </section>
 
@@ -164,9 +169,15 @@
     <div class="mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></div>
     <div>
       <h1>3. De generator</h1>
-      <p class="sub">Aanvullende instellingen: <span class="url">qr.vandonselaar.nl</span>. Alles blijft in uw eigen browser.</p>
+      <p class="sub">Later en optioneel, voor aanvullende instellingen: <span class="url">qr.vandonselaar.nl</span>. Alles blijft in uw eigen browser.</p>
     </div>
   </header>
+
+  <section class="card choose">
+    <h2>Eerst de standaard, dan pas aanpassen</h2>
+    <p>Aanmeldkiosk toont de aanmeldsite eerst zoals hij is, met alleen het zelfherstel en de vergrendeling erbij. Gebruik de generator pas
+      als blijkt dat een aangepast aanmeldscherm voor uw patiënten beter werkt.</p>
+  </section>
 
   <div class="cols">
     <section class="card">

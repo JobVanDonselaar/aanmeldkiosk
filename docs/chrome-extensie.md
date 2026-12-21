@@ -1,5 +1,7 @@
 # Aanmeldkiosk op een Windows-tablet (Chrome-extensie)
 
+> **Proof of concept (testversie).** Werkt alles goed, dan volgt mogelijk later publicatie in de officiële store.
+
 > **Let op:** de standaard is de **Android-app** (zie de [README](../README.md#in-5-minuten-klaar)). Een Windows-tablet is minder
 > gangbaar voor een aanmeldzuil; kies deze route alleen als de tablet er al is. De generator voor aanvullende
 > instellingen werkt voor beide.
@@ -45,7 +47,7 @@ Zonder script of beheerdersrechten; dit vervangt de oude werkwijze waarbij de aa
 2. **Inloggen.** De aanmeldsite opent vanzelf, zoals hij is. Log eenmalig in en kies licentie, administratie en locatie.
 3. **PIN en volledig scherm.** Tik 5 keer linksonder (of Ctrl+Shift+K) en kies een PIN. Je komt in het menu: zet
    **Altijd volledig scherm** aan. Het venster gaat schermvullend, ook na een herstart (sinds 1.6.1).
-4. **Eigen vormgeving (optioneel).** In hetzelfde menu: **Generator openen** (`qr.vandonselaar.nl`, zonder tweede PIN-vraag)
+4. **Eigen vormgeving (later, optioneel).** Begin met de aanmeldsite zoals hij is; pas als blijkt dat een aangepast scherm beter werkt, kies je in hetzelfde menu: **Generator openen** (`qr.vandonselaar.nl`, zonder tweede PIN-vraag)
    en daar *Toepassen in deze browser*, of **QR-code scannen** voor een code die elders is gemaakt.
 
 Helemaal afgeschermd (automatisch aanmelden, schermvullend starten, geen andere vensters) gaat met de route hieronder.
