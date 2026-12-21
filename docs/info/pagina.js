@@ -4,7 +4,9 @@ document.addEventListener('click', e => {
   if (!b) return;
   const t = b.dataset.copy ?? document.getElementById(b.dataset.copyFrom).textContent;
   navigator.clipboard.writeText(t).then(() => {
-    const old = b.textContent; b.textContent = 'Gekopieerd'; setTimeout(() => b.textContent = old, 1500);
+    const el = b.querySelector('span') || b, old = el.textContent;
+    el.textContent = 'Gekopieerd'; b.classList.add('ok');
+    setTimeout(() => { el.textContent = old; b.classList.remove('ok'); }, 1500);
   });
 });
 
