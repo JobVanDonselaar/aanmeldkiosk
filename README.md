@@ -22,6 +22,7 @@ Zo kunnen patiënten zich altijd aanmelden, en hoef jij er niet naar om te kijke
 ## Inhoud
 
 - [Welke installatie?](#welke-installatie)
+- [Eerdere installatie verwijderen](#eerdere-installatie-verwijderen)
 - [In 5 minuten klaar (Android)](#in-5-minuten-klaar)
 - [Dagelijks gebruik](#dagelijks-gebruik)
 - [Beheer](#beheer)
@@ -48,6 +49,35 @@ Korte uitleg voor praktijken: **[hl.vandonselaar.nl](https://hl.vandonselaar.nl)
    als blijkt dat een aangepast aanmeldscherm voor je patiënten beter werkt.
    Bij Android scan je de instel-QR-code op de tablet; bij Windows kies je *Toepassen in deze browser*.
    Zie [Een tablet inrichten met een QR-code](#een-tablet-inrichten-met-een-qr-code).
+
+---
+
+## Eerdere installatie verwijderen
+
+Stond de aanmeldfunctie al als app op de tablet (via *Toevoegen aan startscherm* of *Kiosk installeren*)? Haal die dan **eerst** weg.
+Anders blijven er twee manieren om de aanmeldsite te openen en kan het oude icoon nog gestart worden. Menunamen verschillen per versie en per tablet.
+
+**Android**
+
+1. Was de app handmatig vastgemaakt? Veeg met twee vingers van onderaf omhoog en houd vast, tot het scherm weer vrij is.
+2. Houd het icoon van de aanmeldfunctie op het startscherm ingedrukt en kies *Verwijderen* (of *App-info › Verwijderen*).
+   Staat er alleen een snelkoppeling, kies dan *Snelkoppeling verwijderen*.
+3. De eerder ingestelde optie *App vastmaken* (*Instellingen › Beveiliging en privacy › Meer beveiligingsinstellingen*) hoef je niet
+   meer zelf te gebruiken: Aanmeldkiosk zet het scherm zelf vast. De instelling mag blijven staan.
+
+**Windows-tablet, Microsoft Edge**
+
+1. Typ `edge://apps` in de adresbalk.
+2. Kies bij de aanmeldfunctie *Details* (of de drie puntjes) en dan *Verwijderen*, en bevestig.
+   Icoon op bureaublad, startmenu en taakbalk verdwijnen mee.
+
+**Windows-tablet, Google Chrome**
+
+1. Typ `chrome://apps` in de adresbalk.
+2. Klik met de rechtermuisknop (of houd lang ingedrukt) op de aanmeldfunctie, kies *Verwijderen uit Chrome* en bevestig.
+   Staat de app er niet tussen, verwijder hem dan via *Instellingen › Apps › Geïnstalleerde apps* van Windows.
+
+Installeer daarna Aanmeldkiosk: de app op Android, of de extensie op een Windows-tablet. Het volledig scherm (F11) regelt de extensie zelf.
 
 ---
 

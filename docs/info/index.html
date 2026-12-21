@@ -67,7 +67,7 @@
 
   <section class="why">
     <h2>Waarom</h2>
-    <p>Praktijken en systeembeheerders melden steeds dezelfde problemen met de aanmeldtablet:</p>
+    <p>Praktijken en systeembeheerders melden steeds dezelfde problemen:</p>
     <ul>
       <li><b>De tablet blijft hangen.</b> De praktijk moet dan de browsergeschiedenis wissen, soms dagelijks.</li>
       <li><b>De installatie is complex.</b> Om de tablet aan te laten staan moeten de ontwikkelaarsopties van Android aan.</li>
@@ -80,10 +80,11 @@
   <section class="card choose">
     <h2>Welke installatie?</h2>
     <ol>
-      <li><b>Android-tablet met de app: de standaard.</b> Hier gaat deze uitleg standaard vanuit. Zie hieronder.</li>
-      <li><b>Windows-tablet (bijvoorbeeld een Surface):</b> minder gangbaar voor een aanmeldzuil. Zie pagina 2.</li>
+      <li><b>Android-tablet met de app: de standaard.</b> Zie hieronder.</li>
+      <li><b>Windows-tablet (Surface):</b> minder gangbaar. Zie pagina 2.</li>
       <li><b>De generator, later en optioneel:</b> eigen stijl, teksten en talen. Zie pagina 3.</li>
     </ol>
+    <p style="margin-top:1.5mm"><b>Stond de aanmeldfunctie al als app op de tablet?</b> Verwijder die eerst. Zie pagina 4.</p>
   </section>
 
   <div class="cols">
@@ -202,6 +203,60 @@
   </div>
 
   <figure class="shot"><img src="img/generator.png" alt=""><figcaption>Stijl, logo, teksten en talen instellen met een live voorbeeld. Het resultaat is één instel-QR-code.</figcaption></figure>
+
+  <footer><span>Aanmeldkiosk · 1. Android-app (standaard) · 2. Windows-tablet · 3. Generator</span><span>hl.vandonselaar.nl</span></footer>
+</div>
+<div class="page">
+  <header>
+    <div class="mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></div>
+    <div>
+      <h1>Eerdere installatie verwijderen</h1>
+      <p class="sub">Stond de aanmeldfunctie al als app op de tablet? Haal die eerst weg.</p>
+    </div>
+  </header>
+
+  <section class="why">
+    <h2>Waarom</h2>
+    <p>Een eerder geïnstalleerde aanmeldfunctie (via <i>Toevoegen aan startscherm</i> of <i>Kiosk installeren</i>) blijft naast Aanmeldkiosk bestaan.
+      Dan zijn er twee manieren om de aanmeldsite te openen en kan een patiënt of medewerker het oude icoon nog starten. Doe dit voor de nieuwe installatie.
+      Menunamen verschillen per versie en per tablet.</p>
+  </section>
+
+  <section class="card">
+    <h2>Android-tablet</h2>
+    <ol class="steps">
+      <li><b>Los de app los.</b> Was de app handmatig vastgemaakt? Veeg met twee vingers van onderaf omhoog en houd vast, tot het scherm weer vrij is.</li>
+      <li><b>Verwijder de app.</b> Houd het icoon van de aanmeldfunctie op het startscherm ingedrukt en kies <i>Verwijderen</i> of <i>App-info › Verwijderen</i>. Staat er alleen een snelkoppeling, kies dan <i>Snelkoppeling verwijderen</i>.</li>
+      <li><b>App vastmaken.</b> De eerder ingestelde optie <i>App vastmaken</i> (<i>Instellingen › Beveiliging en privacy › Meer beveiligingsinstellingen</i>) hoeft u niet meer zelf te gebruiken: Aanmeldkiosk zet het scherm zelf vast. De instelling mag blijven staan.</li>
+    </ol>
+  </section>
+
+  <div class="cols" style="grid-template-columns:1fr 1fr">
+    <section class="card">
+      <h2>Windows-tablet: Microsoft Edge</h2>
+      <ol class="steps">
+        <li>Typ <span class="url">edge://apps</span> in de adresbalk.</li>
+        <li>Kies bij de aanmeldfunctie <i>Details</i> (of de drie puntjes) en dan <i>Verwijderen</i>.</li>
+        <li>Bevestig met <i>Verwijderen</i>. Het icoon op het bureaublad, in het startmenu en op de taakbalk verdwijnt mee.</li>
+      </ol>
+    </section>
+    <section class="card">
+      <h2>Windows-tablet: Google Chrome</h2>
+      <ol class="steps">
+        <li>Typ <span class="url">chrome://apps</span> in de adresbalk.</li>
+        <li>Klik met de rechtermuisknop (of houd lang ingedrukt) op de aanmeldfunctie en kies <i>Verwijderen uit Chrome</i>.</li>
+        <li>Bevestig met <i>Verwijderen</i>. Staat de app er niet tussen, verwijder hem dan via <i>Instellingen › Apps › Geïnstalleerde apps</i> van Windows.</li>
+      </ol>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Daarna</h2>
+    <ul>
+      <li><b>Android:</b> installeer Aanmeldkiosk volgens pagina 1.</li>
+      <li><b>Windows-tablet:</b> installeer de extensie volgens pagina 2. Het volledig scherm (F11) regelt de extensie zelf; de oude werkwijze met de geïnstalleerde app is niet meer nodig.</li>
+    </ul>
+  </section>
 
   <footer><span>Aanmeldkiosk · 1. Android-app (standaard) · 2. Windows-tablet · 3. Generator</span><span>hl.vandonselaar.nl</span></footer>
 </div>

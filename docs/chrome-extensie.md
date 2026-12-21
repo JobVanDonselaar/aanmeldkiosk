@@ -41,6 +41,7 @@ tijd ondersteunen; vervang de tablet op tijd als Chrome dat stopt.
 
 Zonder script of beheerdersrechten; dit vervangt de oude werkwijze waarbij de aanmeldsite als app werd geïnstalleerd
 (*Apps › Kiosk installeren*). Dat is niet meer nodig: de extensie opent de aanmeldsite zelf en houdt hem open.
+Was die app al geïnstalleerd, verwijder hem dan eerst: zie [Eerdere installatie verwijderen](../README.md#eerdere-installatie-verwijderen).
 
 1. **Extensie installeren.** Open `ext.vandonselaar.nl` (stuurt door naar de Chrome Web Store). Chrome: *Toevoegen aan Chrome*.
    Edge: eerst *Extensies uit andere winkels toestaan*, dan *Toevoegen aan Chrome*.
