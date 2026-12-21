@@ -109,7 +109,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     check("QR-paneel gewone weergave: geen Extensie-id, Inhoud bekijken of aantal tekens", await ev("['extId','preview','cnt'].every(i => document.getElementById(i).offsetParent === null)"));
     await ev("showPanel('tablet'); true"); await sleep(400);
     check("dock heeft precies: Algemeen, Stijl, Android-tablet", await ev("[...document.querySelectorAll('#dock [data-p]')].map(b=>b.textContent.trim()).join('|')==='Algemeen|Stijl|Android-tablet'"));
-    check("Algemeen: naam en PIN naast elkaar, schuifjes en talen ernaast", await ev("(()=>{const r=i=>document.getElementById(i).getBoundingClientRect(); const n=r('name'),p=r('pin'),k=r('layTile'),t=document.getElementById('langTabs').getBoundingClientRect(); return Math.abs(p.top-n.top)<2 && p.left>n.right-1 && k.left>p.right && t.left>k.right})()"));
+    check("Algemeen: naam en PIN naast elkaar, formaat (schuifjes of uitleg) en talen ernaast", await ev("(()=>{const r=i=>document.getElementById(i).getBoundingClientRect(); const n=r('name'),p=r('pin'),k=document.querySelector('.panel[data-panel=algemeen] .colB').getBoundingClientRect(),t=document.getElementById('langTabs').getBoundingClientRect(); return Math.abs(p.top-n.top)<2 && p.left>n.right-1 && k.left>p.right && t.left>k.right})()"));
     check("Positie is weg (geen layValign-keuze, geen Boven/Midden/Onder)", await ev("!document.querySelector('input[name=layValign]') && !/Boven|Onder/.test(document.querySelector('.panel[data-panel=algemeen]').textContent)"));
     check("dock-tab heet 'Android-tablet'", await ev("[...document.querySelectorAll('#dock [data-p]')].some(b => b.dataset.p==='tablet' && b.textContent.trim()==='Android-tablet') && ![...document.querySelectorAll('#dock [data-p]')].some(b => b.textContent.trim()==='Tablet')"));
     check("Microsoft-account staat op Android-tablet, niet in Algemeen", await ev("document.getElementById('loginUser').closest('[data-panel]').dataset.panel==='tablet' && !document.querySelector('[data-panel=algemeen] #loginUser')"));
@@ -308,7 +308,9 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
       await shot("generator-extensie-uitgeklapt.png");
       await ev("document.querySelector('.dock').click(); true"); await sleep(300);
       check("klik buiten het extensieblok klapt het in", await ev("document.getElementById('extDetail').hidden"));
-      check("help toont versie 1.3.6 (hoogste van de reeks; manifest hoogstens gelijk)", await ev("document.getElementById('genVer').textContent") === "1.3.6" && JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8")).version.split(".").slice(0, 2).join(".") === "1.3");
+      { const gv = await ev("document.getElementById('genVer').textContent"), mv = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8")).version;
+        const num = v => String(v).split(".").map(Number), [g, m] = [num(gv), num(mv)];
+        check("help toont versie " + gv + " (zelfde reeks als de extensie " + mv + ", hoogstens gelijk)", g[0] === m[0] && g[1] === m[1] && g[2] >= m[2], gv + " / " + mv); }
       check("kop linksboven: 'Tablet installeren' met pijltje", await ev("/Tablet installeren/.test(document.getElementById('bApk').textContent) && !!document.querySelector('#bApk .brandGo')"));
     }
     // PIN van deze browser (hash) gaat mee in de QR; "Andere PIN" om een andere te kiezen
@@ -411,6 +413,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await ev(`delete LT.nl[${JSON.stringify(hk)}]; update(); true`); await sleep(500);
     // selectiekader van het logo volgt het logo van het huidige scherm
     await ev("pvGo('start'); true"); await sleep(700);
+    await ev("document.getElementById('style').value='premium'; document.getElementById('style').dispatchEvent(new Event('change',{bubbles:true})); true"); await sleep(900);   // het kader hoort bij een aangepaste stijl
     await ev("document.getElementById('layLogo').value=140; document.getElementById('layLogo').dispatchEvent(new Event('input',{bubbles:true})); true"); await sleep(900);
     await ev("lselSet('logo'); true"); await sleep(400);
     const frameInfo = async () => ev(`(()=>{const d=${PVD}, b=d.getElementById('ak-lsel'), r=b.getBoundingClientRect(), on=b.classList.contains('on'); const app=d.getElementById('app'); const imgs=[...app.querySelectorAll('img')].map(i=>{const q=i.getBoundingClientRect(); return [q.left,q.top,q.width,q.height]}); const lb=logoBox(d); return {on, lsel, box:[r.left,r.top,r.width,r.height], lb: lb&&[lb.left,lb.top,lb.right-lb.left,lb.bottom-lb.top], imgs, h:innerHeight, pvH:PV_H}})()`);

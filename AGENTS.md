@@ -7,8 +7,9 @@ Antwoord in het Nederlands, kort en zakelijk. De handleiding staat in `README.md
 
 - **Merkregel:** de namen van de aanmeldsite-leverancier en het moederbedrijf komen niet voor in
   docs, releasenotes of de app. Uitzonderingen: de generator vult de URL van de
-  aanmeldfunctie vooraf in, en de app heeft die URL als technische standaard in de code
-  (`KioskPrefs.DEFAULT_URL`), nergens zichtbaar in de app.
+  aanmeldfunctie vooraf in, de app heeft die URL als technische standaard in de code
+  (`KioskPrefs.DEFAULT_URL`), nergens zichtbaar in de app, en de uitleg (README, docs, infopagina,
+  generator) noemt het adres in de `--kiosk`-snelkoppeling voor Edge en Chrome.
 - **In-app installer:** sinds 1.4.1 standaard uit; updates gaan via de browser. Play Protect
   blokkeerde v1.3.5 (installer mét apparaatbeheerder) en ook variant A (installer zonder
   apparaatbeheerder, 1.5.3 t/m 1.4.0): waarschuwing op een telefoon, installeren onmogelijk op een
