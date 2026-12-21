@@ -32,6 +32,9 @@
   footer { margin-top: auto; padding-top: 3mm; border-top: 0.3mm solid #e2e8f0; display: flex; justify-content: space-between; font-size: 8.5pt; color: #64748b; }
   .page { page-break-after: always; }
   .page:last-child { page-break-after: auto; }
+  .shot img { width: 100%; border-radius: 3mm; border: 0.3mm solid #e2e8f0; display: block; }
+  .shot figcaption { font-size: 9.5pt; color: #475569; margin-top: 2mm; }
+  .choose { background: #f8fafc; }
   .p2 figure img { width: 100%; border-radius: 3mm; border: 0.3mm solid #e2e8f0; display: block; }
   .p2 figcaption { font-size: 9.5pt; color: #475569; margin-top: 2mm; }
   @media screen {
@@ -69,45 +72,51 @@
     <p style="margin-top:2mm"><b>Status:</b> Ik test Aanmeldkiosk eerst bij praktijken waar deze problemen spelen. Tot die tijd is het een proof of concept.</p>
   </section>
 
+  <section class="card choose">
+    <h2>Welke installatie?</h2>
+    <ol>
+      <li><b>Android-tablet met de app: de standaard.</b> Hier gaat deze uitleg standaard vanuit. Zie hieronder.</li>
+      <li><b>Windows-tablet (bijvoorbeeld een Surface):</b> minder gangbaar voor een aanmeldzuil. Zie pagina 2.</li>
+      <li><b>De generator:</b> voor aanvullende instellingen, zoals eigen stijl, teksten en talen. Zie pagina 3.</li>
+    </ol>
+  </section>
+
   <div class="cols">
     <section class="card">
-      <h2>Wat u er ook mee kunt</h2>
+      <h2>1. Android-app: waarom</h2>
       <ul>
-        <li><b>Moderner uiterlijk</b> in de kleur en met het logo van de praktijk.</li>
-        <li><b>Naam van de administratie weglaten</b> bij het welkom.</li>
-        <li><b>Alle teksten aanpassen</b>, per scherm.</li>
-        <li><b>Meer talen:</b> naast Nederlands en Engels ook Duits, Frans, Spaans, Turks, Pools, Oekraïens, Bulgaars, Arabisch en Farsi. Of voeg zelf een taal toe met eigen teksten.</li>
-        <li><b>Optie Non-binair weglaten</b> bij het geslacht.</li>
-        <li><b>Snellere geboortedatum:</b> patiënten tikken dag, maand en jaar in één keer in; het jaar mag ook in twee cijfers (12 03 85).</li>
+        <li><b>Echt vergrendeld.</b> De app zet het scherm vast; patiënten komen er niet uit, beheer alleen met een PIN.</li>
+        <li><b>Start vanzelf</b> na een herstart of stroomstoring, en blijft de hele dag aan.</li>
+        <li><b>Geen ontwikkelaarsopties</b> en geen aparte beheersoftware nodig.</li>
+        <li><b>Gewone, voordelige tablet</b> (Android 7 of nieuwer).</li>
       </ul>
     </section>
     <section class="card">
-      <h2>Installeren</h2>
+      <h2>1. Android-app: hoe</h2>
       <ol class="steps">
-        <li><b>Extensie installeren.</b> Installeer op de computer de extensie <i>Aanmeldkiosk</i> in Chrome of Edge. Hij staat niet openbaar in de Chrome Web Store; gebruik <span class="url">ext.vandonselaar.nl</span></li>
-        <li><b>Inloggen.</b> De aanmeldsite opent meteen en herstelt zichzelf bij storingen. Log eenmalig in met het praktijkaccount en kies licentie, administratie en locatie.</li>
-        <li><b>PIN en generator.</b> Tik 5 keer in de hoek linksonder (of Ctrl+Shift+K) en kies een beheer-PIN. Kies in het menu <i>Generator openen</i> (<span class="url">qr.vandonselaar.nl</span>): stijl, teksten en talen, en <i>Toepassen in deze browser</i>.</li>
-        <li><b>App op de tablet.</b> Open <span class="url">apk.vandonselaar.nl</span> op de Android-tablet (of scan de code onder <i>Tablet installeren</i> in de generator) en sta onbekende bronnen toe. Log in zoals bij stap 2.</li>
-        <li><b>Tablet instellen.</b> Tik 5 keer linksonder, kies een PIN, tik <i>Instel-QR-code scannen</i> en scan de code uit de generator.</li>
+        <li><b>Downloaden.</b> Open op de tablet <span class="url">apk.vandonselaar.nl</span>; de nieuwste versie wordt direct gedownload.</li>
+        <li><b>Installeren.</b> Open het bestand, sta <i>installeren uit onbekende bronnen</i> toe en tik <i>Installeren</i> en <i>Openen</i>. Waarschuwt Play Protect, kies dan <i>Meer details › Toch installeren</i>.</li>
+        <li><b>Inloggen.</b> De aanmeldsite opent meteen. Log eenmalig in met het praktijkaccount en kies licentie, administratie en locatie.</li>
+        <li><b>PIN kiezen.</b> Tik 5 keer snel in de hoek linksonder en kies een beheer-PIN. Het scherm wordt nu vastgezet. Kies in het menu <i>Kiosk als startscherm</i>.</li>
+        <li><b>Eigen vormgeving (optioneel).</b> Tik in hetzelfde menu <i>Instel-QR-code scannen</i> en scan de code uit de generator (pagina 3).</li>
       </ol>
     </section>
   </div>
 
-
-  <footer><span>Aanmeldkiosk · Android-app en extensie voor Chrome en Edge</span><span>qr.vandonselaar.nl</span></footer>
+  <footer><span>Aanmeldkiosk · 1. Android-app (standaard) · 2. Windows-tablet · 3. Generator</span><span>hl.vandonselaar.nl</span></footer>
 </div>
 <div class="page">
   <header>
     <div class="mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
     <div>
-      <h1>Windows-tablet</h1>
-      <p class="sub">De aanmeldsite in Chrome of Edge, met de extensie Aanmeldkiosk.</p>
+      <h1>2. Windows-tablet (Surface)</h1>
+      <p class="sub">Minder gangbaar dan Android: de aanmeldsite in Chrome of Edge, met de extensie Aanmeldkiosk.</p>
     </div>
   </header>
 
   <section class="why">
-    <h2>Wat de extensie doet</h2>
-    <p>Na het installeren opent de extensie de aanmeldsite zelf en houdt hem open. Loopt de site vast of valt het netwerk weg,
+    <h2>Wanneer een Windows-tablet?</h2>
+    <p>Kies dit alleen als u al een Windows-tablet heeft liggen; een Android-tablet (pagina 1) is voor een aanmeldzuil de eerste keuze. Na het installeren opent de extensie de aanmeldsite zelf en houdt hem open. Loopt de site vast of valt het netwerk weg,
       dan herstelt hij dat vanzelf; 's nachts ruimt hij tijdelijke bestanden op. De site als app installeren
       (<i>Apps › Kiosk installeren</i>) is daardoor niet meer nodig.</p>
   </section>
@@ -133,8 +142,8 @@
 
   <section class="card">
     <h2>Eigen vormgeving (optioneel)</h2>
-    <p>Kies in hetzelfde menu <i>Generator openen</i> (<span class="url">qr.vandonselaar.nl</span>): kies stijl, teksten en talen
-      en klik <i>Toepassen in deze browser</i>. Of kies <i>QR-code scannen</i> voor een instel-QR-code die al gemaakt is. Het icoon van de extensie wordt dan groen. Zonder eigen vormgeving blijft het blauw; het herstel werkt dan ook.</p>
+    <p>Kies in hetzelfde menu <i>Generator openen</i> en klik daar <i>Toepassen in deze browser</i>, of kies <i>QR-code scannen</i>. Zie pagina 3.
+      Het icoon van de extensie wordt dan groen. Zonder eigen vormgeving blijft het blauw; het herstel werkt dan ook.</p>
   </section>
 
   <section class="card">
@@ -148,19 +157,52 @@
     </ul>
   </section>
 
-  <footer><span>Aanmeldkiosk · Android-app en extensie voor Chrome en Edge</span><span>qr.vandonselaar.nl</span></footer>
+  <footer><span>Aanmeldkiosk · 1. Android-app (standaard) · 2. Windows-tablet · 3. Generator</span><span>hl.vandonselaar.nl</span></footer>
+</div>
+<div class="page">
+  <header>
+    <div class="mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></div>
+    <div>
+      <h1>3. De generator</h1>
+      <p class="sub">Aanvullende instellingen: <span class="url">qr.vandonselaar.nl</span>. Alles blijft in uw eigen browser.</p>
+    </div>
+  </header>
+
+  <div class="cols">
+    <section class="card">
+      <h2>Wat u er mee kunt</h2>
+      <ul>
+        <li><b>Moderner uiterlijk</b> in de kleur en met het logo van de praktijk.</li>
+        <li><b>Naam van de administratie weglaten</b> bij het welkom.</li>
+        <li><b>Alle teksten aanpassen</b>, per scherm.</li>
+        <li><b>Meer talen:</b> naast Nederlands en Engels ook Duits, Frans, Spaans, Turks, Pools, Oekraïens, Bulgaars, Arabisch en Farsi. Of voeg zelf een taal toe.</li>
+        <li><b>Optie Non-binair weglaten</b> bij het geslacht.</li>
+        <li><b>Snellere geboortedatum:</b> dag, maand en jaar in één keer; het jaar mag ook in twee cijfers (12 03 85).</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>Zo gebruikt u hem</h2>
+      <ol class="steps">
+        <li><b>Android (standaard).</b> Stel in de generator alles in en toon de instel-QR-code. Tik op de tablet 5 keer linksonder, kies <i>Instel-QR-code scannen</i> en scan de code. Of kies in het menu <i>Generator openen</i> en tik <i>Instellen op deze tablet</i>.</li>
+        <li><b>Windows-tablet.</b> Kies in het menu van de extensie <i>Generator openen</i> en klik <i>Toepassen in deze browser</i>.</li>
+        <li><b>Later aanpassen</b> kan altijd: open de generator opnieuw en maak een nieuwe code.</li>
+      </ol>
+    </section>
+  </div>
+
+  <figure class="shot"><img src="img/generator.png" alt=""><figcaption>Stijl, logo, teksten en talen instellen met een live voorbeeld. Het resultaat is één instel-QR-code.</figcaption></figure>
+
+  <footer><span>Aanmeldkiosk · 1. Android-app (standaard) · 2. Windows-tablet · 3. Generator</span><span>hl.vandonselaar.nl</span></footer>
 </div>
 <div class="page p2">
-  <h2>De generator</h2>
-  <figure><img src="img/generator.png" alt=""><figcaption>Stijl, logo, teksten en talen instellen met een live voorbeeld. Het resultaat is één instel-QR-code.</figcaption></figure>
-  <h2 style="margin-top:3mm">Zo ziet het aanmeldscherm eruit</h2>
+  <h2>Zo ziet het aanmeldscherm eruit</h2>
   <figure><img src="img/start-premium.png" alt=""><figcaption>Startscherm in de stijl Premium, met logo en aanmelden met of zonder QR-code.</figcaption></figure>
-  <footer><span>Aanmeldkiosk · Android-app en extensie voor Chrome en Edge</span><span>qr.vandonselaar.nl</span></footer>
+  <footer><span>Aanmeldkiosk · 1. Android-app (standaard) · 2. Windows-tablet · 3. Generator</span><span>hl.vandonselaar.nl</span></footer>
 </div>
 <div class="page p2">
   <figure><img src="img/geboortedatum-modern.png" alt=""><figcaption>Geboortedatum in de stijl Modern: dag, maand en jaar in één keer intikken, het jaar ook in twee cijfers.</figcaption></figure>
   <figure><img src="img/aangemeld-premium.png" alt=""><figcaption>Aangemeld: afspraak, behandelaar en kamer in één oogopslag.</figcaption></figure>
-  <footer><span>Aanmeldkiosk · Android-app en extensie voor Chrome en Edge</span><span>qr.vandonselaar.nl</span></footer>
+  <footer><span>Aanmeldkiosk · 1. Android-app (standaard) · 2. Windows-tablet · 3. Generator</span><span>hl.vandonselaar.nl</span></footer>
 </div>
 </body>
 </html>

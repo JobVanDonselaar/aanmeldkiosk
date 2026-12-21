@@ -1,5 +1,9 @@
 # Aanmeldkiosk op een Windows-tablet (Chrome-extensie)
 
+> **Let op:** de standaard is de **Android-app** (zie de [README](../README.md#in-5-minuten-klaar)). Een Windows-tablet is minder
+> gangbaar voor een aanmeldzuil; kies deze route alleen als de tablet er al is. De generator voor aanvullende
+> instellingen werkt voor beide.
+
 Voor oudere Windows 10-tablets (bijvoorbeeld een Surface) bestaat Aanmeldkiosk ook als
 **Chrome-extensie**. Je ziet dezelfde aanmeldpagina schermvullend, met dezelfde aanpassingen,
 hetzelfde zelfherstel en dezelfde PIN-beveiliging als in de app. Alle instellingen maak je in de

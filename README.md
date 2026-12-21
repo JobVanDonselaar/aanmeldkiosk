@@ -18,7 +18,8 @@ Zo kunnen patiënten zich altijd aanmelden, en hoef jij er niet naar om te kijke
 
 ## Inhoud
 
-- [In 5 minuten klaar](#in-5-minuten-klaar)
+- [Welke installatie?](#welke-installatie)
+- [In 5 minuten klaar (Android)](#in-5-minuten-klaar)
 - [Dagelijks gebruik](#dagelijks-gebruik)
 - [Beheer](#beheer)
 - [Instellingen](#instellingen)
@@ -26,6 +27,22 @@ Zo kunnen patiënten zich altijd aanmelden, en hoef jij er niet naar om te kijke
 - [Veelgestelde vragen](#veelgestelde-vragen)
 - [Inrichten voor jouw organisatie](#inrichten-voor-jouw-organisatie)
 - [Voor IT: volledige vergrendeling, updates en techniek](#voor-it)
+
+---
+
+## Welke installatie?
+
+Alle uitleg hieronder gaat uit van de **Android-tablet met de app**, tenzij er duidelijk iets anders staat.
+Korte uitleg voor praktijken: **[hl.vandonselaar.nl](https://hl.vandonselaar.nl)**.
+
+1. **Android-app: de standaard.** Een gewone Android-tablet (Android 7 of nieuwer) wordt een echte aanmeldzuil:
+   vastgezet scherm, start vanzelf na een herstart of stroomstoring, beheer alleen met een PIN, geen ontwikkelaarsopties.
+   Zie [In 5 minuten klaar](#in-5-minuten-klaar).
+2. **Windows-tablet (bijvoorbeeld een Surface).** Minder gangbaar voor een aanmeldzuil; kies dit alleen als de tablet er al is.
+   Dit werkt met de Chrome-extensie in Chrome of Edge. Zie **[docs/chrome-extensie.md](docs/chrome-extensie.md)**.
+3. **De generator** ([qr.vandonselaar.nl](https://qr.vandonselaar.nl/)): voor aanvullende instellingen, zoals eigen stijl, teksten en talen.
+   Bij Android scan je de instel-QR-code op de tablet; bij Windows kies je *Toepassen in deze browser*.
+   Zie [Een tablet inrichten met een QR-code](#een-tablet-inrichten-met-een-qr-code).
 
 ---
 
@@ -792,7 +809,7 @@ Zo pas je de instellingen vanaf een Windows-pc aan:
   kan de app verlaten zonder PIN. Hiervoor is een pc nodig en een tablet zonder accounts.
 - **Centraal beheer** via een MDM (Android Enterprise) met beheerde configuratie.
 - **Updates publiceren, zelf bouwen en ondertekenen.**
-- **Windows-tablet?** Voor oudere Windows 10-tablets bestaat Aanmeldkiosk ook als Chrome-extensie
+- **Windows-tablet?** (minder gangbaar dan Android) Voor Windows-tablets bestaat Aanmeldkiosk ook als Chrome-extensie
   (niet in S-modus). Zie **[docs/chrome-extensie.md](docs/chrome-extensie.md)**.
 
 Alles staat in **[docs/technisch.md](docs/technisch.md)**.
