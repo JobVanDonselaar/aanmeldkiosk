@@ -1,79 +1,65 @@
+/* Eén compacte opmaak voor beide vormen (pop-down en pagina in de kiosktab, sinds 1.6.3). */
 :root { --blauw:#175cd3; --rood:#b42318; --rand:#98a2b3; --tekst:#1d2939; --grijs:#475467; --vlak:#f2f4f7; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { font: 20px/1.4 system-ui, "Segoe UI", sans-serif; color: var(--tekst); background: #f9fafb; }
+body { font: 14px/1.3 system-ui, "Segoe UI", sans-serif; color: var(--tekst); background: #f9fafb; }
 [hidden] { display: none !important; }
-.view { max-width: 760px; margin: 0 auto; padding: 24px; }
-#v-pin { padding-top: 40px; }
-h1 { font-size: 28px; margin: 0; }
-h2 { font-size: 22px; margin: 20px 0 10px; }
-.lead { color: var(--grijs); margin: 0 0 14px; }
-.muted { color: var(--grijs); font-weight: 400; font-size: 17px; }
-.top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.view { max-width: 420px; margin: 0 auto; padding: 8px 12px 10px; }
+body.tab .view { padding-top: 16px; }
+#v-pin { padding-top: 10px; }
+h1 { font-size: 17px; margin: 0; }
+h2 { font-size: 14px; margin: 8px 0 4px; }
+.lead { color: var(--grijs); margin: 0 0 8px; }
+.muted { color: var(--grijs); font-weight: 400; font-size: 13px; }
+.top { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
 .top h1 { flex: 1; }
-.badge { background: #fef0c7; border: 1px solid #f79009; border-radius: 999px; padding: 4px 12px; font-size: 16px; }
-.pill { background: #fef0c7; border: 1px solid #f79009; border-radius: 999px; padding: 0 10px; font-size: 15px; margin-left: 8px; }
-.list { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 8px; }
+.badge { background: #fef0c7; border: 1px solid #f79009; border-radius: 999px; padding: 2px 8px; font-size: 12px; }
+.pill { background: #fef0c7; border: 1px solid #f79009; border-radius: 999px; padding: 0 8px; font-size: 12px; margin-left: 6px; }
+.list { display: grid; grid-template-columns: 1fr; gap: 5px; margin-bottom: 4px; }
 .list.two { grid-template-columns: 1fr 1fr; }
-button.item, button.back { font: inherit; min-height: 60px; padding: 10px 18px; border-radius: 12px; border: 1px solid var(--rand); background: #fff; color: var(--tekst); cursor: pointer; text-align: left; touch-action: manipulation; }
+button.item, button.back { font: inherit; font-size: 14px; line-height: 1.2; min-height: 34px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--rand); background: #fff; color: var(--tekst); cursor: pointer; text-align: left; touch-action: manipulation; }
 button.item:active, button.back:active { background: #e0eaff; }
 button.item:disabled { opacity: .5; }
 button.primary { background: var(--blauw); border-color: var(--blauw); color: #fff; font-weight: 600; text-align: center; }
 button.warn { border-color: var(--rood); color: var(--rood); }
-label.chk { flex-direction: row; align-items: center; gap: 12px; min-height: 48px; margin: 10px 0 2px; cursor: pointer; }
-label.chk input { width: 24px; height: 24px; flex: none; }
-.hintline { color: var(--grijs); font-size: 16px; margin: 0 0 8px; }
-button.close { margin-top: 8px; text-align: center; }
-button.back { min-height: 48px; margin-bottom: 4px; border-color: transparent; background: transparent; color: var(--blauw); padding-left: 0; }
-label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; margin-bottom: 12px; }
-input[type=text], input[type=password], input[type=url] { font: inherit; padding: 10px; min-height: 52px; border: 1px solid var(--rand); border-radius: 10px; background: #fff; width: 100%; font-weight: 400; }
-.msg { color: var(--rood); min-height: 1.4em; font-weight: 600; margin: 0 0 8px; }
-.note { background: #eff8ff; border: 1px solid #84caff; border-radius: 10px; padding: 10px 14px; margin: 8px 0; }
+label.chk { flex-direction: row; align-items: center; gap: 10px; min-height: 28px; margin: 4px 0 0; cursor: pointer; }
+label.chk input { width: 18px; height: 18px; flex: none; }
+.hintline { color: var(--grijs); font-size: 12px; margin: 0 0 4px; }
+button.close { text-align: center; }
+button.back { min-height: 28px; margin-bottom: 0; border-color: transparent; background: transparent; color: var(--blauw); padding-left: 0; }
+label { display: flex; flex-direction: column; gap: 3px; font-weight: 600; margin-bottom: 6px; }
+input[type=text], input[type=password], input[type=url] { font: inherit; padding: 6px 10px; min-height: 36px; border: 1px solid var(--rand); border-radius: 8px; background: #fff; width: 100%; font-weight: 400; }
+.msg { color: var(--rood); min-height: 1.1em; font-weight: 600; margin: 0 0 4px; }
+.note { background: #eff8ff; border: 1px solid #84caff; border-radius: 8px; padding: 6px 10px; margin: 6px 0; }
 .note.bad { background: #fef3f2; border-color: #fda29b; }
-.result { margin-top: 14px; border: 1px solid #d0d5dd; border-radius: 12px; padding: 14px; background: var(--vlak); }
-.result h3 { margin: 0 0 6px; font-size: 20px; }
-.result ul { margin: 6px 0 12px 20px; padding: 0; }
-.result code { background: #fff; border: 1px solid #d0d5dd; border-radius: 4px; padding: 0 5px; word-break: break-all; }
-.log { background: #101828; color: #e4e7ec; padding: 12px; border-radius: 12px; max-height: 50vh; overflow: auto; font: 14px/1.4 Consolas, monospace; white-space: pre-wrap; margin-top: 10px; }
-dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0 0 12px; }
+.result { margin-top: 8px; border: 1px solid #d0d5dd; border-radius: 8px; padding: 8px 10px; background: var(--vlak); }
+.result h3 { margin: 0 0 4px; font-size: 14px; }
+.result ul { margin: 4px 0 8px 18px; padding: 0; }
+.result code { background: #fff; border: 1px solid #d0d5dd; border-radius: 4px; padding: 0 4px; word-break: break-all; }
+.log { background: #101828; color: #e4e7ec; padding: 8px; border-radius: 8px; max-height: 50vh; overflow: auto; font: 12px/1.35 Consolas, monospace; white-space: pre-wrap; margin-top: 6px; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0 0 8px; }
 dt { color: var(--grijs); } dd { margin: 0; word-break: break-all; }
-#scan video { width: 100%; max-width: 480px; border-radius: 12px; background: #000; display: block; margin-bottom: 8px; }
-.toast { position: sticky; top: 4px; z-index: 5; background: #027a48; color: #fff; padding: 10px 16px; border-radius: 10px; margin-bottom: 10px; font-weight: 600; }
+#scan video { width: 100%; max-width: 400px; border-radius: 8px; background: #000; display: block; margin-bottom: 6px; }
+.toast { position: sticky; top: 4px; z-index: 5; background: #027a48; color: #fff; padding: 6px 10px; border-radius: 8px; margin-bottom: 6px; font-weight: 600; }
 .toast.bad { background: var(--rood); }
 .dlg { position: fixed; inset: 0; background: rgba(16,24,40,.55); display: flex; align-items: center; justify-content: center; z-index: 10; padding: 12px; }
-.dlg-box { background: #fff; border-radius: 16px; padding: 20px; max-width: 520px; width: 100%; }
+.dlg-box { background: #fff; border-radius: 12px; padding: 14px; max-width: 400px; width: 100%; }
+.dlg-box p { margin: 0 0 10px; }
 
-/* Pop-down onder de extensieknop: compact. */
-body.popup { width: 360px; font-size: 14px; line-height: 1.3; background: #fff; }
-body.popup .view { padding: 8px 12px 10px; }
-body.popup #v-pin { padding-top: 10px; }
-body.popup h1 { font-size: 17px; }
-body.popup h2 { font-size: 14px; margin: 8px 0 4px; }
-body.popup .list { gap: 5px; margin-bottom: 4px; }
-body.popup button.item { min-height: 36px; padding: 4px 10px; }
-body.popup button.back { min-height: 28px; margin-bottom: 0; }
-body.popup label { margin-bottom: 6px; gap: 3px; }
-body.popup input[type=text], body.popup input[type=password], body.popup input[type=url] { min-height: 38px; padding: 6px 10px; }
-body.popup .lead { margin: 0 0 8px; }
-body.popup .hintline { font-size: 13px; margin: 0 0 4px; }
-body.popup label.chk { min-height: 32px; margin: 6px 0 0; gap: 10px; }
-body.popup label.chk input { width: 20px; height: 20px; }
-body.popup .note { padding: 6px 10px; margin: 6px 0; }
-body.popup .msg { min-height: 1.1em; margin: 0 0 4px; }
-body.popup .log { max-height: 220px; font-size: 12px; }
-body.popup .akpin h2 { font-size: 17px; margin: 0 0 2px; }
-body.popup .akpin .akpin-grid { gap: 8px; }
-body.popup .akpin button { min-height: 44px; font-size: 19px; }
-body.popup .akpin .akpin-dots { margin: 4px 0 6px; }
-body.popup .akpin .akpin-hint { margin-bottom: 6px; }
-body.popup #close { display: none; }
-@media (max-width: 600px) { body.tab { font-size: 18px; } .view { padding: 14px; } .list.two { grid-template-columns: 1fr; } }
-body.popup .list.two { grid-template-columns: 1fr 1fr; }
-body.popup button.item { font-size: 14px; line-height: 1.2; }
+/* PIN invoeren (AK.pinUi uit pin.js): zelfde maat als in de pop-down. */
+.akpin h2 { font-size: 17px; margin: 0 0 2px; }
+.akpin .akpin-grid { gap: 8px; }
+.akpin button { min-height: 44px; font-size: 19px; }
+.akpin .akpin-dots { margin: 4px 0 6px; }
+.akpin .akpin-hint { margin-bottom: 6px; }
 
-.pinkeys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 360px; margin: 4px 0 10px; }
-.pinkeys button { font: inherit; font-size: 26px; min-height: 64px; border-radius: 12px; border: 1px solid var(--rand); background: #fff; color: var(--tekst); cursor: pointer; touch-action: manipulation; }
+/* Eigen cijferblok bij PIN kiezen (alleen als pagina; de pop-down heeft een echt toetsenbord). */
+.pinkeys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-width: 260px; margin: 2px 0 6px; }
+.pinkeys button { font: inherit; font-size: 19px; min-height: 44px; border-radius: 8px; border: 1px solid var(--rand); background: #fff; color: var(--tekst); cursor: pointer; touch-action: manipulation; }
 .pinkeys button:active { background: #e0eaff; }
-body.popup .pinkeys { display: none; }
-.steps { margin: 8px 0 14px; padding-left: 22px; line-height: 1.5; }
-.steps li { margin-bottom: 4px; }
+.steps { margin: 4px 0 8px; padding-left: 20px; line-height: 1.4; }
+.steps li { margin-bottom: 2px; }
+
+/* Pop-down onder de extensieknop: vaste breedte, past zonder scrollen (Chrome: hooguit 600 px hoog). */
+body.popup { width: 360px; background: #fff; }
+body.popup #close, body.popup .pinkeys { display: none; }

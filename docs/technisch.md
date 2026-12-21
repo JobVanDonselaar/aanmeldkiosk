@@ -274,7 +274,7 @@ Berichtencontract: `chrome-extensie/lib/berichten.md`.
   in de kiosktab (`?return=<adres>`) via het tik-gebaar of Ctrl+Shift+K (`openMenu` in `sw.js`; er is geen `action.onClicked` meer). Eerst de PIN
   (`AK.pinUi`, `AK.pin.check` met lockout); zonder PIN direct het menu met *PIN instellen*. Daarna: PIN aanpassen, *Instellingen toepassen*
   (`pendingImport` van de generator, met diff en bevestiging; QR scannen met jsQR), acties (`original`, `clearCache`, `clearSite`, `siteMenu`,
-  `reload`, `restartChrome`), *Openen in generator* en info/logboek. Als pagina: terug naar `return` of startadres na *Sluiten* of 3 min zonder aanraking
+  `reload`, `restartChrome`), *Openen in generator* en info/logboek. Als pagina: na *Sluiten* of 3 min zonder aanraking laadt de sw het startadres (`toStart`; sinds 1.6.3 niet meer zelf terug naar `return`, dat bleef soms op "Autoriseren" hangen)
   (de sw heeft 15 min als vangnet). Camera werkt niet in de pop-down: *QR scannen* opent `menu.html?scan=1` in een tabblad, met een eenmalige
   PIN-pas in `storage.session` (`menuPass`, 15 s). De sw zet een badge `1` op de knop zolang `pendingImport` bestaat. Verwijderd: Start/Herstel-tabbladen,
   plakken en exporteren als tekst, *Naar het startadres*, *Alles wissen* (de sw-actie `clearAll` bestaat nog, de UI niet). `bouw.ps1` kopieert

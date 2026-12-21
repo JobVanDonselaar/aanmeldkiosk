@@ -99,7 +99,7 @@ aftelling uitgevoerd, antwoord dan `{ok, wait:true}`).
 `{t:'siteInfo'}` → zelfde antwoord als `getSiteSettings` (§4), voor het menu (gekozen locatie tonen).
 Verder: `{t:'getState'}` → `{ok, state, version, kioskTabId, locked:bool, cfgSummary:{name, url, profile, hasPin, configUrl, original, managedKeys}}`;
 `{t:'ping'}` → `{ok, version}` (intern; de generator krijgt via de externe `ping` ook `id`).
-Het menu opent in twee vormen: als pop-down onder de extensieknop (`action.default_popup` = `pages/menu.html?popup=1`; geen `action.onClicked`) en als pagina in de kiosktab (`pages/menu.html?return=<url>`: tik-gebaar, sneltoets `commands.open-menu`, of `#import` na de generator). Eén code (`menu.js`); de pagina-vorm sluit met *Sluiten* of na 3 min zonder aanraking (terug naar `return` of `toStart`). *QR scannen* in de pop-down opent `menu.html?scan=1` in een tabblad, met een eenmalige PIN-pas (`storage.session.menuPass`, 15 s).
+Het menu opent in twee vormen: als pop-down onder de extensieknop (`action.default_popup` = `pages/menu.html?popup=1`; geen `action.onClicked`) en als pagina in de kiosktab (`pages/menu.html?return=<url>`: tik-gebaar, sneltoets `commands.open-menu`, of `#import` na de generator). Eén code (`menu.js`); de pagina-vorm sluit met *Sluiten* of na 3 min zonder aanraking (altijd `toStart` via de sw, sinds 1.6.3). *QR scannen* in de pop-down opent `menu.html?scan=1` in een tabblad, met een eenmalige PIN-pas (`storage.session.menuPass`, 15 s).
 Storingsscherm (`pages/storing.html?reason=<tekst>&since=<epoch ms>`): toont melding, knop *Menu* (`menu.html?return=…`, zelfde PIN-flow), `online` → `{t:'online'}`.
 
 ## 3. Alarms (service worker, namen vast)

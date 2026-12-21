@@ -57,8 +57,8 @@
   // ------------------------------------------------------------ sluiten
   async function closeMenu() {
     if (popup) { window.close(); return; }
-    const cfg = await AK.config.load(), o = AK.config.originOf(cfg.url);
-    if (ret && o && AK.config.originOf(ret) === o) { location.href = ret; return; }
+    // Altijd via de sw naar het startadres (1.6.3), net als *Pagina herladen*. Zelf naar `return` navigeren
+    // (location.href) liet de site soms eindeloos op "Autoriseren" hangen; F5 hielp dan niet, herladen via de sw wel.
     const r = await act("toStart");
     if (!r.ok) toast("Sluiten lukt niet: " + (r.error || "onbekende fout") + ". Sluit dit tabblad zelf.", true);
   }
@@ -139,7 +139,7 @@
     toast(want ? "De aanmeldsite blijft nu open." : "De aanmeldsite wordt niet meer automatisch geopend.");
   }
   const SITE_ERR = {
-    "geen-tab": "Open eerst de aanmeldsite (https://aanmeldfunctie.exquise.nl/) in deze browser.",
+    "geen-tab": "Open eerst de aanmeldsite in deze browser.",
     "niet-ingelogd": "Log in op de aanmeldsite en kies licentie en locatie.",
     "geen-licentie": "Log in op de aanmeldsite en kies licentie en locatie.",
   };
