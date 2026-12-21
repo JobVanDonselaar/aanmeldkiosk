@@ -126,7 +126,7 @@
   }
   async function toggleFull() {
     const want = $("full-on").checked, r = await send({ t: "setFullscreen", on: want });
-    if (!r || !r.ok) { toast("Opslaan is niet gelukt.", true); return refreshAuto(); }
+    if (!r || !r.ok) { toast((r && r.error) || "Opslaan is niet gelukt.", true); return refreshAuto(); }
     toast(want ? "Volledig scherm staat aan." : "Volledig scherm staat uit.");
   }
   async function toggleAuto() {
