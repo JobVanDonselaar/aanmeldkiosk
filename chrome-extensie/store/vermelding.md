@@ -26,23 +26,28 @@ wijzigt het manifest (permissies, hosts), pas dan de onderbouwing hier aan.
 Zet een Windows-tablet om in een aanmeldzuil: één klik instellen vanuit de generator, zelfherstel en beheer met een PIN.
 ```
 
-### Lange beschrijving (762 tekens, platte tekst)
+### Lange beschrijving (1061 tekens, platte tekst)
 
 ```
-Aanmeldkiosk maakt van een Windows-tablet een aanmeldzuil voor een praktijk of wachtkamer. De aanmeldpagina blijft altijd open in één tabblad en herstelt zichzelf bij storingen.
+Aanmeldkiosk maakt van een Windows-tablet een aanmeldzuil voor een praktijk of wachtkamer. Na het installeren opent de aanmeldpagina meteen, zoals hij is. Hij blijft altijd open en herstelt zichzelf bij storingen.
 
+Zo stel je hem in:
+1. Installeer de extensie: de aanmeldpagina opent vanzelf.
+2. Tik 5 keer in de hoek linksonder (of Ctrl+Shift+K) en kies een PIN van 4 cijfers.
+3. Zet in het menu "Altijd volledig scherm" aan op de aanmeldtablet.
+4. Optioneel: open de generator voor eigen stijl, teksten en talen, of scan een instel-QR-code.
+
+• Herlaadt bij storingen, ruimt 's nachts op en houdt het scherm aan
+• Altijd volledig scherm, ook na een herstart
 • Instellen in één keer vanuit de online generator, met "Toepassen in deze browser" en Ongedaan maken
 • Neemt instellingen en logo van de aanmeldsite over in het voorbeeld
 • Groen icoon als eigen instellingen actief zijn
-• Beheer met een PIN van 4 cijfers
-• Herlaadt bij storingen en houdt het scherm aan
-• Eerste start toont de aanmeldsite zoals hij is; na het kiezen van een PIN: volledig scherm, QR-code scannen of de generator
 
 Voor wie: beheerders van tablets met een vaste aanmeldpagina.
 
 Geen gegevens verzameld; niet verbonden aan de aanbieder van de aanmeldpagina.
 
-Instellen: https://jobvandonselaar.github.io/aanmeldkiosk/qr/
+Generator: https://qr.vandonselaar.nl
 ```
 
 ## Tabblad Privacy
