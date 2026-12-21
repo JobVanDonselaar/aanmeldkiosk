@@ -840,14 +840,14 @@
     <div class="row">
       <div class="f"><span class="lab">Stijl</span>
         <select id="style" data-screen="start" class="hid" tabindex="-1" aria-hidden="true">
-          <option value="premium">Premium (aanbevolen)</option><option value="modern">Modern</option>
-          <option value="compact">Compact</option><option value="contrast">Hoog contrast</option><option value="uit">Origineel (website)</option></select>
+          <option value="uit" selected>Origineel (standaard)</option><option value="premium">Premium</option><option value="modern">Modern</option>
+          <option value="compact">Compact</option><option value="contrast">Hoog contrast</option></select>
         <div class="tiles" id="styleTiles" role="radiogroup" aria-label="Stijl">
-          <button type="button" class="tile" data-style="premium" title="Aanbevolen"><span class="th t-premium"><i></i><b></b></span>Premium</button>
+          <button type="button" class="tile" data-style="uit" title="Standaard: de website zoals hij is, zonder aanpassingen aan de vormgeving"><span class="th t-uit"><i></i><b></b></span>Origineel</button>
+          <button type="button" class="tile" data-style="premium" title="Bewuste keuze: eigen vormgeving"><span class="th t-premium"><i></i><b></b></span>Premium</button>
           <button type="button" class="tile" data-style="modern"><span class="th t-modern"><i></i><b></b></span>Modern</button>
           <button type="button" class="tile" data-style="compact"><span class="th t-compact"><i></i><b></b></span>Compact</button>
           <button type="button" class="tile" data-style="contrast"><span class="th t-contrast"><i></i><b></b></span>Contrast</button>
-          <button type="button" class="tile" data-style="uit" title="De website zoals hij is, zonder aanpassingen aan de vormgeving"><span class="th t-uit"><i></i><b></b></span>Origineel</button>
         </div></div>
       <select id="premiumVariant" data-screen="start" class="hid" tabindex="-1" aria-hidden="true"><option value="auto">Automatisch</option><option value="full">Altijd volledig</option><option value="lite">Altijd licht</option></select>
       <div class="f logoF" id="logoF"><span class="lab">Logo</span>
@@ -1100,7 +1100,7 @@
 <script src="jsQR.js"></script>
 <script src="kiosk/pagecfg.js?v=1"></script>
 <script src="kiosk/editor/screens.js?v=1"></script>
-<script src="kiosk/editor/config.js?v=1"></script>
+<script src="kiosk/editor/config.js?v=2"></script>
 <script src="kiosk/editor/mock.js?v=1"></script>
 <script src="live.js?v=3"></script>
 <script>

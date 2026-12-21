@@ -27,7 +27,7 @@
   /** Values the app uses when nothing is set; the form always starts from these and writes them all out. */
   const DEFAULTS = {
     url: "https://aanmeldfunctie.exquise.nl/", profile: "blazor-aanmelden", orientation: "auto",
-    style: "premium", premiumVariant: "auto", practiceBrand: true, birthday: true,
+    style: "uit", premiumVariant: "auto", practiceBrand: true, birthday: true,
     welcomeNameMode: "show", welcomeLocationMode: "show",
     lockTask: true, home: true, camera: true,
     autoUpdate: true, nightly: "03:00", fit: true, cultureGuard: true,

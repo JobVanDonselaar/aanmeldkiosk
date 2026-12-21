@@ -260,11 +260,11 @@ Tablets die al een stijl hadden, houden die na de update.
 
 De stijlen in de generator:
 
-- **Premium** (aanbevolen) – een luxe, rustige uitstraling.
+- **Origineel** (standaard) – de site zoals hij is. Een andere stijl kies je bewust, als blijkt dat die beter werkt.
+- **Premium** – een luxe, rustige uitstraling.
 - **Modern** – licht en vriendelijk.
 - **Hoog contrast** – extra duidelijk, voor slechtziende patiënten.
 - **Compact** – meer op één scherm, handig op kleine tablets.
-- **Origineel** – de site zoals hij is.
 
 Bij Premium kiest de kiosk zelf wat de tablet aankan.
 
