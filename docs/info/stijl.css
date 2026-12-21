@@ -63,6 +63,12 @@
   .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 22px; counter-reset: s; list-style: none; padding: 0; }
   .step { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: #fff; display: flex; flex-direction: column; margin: 0; }
   .step .pic { background: var(--bg, var(--blue-bg)); padding: 10px 10px 4px; position: relative; }
+  .step.wide { grid-column: 1 / -1; flex-direction: row; }
+  .step.wide .pic { width: 30%; flex: none; display: flex; align-items: center; }
+  .step.wide .txt { flex: 1; }
+  .step.wide .cmd { margin: 10px 0 0; }
+  .step .cmd .lab { color: var(--mute); }
+  .step .cmd pre { font-size: 12.5px; }
   .step .num { position: absolute; top: 10px; left: 10px; width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 16px; }
   .step .txt { padding: 14px 16px 16px; font-size: 15px; color: var(--ink2); }
   .step h3 { color: var(--ink); margin-bottom: 4px; }
@@ -146,6 +152,8 @@
     .cta .go { margin-left: 0; }
     .steps .step { flex-direction: row; }
     .steps .step .pic { width: 42%; flex: none; display: flex; align-items: center; }
+    .steps .step.wide { flex-direction: column; }
+    .steps .step.wide .pic { width: auto; }
     .steps .step .txt { padding: 12px 14px; }
   }
 
@@ -175,6 +183,12 @@
     .card { padding: 4mm; }
     .pb { break-before: page; }
     #windows { break-before: page; }
+    #windows .step .pic svg.art { max-height: 32mm; }
+    .step.wide .pic { width: 24%; }
+    .step.wide .cmd { margin-top: 2mm; }
+    .step.wide .cmd pre { font-size: 8pt; padding: 1.5mm 3mm; }
+    .step.wide .cmd .lab { font-size: 8pt; margin-bottom: 1mm; }
+    #windows .done { margin-top: 3mm; }
     .steps.s3 { gap: 4mm; }
     .cta { padding: 4mm 5mm; break-inside: avoid; }
     .cta b { font-size: 13pt; }
