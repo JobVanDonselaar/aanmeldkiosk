@@ -5,268 +5,652 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Aanmeldkiosk</title>
 <style>
-  @page { size: A4; margin: 0; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: #0f172a; font-size: 10.5pt; line-height: 1.45; }
-  .page { width: 210mm; height: 296mm; padding: 16mm 17mm 12mm; display: flex; flex-direction: column; gap: 5mm; overflow: hidden; }
-  header { display: flex; align-items: center; gap: 4mm; }
-  .mark { width: 13mm; height: 13mm; border-radius: 3.5mm; background: #0f172a; color: #fff; display: grid; place-items: center; flex: none; }
-  h1 { margin: 0; font-size: 22pt; letter-spacing: -.02em; line-height: 1.1; }
-  .sub { margin: 1mm 0 0; color: #475569; font-size: 11pt; }
-  h2 { margin: 0 0 2mm; font-size: 9pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #64748b; }
-  p { margin: 0; }
-  ul, ol { margin: 0; padding-left: 5mm; }
-  li { margin: 0 0 0.8mm; }
-  li b { font-weight: 650; }
-  .why { background: #f1f5f9; border-radius: 4mm; padding: 5mm 6mm; }
-  .why ul { margin-top: 2mm; }
-  .cols { display: grid; grid-template-columns: 1fr 1.25fr; gap: 6mm; }
-  .card { border: 0.3mm solid #e2e8f0; border-radius: 4mm; padding: 5mm 6mm; }
-  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
-  .shots img { width: 100%; height: 52mm; object-fit: cover; object-position: top; border-radius: 2.5mm; border: 0.3mm solid #e2e8f0; display: block; }
-  .shots figcaption { font-size: 8.5pt; color: #64748b; margin-top: 1.2mm; }
-  figure { margin: 0; }
-  ol li::marker { font-weight: 700; color: #0f172a; }
-  .steps li { margin-bottom: 1.2mm; }
-  .url { font-weight: 650; color: #175cd3; }
-  footer { margin-top: auto; padding-top: 3mm; border-top: 0.3mm solid #e2e8f0; display: flex; justify-content: space-between; font-size: 8.5pt; color: #64748b; }
-  .page { page-break-after: always; }
-  .page:last-child { page-break-after: auto; }
-  .shot img { width: 100%; max-height: 88mm; object-fit: cover; object-position: top; border-radius: 3mm; border: 0.3mm solid #e2e8f0; display: block; }
-  .shot figcaption { font-size: 9.5pt; color: #475569; margin-top: 2mm; }
-  .poc { background: #fef3c7; border: 0.3mm solid #fcd34d; border-radius: 3mm; padding: 3mm 5mm; color: #78350f; }
-  .choose { background: #f8fafc; }
-  .p2 figure img { width: 100%; border-radius: 3mm; border: 0.3mm solid #e2e8f0; display: block; }
-  .p2 figcaption { font-size: 9.5pt; color: #475569; margin-top: 2mm; }
-  @media screen {
-    html { background: #e2e8f0; }
-    body { padding: 16px 0 40px; }
-    .page { margin: 0 auto 16px; background: #fff; box-shadow: 0 2px 12px rgba(15,23,42,.12); border-radius: 2mm; }
-    .bar { width: 210mm; max-width: 100%; margin: 0 auto 12px; display: flex; justify-content: flex-end; gap: 8px; }
-    .bar a { font: 600 14px "Segoe UI", system-ui, sans-serif; color: #fff; background: #0f172a; padding: 8px 14px; border-radius: 8px; text-decoration: none; }
-    @media (max-width: 820px) { .page { zoom: .45; } }
+  :root {
+    --ink: #0f172a; --ink2: #334155; --mute: #64748b; --line: #e2e8f0; --soft: #f8fafc;
+    --blue: #175cd3; --blue-bg: #e0ecff; --green: #15803d; --green-bg: #dcfce7;
+    --amber-bg: #fef3c7; --amber-line: #fcd34d; --amber-ink: #78350f; --violet-bg: #ede9fe;
   }
-  @media print { .bar { display: none; } }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; color: var(--ink); font-size: 16px; line-height: 1.55; background: #fff; }
+  a { color: var(--blue); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:hover { text-decoration-thickness: 2px; }
+  h1, h2, h3 { line-height: 1.2; margin: 0; letter-spacing: -.015em; }
+  h2 { font-size: 28px; }
+  h3 { font-size: 18px; }
+  p { margin: 0; }
+  ul, ol { margin: 0; padding-left: 20px; }
+  li { margin: 0 0 4px; }
+  i { font-style: normal; font-weight: 600; color: var(--ink2); }
+  code, .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  svg.art { display: block; width: 100%; height: auto; }
+
+  /* navigatie */
+  nav.top { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  nav.top .wrap { display: flex; align-items: center; gap: 18px; height: 56px; }
+  nav.top .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  nav.top .links { display: flex; gap: 4px; overflow-x: auto; margin-left: auto; scrollbar-width: none; }
+  nav.top .links a { color: var(--ink2); text-decoration: none; font-weight: 600; font-size: 14px; padding: 6px 10px; border-radius: 8px; white-space: nowrap; }
+  nav.top .links a:hover { background: #f1f5f9; }
+  nav.top .links a.pdf { background: var(--ink); color: #fff; }
+  .mark { width: 32px; height: 32px; border-radius: 9px; background: var(--ink); color: #fff; display: grid; place-items: center; flex: none; }
+
+  /* kop */
+  .hero { padding: 48px 0 24px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center; }
+  .hero h1 { font-size: 46px; letter-spacing: -.03em; }
+  .hero .lead { font-size: 20px; color: var(--ink2); margin-top: 10px; }
+  .poc { display: inline-flex; gap: 8px; align-items: baseline; margin-top: 18px; background: var(--amber-bg); border: 1px solid var(--amber-line); color: var(--amber-ink); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+  .why { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 4px; }
+  .why div { background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; font-size: 14.5px; color: var(--ink2); }
+  .why b { display: block; color: var(--ink); font-size: 15.5px; margin-bottom: 2px; }
+
+  /* keuze */
+  section.block { padding: 40px 0; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin-bottom: 6px; }
+  .intro { color: var(--ink2); margin-top: 8px; max-width: 720px; }
+  .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+  .choice { display: flex; gap: 16px; align-items: center; border: 1.5px solid var(--line); border-radius: 16px; padding: 18px 20px; text-decoration: none; color: var(--ink); font-weight: 400; transition: border-color .15s, box-shadow .15s; }
+  .choice:hover { border-color: var(--blue); box-shadow: 0 4px 16px rgba(23,92,211,.12); }
+  .choice .ic { width: 56px; height: 56px; flex: none; border-radius: 14px; display: grid; place-items: center; }
+  .choice b { font-size: 18px; display: block; }
+  .choice span { color: var(--ink2); font-size: 14.5px; }
+  .choice .go { margin-left: auto; color: var(--blue); font-size: 22px; font-weight: 700; }
+  .tag { font-style: normal; display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 99px; vertical-align: 2px; margin-left: 6px; }
+  .tag.std { background: var(--green-bg); color: var(--green); }
+  .tag.opt { background: #f1f5f9; color: var(--mute); }
+  .note { display: flex; gap: 12px; align-items: flex-start; margin-top: 16px; background: var(--amber-bg); border: 1px solid var(--amber-line); color: var(--amber-ink); border-radius: 12px; padding: 12px 16px; font-size: 15px; }
+  .note a { color: var(--amber-ink); }
+  .note svg { flex: none; margin-top: 2px; }
+
+  /* stappen */
+  .need { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .need span { background: #f1f5f9; border-radius: 99px; padding: 4px 12px; font-size: 14px; color: var(--ink2); }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 22px; counter-reset: s; list-style: none; padding: 0; }
+  .step { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: #fff; display: flex; flex-direction: column; margin: 0; }
+  .step .pic { background: var(--bg, var(--blue-bg)); padding: 10px 10px 4px; position: relative; }
+  .step .num { position: absolute; top: 10px; left: 10px; width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 16px; }
+  .step .txt { padding: 14px 16px 16px; font-size: 15px; color: var(--ink2); }
+  .step h3 { color: var(--ink); margin-bottom: 4px; }
+  .step .small { font-size: 13.5px; color: var(--mute); margin-top: 6px; }
+  .done { display: flex; gap: 12px; align-items: center; margin-top: 16px; background: var(--green-bg); color: #14532d; border-radius: 12px; padding: 12px 16px; font-size: 15px; }
+  .done svg { flex: none; }
+
+  /* oude app */
+  .subh { font-size: 22px; }
+  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+  .card { border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; background: #fff; }
+  .card h3 { margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .card ol, .card ul { font-size: 15px; color: var(--ink2); }
+  .cp { display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; border: 1px solid var(--line); border-radius: 7px; padding: 1px 4px 1px 8px; color: var(--ink); white-space: nowrap; }
+  .cp button { border: 0; background: #fff; border-radius: 5px; font: 600 12px "Segoe UI", system-ui, sans-serif; color: var(--blue); padding: 1px 7px; cursor: pointer; }
+  .cp button:hover { background: var(--blue-bg); }
+
+  /* generator */
+  .gen { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 20px; align-items: start; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; }
+  .chips span { background: var(--violet-bg); color: #4c1d95; border-radius: 99px; padding: 5px 12px; font-size: 14px; font-weight: 600; }
+  .how { list-style: none; padding: 0; display: grid; gap: 10px; }
+  .how li { display: flex; gap: 12px; align-items: flex-start; margin: 0; font-size: 15px; color: var(--ink2); }
+  .how li b.k { flex: none; min-width: 78px; color: var(--ink); }
+  .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 26px; }
+  .gallery figure { margin: 0; }
+  .gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: top; border-radius: 12px; border: 1px solid var(--line); display: block; }
+  .gallery figcaption { font-size: 13px; color: var(--mute); margin-top: 6px; }
+
+  /* beheer */
+  .it { background: #0f172a; color: #e2e8f0; }
+  .it h2, .it h3 { color: #fff; }
+  .it .eyebrow { color: #94a3b8; }
+  .it .intro { color: #cbd5e1; }
+  .it a { color: #93c5fd; }
+  .it .card { background: #1e293b; border-color: #334155; }
+  .it .card ol, .it .card ul, .it .card p { color: #cbd5e1; }
+  .it i { color: #f1f5f9; }
+  .it .two { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; margin-top: 20px; }
+  .cmd { margin: 8px 0 14px; }
+  .cmd .lab { font-size: 13px; font-weight: 700; color: #94a3b8; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+  .cmd pre { margin: 0; background: #0b1220; border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; font: 13px/1.5 Consolas, "Cascadia Mono", monospace; color: #e2e8f0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .cmd button, .it .cp button { border: 1px solid #475569; background: #1e293b; color: #93c5fd; border-radius: 6px; font: 600 12px "Segoe UI", system-ui, sans-serif; padding: 2px 9px; cursor: pointer; }
+  .it .cp { background: #0b1220; border-color: #334155; color: #e2e8f0; }
+  .it li { margin-bottom: 8px; }
+
+  footer { border-top: 1px solid var(--line); padding: 22px 0 40px; color: var(--mute); font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media screen and (max-width: 920px) {
+    .hero .wrap, .gen, .it .two { grid-template-columns: 1fr; }
+    .hero .art-wrap { max-width: 420px; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .three, .gallery { grid-template-columns: 1fr 1fr; }
+    nav.top .brand span { display: none; }
+  }
+  @media screen and (max-width: 600px) {
+    .hero h1 { font-size: 36px; }
+    .why, .choose, .three, .steps, .gallery { grid-template-columns: 1fr; }
+    .steps .step { flex-direction: row; }
+    .steps .step .pic { width: 42%; flex: none; display: flex; align-items: center; }
+    .steps .step .txt { padding: 12px 14px; }
+  }
+
+  /* afdrukken en pdf */
+  @page { size: A4; margin: 12mm 13mm; }
+  @media print {
+    html { font-size: 10pt; }
+    body { font-size: 10pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    nav.top, .cp button, .cmd button, .noprint { display: none !important; }
+    .wrap { max-width: none; padding: 0; }
+    .hero { padding: 0 0 6mm; }
+    .hero .wrap { grid-template-columns: 1.2fr 1fr; gap: 8mm; }
+    .hero h1 { font-size: 30pt; }
+    .hero .lead { font-size: 13pt; }
+    .why { margin-top: 5mm; gap: 3mm; }
+    .why div { padding: 3mm 4mm; font-size: 9pt; }
+    section.block { padding: 5mm 0; }
+    h2 { font-size: 18pt; }
+    h3 { font-size: 11.5pt; }
+    .intro, .step .txt, .card ol, .card ul, .how li, .note, .done { font-size: 9.5pt; }
+    .steps { gap: 3mm; margin-top: 4mm; }
+    .step, .card, .choice, .gallery figure, .note, .done, .cmd { break-inside: avoid; }
+    .step .txt { padding: 3mm 3.5mm; }
+    .step .small { font-size: 8.5pt; }
+    .choice { padding: 3mm 4mm; }
+    .three { gap: 3mm; }
+    .card { padding: 4mm; }
+    .pb { break-before: page; }
+    .it { background: #fff; color: var(--ink); }
+    .it h2, .it h3 { color: var(--ink); }
+    .it .eyebrow { color: var(--mute); }
+    .it .intro, .it .card ol, .it .card ul, .it .card p { color: var(--ink2); }
+    .it a { color: var(--blue); }
+    .it i { color: var(--ink2); }
+    .it .card { background: #fff; border-color: var(--line); }
+    .it .cp { background: #f1f5f9; border-color: var(--line); color: var(--ink); }
+    .cmd pre { background: #f8fafc; border-color: var(--line); color: var(--ink); font-size: 8.5pt; }
+    .cmd .lab { color: var(--mute); }
+    .gallery { grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-top: 5mm; }
+    .gallery figcaption { font-size: 8pt; }
+    .gen { gap: 6mm; margin-top: 3mm; grid-template-columns: 1.7fr 1fr; align-items: center; }
+    .chips { margin: 2.5mm 0 4mm; gap: 1.5mm; }
+    .how { gap: 1.5mm; }
+    .gallery img { aspect-ratio: 16 / 10; }
+    #oude-app .card ol { font-size: 9pt; }
+    .subh { font-size: 14pt; }
+    #android { break-before: page; }
+    .it .two { grid-template-columns: 1fr; }
+    .gen > svg.art { max-width: 80mm; margin: 0 auto; }
+    .chips span { font-size: 8.5pt; padding: 1mm 3mm; }
+    .hero .art-wrap { max-width: 70mm; justify-self: end; }
+    .choice b { font-size: 12pt; } .choice span { font-size: 9pt; } .choice .ic { width: 12mm; height: 12mm; }
+    .need span { font-size: 8.5pt; }
+    footer { padding: 4mm 0 0; font-size: 8.5pt; }
+  }
 </style>
 </head>
 <body>
-<div class="bar"><a href="Aanmeldkiosk.pdf" download>Download als pdf</a></div>
-<div class="page">
-  <header>
-    <div class="mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M9 11.5l2 2 4-4.5M10.5 18h3"/></svg></div>
+
+<!-- Tekeningen: losse onderdelen, hergebruikt in de stappen -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Android-tablet (liggend), scherm op 58,36 · 124×84 -->
+    <symbol id="f-tab" viewBox="0 0 240 160">
+      <rect x="48" y="26" width="144" height="104" rx="14" fill="#1e293b"/>
+      <rect x="58" y="36" width="124" height="84" rx="5" fill="#fff"/>
+      <circle cx="186.5" cy="78" r="1.8" fill="#475569"/>
+    </symbol>
+    <!-- Windows-tablet met standaard, scherm op 58,30 · 124×80 -->
+    <symbol id="f-surf" viewBox="0 0 240 160">
+      <path d="M92 116 L82 146 H158 L148 116 Z" fill="#94a3b8"/>
+      <rect x="70" y="144" width="100" height="5" rx="2.5" fill="#64748b"/>
+      <rect x="50" y="22" width="140" height="96" rx="8" fill="#1e293b"/>
+      <rect x="58" y="30" width="124" height="80" rx="3" fill="#fff"/>
+    </symbol>
+
+    <!-- schermen, 124×84 -->
+    <symbol id="s-dl" viewBox="0 0 124 84">
+      <rect width="124" height="14" fill="#f1f5f9"/>
+      <rect x="8" y="3" width="108" height="8" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width=".8"/>
+      <text x="62" y="9.4" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="6" font-weight="700" fill="#175cd3">apk.vandonselaar.nl</text>
+      <circle cx="62" cy="44" r="17" fill="#175cd3"/>
+      <path d="M62 34v17M54 44l8 8 8-8" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="34" y="70" width="56" height="5" rx="2.5" fill="#e2e8f0"/>
+      <rect x="34" y="70" width="38" height="5" rx="2.5" fill="#22c55e"/>
+    </symbol>
+    <symbol id="s-inst" viewBox="0 0 124 84">
+      <rect x="47" y="10" width="30" height="30" rx="8" fill="#0f172a"/>
+      <rect x="55" y="15" width="14" height="20" rx="3" fill="none" stroke="#fff" stroke-width="2"/>
+      <path d="M58.5 25l2.3 2.3 4.4-4.8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="62" y="51" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.5" font-weight="700" fill="#0f172a">Aanmeldkiosk</text>
+      <rect x="32" y="59" width="60" height="16" rx="8" fill="#16a34a"/>
+      <text x="62" y="70" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.5" font-weight="700" fill="#fff">Installeren</text>
+    </symbol>
+    <symbol id="s-login" viewBox="0 0 124 84">
+      <circle cx="62" cy="18" r="9" fill="#e0ecff"/>
+      <circle cx="62" cy="15.5" r="3.4" fill="#175cd3"/>
+      <path d="M55.5 24.5a6.5 6.5 0 0 1 13 0" fill="#175cd3"/>
+      <rect x="30" y="33" width="64" height="10" rx="3" fill="#fff" stroke="#cbd5e1"/>
+      <rect x="34" y="36.5" width="30" height="3" rx="1.5" fill="#94a3b8"/>
+      <rect x="30" y="47" width="64" height="10" rx="3" fill="#fff" stroke="#cbd5e1"/>
+      <g fill="#475569"><circle cx="36" cy="52" r="1.6"/><circle cx="41" cy="52" r="1.6"/><circle cx="46" cy="52" r="1.6"/><circle cx="51" cy="52" r="1.6"/><circle cx="56" cy="52" r="1.6"/></g>
+      <rect x="30" y="62" width="64" height="11" rx="5.5" fill="#175cd3"/>
+      <text x="62" y="69.8" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="6.5" font-weight="700" fill="#fff">Inloggen</text>
+    </symbol>
+    <symbol id="s-pin" viewBox="0 0 124 84">
+      <rect x="51" y="19" width="22" height="19" rx="4" fill="#0f172a"/>
+      <path d="M55 19v-4a7 7 0 0 1 14 0v4" fill="none" stroke="#0f172a" stroke-width="3.2"/>
+      <circle cx="62" cy="27.5" r="2.4" fill="#fff"/>
+      <g fill="#175cd3"><circle cx="47" cy="50" r="4"/><circle cx="57" cy="50" r="4"/><circle cx="67" cy="50" r="4"/><circle cx="77" cy="50" r="4"/></g>
+      <circle cx="0" cy="84" r="14" fill="#fde68a" opacity=".7"/>
+      <circle cx="0" cy="84" r="22" fill="none" stroke="#f59e0b" stroke-width="1.6" opacity=".55"/>
+      <circle cx="0" cy="84" r="30" fill="none" stroke="#f59e0b" stroke-width="1.2" opacity=".3"/>
+    </symbol>
+    <symbol id="s-ext" viewBox="0 0 124 84">
+      <rect width="124" height="14" fill="#f1f5f9"/>
+      <rect x="8" y="3" width="108" height="8" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width=".8"/>
+      <text x="62" y="9.4" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="6" font-weight="700" fill="#175cd3">ext.vandonselaar.nl</text>
+      <path d="M44 28h9a5 5 0 1 1 10 0h9v9a5 5 0 1 1 0 10v9H44z" fill="#175cd3"/>
+      <rect x="80" y="36" width="34" height="12" rx="6" fill="#16a34a"/>
+      <text x="97" y="44.4" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="6" font-weight="700" fill="#fff">Toevoegen</text>
+      <rect x="22" y="64" width="80" height="4" rx="2" fill="#e2e8f0"/>
+      <rect x="32" y="72" width="60" height="4" rx="2" fill="#e2e8f0"/>
+    </symbol>
+    <symbol id="s-kiosk" viewBox="0 0 124 84">
+      <rect width="124" height="84" fill="#e0ecff"/>
+      <rect x="40" y="16" width="44" height="46" rx="6" fill="#fff" stroke="#cbd5e1"/>
+      <rect x="48" y="23" width="28" height="28" rx="7" fill="#0f172a"/>
+      <rect x="56" y="27.5" width="12" height="17" rx="2.5" fill="none" stroke="#fff" stroke-width="1.8"/>
+      <path d="M59 36l2 2 3.8-4.2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M50 58h-2a1 1 0 0 1-1-1v-2l5-5" fill="none" stroke="#0f172a" stroke-width="0"/>
+      <rect x="44" y="64" width="36" height="9" rx="3" fill="#0f172a"/>
+      <text x="62" y="70.6" text-anchor="middle" font-family="Consolas, monospace" font-size="6" font-weight="700" fill="#fde68a">--kiosk</text>
+      <g fill="none" stroke="#175cd3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 18V8h10M116 18V8h-10M8 66v10h10M116 66v10h-10"/>
+      </g>
+    </symbol>
+    <symbol id="s-welcome" viewBox="0 0 124 84">
+      <rect width="124" height="84" fill="#fff"/>
+      <rect width="124" height="18" fill="#175cd3"/>
+      <circle cx="14" cy="9" r="4.5" fill="#fff" opacity=".9"/>
+      <rect x="23" y="7" width="30" height="4" rx="2" fill="#fff" opacity=".8"/>
+      <text x="62" y="39" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Welkom</text>
+      <rect x="37" y="45" width="50" height="4" rx="2" fill="#cbd5e1"/>
+      <rect x="32" y="58" width="60" height="14" rx="7" fill="#175cd3"/>
+      <text x="62" y="67.6" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7" font-weight="700" fill="#fff">Aanmelden</text>
+    </symbol>
+
+    <!-- losse figuren -->
+    <symbol id="g-finger" viewBox="0 0 60 70">
+      <path d="M22 6c0-3.3 2.7-6 6-6s6 2.7 6 6v22l12 3c4 1 6.5 4.7 5.9 8.8L48 60c-.6 4.5-4.4 8-9 8H25c-3 0-5.7-1.5-7.4-4L6 47c-2-3-1.2-7 1.8-9 2.6-1.7 6-1.3 8.2 1L22 45z" fill="#fcd6b5" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M34 30v12M42 33v10" stroke="#1e293b" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+      <path d="M24.5 7a3.5 3.5 0 0 1 7 0" fill="#fff" opacity=".8"/>
+    </symbol>
+    <symbol id="g-five" viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18" fill="#fbbf24" stroke="#1e293b" stroke-width="2.4"/>
+      <text x="20" y="26.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="17" font-weight="800" fill="#1e293b">5×</text>
+    </symbol>
+    <symbol id="g-shield" viewBox="0 0 40 44">
+      <path d="M20 2l16 6v12c0 10-7 18-16 22C11 38 4 30 4 20V8z" fill="#22c55e" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M13 21l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="g-pin" viewBox="0 0 36 46">
+      <path d="M18 44C9 32 3 25 3 17a15 15 0 0 1 30 0c0 8-6 15-15 27z" fill="#ef4444" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+      <circle cx="18" cy="17" r="6" fill="#fff"/>
+    </symbol>
+    <symbol id="g-keys" viewBox="0 0 92 26">
+      <g font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#1e293b" text-anchor="middle">
+        <rect x="1" y="1" width="28" height="22" rx="5" fill="#fff" stroke="#1e293b" stroke-width="2"/><text x="15" y="15.5">Ctrl</text>
+        <rect x="33" y="1" width="34" height="22" rx="5" fill="#fff" stroke="#1e293b" stroke-width="2"/><text x="50" y="15.5">Shift</text>
+        <rect x="71" y="1" width="20" height="22" rx="5" fill="#fff" stroke="#1e293b" stroke-width="2"/><text x="81" y="15.5">K</text>
+      </g>
+    </symbol>
+    <symbol id="g-spark" viewBox="0 0 20 20">
+      <path d="M10 0l2.2 7.8L20 10l-7.8 2.2L10 20l-2.2-7.8L0 10l7.8-2.2z" fill="#fff"/>
+    </symbol>
+    <symbol id="mk" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M9 11.5l2 2 4-4.5M10.5 18h3"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="mark"><svg width="20" height="20"><use href="#mk"/></svg></span><span>Aanmeldkiosk</span></a>
+    <div class="links">
+      <a href="#oude-app">Oude app weghalen</a>
+      <a href="#android">Android</a>
+      <a href="#windows">Windows</a>
+      <a href="#vormgeving">Eigen vormgeving</a>
+      <a href="#beheer">Systeembeheerder</a>
+      <a class="pdf" href="Aanmeldkiosk.pdf" download>Pdf</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
     <div>
       <h1>Aanmeldkiosk</h1>
-      <p class="sub">Een aanmeldtablet in de wachtkamer die blijft werken.</p>
+      <p class="lead">Een aanmeldtablet in de wachtkamer die gewoon blijft werken.</p>
+      <p class="poc"><b>Testversie.</b> <span>Eerst bij een paar praktijken; werkt het goed, dan mogelijk later in de officiële store.</span></p>
     </div>
-  </header>
-
-  <section class="poc">
-    <p><b>Proof of concept (testversie).</b> Aanmeldkiosk wordt eerst getest bij praktijken waar deze problemen spelen. Werkt alles goed,
-      dan volgt mogelijk later publicatie in de officiële store.</p>
-  </section>
-
-  <section class="why">
-    <h2>Waarom</h2>
-    <p>Praktijken en systeembeheerders melden steeds dezelfde problemen:</p>
-    <ul>
-      <li><b>De tablet blijft hangen.</b> De praktijk moet dan de browsergeschiedenis wissen, soms dagelijks.</li>
-      <li><b>De installatie is complex.</b> Om de tablet aan te laten staan moeten de ontwikkelaarsopties van Android aan.</li>
-      <li><b>De tablet is niet afgeschermd.</b> Een patiënt of spelend kind sluit het aanmeldscherm met een paar tikken af.</li>
-    </ul>
-    <p style="margin-top:2mm">Aanmeldkiosk lost dit op. De tablet start vanzelf op het aanmeldscherm, ook na een herstart of stroomstoring.
-      Het scherm blijft aan, patiënten kunnen de app niet verlaten en beheer kan alleen met een PIN. Ontwikkelaarsopties zijn niet nodig.</p>
-  </section>
-
-  <section class="card choose">
-    <h2>Welke installatie?</h2>
-    <ol>
-      <li><b>Android-tablet met de app: de standaard.</b> Zie hieronder.</li>
-      <li><b>Windows-tablet (Surface):</b> minder gangbaar. Zie pagina 2.</li>
-      <li><b>De generator, later en optioneel:</b> eigen stijl, teksten en talen. Zie pagina 3.</li>
-    </ol>
-    <p style="margin-top:1.5mm"><b>Stond de aanmeldfunctie al als app op de tablet?</b> Verwijder die eerst. Zie pagina 4.</p>
-  </section>
-
-  <div class="cols">
-    <section class="card">
-      <h2>1. Android-app: waarom</h2>
-      <ul>
-        <li><b>Echt vergrendeld.</b> De app zet het scherm vast; patiënten komen er niet uit, beheer alleen met een PIN.</li>
-        <li><b>Start vanzelf</b> na een herstart of stroomstoring, en blijft de hele dag aan.</li>
-        <li><b>Geen ontwikkelaarsopties</b> en geen aparte beheersoftware nodig.</li>
-        <li><b>Gewone tablet</b> (Android 7 of nieuwer).</li>
-      </ul>
-    </section>
-    <section class="card">
-      <h2>1. Android-app: hoe</h2>
-      <ol class="steps">
-        <li><b>Downloaden.</b> Open op de tablet <span class="url">apk.vandonselaar.nl</span>; de nieuwste versie wordt direct gedownload.</li>
-        <li><b>Installeren.</b> Open het bestand, sta <i>onbekende bronnen</i> toe en tik <i>Installeren</i>. Waarschuwt Play Protect: <i>Meer details › Toch installeren</i>.</li>
-        <li><b>Inloggen.</b> De aanmeldsite opent meteen, zoals hij is (de standaard). Log eenmalig in en kies licentie, administratie en locatie.</li>
-        <li><b>PIN kiezen.</b> Tik 5 keer in de hoek linksonder en kies een beheer-PIN. Het scherm wordt vastgezet. Kies <i>Kiosk als startscherm</i>.</li>
-        <li><b>Eigen vormgeving (later, optioneel).</b> Pas als een aangepast scherm beter blijkt te werken: <i>Instel-QR-code scannen</i> in hetzelfde menu (pagina 3).</li>
-      </ol>
-    </section>
+    <div class="art-wrap">
+      <svg class="art" viewBox="0 0 320 240" role="img" aria-label="Tablet op een standaard in de wachtkamer, met het aanmeldscherm">
+        <circle cx="168" cy="118" r="104" fill="#e0ecff"/>
+        <circle cx="262" cy="52" r="20" fill="#fef3c7"/>
+        <use href="#g-spark" x="60" y="34" width="16" height="16"/>
+        <use href="#g-spark" x="262" y="150" width="12" height="12"/>
+        <!-- plant -->
+        <path d="M250 214h36l-5 22h-26z" fill="#f59e0b" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M268 212c-2-22 4-38 18-46-1 18-8 32-18 46zM266 212c-12-12-18-26-14-42 10 10 15 24 14 42z" fill="#22c55e" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/>
+        <!-- zuil -->
+        <rect x="150" y="150" width="20" height="70" fill="#64748b"/>
+        <ellipse cx="160" cy="224" rx="44" ry="8" fill="#475569"/>
+        <!-- tablet -->
+        <rect x="82" y="56" width="156" height="110" rx="14" fill="#1e293b"/>
+        <use href="#s-welcome" x="92" y="66" width="136" height="90"/>
+        <!-- vinkje -->
+        <circle cx="236" cy="66" r="17" fill="#22c55e" stroke="#1e293b" stroke-width="2.4"/>
+        <path d="M228 66l5.5 5.5 10-11" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- slot -->
+        <circle cx="86" cy="160" r="16" fill="#fff" stroke="#1e293b" stroke-width="2.4"/>
+        <rect x="79" y="158" width="14" height="10" rx="2.5" fill="#1e293b"/>
+        <path d="M81.5 158v-3a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="#1e293b" stroke-width="2.4"/>
+      </svg>
+    </div>
+    <div class="why">
+      <div><b>Hangt niet meer</b>Geen browsergeschiedenis meer wissen: de tablet herstelt zichzelf.</div>
+      <div><b>Start vanzelf</b>Ook na een herstart of stroomstoring. Het scherm blijft aan.</div>
+      <div><b>Afgeschermd</b>Patiënten komen er niet uit. Beheer alleen met een PIN.</div>
+    </div>
   </div>
+</header>
 
-  <footer><span>Aanmeldkiosk · 1. Android-app (standaard) · 2. Windows-tablet · 3. Generator</span><span>hl.vandonselaar.nl</span></footer>
-</div>
-<div class="page">
-  <header>
-    <div class="mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
-    <div>
-      <h1>2. Windows-tablet (Surface)</h1>
-      <p class="sub">Minder gangbaar dan Android: de aanmeldsite in Chrome of Edge, met de extensie Aanmeldkiosk.</p>
+<section class="block" style="padding-top:16px">
+  <div class="wrap">
+    <p class="eyebrow">Beginnen</p>
+    <h2>Welke tablet heeft u?</h2>
+    <div class="choose">
+      <a class="choice" href="#android">
+        <span class="ic" style="background:var(--green-bg)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M8 15h8"/></svg></span>
+        <span><b>Android-tablet <em class="tag std">standaard</em></b><span>Een gewone tablet met Android 7 of nieuwer. Met de app.</span></span>
+        <span class="go">›</span>
+      </a>
+      <a class="choice" href="#windows">
+        <span class="ic" style="background:var(--blue-bg)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#175cd3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 16l-2 4h10l-2-4"/></svg></span>
+        <span><b>Windows-tablet <em class="tag opt">bijv. Surface</em></b><span>Alleen als die er al is. In Chrome of Edge, met de extensie.</span></span>
+        <span class="go">›</span>
+      </a>
     </div>
-  </header>
-
-  <section class="why">
-    <h2>Wanneer een Windows-tablet?</h2>
-    <p>Kies dit alleen als u al een Windows-tablet heeft liggen; een Android-tablet (pagina 1) is voor een aanmeldzuil de eerste keuze. Na het installeren opent de extensie de aanmeldsite zelf, houdt hem open en herstelt hem bij storingen.</p>
-  </section>
-
-  <div class="cols" style="grid-template-columns:1fr 1fr">
-    <section class="card">
-      <h2>Google Chrome</h2>
-      <ol class="steps">
-        <li><b>Extensie installeren.</b> Open <span class="url">ext.vandonselaar.nl</span> en klik <i>Toevoegen aan Chrome</i>.</li>
-        <li><b>Inloggen.</b> De aanmeldsite opent vanzelf. Log eenmalig in met het praktijkaccount en kies licentie, administratie en locatie.</li>
-        <li><b>PIN.</b> Tik 5 keer in de hoek linksonder (of druk Ctrl+Shift+K) en kies een beheer-PIN.</li>
-      </ol>
-    </section>
-    <section class="card">
-      <h2>Microsoft Edge</h2>
-      <ol class="steps">
-        <li><b>Extensie installeren.</b> Open <span class="url">ext.vandonselaar.nl</span>. Klik eerst bovenaan op <i>Extensies uit andere winkels toestaan</i> en dan op <i>Toevoegen aan Chrome</i>.</li>
-        <li><b>Inloggen.</b> De aanmeldsite opent vanzelf. Log eenmalig in met het praktijkaccount en kies licentie, administratie en locatie.</li>
-        <li><b>PIN.</b> Tik 5 keer in de hoek linksonder (of druk Ctrl+Shift+K) en kies een beheer-PIN.</li>
-      </ol>
-    </section>
   </div>
+</section>
 
-  <section class="card">
-    <h2>Schermvullend starten (kioskstand)</h2>
-    <p>Sluit de browser helemaal af en start hem voortaan met een snelkoppeling. Doel:</p>
-    <p class="url" style="font-size:8.5pt;margin:1.5mm 0 2mm">Edge: "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --kiosk https://aanmeldfunctie.exquise.nl/ --no-first-run<br>
-      Chrome: "C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk https://aanmeldfunctie.exquise.nl/ --no-first-run</p>
-    <ul>
-      <li><b>Ander pad?</b> Chrome voor één gebruiker staat in <span class="url">%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe</span>. Bij twijfel: neem het pad uit <i>Doel</i> van de bestaande snelkoppeling over.</li>
-      <li><b>Meerdere gebruikers:</b> zet de snelkoppeling in <span class="url">C:\Users\Public\Desktop</span> en in <span class="url">shell:common startup</span> (start bij het aanmelden). Installeer de extensie en log in per gebruiker.</li>
-      <li><b>In de kioskstand</b> werken F11 en Esc niet; het menu opent met 5 keer tikken linksonder en de PIN. Alt+F4 sluit de browser wel af; voorkomen is aan de systeembeheerder.</li>
-    </ul>
-  </section>
-
-  <section class="card">
-    <h2>Eigen vormgeving (later, optioneel)</h2>
-    <p>Begin zoals hij is. Later in hetzelfde menu: <i>Generator openen</i> › <i>Toepassen in deze browser</i>, of <i>QR-code scannen</i> (pagina 3).</p>
-  </section>
-
-  <footer><span>Aanmeldkiosk · 1. Android-app (standaard) · 2. Windows-tablet · 3. Generator</span><span>hl.vandonselaar.nl</span></footer>
-</div>
-<div class="page">
-  <header>
-    <div class="mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></div>
-    <div>
-      <h1>3. De generator</h1>
-      <p class="sub">Later en optioneel, voor aanvullende instellingen: <span class="url">qr.vandonselaar.nl</span>. Alles blijft in uw eigen browser.</p>
+<section class="block" id="oude-app" style="padding-top:8px">
+  <div class="wrap">
+    <h3 class="subh">Eerst: oude app weghalen</h3>
+    <p class="intro">Stond de aanmeldfunctie al als app op de tablet (via <i>Toevoegen aan startscherm</i> of <i>Kiosk installeren</i>)? Verwijder die eerst, anders kan een patiënt het oude icoon nog openen. Menunamen kunnen per tablet iets verschillen.</p>
+    <div class="three">
+      <div class="card">
+        <h3>Android</h3>
+        <ol>
+          <li><b>Vastgemaakt?</b> Veeg met twee vingers van onderaf omhoog en houd vast tot het scherm vrij is.</li>
+          <li>Houd het icoon ingedrukt en kies <i>Verwijderen</i> (of <i>App-info › Verwijderen</i>; bij een snelkoppeling <i>Snelkoppeling verwijderen</i>).</li>
+          <li>De instelling <i>App vastmaken</i> mag blijven staan: Aanmeldkiosk zet het scherm zelf vast.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Microsoft Edge</h3>
+        <ol>
+          <li>Typ <span class="cp"><code>edge://apps</code><button type="button" data-copy="edge://apps">Kopieer</button></span> in de adresbalk.</li>
+          <li>Kies bij de aanmeldfunctie <i>Details</i> (of <i>⋯</i>) › <i>Verwijderen</i> en bevestig.</li>
+          <li>De iconen op bureaublad, startmenu en taakbalk verdwijnen mee.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Google Chrome</h3>
+        <ol>
+          <li>Typ <span class="cp"><code>chrome://apps</code><button type="button" data-copy="chrome://apps">Kopieer</button></span> in de adresbalk.</li>
+          <li>Klik met rechts (of houd lang ingedrukt) op de aanmeldfunctie › <i>Verwijderen uit Chrome</i> en bevestig.</li>
+          <li>Staat hij er niet tussen? Verwijder hem via <i>Instellingen › Apps › Geïnstalleerde apps</i> van Windows.</li>
+        </ol>
+      </div>
     </div>
-  </header>
-
-  <section class="card choose">
-    <h2>Eerst de standaard, dan pas aanpassen</h2>
-    <p>Aanmeldkiosk toont de aanmeldsite eerst zoals hij is, met alleen het zelfherstel en de vergrendeling erbij. Gebruik de generator pas
-      als blijkt dat een aangepast aanmeldscherm voor uw patiënten beter werkt.</p>
-  </section>
-
-  <div class="cols">
-    <section class="card">
-      <h2>Wat u er mee kunt</h2>
-      <ul>
-        <li><b>Moderner uiterlijk</b> in de kleur en met het logo van de praktijk.</li>
-        <li><b>Naam van de administratie weglaten</b> bij het welkom.</li>
-        <li><b>Alle teksten aanpassen</b>, per scherm.</li>
-        <li><b>Meer talen:</b> naast Nederlands en Engels ook Duits, Frans, Spaans, Turks, Pools, Oekraïens, Bulgaars, Arabisch en Farsi. Of voeg zelf een taal toe.</li>
-        <li><b>Optie Non-binair weglaten</b> bij het geslacht.</li>
-        <li><b>Snellere geboortedatum:</b> dag, maand en jaar in één keer; het jaar mag ook in twee cijfers (12 03 85).</li>
-      </ul>
-    </section>
-    <section class="card">
-      <h2>Zo gebruikt u hem</h2>
-      <ol class="steps">
-        <li><b>Android (standaard).</b> Stel in de generator alles in en toon de instel-QR-code. Tik op de tablet 5 keer linksonder, kies <i>Instel-QR-code scannen</i> en scan de code. Of kies in het menu <i>Generator openen</i> en tik <i>Instellen op deze tablet</i>.</li>
-        <li><b>Windows-tablet.</b> Kies in het menu van de extensie <i>Generator openen</i> en klik <i>Toepassen in deze browser</i>.</li>
-        <li><b>Later aanpassen</b> kan altijd: open de generator opnieuw en maak een nieuwe code.</li>
-      </ol>
-    </section>
   </div>
+</section>
 
-  <figure class="shot"><img src="img/generator.png" alt=""><figcaption>Stijl, logo, teksten en talen instellen met een live voorbeeld. Het resultaat is één instel-QR-code.</figcaption></figure>
-
-  <footer><span>Aanmeldkiosk · 1. Android-app (standaard) · 2. Windows-tablet · 3. Generator</span><span>hl.vandonselaar.nl</span></footer>
-</div>
-<div class="page">
-  <header>
-    <div class="mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></div>
-    <div>
-      <h1>Eerdere installatie verwijderen</h1>
-      <p class="sub">Stond de aanmeldfunctie al als app op de tablet? Haal die eerst weg.</p>
-    </div>
-  </header>
-
-  <section class="why">
-    <h2>Waarom</h2>
-    <p>Een eerder geïnstalleerde aanmeldfunctie (via <i>Toevoegen aan startscherm</i> of <i>Kiosk installeren</i>) blijft naast Aanmeldkiosk bestaan.
-      Dan zijn er twee manieren om de aanmeldsite te openen en kan een patiënt of medewerker het oude icoon nog starten. Doe dit voor de nieuwe installatie.
-      Menunamen verschillen per versie en per tablet.</p>
-  </section>
-
-  <section class="card">
-    <h2>Android-tablet</h2>
+<section class="block" id="android">
+  <div class="wrap">
+    <p class="eyebrow">Android-tablet · standaard</p>
+    <h2>In 4 stappen klaar</h2>
+    <div class="need"><span>Tablet met wifi en lader</span><span>Inloggegevens van het praktijkaccount</span><span>Authenticator-app bij de hand</span></div>
     <ol class="steps">
-      <li><b>Los de app los.</b> Was de app handmatig vastgemaakt? Veeg met twee vingers van onderaf omhoog en houd vast, tot het scherm weer vrij is.</li>
-      <li><b>Verwijder de app.</b> Houd het icoon van de aanmeldfunctie op het startscherm ingedrukt en kies <i>Verwijderen</i> of <i>App-info › Verwijderen</i>. Staat er alleen een snelkoppeling, kies dan <i>Snelkoppeling verwijderen</i>.</li>
-      <li><b>App vastmaken.</b> De eerder ingestelde optie <i>App vastmaken</i> (<i>Instellingen › Beveiliging en privacy › Meer beveiligingsinstellingen</i>) hoeft u niet meer zelf te gebruiken: Aanmeldkiosk zet het scherm zelf vast. De instelling mag blijven staan.</li>
+      <li class="step" style="--bg:#e0ecff">
+        <div class="pic"><span class="num">1</span>
+          <svg class="art" viewBox="0 0 240 160" aria-hidden="true">
+            <use href="#g-spark" x="30" y="30" width="14" height="14"/><use href="#g-spark" x="202" y="118" width="10" height="10"/>
+            <use href="#f-tab"/><use href="#s-dl" x="58" y="36" width="124" height="84"/>
+          </svg></div>
+        <div class="txt"><h3>Downloaden</h3>
+          <p>Open op de tablet <a href="https://apk.vandonselaar.nl">apk.vandonselaar.nl</a>. De nieuwste versie wordt meteen gedownload.</p></div>
+      </li>
+      <li class="step" style="--bg:#dcfce7">
+        <div class="pic"><span class="num">2</span>
+          <svg class="art" viewBox="0 0 240 160" aria-hidden="true">
+            <use href="#g-spark" x="28" y="112" width="12" height="12"/>
+            <use href="#f-tab"/><use href="#s-inst" x="58" y="36" width="124" height="84"/>
+            <use href="#g-shield" x="170" y="10" width="40" height="44"/>
+          </svg></div>
+        <div class="txt"><h3>Installeren</h3>
+          <p>Open het bestand en tik <i>Installeren</i>.</p>
+          <p class="small">Vraagt Android om <i>onbekende bronnen</i>? Zet <i>Toestaan</i> aan. Waarschuwt Play Protect? Kies <i>Meer details › Toch installeren</i>.</p></div>
+      </li>
+      <li class="step" style="--bg:#fef3c7">
+        <div class="pic"><span class="num">3</span>
+          <svg class="art" viewBox="0 0 240 160" aria-hidden="true">
+            <use href="#g-spark" x="204" y="28" width="14" height="14"/>
+            <use href="#f-tab"/><use href="#s-login" x="58" y="36" width="124" height="84"/>
+            <use href="#g-pin" x="172" y="92" width="32" height="41"/>
+          </svg></div>
+        <div class="txt"><h3>Inloggen</h3>
+          <p>De aanmeldsite opent vanzelf. Log eenmalig in met het praktijkaccount en kies licentie, administratie en locatie.</p>
+          <p class="small">Kies de locatie waar de tablet staat: die bepaalt het welkomstbericht.</p></div>
+      </li>
+      <li class="step" style="--bg:#ede9fe">
+        <div class="pic"><span class="num">4</span>
+          <svg class="art" viewBox="0 0 240 160" aria-hidden="true">
+            <use href="#f-tab"/><use href="#s-pin" x="58" y="36" width="124" height="84"/>
+            <use href="#g-five" x="12" y="62" width="34" height="34"/>
+            <use href="#g-finger" x="36" y="104" width="44" height="52" transform="rotate(-18 58 130)"/>
+          </svg></div>
+        <div class="txt"><h3>PIN kiezen</h3>
+          <p>Tik 5 keer snel in de hoek linksonder en kies een beheer-PIN. Het scherm wordt vastgezet.</p>
+          <p class="small">Kies daarna in het menu <i>Kiosk als startscherm</i>.</p></div>
+      </li>
     </ol>
-  </section>
-
-  <div class="cols" style="grid-template-columns:1fr 1fr">
-    <section class="card">
-      <h2>Windows-tablet: Microsoft Edge</h2>
-      <ol class="steps">
-        <li>Typ <span class="url">edge://apps</span> in de adresbalk.</li>
-        <li>Kies bij de aanmeldfunctie <i>Details</i> (of de drie puntjes) en dan <i>Verwijderen</i>.</li>
-        <li>Bevestig met <i>Verwijderen</i>. Het icoon op het bureaublad, in het startmenu en op de taakbalk verdwijnt mee.</li>
-      </ol>
-    </section>
-    <section class="card">
-      <h2>Windows-tablet: Google Chrome</h2>
-      <ol class="steps">
-        <li>Typ <span class="url">chrome://apps</span> in de adresbalk.</li>
-        <li>Klik met de rechtermuisknop (of houd lang ingedrukt) op de aanmeldfunctie en kies <i>Verwijderen uit Chrome</i>.</li>
-        <li>Bevestig met <i>Verwijderen</i>. Staat de app er niet tussen, verwijder hem dan via <i>Instellingen › Apps › Geïnstalleerde apps</i> van Windows.</li>
-      </ol>
-    </section>
+    <p class="done"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+      <span><b>Klaar.</b> De tablet start voortaan vanzelf op het aanmeldscherm. Iets wijzigen? Tik 5 keer linksonder en voer de PIN in.</span></p>
   </div>
+</section>
 
-  <section class="card">
-    <h2>Daarna</h2>
-    <ul>
-      <li><b>Android:</b> installeer Aanmeldkiosk volgens pagina 1.</li>
-      <li><b>Windows-tablet:</b> installeer de extensie volgens pagina 2. Schermvullend starten gaat met de kiosk-snelkoppeling; de oude werkwijze met de geïnstalleerde app is niet meer nodig.</li>
-    </ul>
-  </section>
+<section class="block" id="windows">
+  <div class="wrap">
+    <p class="eyebrow">Windows-tablet · Chrome of Edge</p>
+    <h2>Ook in 4 stappen</h2>
+    <p class="intro">Kies dit alleen als er al een Windows-tablet ligt; voor een aanmeldzuil is Android de eerste keuze. De extensie opent de aanmeldsite zelf, houdt hem open en herstelt hem bij storingen.</p>
+    <ol class="steps">
+      <li class="step" style="--bg:#e0ecff">
+        <div class="pic"><span class="num">1</span>
+          <svg class="art" viewBox="0 0 240 160" aria-hidden="true">
+            <use href="#g-spark" x="28" y="26" width="14" height="14"/>
+            <use href="#f-surf"/><use href="#s-ext" x="58" y="30" width="124" height="80"/>
+          </svg></div>
+        <div class="txt"><h3>Extensie installeren</h3>
+          <p>Open <a href="https://ext.vandonselaar.nl">ext.vandonselaar.nl</a> en klik <i>Toevoegen aan Chrome</i>.</p>
+          <p class="small">In Edge klikt u eerst bovenaan op <i>Extensies uit andere winkels toestaan</i>.</p></div>
+      </li>
+      <li class="step" style="--bg:#fef3c7">
+        <div class="pic"><span class="num">2</span>
+          <svg class="art" viewBox="0 0 240 160" aria-hidden="true">
+            <use href="#f-surf"/><use href="#s-login" x="58" y="30" width="124" height="80"/>
+            <use href="#g-pin" x="174" y="82" width="32" height="41"/>
+          </svg></div>
+        <div class="txt"><h3>Inloggen</h3>
+          <p>De aanmeldsite opent vanzelf. Log eenmalig in en kies licentie, administratie en de locatie waar de tablet staat.</p></div>
+      </li>
+      <li class="step" style="--bg:#ede9fe">
+        <div class="pic"><span class="num">3</span>
+          <svg class="art" viewBox="0 0 240 160" aria-hidden="true">
+            <use href="#f-surf"/><use href="#s-pin" x="58" y="30" width="124" height="80"/>
+            <use href="#g-five" x="14" y="58" width="32" height="32"/>
+            <use href="#g-keys" x="140" y="124" width="88" height="25"/>
+          </svg></div>
+        <div class="txt"><h3>PIN kiezen</h3>
+          <p>Tik 5 keer in de hoek linksonder (of druk <b>Ctrl+Shift+K</b>) en kies een beheer-PIN.</p></div>
+      </li>
+      <li class="step" style="--bg:#dcfce7">
+        <div class="pic"><span class="num">4</span>
+          <svg class="art" viewBox="0 0 240 160" aria-hidden="true">
+            <use href="#g-spark" x="206" y="20" width="14" height="14"/>
+            <use href="#f-surf"/><use href="#s-kiosk" x="58" y="30" width="124" height="80"/>
+          </svg></div>
+        <div class="txt"><h3>Schermvullend starten</h3>
+          <p>Sluit de browser en start hem voortaan met de kiosk-snelkoppeling.</p>
+          <p class="small">Hoe u die maakt: zie <a href="#beheer">Voor de systeembeheerder</a>.</p></div>
+      </li>
+    </ol>
+  </div>
+</section>
 
-  <footer><span>Aanmeldkiosk · 1. Android-app (standaard) · 2. Windows-tablet · 3. Generator</span><span>hl.vandonselaar.nl</span></footer>
-</div>
-<div class="page p2">
-  <h2>Zo ziet het aanmeldscherm eruit</h2>
-  <figure><img src="img/start-premium.png" alt=""><figcaption>Startscherm in de stijl Premium, met logo en aanmelden met of zonder QR-code.</figcaption></figure>
-  <footer><span>Aanmeldkiosk · 1. Android-app (standaard) · 2. Windows-tablet · 3. Generator</span><span>hl.vandonselaar.nl</span></footer>
-</div>
-<div class="page p2">
-  <figure><img src="img/geboortedatum-modern.png" alt=""><figcaption>Geboortedatum in de stijl Modern: dag, maand en jaar in één keer intikken, het jaar ook in twee cijfers.</figcaption></figure>
-  <figure><img src="img/aangemeld-premium.png" alt=""><figcaption>Aangemeld: afspraak, behandelaar en kamer in één oogopslag.</figcaption></figure>
-  <footer><span>Aanmeldkiosk · 1. Android-app (standaard) · 2. Windows-tablet · 3. Generator</span><span>hl.vandonselaar.nl</span></footer>
-</div>
+<section class="block pb" id="vormgeving">
+  <div class="wrap">
+    <p class="eyebrow">Later en optioneel</p>
+    <h2>Eigen vormgeving</h2>
+    <div class="gen">
+      <div>
+        <p class="intro" style="margin-top:0">Begin met de aanmeldsite zoals hij is. Blijkt een aangepast scherm beter te werken voor uw patiënten? Stel het in met de generator op <a href="https://qr.vandonselaar.nl">qr.vandonselaar.nl</a>. Alles blijft in uw eigen browser.</p>
+        <div class="chips">
+          <span>Kleur en logo van de praktijk</span><span>Moderner uiterlijk</span><span>Alle teksten aanpassen</span>
+          <span>11 talen, of zelf een taal toevoegen</span><span>Naam van de administratie weglaten</span>
+          <span>Non-binair weglaten</span><span>Geboortedatum in één keer (12 03 85)</span>
+        </div>
+        <h3 style="margin-bottom:10px">Zo komt het op de tablet</h3>
+        <ul class="how">
+          <li><b class="k">Android</b><span>Maak in de generator de instel-QR-code. Tik op de tablet 5 keer linksonder en kies <i>Instel-QR-code scannen</i>. Of kies <i>Generator openen</i> en tik <i>Instellen op deze tablet</i>.</span></li>
+          <li><b class="k">Windows</b><span>Kies in het menu van de extensie <i>Generator openen</i> en klik <i>Toepassen in deze browser</i>.</span></li>
+          <li><b class="k">Later</b><span>Nog iets wijzigen kan altijd: open de generator opnieuw en maak een nieuwe code.</span></li>
+        </ul>
+      </div>
+      <svg class="art" viewBox="0 0 400 230" role="img" aria-label="De generator op een laptop maakt een QR-code; de tablet scant die">
+        <circle cx="120" cy="112" r="96" fill="#ede9fe"/>
+        <circle cx="298" cy="118" r="86" fill="#e0ecff"/>
+        <use href="#g-spark" x="196" y="30" width="16" height="16"/>
+        <!-- laptop -->
+        <rect x="34" y="52" width="164" height="108" rx="8" fill="#1e293b"/>
+        <rect x="42" y="60" width="148" height="92" rx="3" fill="#fff"/>
+        <rect x="42" y="60" width="148" height="12" fill="#f1f5f9"/>
+        <rect x="50" y="63" width="80" height="6" rx="3" fill="#fff" stroke="#cbd5e1" stroke-width=".8"/>
+        <text x="90" y="67.9" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="5" font-weight="700" fill="#175cd3">qr.vandonselaar.nl</text>
+        <rect x="52" y="80" width="54" height="62" rx="5" fill="#ede9fe"/>
+        <rect x="58" y="88" width="42" height="5" rx="2.5" fill="#7c3aed"/><rect x="58" y="98" width="30" height="4" rx="2" fill="#c4b5fd"/><rect x="58" y="107" width="36" height="4" rx="2" fill="#c4b5fd"/>
+        <circle cx="62" cy="124" r="5" fill="#175cd3"/><circle cx="76" cy="124" r="5" fill="#22c55e"/><circle cx="90" cy="124" r="5" fill="#f59e0b"/>
+        <g transform="translate(122 84)">
+          <rect width="56" height="56" rx="4" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+          <g fill="#1e293b">
+            <rect x="6" y="6" width="14" height="14" rx="2"/><rect x="36" y="6" width="14" height="14" rx="2"/><rect x="6" y="36" width="14" height="14" rx="2"/>
+            <rect x="24" y="8" width="6" height="6"/><rect x="24" y="20" width="6" height="6"/><rect x="30" y="26" width="6" height="6"/><rect x="40" y="26" width="6" height="6"/>
+            <rect x="24" y="36" width="6" height="6"/><rect x="36" y="36" width="6" height="6"/><rect x="44" y="44" width="6" height="6"/><rect x="28" y="44" width="6" height="6"/><rect x="8" y="26" width="6" height="6"/><rect x="16" y="26" width="4" height="4"/>
+          </g>
+          <g fill="#fff"><rect x="9" y="9" width="8" height="8"/><rect x="39" y="9" width="8" height="8"/><rect x="9" y="39" width="8" height="8"/></g>
+          <g fill="#1e293b"><rect x="11" y="11" width="4" height="4"/><rect x="41" y="11" width="4" height="4"/><rect x="11" y="41" width="4" height="4"/></g>
+        </g>
+        <path d="M22 160h188l-10 12H32z" fill="#94a3b8" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+        <!-- pijl -->
+        <path d="M206 112c16-14 30-14 44 0" fill="none" stroke="#7c3aed" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="1 8"/>
+        <path d="M244 104l7 8-10 3" fill="none" stroke="#7c3aed" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- tablet met zoeker -->
+        <rect x="248" y="50" width="104" height="136" rx="14" fill="#1e293b"/>
+        <rect x="256" y="60" width="88" height="116" rx="5" fill="#0f172a"/>
+        <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M270 92v-10h10M330 92v-10h-10M270 142v10h10M330 142v10h-10"/>
+        </g>
+        <rect x="282" y="94" width="36" height="36" rx="3" fill="#fff" opacity=".9"/>
+        <g fill="#1e293b"><rect x="286" y="98" width="9" height="9"/><rect x="305" y="98" width="9" height="9"/><rect x="286" y="117" width="9" height="9"/><rect x="300" y="111" width="5" height="5"/><rect x="308" y="119" width="6" height="6"/></g>
+        <path d="M262 112h76" stroke="#22c55e" stroke-width="2.4" opacity=".9"/>
+        <circle cx="342" cy="58" r="15" fill="#22c55e" stroke="#1e293b" stroke-width="2.4"/>
+        <path d="M335 58l5 5 8.5-9.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="gallery">
+      <figure><img src="img/generator.png" alt="De generator met een live voorbeeld van de tablet"><figcaption>De generator: stijl, logo, teksten en talen, met een live voorbeeld.</figcaption></figure>
+      <figure><img src="img/start-premium.png" alt="Startscherm in de stijl Premium"><figcaption>Startscherm in de stijl Premium, met logo.</figcaption></figure>
+      <figure><img src="img/geboortedatum-modern.png" alt="Geboortedatum invoeren in de stijl Modern"><figcaption>Geboortedatum in één keer intikken.</figcaption></figure>
+      <figure><img src="img/aangemeld-premium.png" alt="Scherm na het aanmelden"><figcaption>Aangemeld: afspraak, behandelaar en kamer.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="block it pb" id="beheer">
+  <div class="wrap">
+    <p class="eyebrow">Voor de systeembeheerder</p>
+    <h2>Windows: kiosk-snelkoppeling en details</h2>
+    <p class="intro">De extensie werkt in een gewoon browservenster. Vergrendeld en schermvullend starten gaat met een snelkoppeling met <code>--kiosk</code>. Sluit de browser eerst helemaal af.</p>
+    <div class="two">
+      <div class="card">
+        <h3>Snelkoppeling maken</h3>
+        <p>Rechtermuisknop op het bureaublad › <i>Nieuw › Snelkoppeling</i>, en plak als locatie (<i>Doel</i>):</p>
+        <div class="cmd"><div class="lab">Microsoft Edge <button type="button" data-copy-from="cmd-edge">Kopieer</button></div>
+          <pre id="cmd-edge">"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --kiosk https://aanmeldfunctie.exquise.nl/ --no-first-run</pre></div>
+        <div class="cmd" style="margin-bottom:0"><div class="lab">Google Chrome <button type="button" data-copy-from="cmd-chrome">Kopieer</button></div>
+          <pre id="cmd-chrome">"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk https://aanmeldfunctie.exquise.nl/ --no-first-run</pre></div>
+      </div>
+      <div class="card">
+        <h3>Goed om te weten</h3>
+        <ul>
+          <li><b>Ander pad?</b> Chrome voor één gebruiker staat in <span class="cp"><code>%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe</code></span>. Bij twijfel: neem het pad over uit <i>Doel</i> van de bestaande snelkoppeling.</li>
+          <li><b>Meerdere gebruikers:</b> zet de snelkoppeling in <span class="cp"><code>C:\Users\Public\Desktop</code></span> en in <span class="cp"><code>shell:common startup</code></span> (start bij aanmelden). Installeer de extensie en log in per gebruiker.</li>
+          <li><b>In de kioskstand</b> werken F11 en Esc niet; het menu opent met 5 keer tikken linksonder en de PIN. Alt+F4 sluit de browser wel: voorkom dat met een bewaker die de browser herstart, of een kioskaccount.</li>
+          <li><b>Edge:</b> laat <code>--edge-kiosk-type=fullscreen</code> weg; daarmee draait de extensie niet.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="three" style="grid-template-columns:1fr 1fr">
+      <div class="card">
+        <h3>Android-app</h3>
+        <ul>
+          <li>Gewone tablet met Android 7 of nieuwer; geen ontwikkelaarsopties of beheersoftware nodig.</li>
+          <li>Updates: de app meldt een nieuwe versie met een klein icoon. Bijwerken doet de praktijk zelf, na de PIN.</li>
+          <li>Alle versies en releasenotes: <a href="https://github.com/JobVanDonselaar/aanmeldkiosk/releases">github.com/JobVanDonselaar/aanmeldkiosk/releases</a>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Meer lezen</h3>
+        <ul>
+          <li><a href="https://github.com/JobVanDonselaar/aanmeldkiosk#readme">Volledige handleiding</a>: alle instellingen, veelgestelde vragen en problemen oplossen.</li>
+          <li><a href="https://github.com/JobVanDonselaar/aanmeldkiosk/blob/main/docs/technisch.md">Technische documentatie</a>: vergrendeling, updates en werking.</li>
+          <li><a href="https://github.com/JobVanDonselaar/aanmeldkiosk/blob/main/docs/chrome-extensie.md">Windows en de extensie</a>: installatie in Chrome en Edge.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Aanmeldkiosk · testversie · <a href="https://hl.vandonselaar.nl">hl.vandonselaar.nl</a></span>
+    <span class="noprint"><a href="Aanmeldkiosk.pdf" download>Download als pdf</a> · <a href="#top">Naar boven</a></span>
+  </div>
+</footer>
+
+<script>
+  // Kopieerknoppen
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button[data-copy], button[data-copy-from]');
+    if (!b) return;
+    const t = b.dataset.copy ?? document.getElementById(b.dataset.copyFrom).textContent;
+    navigator.clipboard.writeText(t).then(() => {
+      const old = b.textContent; b.textContent = 'Gekopieerd'; setTimeout(() => b.textContent = old, 1500);
+    });
+  });
+</script>
 </body>
 </html>
