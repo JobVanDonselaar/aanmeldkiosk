@@ -360,7 +360,7 @@ function startServiceWorker() {
           if (SW.classify(tab.url, SW.originOf(cfg.url), EXT) !== "ext") await openMenu(tab.id, tab.url, "F11");
         }
       } catch (_) { /* */ }
-    }, 400);
+    }, 30);
   });
   async function setFullscreen(on, reason) {
     await setSess({ fullUnlockUntil: 0 });

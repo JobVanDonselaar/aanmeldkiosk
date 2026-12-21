@@ -44,24 +44,32 @@ dt { color: var(--grijs); } dd { margin: 0; word-break: break-all; }
 .dlg-box { background: #fff; border-radius: 16px; padding: 20px; max-width: 520px; width: 100%; }
 
 /* Pop-down onder de extensieknop: compact. */
-body.popup { width: 380px; font-size: 16px; background: #fff; }
-body.popup .view { padding: 12px 14px 14px; }
+body.popup { width: 360px; font-size: 14px; line-height: 1.3; background: #fff; }
+body.popup .view { padding: 8px 12px 10px; }
 body.popup #v-pin { padding-top: 10px; }
-body.popup h1 { font-size: 20px; }
-body.popup h2 { font-size: 16px; margin: 12px 0 6px; }
-body.popup .list { gap: 6px; }
-body.popup button.item { min-height: 44px; padding: 6px 12px; }
-body.popup button.back { min-height: 36px; }
+body.popup h1 { font-size: 17px; }
+body.popup h2 { font-size: 14px; margin: 8px 0 4px; }
+body.popup .list { gap: 5px; margin-bottom: 4px; }
+body.popup button.item { min-height: 36px; padding: 4px 10px; }
+body.popup button.back { min-height: 28px; margin-bottom: 0; }
+body.popup label { margin-bottom: 6px; gap: 3px; }
+body.popup input[type=text], body.popup input[type=password], body.popup input[type=url] { min-height: 38px; padding: 6px 10px; }
+body.popup .lead { margin: 0 0 8px; }
+body.popup .hintline { font-size: 13px; margin: 0 0 4px; }
+body.popup label.chk { min-height: 32px; margin: 6px 0 0; gap: 10px; }
+body.popup label.chk input { width: 20px; height: 20px; }
+body.popup .note { padding: 6px 10px; margin: 6px 0; }
+body.popup .msg { min-height: 1.1em; margin: 0 0 4px; }
 body.popup .log { max-height: 220px; font-size: 12px; }
-body.popup .akpin h2 { font-size: 20px; margin: 0 0 2px; }
+body.popup .akpin h2 { font-size: 17px; margin: 0 0 2px; }
 body.popup .akpin .akpin-grid { gap: 8px; }
-body.popup .akpin button { min-height: 52px; font-size: 22px; }
+body.popup .akpin button { min-height: 44px; font-size: 19px; }
 body.popup .akpin .akpin-dots { margin: 4px 0 6px; }
 body.popup .akpin .akpin-hint { margin-bottom: 6px; }
 body.popup #close { display: none; }
 @media (max-width: 600px) { body.tab { font-size: 18px; } .view { padding: 14px; } .list.two { grid-template-columns: 1fr; } }
 body.popup .list.two { grid-template-columns: 1fr 1fr; }
-body.popup button.item { font-size: 15px; line-height: 1.2; }
+body.popup button.item { font-size: 14px; line-height: 1.2; }
 
 .steps { margin: 8px 0 14px; padding-left: 22px; line-height: 1.5; }
 .steps li { margin-bottom: 4px; }

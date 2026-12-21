@@ -47,7 +47,7 @@ async function waitFor(fn, ms) { const end = Date.now() + ms; let v; while (Date
     const menuT = await waitFor(async () => (await pages()).find(t => /pages\/menu\.html/.test(t.url)), 10000);
     await waitFor(() => inPage(menuT, "!document.getElementById('s-pin').hidden"), 8000);
     const txt = await inPage(menuT, "document.body.innerText");
-    check("menu zonder PIN: meteen 'Stel een PIN in' met uitleg, geen keuzescherm", /Stel een PIN in/.test(txt) && /generator/.test(txt) && !document_has(txt, "Deze computer instellen") && !/\bu\b/.test(txt), txt.slice(0, 240));
+    check("menu zonder PIN: meteen 'Stel een PIN in' met uitleg, geen keuzescherm", /Stel een PIN in/.test(txt) && /5 keer tikken/.test(txt) && !document_has(txt, "Deze computer instellen") && !/\bu\b/.test(txt), txt.slice(0, 240));
     await inPage(menuT, "(()=>{document.getElementById('np1').value='12345'; document.getElementById('np2').value='12345'; document.getElementById('pin-save').click(); return true})()");
     await sleep(400);
     check("PIN van 5 cijfers wordt geweigerd (precies 4)", await inPage(menuT, "/precies 4 cijfers/.test(document.getElementById('pin-msg').textContent)"));
