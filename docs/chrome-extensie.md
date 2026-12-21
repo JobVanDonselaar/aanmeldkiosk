@@ -31,6 +31,21 @@ tijd ondersteunen; vervang de tablet op tijd als Chrome dat stopt.
 | **Chrome-beleid** | installeert de extensie vanzelf, camera aan voor de aanmeldsite (alleen via dit beleid; de extensie zelf regelt de camera niet), geen incognito of gastprofiel, geen bestandskiezer |
 | **Extensie** | past de pagina aan, herstelt storingen, klein menu met PIN (instellingen toepassen, acties, logboek) |
 
+## Eenvoudig: Windows-tablet met Chrome of Edge
+
+Zonder script of beheerdersrechten; dit vervangt de oude werkwijze waarbij de aanmeldsite als app werd geïnstalleerd
+(*Apps › Kiosk installeren*). Dat is niet meer nodig: de extensie opent de aanmeldsite zelf en houdt hem open.
+
+1. **Extensie installeren.** Open `ext.vandonselaar.nl` (stuurt door naar de Chrome Web Store). Chrome: *Toevoegen aan Chrome*.
+   Edge: eerst *Extensies uit andere winkels toestaan*, dan *Toevoegen aan Chrome*.
+2. **Inloggen.** De aanmeldsite opent vanzelf, zoals hij is. Log eenmalig in en kies licentie, administratie en locatie.
+3. **Volledig scherm.** **F11**, of het menu met de drie puntjes › het icoon voor volledig scherm naast *Zoomen*. Na een
+   herstart opent de aanmeldsite vanzelf; druk dan opnieuw op F11.
+4. **Eigen vormgeving (optioneel).** 5 keer linksonder of Ctrl+Shift+K, PIN kiezen; de generator (`qr.vandonselaar.nl`)
+   opent. Kies *Toepassen in deze browser*.
+
+Helemaal afgeschermd (automatisch aanmelden, schermvullend starten, geen andere vensters) gaat met de route hieronder.
+
 ## Installeren
 
 1. **Voorbeeldmodus starten.** Dubbelklik in de map `windows` op **`Aanmeldkiosk-Windows.cmd`**. Dat vraagt **geen** beheerdersrechten en
