@@ -131,7 +131,7 @@
       <ol class="steps">
         <li><b>Extensie installeren.</b> Open <span class="url">ext.vandonselaar.nl</span> en klik <i>Toevoegen aan Chrome</i>.</li>
         <li><b>Inloggen.</b> De aanmeldsite opent vanzelf. Log eenmalig in met het praktijkaccount en kies licentie, administratie en locatie.</li>
-        <li><b>Volledig scherm.</b> Tik 5 keer in de hoek linksonder (of druk Ctrl+Shift+K) en kies een beheer-PIN. Zet in het menu <i>Altijd volledig scherm</i> aan.</li>
+        <li><b>PIN.</b> Tik 5 keer in de hoek linksonder (of druk Ctrl+Shift+K) en kies een beheer-PIN.</li>
       </ol>
     </section>
     <section class="card">
@@ -139,27 +139,26 @@
       <ol class="steps">
         <li><b>Extensie installeren.</b> Open <span class="url">ext.vandonselaar.nl</span>. Klik eerst bovenaan op <i>Extensies uit andere winkels toestaan</i> en dan op <i>Toevoegen aan Chrome</i>.</li>
         <li><b>Inloggen.</b> De aanmeldsite opent vanzelf. Log eenmalig in met het praktijkaccount en kies licentie, administratie en locatie.</li>
-        <li><b>Volledig scherm.</b> Tik 5 keer in de hoek linksonder (of druk Ctrl+Shift+K) en kies een beheer-PIN. Zet in het menu <i>Altijd volledig scherm</i> aan.</li>
+        <li><b>PIN.</b> Tik 5 keer in de hoek linksonder (of druk Ctrl+Shift+K) en kies een beheer-PIN.</li>
       </ol>
     </section>
   </div>
 
   <section class="card">
-    <h2>Eigen vormgeving (later, optioneel)</h2>
-    <p>Begin met de aanmeldsite zoals hij is. Kies in hetzelfde menu <i>Generator openen</i> en klik daar <i>Toepassen in deze browser</i>, of kies <i>QR-code scannen</i>. Zie pagina 3.</p>
+    <h2>Schermvullend starten (kioskstand)</h2>
+    <p>Sluit de browser helemaal af en start hem voortaan met een snelkoppeling. Doel:</p>
+    <p class="url" style="font-size:8.5pt;margin:1.5mm 0 2mm">Edge: "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --kiosk https://aanmeldfunctie.exquise.nl/ --no-first-run<br>
+      Chrome: "C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk https://aanmeldfunctie.exquise.nl/ --no-first-run</p>
+    <ul>
+      <li><b>Ander pad?</b> Chrome voor één gebruiker staat in <span class="url">%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe</span>. Bij twijfel: neem het pad uit <i>Doel</i> van de bestaande snelkoppeling over.</li>
+      <li><b>Meerdere gebruikers:</b> zet de snelkoppeling in <span class="url">C:\Users\Public\Desktop</span> en in <span class="url">shell:common startup</span> (start bij het aanmelden). Installeer de extensie en log in per gebruiker.</li>
+      <li><b>In de kioskstand</b> werken F11 en Esc niet; het menu opent met 5 keer tikken linksonder en de PIN. Alt+F4 sluit de browser wel af; voorkomen is aan de systeembeheerder.</li>
+    </ul>
   </section>
 
   <section class="card">
-    <h2>Goed om te weten</h2>
-    <ul>
-      <li><b>Na een herstart</b> opent de aanmeldsite vanzelf, schermvullend.</li>
-      <li><b>Even uit volledig scherm?</b> Druk op F11 en voer de PIN in; na vijf minuten gaat het weer aan. Zonder PIN springt het terug.</li>
-      <li><b>Vergrendeld starten</b> (F11 en Esc werken dan niet): snelkoppeling met
-        <span class="url" style="font-size:9pt">"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --kiosk <i>adres</i> --no-first-run</span> (Edge) of
-        <span class="url" style="font-size:9pt">"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk <i>adres</i> --no-first-run</span> (Chrome). Sluit de browser eerst af; <i>adres</i> is dat van de aanmeldfunctie.</li>
-      <li><b>Andere tabbladen</b> gaan dicht zolang volledig scherm aan staat. Zet het daarom niet aan op een gewone werkplek-pc.</li>
-      <li><b>Alt+F4</b> sluit de browser altijd af; voorkomen is aan de systeembeheerder (bewaker of kioskaccount, via een installatiescript).</li>
-    </ul>
+    <h2>Eigen vormgeving (later, optioneel)</h2>
+    <p>Begin zoals hij is. Later in hetzelfde menu: <i>Generator openen</i> › <i>Toepassen in deze browser</i>, of <i>QR-code scannen</i> (pagina 3).</p>
   </section>
 
   <footer><span>Aanmeldkiosk · 1. Android-app (standaard) · 2. Windows-tablet · 3. Generator</span><span>hl.vandonselaar.nl</span></footer>
@@ -253,7 +252,7 @@
     <h2>Daarna</h2>
     <ul>
       <li><b>Android:</b> installeer Aanmeldkiosk volgens pagina 1.</li>
-      <li><b>Windows-tablet:</b> installeer de extensie volgens pagina 2. Het volledig scherm (F11) regelt de extensie zelf; de oude werkwijze met de geïnstalleerde app is niet meer nodig.</li>
+      <li><b>Windows-tablet:</b> installeer de extensie volgens pagina 2. Schermvullend starten gaat met de kiosk-snelkoppeling; de oude werkwijze met de geïnstalleerde app is niet meer nodig.</li>
     </ul>
   </section>
 

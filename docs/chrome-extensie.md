@@ -46,9 +46,12 @@ Was die app al geïnstalleerd, verwijder hem dan eerst: zie [Eerdere installatie
 1. **Extensie installeren.** Open `ext.vandonselaar.nl` (stuurt door naar de Chrome Web Store). Chrome: *Toevoegen aan Chrome*.
    Edge: eerst *Extensies uit andere winkels toestaan*, dan *Toevoegen aan Chrome*.
 2. **Inloggen.** De aanmeldsite opent vanzelf, zoals hij is. Log eenmalig in en kies licentie, administratie en locatie.
-3. **PIN en volledig scherm.** Tik 5 keer linksonder (of Ctrl+Shift+K) en kies een PIN. Je komt in het menu: zet
-   **Altijd volledig scherm** aan. Het venster gaat schermvullend, ook na een herstart (sinds 1.6.1).
-4. **Eigen vormgeving (later, optioneel).** Begin met de aanmeldsite zoals hij is; pas als blijkt dat een aangepast scherm beter werkt, kies je in hetzelfde menu: **Generator openen** (`qr.vandonselaar.nl`, zonder tweede PIN-vraag)
+3. **PIN.** Tik 5 keer linksonder (of Ctrl+Shift+K) en kies een PIN.
+4. **Schermvullend starten (kioskstand).** Sluit de browser af en start hem voortaan met een snelkoppeling:
+   Edge `"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --kiosk https://aanmeldfunctie.exquise.nl/ --no-first-run`, Chrome `"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk https://aanmeldfunctie.exquise.nl/ --no-first-run`.
+   Chrome per gebruiker geïnstalleerd: `%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe` (of neem het pad uit *Doel* van de bestaande
+   snelkoppeling). Meerdere gebruikers: snelkoppeling in `C:\Users\Public\Desktop` en `shell:common startup`; de extensie per gebruiker installeren.
+5. **Eigen vormgeving (later, optioneel).** Begin met de aanmeldsite zoals hij is; pas als blijkt dat een aangepast scherm beter werkt, kies je in hetzelfde menu: **Generator openen** (`qr.vandonselaar.nl`, zonder tweede PIN-vraag)
    en daar *Toepassen in deze browser*, of **QR-code scannen** voor een code die elders is gemaakt.
 
 Helemaal afgeschermd (automatisch aanmelden, schermvullend starten, geen andere vensters) gaat met de route hieronder.
@@ -92,7 +95,7 @@ Helemaal afgeschermd (automatisch aanmelden, schermvullend starten, geen andere 
    **Mag je geen scripts draaien, of regelt je beheerder een deel zelf?** Alle onderdelen zijn met de hand of via
    Groepsbeleid/Intune in te stellen: zie **[windows-handmatig.md](windows-handmatig.md)**. Het minimum is het Chrome-beleid plus Chrome
    automatisch in `--kiosk` laten starten en herstarten.
-   Zonder script: een snelkoppeling met `msedge.exe --kiosk <adres> --no-first-run` of `chrome.exe --kiosk <adres> --no-first-run`. Edge zonder
+   Zonder script: een snelkoppeling met `msedge.exe --kiosk https://aanmeldfunctie.exquise.nl/ --no-first-run` of `chrome.exe --kiosk https://aanmeldfunctie.exquise.nl/ --no-first-run`. Edge zonder
    `--edge-kiosk-type=fullscreen` (daarmee draait de extensie niet, waarschijnlijk door InPrivate). F11/Esc werken dan niet; Alt+F4 sluit de browser wel af.
 4. **Handmatig nog:** *Draaivergrendeling* aan, *Tabletmodus* uit, actieve uren voor Windows Update
    (bijvoorbeeld 6:00 tot 22:00) en het aanraaktoetsenbord. Start de tablet opnieuw op: hij meldt

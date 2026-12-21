@@ -77,14 +77,19 @@ Anders blijven er twee manieren om de aanmeldsite te openen en kan het oude icoo
 2. Klik met de rechtermuisknop (of houd lang ingedrukt) op de aanmeldfunctie, kies *Verwijderen uit Chrome* en bevestig.
    Staat de app er niet tussen, verwijder hem dan via *Instellingen › Apps › Geïnstalleerde apps* van Windows.
 
-Installeer daarna Aanmeldkiosk: de app op Android, of de extensie op een Windows-tablet. Het volledig scherm (F11) regelt de extensie zelf.
+Installeer daarna Aanmeldkiosk: de app op Android, of de extensie op een Windows-tablet.
 
-**Windows-tablet echt schermvullend starten (optioneel).** Maak op het bureaublad een snelkoppeling en vervang `<adres>` door het adres van de
-aanmeldfunctie. Sluit de browser eerst helemaal af. In deze kioskstand werken F11 en Esc niet; het menu opent nog met 5 keer tikken linksonder en de PIN.
-Alt+F4 sluit de browser wel af: voorkomen is aan de systeembeheerder (bewaker die de browser opnieuw start, of een kioskaccount).
+**Windows-tablet schermvullend starten (kioskstand).** Sluit de browser helemaal af en maak een snelkoppeling met als doel:
 
-- Edge: `"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --kiosk <adres> --no-first-run`
-- Chrome: `"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk <adres> --no-first-run`
+- Edge: `"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --kiosk https://aanmeldfunctie.exquise.nl/ --no-first-run`
+- Chrome: `"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk https://aanmeldfunctie.exquise.nl/ --no-first-run`
+
+Chrome alleen voor één gebruiker geïnstalleerd? Dan staat hij in `%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe`. Twijfel je over
+het pad: klik met rechts op de bestaande snelkoppeling van de browser › *Eigenschappen* en neem het pad uit *Doel* over.
+Meerdere Windows-gebruikers op de tablet: zet de snelkoppeling in `C:\Users\Public\Desktop` (bureaublad van iedereen) en, om hem bij het
+aanmelden te starten, in `shell:common startup`. Elke gebruiker heeft een eigen browserprofiel: installeer de extensie en log in per gebruiker.
+In de kioskstand werken F11 en Esc niet; het menu opent met 5 keer tikken linksonder en de PIN. Alt+F4 sluit de browser wel af: voorkomen is aan
+de systeembeheerder (bewaker die de browser opnieuw start, of een kioskaccount).
 
 Laat bij Edge `--edge-kiosk-type=fullscreen` weg: met die schakelaar blijkt de extensie niet te draaien (waarschijnlijk omdat Edge dan in InPrivate start).
 
