@@ -35,7 +35,7 @@ Voorwaarden: een pc met `adb` (Android platform-tools) en een tablet **zonder ac
    ```
    Verwacht: `Success: Device owner set to package ...`. Melding *"already several accounts on
    the device"*: verwijder alle accounts of doe een fabrieksreset.
-3. Open de app en doorloop de wizard. USB-foutopsporing mag daarna weer uit.
+3. Open de app (hij toont de aanmeldsite), tik 5 keer linksonder, kies een PIN en scan de instel-QR-code. USB-foutopsporing mag daarna weer uit.
 
 Verwijderen: beheermenu > *Device owner verwijderen*; daarna kan de app normaal worden
 verwijderd.
@@ -45,7 +45,7 @@ verwijderd.
 - Android toont bij het vastzetten zelf een korte melding; die is niet te onderdrukken.
 - Losmaken kan door *Terug* en *Recente apps* tegelijk ingedrukt te houden.
 - Android 10+ start een app na het opstarten alleen zelf als die device owner is, of als de
-  kiosk als **startscherm** is ingesteld (wizard of beheermenu > Meer opties > *Kiosk als startscherm*;
+  kiosk als **startscherm** is ingesteld (beheermenu > *Kiosk als startscherm*, of `home` in een instel-QR-code;
   terugzetten met *Terug naar origineel startscherm*). Op Android 9 en ouder start de app altijd
   vanzelf.
 
@@ -88,17 +88,29 @@ Met een MDM (Android Enterprise) kunnen onder meer `start_url`, `admin_pin`, `lo
 `site_texts_en` (JSON), `welcome_name_mode` en `welcome_location_mode` (`show`, `hide` of `custom`; naam administratie en locatieregel op het startscherm), `welcome_name_text` en `welcome_location_text` (eigen tekst, NL en EN; het oude `welcome_show_name` werkt nog als terugval), `original_site` (noodknop), `culture_guard` (extra robuuste werking), `languages` (extra taalvlaggen als komma-lijst, bijv. `de,fr,tr`; maximaal 6) en `lang_texts` (JSON met eigen teksten per extra taal) centraal worden ingesteld. Een MDM voorkomt
 ook Play Protect-meldingen (privé-app) en kan updates stil uitrollen.
 
-Zonder `start_url` toont een tablet met PIN *Scan de instel-QR-code*; zonder PIN start de wizard.
+**Eerste start zonder wizard (v1.6.0).** Zonder `start_url` toont de app de aanmeldsite
+(`KioskPrefs.DEFAULT_URL`, opgeslagen als leeg en nergens in de app getoond; in Instellingen en *Startadres
+wijzigen* betekent een leeg veld deze site). Het siteprofiel staat dan standaard aan (`blazor-aanmelden`, met
+`enhancedLook` uit): alleen extra robuuste werking en zelfherstel. Zonder PIN zet de app het scherm niet vast
+(`applyLockTask` vereist `hasPin`) en vraagt hij niets over het startscherm. 5x linksonder (of 3 s vasthouden,
+of 5x volume-omlaag) vraagt dan een nieuwe PIN (`Ui.askNewPin`); daarna gaat het vastzetten aan en opent het
+beheermenu. `WizardActivity` is verwijderd.
+
+**Generator op de tablet (v1.6.0).** Beheermenu > *Generator openen* opent
+`https://jobvandonselaar.github.io/aanmeldkiosk/qr/` in de browser via `leaveKiosk` (15 min ontgrendeld) en zet
+`MainActivity.generatorUntil`. Binnen dat venster neemt `SetupActivity` een `aanmeldkiosk://setup?c=AK1…`-link
+(knop *Instellen op deze tablet* in de generator) over via `ConfigQr.confirmImport`; na *Importeren* zet
+`MainActivity.endAdminSession` het scherm direct weer vast. Zonder PIN wordt zo'n link ook aangenomen (de tablet is
+dan nog niet vergrendeld); met PIN en buiten het venster weigert de app hem.
 
 **Startscherm via QR-code (v1.5.2).** De sleutel `home` (true/false) in een instel-QR-code of
 `.akcfg`-bestand zet *Als startscherm instellen*. Android vraagt daarvoor altijd zelf een
 bevestiging op de tablet. Daarom wordt `home` genegeerd in het online instellingenbestand. In de
-wizard wordt het de keuze bij *Na herstart*. Bij een import via het beheermenu opent de kiosk
+generator-link en bij een import via het beheermenu opent de kiosk
 direct de startschermkeuze van Android (true) of geeft hij het startscherm terug (false). Als
 device owner is de kiosk altijd het startscherm en doet `home` niets.
 
-**Vormgeving (v1.5.0).** De app zelf stelt geen vormgeving meer in: de wizard en *Instellingen*
-hebben geen stijl, teksten, geboortedatum-invoer of geslachtsvraag meer. Dat komt alleen uit een
+**Vormgeving (v1.5.0).** De app zelf stelt geen vormgeving meer in: *Instellingen* heeft geen stijl, teksten, geboortedatum-invoer of geslachtsvraag meer. Dat komt alleen uit een
 instel-QR-code, een `.akcfg`-bestand, het online instellingenbestand of MDM. `enhancedLook` staat
 standaard **uit** (de site zoals hij is); ook de MDM-standaard van `enhanced_look` is nu `false`.
 Een tablet die al ingesteld was en de oude standaard (aan) gebruikte, krijgt bij de eerste start

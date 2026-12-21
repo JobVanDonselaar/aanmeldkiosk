@@ -63,13 +63,6 @@
             android:theme="@style/Theme.Kiosk.Settings" />
 
         <activity
-            android:name=".WizardActivity"
-            android:exported="false"
-            android:label="@string/setup_title"
-            android:theme="@style/Theme.Kiosk.Settings"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
             android:name=".SetupActivity"
             android:exported="true"
             android:label="@string/setup_title"

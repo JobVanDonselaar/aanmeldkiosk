@@ -36,7 +36,7 @@ Aanmeldkiosk maakt van een Windows-tablet een aanmeldzuil voor een praktijk of w
 • Groen icoon als eigen instellingen actief zijn
 • Beheer met een PIN van 4 cijfers
 • Herlaadt bij storingen en houdt het scherm aan
-• Eerste start in twee stappen: deze computer instellen of een instel-QR scannen
+• Eerste start toont de aanmeldsite zoals hij is; na het kiezen van een PIN opent de generator
 
 Voor wie: beheerders van tablets met een vaste aanmeldpagina.
 
@@ -109,7 +109,6 @@ Alle screenshots zijn 1280×800, 24-bit PNG zonder alfakanaal, met nepgegevens (
 | Bestand | Toont |
 |---|---|
 | `screenshot-1-generator.png` | Generator met de uitleeskaart "Extensie actief" (instellingen en logo van de aanmeldsite) en het paneel Algemeen open |
-| `screenshot-2-eerste-start.png` | Eerste start: Deze computer instellen / Instel-QR-code scannen |
 | `screenshot-3-staand.png` | Generator in staande stand, met de knop "Echte site staand bekijken" linksonder |
 | `screenshot-4-aangemeld-voorbeeld.png` | Voorbeeld van het scherm "U bent aangemeld" in de accentkleur, met het paneel Stijl open |
 | `screenshot-5-android-tablet.png` | Paneel Android-tablet: Microsoft-account, scherm vastzetten, als startscherm, updates melden |

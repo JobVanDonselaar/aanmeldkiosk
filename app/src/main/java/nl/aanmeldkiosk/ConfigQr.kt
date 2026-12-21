@@ -61,26 +61,28 @@ object ConfigQr {
             .setPositiveButton("Sluiten", null).show()
     }
 
-    /** Asks for confirmation, then applies the document; [done] gets the result. */
-    fun confirmImport(a: Activity, prefs: KioskPrefs, text: String, source: String = "QR-code", more: (() -> Unit)? = null, done: (KioskConfig.Result) -> Unit) {
+    /** Asks for confirmation, then applies the document; [done] gets the result, [onCancel] runs when nothing is imported. */
+    fun confirmImport(a: Activity, prefs: KioskPrefs, text: String, source: String = "QR-code", more: (() -> Unit)? = null,
+                      onCancel: () -> Unit = {}, done: (KioskConfig.Result) -> Unit) {
         val json = KioskConfig.decode(text)
         if (json == null) {
             val file = source == "bestand"
             AlertDialog.Builder(a).setTitle(if (file) "Geen instellingenbestand" else "Geen instel-QR-code")
                 .setMessage(if (file) "Dit bestand bevat geen kiosk-instellingen." else "Deze QR-code bevat geen kiosk-instellingen.")
-                .setPositiveButton("OK", null).show()
+                .setPositiveButton("OK") { _, _ -> onCancel() }.setCancelable(false).show()
             return
         }
         val lines = mutableListOf<String>()
         json.optString("name").takeIf { it.isNotBlank() }?.let { lines += "Naam: $it" }
-        json.optString("url").takeIf { it.isNotBlank() }?.let { lines += "Startadres: $it" }
+        json.optString("url").takeIf { it.isNotBlank() }?.let { lines += "Startadres: " + if (it == KioskPrefs.DEFAULT_URL) "aanmeldsite (standaard)" else it }
         json.optString("profile").takeIf { it.isNotBlank() }?.let { lines += "Siteprofiel: $it" }
         if (json.has("pin")) lines += "Beheer-PIN: wordt ingesteld"
         json.optString("configUrl").takeIf { it.isNotBlank() }?.let { lines += "Online instellingen: $it" }
         lines += "${json.length() - 1} instelling(en) in totaal"
         AlertDialog.Builder(a).setTitle("Instellingen importeren?")
             .setMessage(lines.joinToString("\n") + "\n\nOntbrekende instellingen blijven zoals ze zijn.")
-            .setNegativeButton("Annuleren", null)
+            .setCancelable(false)
+            .setNegativeButton("Annuleren") { _, _ -> onCancel() }
             .setPositiveButton("Importeren") { _, _ ->
                 val r = KioskConfig.apply(a, prefs, json, source)
                 if (!r.ok) {

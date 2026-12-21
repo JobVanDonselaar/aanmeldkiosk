@@ -205,4 +205,50 @@ object Ui {
         }
         dialog.show()
     }
+
+    /**
+     * Choose the admin PIN (first time in the admin menu). Explains how to get back in, asks the PIN
+     * twice and hands it to [onSaved]; cancelling changes nothing.
+     */
+    fun askNewPin(activity: Activity, onSaved: (String) -> Unit) {
+        val ctx = activity
+        val box = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(ctx, 24), dp(ctx, 4), dp(ctx, 24), 0)
+        }
+        box.addView(body(ctx, "Kies een PIN van 4 tot 12 cijfers en schrijf hem op een veilige plek op. " +
+            "Daarna wordt het scherm vastgezet. Terug in het beheermenu: tik 5 keer snel in de hoek " +
+            "linksonder (of houd de hoek 3 seconden ingedrukt) en voer de PIN in.").apply { setPadding(0, 0, 0, dp(ctx, 12)) })
+        val first = pinInput(ctx)
+        box.addView(first, WIDE)
+        box.addView(body(ctx, "Herhaal de PIN", 14f).apply { setPadding(0, dp(ctx, 10), 0, dp(ctx, 4)) })
+        val repeat = pinInput(ctx)
+        box.addView(repeat, WIDE)
+        val error = body(ctx, "", 14f, DANGER).apply { setPadding(0, dp(ctx, 8), 0, 0); visibility = View.GONE }
+        box.addView(error)
+        val dialog = AlertDialog.Builder(ctx)
+            .setTitle("Beheer-PIN instellen")
+            .setView(box)
+            .setCancelable(false)
+            .setPositiveButton("PIN opslaan", null)
+            .setNegativeButton("Annuleren", null)
+            .create()
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        dialog.setOnShowListener {
+            val submit = {
+                val pin = first.text.toString().trim()
+                val msg = when {
+                    !KioskPrefs.isValidPin(pin) -> "De PIN moet 4 tot 12 cijfers zijn"
+                    pin != repeat.text.toString().trim() -> "De PIN-codes zijn niet gelijk"
+                    else -> null
+                }
+                if (msg == null) { dialog.dismiss(); onSaved(pin) }
+                else { error.text = msg; error.visibility = View.VISIBLE; repeat.setText("") }
+            }
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { submit() }
+            repeat.setOnEditorActionListener { _, _, _ -> submit(); true }
+            first.requestFocus()
+        }
+        dialog.show()
+    }
 }

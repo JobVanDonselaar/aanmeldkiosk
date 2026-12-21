@@ -191,8 +191,11 @@
     const local = (await store.get("cfg")) || {}, managed = await store.managed();
     // De extensie werkt alleen op de aanmeldfunctie: een "geen" van vóór deze versie (zonder profileSet) telt als de standaard.
     const loc = local.profile === "geen" && !local.profileSet ? Object.assign({}, local, { profile: DEFAULTS.profile }) : local;
-    const c = merge(merge(clone(DEFAULTS), loc), mapManaged(managed));
+    const mm = mapManaged(managed), c = merge(merge(clone(DEFAULTS), loc), mm);
     c.url = await siteUrl();   // vast; een oude "url" in de opslag telt niet
+    // Vormgeving pas na instellingen uit de generator, een QR-code, bestand of beleid (die hebben altijd een stijl).
+    // Tot dan toont de extensie de aanmeldsite zoals hij is, met alleen het zelfherstel.
+    c.lookSet = Object.prototype.hasOwnProperty.call(local, "style") || Object.prototype.hasOwnProperty.call(mm, "style");
     return c;
   }
   /** Alleen wat lokaal is opgeslagen (voor export en vergelijken). */
@@ -365,6 +368,11 @@
     for (const k of Object.keys(r.patch)) {
       const next = isObj(cur[k]) && isObj(r.patch[k]) && (k === "layout" || k === "background") ? Object.assign({}, cur[k], r.patch[k]) : r.patch[k];
       if (!same(cur[k], next)) { changes.push(k); local[k] = next; }
+    }
+    // Eerste stijl (ook als die gelijk is aan de standaard): vanaf nu geldt de vormgeving (zie lookSet in load).
+    if (Object.prototype.hasOwnProperty.call(r.patch, "style") && !Object.prototype.hasOwnProperty.call(local, "style")) {
+      local.style = r.patch.style;
+      if (!changes.includes("style")) changes.push("style");
     }
     if (changes.length) {
       local.v = VERSION;

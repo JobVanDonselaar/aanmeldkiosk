@@ -148,7 +148,7 @@ const SW = (function () {
   /** Waarom het icoon blauw of groen is (tooltip). */
   function iconReason(needsPin, injected, original, autoOriginal) {
     if (needsPin) return "Aanmeldkiosk: nog geen PIN ingesteld (open het menu om er een te kiezen)";
-    if (original || autoOriginal) return "Aanmeldkiosk: originele weergave van de aanmeldsite (menu, PIN)";
+    if (original || autoOriginal) return "Aanmeldkiosk: originele weergave (nog geen instellingen uit de generator, of noodknop; menu, PIN)";
     if (!injected) return "Aanmeldkiosk: aanmeldsite niet open (of nog aan het laden)";
     return "Aanmeldkiosk: eigen instellingen actief (menu, PIN)";
   }
@@ -319,8 +319,8 @@ function startServiceWorker() {
     try { const w = await chrome.windows.get(tab.windowId); return w.state === "fullscreen"; } catch (_) { return false; }
   }
 
-  /** Startpagina: de aanmeldfunctie, of het welkomstscherm zolang er nog geen PIN is. */
-  const startTarget = cfg => cfg.pin ? cfg.url : MENU;
+  /** Startpagina: altijd de aanmeldfunctie, ook bij de eerste start (de PIN komt via het menu: 5x linksonder). */
+  const startTarget = cfg => cfg.url;
 
   /** Zoekt of maakt de kiosktab (bij opstarten). Op een testpc wordt alleen een bestaande sitetab overgenomen. */
   const autoOpen = cfg => AK.config.autoOpenOn(cfg);
@@ -338,10 +338,10 @@ function startServiceWorker() {
         if (tab) await log("Kiosktab geopend (" + reason + ")");
       } else if (!tab && autoOpen(cfg)) {
         // Gewone Chrome/Edge: de aanmeldsite staat altijd open. Andere tabs blijven bruikbaar; een nieuw tabblad
-        // komt op de achtergrond, behalve bij de eerste start (dan is het de PIN-vraag).
-        if (tabs.length) tab = await chrome.tabs.create({ url: startTarget(cfg), active: !cfg.pin });
+        // komt op de achtergrond, behalve direct na het installeren (dan ziet de gebruiker meteen de aanmeldsite).
+        if (tabs.length) tab = await chrome.tabs.create({ url: startTarget(cfg), active: reason === "installatie" });
         else { const w = await chrome.windows.create({ url: startTarget(cfg) }); tab = w.tabs && w.tabs[0]; }
-        if (tab) await log(cfg.pin ? "Aanmeldsite geopend (" + reason + ")" : "Tabblad ‘Stel een PIN in’ geopend (" + reason + ")");
+        if (tab) await log("Aanmeldsite geopend (" + reason + ")");
       }
       if (!tab) return null;
       await setKioskTab(tab.id);
@@ -349,9 +349,7 @@ function startServiceWorker() {
     await prepareTab(tab.id);
     if (locked) {
       const kind = SW.classify(tab.pendingUrl || tab.url, origin, EXT);
-      if (!cfg.pin) {
-        if (kind !== "ext") await chrome.tabs.update(tab.id, { url: MENU });
-      } else if (kind === "blank" || kind === "foreign" || kind === "forbidden") {
+      if (kind === "blank" || kind === "foreign" || kind === "forbidden") {
         await log("Kiosktab naar het startadres (" + reason + ")");
         await chrome.tabs.update(tab.id, { url: cfg.url });
       }
@@ -562,7 +560,7 @@ function startServiceWorker() {
 
   // ------------------------------------------------------------------ paginascript
   async function originalActive(cfg) {
-    if (cfg.original) return true;
+    if (cfg.original || !cfg.lookSet) return true;   // nog geen instellingen uit de generator: originele site
     const st = await getState();
     return (st.originalUntil || 0) > now() || (st.autoOriginalSince || 0) > 0;
   }
@@ -1156,13 +1154,20 @@ function startServiceWorker() {
     try { await chrome.windows.update(tab.windowId, { focused: true }); } catch (_) { /* */ }
   }
 
-  // ------------------------------------------------------------------ eerste start: PIN → inloggen op de aanmeldsite → generator
-  /** Menu: PIN is net ingesteld. De kiosktab (het menutabblad) gaat naar de aanmeldsite; het contentscript toont daar de uitleg tot er is ingelogd. */
-  async function firstStart(mode) {
-    await patchState({ setup: mode === "qr" ? "qr" : "login" });
-    if ((await getKioskTabId()) == null) await ensureKioskTab("eerste start");
-    await loadStart("eerste start");
-    await log("Eerste start: aanmeldsite geopend om in te loggen");
+  // ------------------------------------------------------------------ eerste PIN: daarna de generator
+  /**
+   * Menu: de eerste PIN is net ingesteld. De generator opent met een toegangstoken (geen tweede PIN-vraag). In de
+   * schermvullende kioskstand in de kiosktab zelf (andere tabs worden daar gesloten), anders in een nieuw tabblad
+   * terwijl de kiosktab terug naar de aanmeldsite gaat.
+   */
+  async function firstStart() {
+    await patchState({ setup: "done" });
+    const token = await mintToken(), url = (await AK.config.generatorUrl()) + "#tok=" + token;
+    if ((await getKioskTabId()) == null) await ensureKioskTab("eerste PIN");
+    const kt = await kioskTab();
+    if (await isLocked() && kt) await chrome.tabs.update(kt.id, { url, active: true });
+    else { await loadStart("eerste PIN"); await chrome.tabs.create({ url, active: true }); }
+    await log("Eerste PIN ingesteld: generator geopend");
     return { ok: true };
   }
   /** Contentscript: ingelogd, licentie en locatie gekozen. Eenmalig de generator openen met een toegangstoken (geen tweede PIN-vraag). */

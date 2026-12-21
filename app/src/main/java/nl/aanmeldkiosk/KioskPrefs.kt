@@ -19,10 +19,17 @@ class KioskPrefs(context: Context) {
         }
     }
 
-    /** Start URL; can be changed via the admin menu, a setup QR/link or managed config. */
+    /**
+     * Start URL; can be changed via the admin menu, a setup QR/link or managed config. Without one
+     * the kiosk shows the check-in site ([DEFAULT_URL], stored as empty and never shown in the UI).
+     */
     var url: String
-        get() = sp.getString("url", "") ?: ""
-        set(v) = sp.edit().putString("url", v).apply()
+        get() = (sp.getString("url", "") ?: "").ifEmpty { DEFAULT_URL }
+        set(v) = sp.edit().putString("url", if (v == DEFAULT_URL) "" else v).apply()
+
+    /** True when the kiosk uses the built-in check-in site (no own start URL). */
+    val usesDefaultUrl: Boolean
+        get() = url == DEFAULT_URL
 
     /** Admin PIN; empty until configured (or when only [pinHash] is known, after a QR import). */
     var pin: String
@@ -37,18 +44,17 @@ class KioskPrefs(context: Context) {
     val hasPin: Boolean
         get() = isValidPin(pin) || KioskConfig.isValidPinHash(pinHash)
 
-    val isConfigured: Boolean
-        get() = isValidUrl(url) && hasPin
 
     /**
      * Site profile: which site-specific adjustments are allowed. [PROFILE_SITE] = all adjustments for
      * a Blazor check-in site (styles, texts, birth-date input, gender filter, language-error
-     * prevention, site menu); [PROFILE_NONE] (default) = a plain kiosk browser (only own CSS and the
-     * generic parts). Only switched on by a setup QR code, settings file or managed config.
+     * prevention, site menu); [PROFILE_NONE] = a plain kiosk browser (only own CSS and the generic
+     * parts). Default: [PROFILE_SITE] for the built-in check-in site (its look stays original until a
+     * setup QR code turns [enhancedLook] on), [PROFILE_NONE] for an own start URL.
      * The old id [PROFILE_LEGACY] is converted silently.
      */
     var siteProfile: String
-        get() = normalizeProfile(sp.getString("siteProfile", null)) ?: PROFILE_NONE
+        get() = normalizeProfile(sp.getString("siteProfile", null)) ?: if (usesDefaultUrl) PROFILE_SITE else PROFILE_NONE
         set(v) = sp.edit().putString("siteProfile", normalizeProfile(v) ?: PROFILE_NONE).apply()
 
     /** True when the site adjustments are active (profile [PROFILE_SITE]). */
@@ -435,6 +441,8 @@ class KioskPrefs(context: Context) {
         /** Earlier id of [PROFILE_SITE]; still accepted on import and in managed config. */
         const val PROFILE_LEGACY = "aanmeldfunctie"
         const val PROFILE_NONE = "geen"
+        /** The check-in site shown on first start; technical only, never shown in the app's texts. */
+        const val DEFAULT_URL = "https://aanmeldfunctie.exquise.nl/"
 
         /** Maps the legacy id to the current one; null for an unknown value. */
         fun normalizeProfile(p: String?): String? = when (p?.trim()?.lowercase()) {

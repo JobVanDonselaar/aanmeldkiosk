@@ -31,10 +31,10 @@ Zo kunnen patiënten zich altijd aanmelden, en hoef jij er niet naar om te kijke
 
 ## In 5 minuten klaar
 
-Je hebt nodig: een Android-tablet (Android 7 of nieuwer) met wifi, een lader, de
-inloggegevens van het praktijkaccount (Microsoft-account + Authenticator-app) en een
-**instel-QR-code**. Die maak je met de [QR-generator](#een-tablet-inrichten-met-een-qr-code);
-de app heeft geen eigen adres en weet dus pas wat hij moet tonen na het scannen.
+Je hebt nodig: een Android-tablet (Android 7 of nieuwer) met wifi, een lader en de
+inloggegevens van het praktijkaccount (Microsoft-account + Authenticator-app). De app toont
+meteen de aanmeldsite; een **instel-QR-code** uit de [QR-generator](#een-tablet-inrichten-met-een-qr-code)
+is alleen nodig voor eigen vormgeving en instellingen.
 
 ### 1. Download de app
 
@@ -55,44 +55,29 @@ Tik onder *Assets* op **`Aanmeldkiosk-…apk`**.
 > gewoon toegelaten (versie **1.1.3** en hoger). Zie je toch een waarschuwing
 > ("Onbekende app"), kies dan *Meer details > Toch installeren*.
 
-### 3. Doorloop de installatiewizard
+### 3. Eerste start: de aanmeldsite zoals hij is
 
-Bij de eerste start vraagt de app eerst: **Kiosk als startscherm?** Tik *Instellen*, kies in het
-scherm van Android **Aanmeldkiosk** en tik op Terug. Dan start de kiosk vanzelf na een herstart of
-stroomstoring. Tik je *Niet nu*, dan kun je het later nog kiezen in de wizard of in het beheermenu.
+De app opent meteen de aanmeldsite, zonder wizard en zonder vragen. Je ziet de site **zoals hij is**:
+nog geen eigen stijl of teksten. Wel staat alles aan wat de site op de tablet laat blijven werken
+(automatisch herstel, extra robuuste werking, scherm altijd aan, elke nacht schoon).
 
-Daarna opent een wizard met twee wegen:
+Zolang er geen PIN is, wordt het scherm **niet** vastgezet en vraagt de app niets over het
+startscherm; zo kun je er altijd uit.
 
-- **Een adres intikken.** Typ bovenaan het adres van de website en tik op *Volgende*. `https://` hoeft u niet te typen; de app vult het zelf aan.
-  Je doorloopt dan een korte wizard met vijf vragen; de kiosk toont daarna die website
-  zonder siteprofiel.
-- **Een instel-QR-code scannen.** Tik op **Scan instel-QR-code**, controleer wat er verandert en
-  bevestig. Alle instellingen komen dan uit de code (zie
-  [Inrichten voor jouw organisatie](#inrichten-voor-jouw-organisatie)).
+**Instellen** doe je via het beheermenu:
 
-Elke stap legt kort uit wat hij doet en markeert de aanbevolen keuze met **Aanbevolen**. Met
-*Vorige* en *Volgende* blader je door de stappen. Alles is later aan te passen in Instellingen.
+1. **Tik 5 keer snel in de hoek linksonder.** De eerste keer vraagt de app een **beheer-PIN**
+   (4 tot 12 cijfers, twee keer). Schrijf hem op een veilige plek op.
+2. Na *PIN opslaan* wordt het scherm vastgezet en opent het **beheermenu**. Kies daar:
+   - **Instel-QR-code scannen**: alle instellingen uit een code van de
+     [QR-generator](#een-tablet-inrichten-met-een-qr-code). De app toont eerst wat er verandert.
+   - **Generator openen**: de generator in Chrome op deze tablet. De kiosk staat dan 15 minuten
+     open. Tik in de generator op **Instellen op deze tablet**; de app toont wat er verandert en
+     zet het scherm na *Importeren* weer vast.
+   - **Kiosk als startscherm**: de kiosk start vanzelf na een herstart of stroomstoring en komt
+     terug na Home. Kies in het scherm van Android **Aanmeldkiosk**.
 
-<p align="center">
-  <img src="docs/img/wizard-welkom.png" width="48%" alt="Welkomstscherm van de installatiewizard">
-  <img src="docs/img/wizard-keuze.png" width="48%" alt="Wizardstap met aanbevolen keuze">
-</p>
-
-| Stap | Wat stel je in? | Standaard |
-|---|---|---|
-| **Welkom** | Het **adres** van de website, of **Scan instel-QR-code**. Ook uitleg over hoe je de kiosk later weer verlaat. **Onthoud dit!** | – |
-| **Beheer-PIN** | Een PIN van 4 tot 12 cijfers voor het beheermenu (de generator en de extensie maken er precies 4). Verplicht. | Schrijf hem op een veilige plek op. |
-| **Als startscherm instellen** | De kiosk start vanzelf na een herstart of stroomstoring en komt terug na Home. | Aan |
-| **Scherm vastzetten** | Patiënten kunnen geen andere apps openen. | Aan |
-| **Schermstand** | *Meedraaien* (Android-tablet): aan = de tablet draait mee. Uit = het scherm blijft in de stand van het voorbeeld (*Liggend* of *Staand*, de twee knoppen naast het voorbeeld). | Automatisch |
-| **Camera** | De website mag de camera gebruiken (bijvoorbeeld voor QR-codes). | Uit |
-| **Klaar om te starten** | Controleer je keuzes en tik op *Kiosk starten*. | – |
-
-Het scherm blijft altijd aan zolang de kiosk draait; dat is geen keuze. Controleren op updates
-staat aan. Komt de configuratie uit een instel-QR-code met het [siteprofiel](#siteprofiel), dan
-komt daar de stap *Updates* bij. Na het scannen van een instel-QR-code slaat de wizard de keuzes
-over: hij vraagt alleen een ontbrekende PIN en toont dan de samenvatting. De wizard vraagt niets over de vormgeving: zonder instel-QR-code
-toont de kiosk de aanmeldsite zoals hij is (zie [Wat de kiosk aanpast](#wat-de-kiosk-aanpast-aan-de-aanmeldpagina)).
+Daarna vraagt het beheermenu altijd de PIN. Alles is later aan te passen (zie [Beheer](#beheer)).
 
 ### 4. Eenmalig inloggen op de aanmeldpagina
 
@@ -166,7 +151,8 @@ Er zijn twee manieren om bij het beheer te komen.
 
 ### Het beheermenu van de kiosk
 
-**Tik 5 keer snel in de hoek linksonder** van het scherm en voer de beheer-PIN in.
+**Tik 5 keer snel in de hoek linksonder** van het scherm en voer de beheer-PIN in. Is er nog geen
+PIN, dan kies je er eerst een; pas daarna wordt het scherm vastgezet.
 Lukt tikken niet goed? **Houd de hoek linksonder 3 seconden ingedrukt.** Dat werkt ook terwijl
 de pagina laadt, een foutmelding toont of vastzit.
 
@@ -176,6 +162,8 @@ Het menu toont alleen wat je vaak nodig hebt:
 |---|---|
 | **Kiosk verlaten** | Naar het gewone Android-startscherm. Terug: tik op het app-icoon (zie [Kom je er niet uit?](#kom-je-er-niet-uit)). |
 | **Instel-QR-code scannen** | Laadt instellingen van een instel-QR-code (eenvoudige pagina, generator of andere tablet). De camera volgt de stand van het scherm. |
+| **Generator openen** | Opent de generator in Chrome op deze tablet; de kiosk staat 15 minuten open. Met *Instellen op deze tablet* neemt de app de instellingen over (eerst bevestigen) en zet hij het scherm weer vast. |
+| **Kiosk als startscherm** *(zolang het nog niet zo is)* | Kiosk start vanzelf na een herstart en na de Home-knop. |
 | **Menu van de aanmeldsite** *(alleen met siteprofiel)* | Opent het beheerscherm van de aanmeldsite: locatie, licentie of praktijk opnieuw kiezen, uitloggen. |
 | **Zoeken naar update** / **Bijwerken naar …** | Zoekt een nieuwe versie, of installeert die als hij al gevonden is (zie [Hoe installeer ik een update?](#hoe-installeer-ik-een-update)). |
 | **Meer opties** | Alle andere onderdelen, zie hieronder. |
@@ -199,8 +187,7 @@ Merkt de kiosk dat de aanmeldsite veranderd is, dan staat bovenaan ook **Let op*
 | **Originele site tonen** *(alleen met siteprofiel)* | Noodknop: alle aanpassingen uit tot je **Aanpassingen weer aan** kiest. |
 | **Even origineel bekijken** | Toont 10 minuten de originele site om te vergelijken, met bovenaan het knopje *Origineel · Terug naar aangepast*. |
 | **Instellingen** | Tablet, passend maken, noodknop; technisch: herstel, updates. Vormgeving alleen via de instel-QR-code. Zie [Instellingen](#instellingen). |
-| **Wizard opnieuw doorlopen** | Alle keuzes nog een keer, stap voor stap. |
-| **Startadres wijzigen** | Ander adres voor de aanmeldsite intypen of scannen. |
+| **Startadres wijzigen** | Een eigen adres intypen of scannen. Leeg = de aanmeldsite. |
 | **QR-code van deze tablet tonen** | Om de volgende tablet hetzelfde in te stellen. |
 | **Instellingen opslaan als bestand** / **laden uit bestand** | Een `.akcfg`-bestand (van de generator of een andere tablet), via de Android-bestandskiezer. |
 | **Android-instellingen** | Opent de instellingen van Android; de kiosk staat 10 minuten uit. |
@@ -238,7 +225,7 @@ De instellingen bestaan uit twee delen:
 ### Wat de kiosk aanpast aan de aanmeldpagina
 
 **Vormgeving alleen via de instel-QR-code.** Sinds versie 1.5.0 stel je de vormgeving niet meer
-in de app in: niet in de wizard en niet bij Instellingen. Het gaat om de stijl, logo en kleur,
+in de app in, ook niet bij Instellingen. Het gaat om de stijl, logo en kleur,
 teksten, extra talen, de geboortedatum-invoer en de geslachtsvraag. Je kiest dit in de
 [QR-generator](#een-tablet-inrichten-met-een-qr-code) en scant de code op de tablet
 (beheermenu > **Instel-QR-code scannen**). Zonder zo'n code toont de kiosk de aanmeldsite
@@ -375,8 +362,8 @@ degene die de tablet heeft ingericht. Is de tablet niet volledig vergrendeld (zi
 
 1. het vastzetten opheffen door **Terug** en **Recente apps** tegelijk ingedrukt te houden;
 2. naar *Instellingen > Apps > Aanmeldkiosk > Opslag* gaan en **Gegevens wissen** kiezen;
-3. de app opnieuw openen: de wizard start weer. Scan de instel-QR-code opnieuw en kies een
-   nieuwe PIN.
+3. de app opnieuw openen: hij toont weer de aanmeldsite zonder PIN. Tik 5 keer linksonder, kies
+   een nieuwe PIN en scan de instel-QR-code opnieuw.
 
 Na 5 foute PIN-pogingen wacht de kiosk eerst een minuut; elke volgende reeks duurt langer.
 
@@ -419,11 +406,9 @@ een tijd laat verlopen.
 Controleer of *Camera automatisch toestaan (voor de QR-code)* aan staat (Instellingen > *Tablet*). Welke camera (voor of
 achter) gebruikt wordt, bepaalt de aanmeldpagina zelf.
 
-**De tablet vraagt "Scan de instel-QR-code".**
-De kiosk heeft geen startadres. Dat gebeurt na een nieuwe installatie, na *Gegevens wissen* en
-bij een tablet die je van een oudere versie hebt bijgewerkt zonder opgeslagen adres. Scan de
-instel-QR-code; PIN, inlog en overige instellingen blijven bewaard. Zie ook
-[Bijwerken naar 1.4.0](#bijwerken-naar-140).
+**De tablet vraagt geen PIN bij 5 keer tikken linksonder, maar laat er een kiezen.**
+Er is nog geen PIN: na een nieuwe installatie of *Gegevens wissen*. Kies een nieuwe PIN; tot dan
+is het scherm niet vastgezet.
 
 **Hoe installeer ik een update?**
 Beheermenu > *Bijwerken naar …* (of *Zoeken naar update*) > **Downloaden**. De browser downloadt de
@@ -471,13 +456,14 @@ Het siteprofiel (`blazor-aanmelden`) bevat alle aanpassingen voor de aanmeldsite
 teksten, talen, slimme geboortedatum, geslachtsvraag, extra robuuste werking, de noodknop en de
 knoppen in het beheermenu en het sitemenu.
 
-- Het profiel staat **standaard uit** en gaat aan via een instel-QR-code, een `.akcfg`-bestand
-  of MDM. Je kiest het dus niet in de wizard of in Instellingen.
+- Het profiel staat **standaard aan** voor de aanmeldsite (de site die de app bij de eerste start toont),
+  met de vormgeving uit tot een instel-QR-code die aanzet. Met een eigen startadres staat het standaard
+  uit; dan gaat het aan via een instel-QR-code, een `.akcfg`-bestand of MDM.
 - Staat het aan, dan zie je in Instellingen onder *Technische instellingen › Website* de regel
   *Siteprofiel: actief* met de knop **Uitzetten**. Daarna is de kiosk een gewone kioskbrowser:
   vergrendeling, camera, automatisch herstel en eigen CSS blijven werken, de aanpassingen voor de
   aanmeldsite verdwijnen. Weer aanzetten kan alleen met een instel-QR-code of bestand.
-- Kaarten, menu-items en wizardstappen voor de aanmeldsite verschijnen alleen met profiel aan.
+- Kaarten en menu-items voor de aanmeldsite verschijnen alleen met profiel aan.
 
 ### Bijwerken naar 1.4.0
 
@@ -511,9 +497,8 @@ Daar staan alleen:
   de aanmeldsite (aan als aanmelden met QR-code aan staat);
 - de instel-QR-code.
 
-De tablet toont dan de aanmeldsite zoals hij is (stijl *Origineel*). Na het scannen stelt de
-wizard geen vragen meer. Alleen als er geen PIN in de code zat, vraagt hij die. Daarna zie je
-de samenvatting ter controle. Logo, kleuren en teksten pas je later aan met de volledige generator.
+De tablet toont dan de aanmeldsite zoals hij is (stijl *Origineel*). De app laat eerst zien wat er
+verandert en vraagt om bevestiging. Logo, kleuren en teksten pas je later aan met de volledige generator.
 
 <p align="center"><img src="docs/img/qr-generator.png" width="85%" alt="De QR-generator: zijbalk met de schermen links, het tabletvoorbeeld groot in beeld, eronder een lage balk met het paneel en de knoppen"></p>
 
@@ -701,8 +686,8 @@ die je ermee inricht, staat dus precies zoals op het scherm van de generator.
 Bewaar de code als **PNG**, druk hem af of maak er een **PDF** van (*Afdrukken*). Scan
 hem daarna op de tablet:
 
-- bij de eerste start: **Scan instel-QR-code** op het welkomstscherm van de wizard;
-- later: Beheermenu > **Instel-QR-code scannen**.
+- tik 5 keer linksonder, voer de PIN in (de eerste keer kies je er een) en kies **Instel-QR-code scannen**;
+- of open de generator op de tablet zelf (Beheermenu > **Generator openen**) en tik op **Instellen op deze tablet**.
 
 De kiosk laat eerst zien wat er verandert en vraagt om bevestiging.
 

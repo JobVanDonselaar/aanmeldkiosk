@@ -16,9 +16,9 @@ import androidx.appcompat.app.AppCompatActivity
 import com.journeyapps.barcodescanner.ScanContract
 
 /**
- * First-run / reconfiguration screen. First run only asks for the admin PIN (the start URL has a
- * built-in default); the URL can be changed here, via a setup QR code or an
- * aanmeldkiosk://setup?url=... link. Once configured, changes require the PIN.
+ * Changes the start URL (admin menu, behind the PIN) and receives setup links
+ * (aanmeldkiosk://setup?url=… or ?c=AK1…). A settings link from the generator is taken over while
+ * "Generator openen" is active, or as long as no PIN is set; the changes are shown first.
  */
 class SetupActivity : AppCompatActivity() {
     override fun onPostCreate(savedInstanceState: android.os.Bundle?) {
@@ -58,7 +58,7 @@ class SetupActivity : AppCompatActivity() {
         ManagedConfig.apply(this, prefs)
         KioskPrefs.applyOrientation(this, prefs.orientation)
         // Authorization only via in-process grant (admin menu after PIN); intent extras are not trusted.
-        authorized = System.currentTimeMillis() < adminGrantUntil || !prefs.isConfigured
+        authorized = System.currentTimeMillis() < adminGrantUntil || !prefs.hasPin
         adminGrantUntil = 0
 
         val linkConfig = intent?.data?.toString()?.takeIf { KioskConfig.looksLikeConfig(it) }
@@ -66,74 +66,52 @@ class SetupActivity : AppCompatActivity() {
         if (intent?.data != null && linkUrl == null && linkConfig == null) toast("Ongeldige instel-link")
         pendingUpdateUrl = intent?.data?.let { updateFromSetupText(it.toString()) }
 
-        if (!prefs.isConfigured) {
-            // First run: the installation wizard handles everything (keeping a setup-link URL/config).
-            WizardActivity.handoffUrl = linkUrl
-            WizardActivity.handoffUpdate = pendingUpdateUrl
-            WizardActivity.handoffConfig = linkConfig
-            startActivity(Intent(this, WizardActivity::class.java))
-            finish()
-            return
-        }
         if (linkConfig != null) {
-            // An installed kiosk only takes new settings behind the PIN, via the admin menu.
-            toast("Kiosk is al ingesteld: importeer via Beheermenu > Instellingen importeren (QR)")
+            if (System.currentTimeMillis() < MainActivity.generatorUntil || !prefs.hasPin) {
+                ConfigQr.confirmImport(this, prefs, linkConfig, source = "generator", onCancel = { openKiosk() }) { r ->
+                    if (r.ok) {
+                        MainActivity.endAdminSession = true
+                        toast(if (r.changes.isEmpty()) "Geen wijzigingen" else "Instellingen overgenomen")
+                    }
+                    openKiosk()
+                }
+            } else {
+                // Outside "Generator openen" new settings only come in behind the PIN, via the admin menu.
+                toast("Open de generator via het beheermenu (Generator openen), of scan de instel-QR-code")
+                openKiosk()
+            }
+            return
+        }
+
+        if (!authorized && linkUrl == null) {
             openKiosk()
             return
         }
 
-        if (prefs.isConfigured && !authorized && linkUrl == null) {
-            openKiosk()
-            return
-        }
-
-        buildForm(linkUrl ?: prefs.url, showUrl = linkUrl != null || prefs.isConfigured)
+        buildForm(linkUrl ?: if (prefs.usesDefaultUrl) "" else prefs.url)
         if (!authorized) askPin()
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (prefs.isConfigured) finish() else finishAffinity()
+                openKiosk()
             }
         })
     }
 
-    private fun buildForm(initialUrl: String, showUrl: Boolean) {
+    private fun buildForm(initialUrl: String) {
         val wide = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(28), dp(24), dp(32))
         }
-        page.addView(Ui.title(this, if (prefs.isConfigured) "Startadres wijzigen" else "Welkom bij ${getString(R.string.app_name)}"))
-        page.addView(Ui.body(this,
-            if (prefs.isConfigured) "Vul een nieuw startadres in of scan een instel-QR-code."
-            else "Kies een beheer-PIN. Daarna start de kiosk met $initialUrl", 16f
-        ).apply { setPadding(0, dp(6), 0, 0) })
+        page.addView(Ui.title(this, "Startadres wijzigen"))
+        page.addView(Ui.body(this, "Vul een eigen startadres in of scan een instel-QR-code. Leeg = de aanmeldsite.", 16f)
+            .apply { setPadding(0, dp(6), 0, 0) })
 
-        if (!prefs.isConfigured) {
-            // Only shown during first-run setup: once the kiosk runs, nothing explains how to leave it.
-            val help = Ui.card(this)
-            help.addView(Ui.section(this, "Kiosk verlaten – alleen voor beheerders, onthoud dit"))
-            help.addView(Ui.body(this,
-                "1. Tik 5× snel in de hoek linksonder van het scherm.\n" +
-                    "2. Voer de beheer-PIN in.\n" +
-                    "3. Kies in het beheermenu 'Kioskmodus 10 minuten verlaten'.\n\n" +
-                    if (DeviceOwner.isDeviceOwner(this@SetupActivity)) "Dit is de enige manier (device owner)."
-                    else "Losmaken kan ook door Terug en Recente apps (Overzicht) tegelijk ingedrukt " +
-                        "te houden. Android toont daar zelf een melding over.",
-                15f, Ui.TEXT
-            ))
-            page.addView(help, Ui.cardParams(this))
-        }
-
-        val urlCard = Ui.card(this).apply { visibility = if (showUrl) View.VISIBLE else View.GONE }
-        if (!showUrl) {
-            page.addView(Ui.button(this, "Ander startadres of instel-QR-code…", primary = false) {}.apply {
-                setOnClickListener { urlCard.visibility = View.VISIBLE; visibility = View.GONE }
-            }, Ui.cardParams(this))
-        }
+        val urlCard = Ui.card(this)
         page.addView(urlCard, Ui.cardParams(this))
         urlCard.addView(Ui.section(this, "Startadres (https://…)"))
-        urlField = Ui.input(this, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI, initialUrl, "https://")
+        urlField = Ui.input(this, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI, initialUrl, "leeg = de aanmeldsite")
         urlCard.addView(urlField, wide)
         urlCard.addView(Ui.gap(this, 10))
         urlCard.addView(Ui.button(this, "Instel-QR-code scannen", primary = false) {
@@ -141,7 +119,7 @@ class SetupActivity : AppCompatActivity() {
         }, wide)
 
         val pinCard = Ui.card(this)
-        val keepHint = if (prefs.isConfigured) " (leeg = huidige PIN houden)" else ""
+        val keepHint = if (prefs.hasPin) " (leeg = huidige PIN houden)" else ""
         pinCard.addView(Ui.section(this, "Beheer-PIN, 4 tot 12 cijfers$keepHint"))
         pinField = Ui.pinInput(this).also { pinCard.addView(it, wide) }
         pinCard.addView(Ui.gap(this, 10))
@@ -165,7 +143,8 @@ class SetupActivity : AppCompatActivity() {
     }
     private fun save() {
         if (!authorized) { askPin(); return }
-        val url = KioskPrefs.normalizeUrl(urlField.text.toString())
+        val typed = urlField.text.toString().trim()
+        val url = if (typed.isEmpty()) KioskPrefs.DEFAULT_URL else KioskPrefs.normalizeUrl(typed)
         if (!KioskPrefs.isValidUrl(url)) {
             toast("Vul een geldig adres in dat met https:// begint"); return
         }
@@ -180,7 +159,7 @@ class SetupActivity : AppCompatActivity() {
         prefs.url = url
         pendingUpdateUrl?.let { prefs.updateUrl = it }
         prefs.recoveryStep = 0
-        RecoveryLog(this).add("Kiosk ingesteld (startadres ${Uri.parse(url).host})")
+        RecoveryLog(this).add(if (prefs.usesDefaultUrl) "Startadres: aanmeldsite" else "Startadres gewijzigd (${Uri.parse(url).host})")
         openKiosk()
     }
 

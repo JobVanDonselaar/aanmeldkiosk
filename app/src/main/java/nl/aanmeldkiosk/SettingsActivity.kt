@@ -76,7 +76,8 @@ class SettingsActivity : AppCompatActivity() {
         host = tech
 
         card("Website")
-        val url = text("Adres van de pagina (https://…)", prefs.url, InputType.TYPE_TEXT_VARIATION_URI)
+        val url = text("Adres van de pagina (leeg = de aanmeldsite)", if (prefs.usesDefaultUrl) "" else prefs.url,
+            InputType.TYPE_TEXT_VARIATION_URI, hintText = "https://")
         val loginUser = text("Microsoft-account", prefs.loginUser,
             InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, hintText = "naam@organisatie.nl")
         hint("De tablet vult deze gebruikersnaam in bij de Microsoft-aanmelding. Wachtwoord en Authenticator blijven handwerk.")
@@ -127,7 +128,7 @@ class SettingsActivity : AppCompatActivity() {
             if (!Regex("^([01]?\\d|2[0-3]):[0-5]\\d$").matches(time)) {
                 openTech(); toast("Tijdstip moet UU:MM zijn"); return@button
             }
-            val newUrl = KioskPrefs.normalizeUrl(url.text.toString())
+            val newUrl = url.text.toString().trim().let { if (it.isEmpty()) KioskPrefs.DEFAULT_URL else KioskPrefs.normalizeUrl(it) }
             if (!KioskPrefs.isValidUrl(newUrl)) {
                 openTech(); toast("Vul een geldig adres in dat met https:// begint"); return@button
             }

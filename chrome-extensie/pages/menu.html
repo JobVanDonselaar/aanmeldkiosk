@@ -47,27 +47,15 @@
       </div>
     </section>
 
-    <section id="s-start" class="screen" hidden>
-      <h2>Welkom bij Aanmeldkiosk</h2>
-      <p class="lead">Aanmeldkiosk zet dit Chrome of Edge om in een aanmeldzuil. Kies hoe je begint.</p>
-      <div class="list">
-        <button class="item primary" id="st-pc" type="button">Deze computer instellen</button>
-        <p class="hintline">Je kiest een PIN, logt in op de aanmeldsite en past daarna de instellingen aan in de generator.</p>
-        <button class="item" id="st-qr" type="button">Instel-QR-code scannen</button>
-        <p class="hintline">Voor een tablet in de kioskhouder: je scant een QR-code die al is gemaakt. Daarna log je in op de aanmeldsite.</p>
-      </div>
-    </section>
-
     <section id="s-pin" class="screen" hidden>
       <button class="back" type="button" data-back>← Menu</button>
       <h2 id="pin-title">PIN aanpassen</h2>
       <p id="pin-lead" class="lead">Kies een nieuwe PIN van 4 cijfers.</p>
       <div id="pin-steps" hidden>
-        <p class="lead">Aanmeldkiosk zet dit Chrome of Edge om in een aanmeldzuil: de aanmeldsite staat altijd open en de instellingen zijn alleen met je PIN te wijzigen.</p>
+        <p class="lead">De aanmeldsite staat nu zoals hij is, met alleen het zelfherstel. Met een PIN zijn de instellingen beveiligd.</p>
         <ol class="steps">
-          <li><b>PIN kiezen</b> (hieronder).</li>
-          <li><b>Inloggen op de aanmeldsite.</b> Dit tabblad gaat daarheen. Log in en kies licentie, administratie en de locatie waar de tablet staat.</li>
-          <li><b>Instellingen aanpassen.</b> Daarna opent vanzelf de generator, waar je uiterlijk en gedrag kiest.</li>
+          <li><b>PIN kiezen</b> (hieronder). Daarna open je dit menu met 5 keer tikken linksonder of Ctrl+Shift+K, en de PIN.</li>
+          <li><b>Instellingen maken.</b> Na het opslaan opent de generator. Kies daar uiterlijk en gedrag en klik op <b>Toepassen in deze browser</b>.</li>
         </ol>
       </div>
       <label>Nieuwe PIN<input id="np1" type="password" inputmode="numeric" autocomplete="new-password" maxlength="4" pattern="[0-9]*"></label>

@@ -110,7 +110,7 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
   try { const r = await fetch(SITE); const t = await r.text(); if (!r.ok || !t.includes("blazor-error-ui")) throw new Error("HTTP " + r.status + ", geen testsite"); }
   catch (e) { console.log("FOUT: testsite " + SITE + " niet beschikbaar (" + e.message + "). Start chrome-extensie\\test\\serve.ps1 (en laat er niets anders op poort 8099 draaien)."); process.exit(2); }
   const gen = await serveGenerator().catch(e => { console.log("FOUT: poort " + GENPORT + " is bezet (" + e.message + ")"); process.exit(2); });
-  const proc = spawn(CHROME, [`--user-data-dir=${PROF}`, `--load-extension=${EXT}`, `--disable-extensions-except=${EXT}`, `--remote-debugging-port=${PORT}`,
+  const proc = spawn(CHROME, [`--user-data-dir=${PROF}`, `--load-extension=${EXT}`, `--disable-extensions-except=${EXT}`, `--remote-debugging-port=${PORT}`, "--host-resolver-rules=MAP aanmeldfunctie.exquise.nl 127.0.0.1:9",
     ...(process.env.HEADED ? [] : ["--headless=new"]), "--no-first-run", "--no-default-browser-check", "--window-size=1280,900", "about:blank"], { stdio: "ignore" });
   try {
     ws = new WebSocket(await connect()); await new Promise(r => ws.onopen = r);
@@ -129,14 +129,11 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     check("manifest heeft iconen", manifest.icons && ["16", "32", "48", "128"].every(k => manifest.icons[k]), JSON.stringify(manifest.icons));
     check("geen config: PIN nodig", await sw("AK.config.needsPin()"));
 
-    await sw(`chrome.storage.local.set({ testUrl: ${JSON.stringify(SITE)} })`);   // testoverride: alleen in de ontwikkelversie
+    await sw(`chrome.storage.local.set({ testUrl: ${JSON.stringify(SITE)}, testGen: "http://127.0.0.1:8098/gen.html" })`);   // testoverride: alleen in de ontwikkelversie
     // ---------------------------------------------------------------- 1. eerste start + PIN
     const beheer = await openTab("menu", `chrome-extension://${ID}/pages/menu.html`);
-    await waitFor(async () => (await ev(beheer, "!document.getElementById('s-start').hidden")), 8000);
-    check("eerste start: keuzescherm met twee knoppen", await ev(beheer, "!!document.getElementById('st-pc') && !!document.getElementById('st-qr')"));
-    await ev(beheer, "document.getElementById('st-pc').click(); true");
     await waitFor(async () => (await ev(beheer, "!document.getElementById('s-pin').hidden")), 8000);
-    check("eerste start: meteen het menu, met de opdracht een PIN in te stellen", await ev(beheer, "!document.getElementById('v-main').hidden && !document.getElementById('s-pin').hidden && !document.getElementById('first').hidden"));
+    check("eerste start: meteen 'Stel een PIN in', geen keuzescherm", await ev(beheer, "!document.getElementById('v-main').hidden && !document.getElementById('s-pin').hidden && !document.getElementById('first').hidden && !document.getElementById('s-start')"));
     await shot(beheer, "menu-eerste-start.png");
     await ev(beheer, `document.getElementById('np1').value='${PIN}';document.getElementById('np2').value='9999';true`);
     await click(beheer, "#pin-save"); await sleep(400);
@@ -150,14 +147,14 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     await shot(beheer, "menu-pagina.png");
     await click(beheer, "#go-pin"); await sleep(200);
     check("PIN aanpassen: scherm met terugknop", await ev(beheer, "!document.getElementById('s-pin').hidden && !document.querySelector('#s-pin [data-back]').hidden"));
-    // Eerste start: na de PIN gaat de kiosktab naar de aanmeldsite; de generator opent pas na het inloggen (zie e2e-eerste-start.js).
+    // Eerste PIN: daarna opent de generator met een toegangstoken (zie e2e-eerste-start.js).
     const tg = (await send("Target.getTargets")).targetInfos;
-    check("eerste PIN: generator nog niet geopend (eerst inloggen)", !tg.some(t => /jobvandonselaar\.github\.io\/aanmeldkiosk\/qr/.test(t.url)), tg.map(t => t.url).join(" | "));
+    check("eerste PIN: generator geopend met #tok=", tg.some(t => /127\.0\.0\.1:8098\/gen\.html#tok=/.test(t.url)), tg.map(t => t.url).join(" | "));
     check("aanmeldsite is vanzelf geopend in gewone Chrome (kiosktab bekend)", typeof (await sw("chrome.storage.session.get('kioskTabId').then(x=>x.kioskTabId)")) === "number");
     check("vinkje automatisch openen: standaard aan", (await sw("AK.config.load()")).autoOpen === true);
     await send("Target.closeTarget", { targetId: beheer.targetId });
     // De test maakt zelf de kiosktab: vinkje uit (kan nu, er is een PIN) en de automatisch geopende tabs sluiten.
-    await sw("AK.config.apply({v:1, autoOpen:false}, 'e2e')"); await sleep(600);
+    await sw("AK.config.apply({v:1, autoOpen:false, style:'premium'}, 'e2e')")   // stijl = zoals na 'Toepassen' in de generator; await sleep(600);
     await sw("chrome.tabs.query({}).then(ts => Promise.all(ts.filter(t => !t.url || /^http:\\/\\/localhost:8099/.test(t.url)).map(t => chrome.tabs.remove(t.id).catch(() => {}))))"); await sleep(800);
     await sw("chrome.storage.session.set({ kioskTabId: null })");
 
@@ -350,7 +347,7 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     check("vinkje aan: gesloten kiosktab wordt vanzelf heropend", !!kid1, String(kid1));
     check("heropende tab staat op de aanmeldsite", /8099/.test(await sw(`chrome.tabs.get(${kid1}).then(t => t.url || t.pendingUrl)`) || ""));
     // vinkje uit: niet meer heropenen
-    await sw("AK.config.apply({v:1, autoOpen:false}, 'e2e')"); await sleep(600);
+    await sw("AK.config.apply({v:1, autoOpen:false, style:'premium'}, 'e2e')")   // stijl = zoals na 'Toepassen' in de generator; await sleep(600);
     await sw(`chrome.tabs.remove(${kid1})`); await sleep(2500);
     const kid2 = await sw("chrome.storage.session.get('kioskTabId').then(x=>x.kioskTabId)");
     const n2 = await sw("chrome.tabs.query({}).then(ts => ts.filter(t => /8099/.test(t.url||'')).length)");

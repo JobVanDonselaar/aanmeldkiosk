@@ -94,7 +94,6 @@ class MainActivity : AppCompatActivity() {
         override fun onReceive(context: android.content.Context, intent: Intent) {
             if (!ManagedConfig.apply(this@MainActivity, prefs)) return
             KioskPrefs.applyOrientation(this@MainActivity, prefs.orientation)
-            if (!prefs.isConfigured) return
             if (scriptsStale()) recreateWebView()
             loadHome("beheerde configuratie gewijzigd")
         }
@@ -192,10 +191,8 @@ class MainActivity : AppCompatActivity() {
         removeLegacyLoginData()
         buildLayout()
         refreshUpdateBadge()
-        if (!prefs.isConfigured) {
-            if (prefs.hasPin) showScanScreen() else openWizard()
-            return
-        }
+        // First start: no wizard. The check-in site opens as it is (with the robustness fixes); the
+        // admin sets a PIN via 5 taps bottom-left, and only then is the screen pinned.
         retryAdjustments("app gestart", reload = false)
         createWebView()
         loadHome("app gestart")
@@ -241,14 +238,12 @@ class MainActivity : AppCompatActivity() {
             log.add("Kiosk weer gestart")
         }
 
-        if (!prefs.isConfigured) {
-            if (prefs.hasPin) showScanScreen() else openWizard()
-            return
-        }
-        if (scanScreen != null) { recreate(); return }
-        if (WizardActivity.pendingHomeSetup) {
-            WizardActivity.pendingHomeSetup = false
-            becomeHome()
+        if (endAdminSession) {
+            // Settings were taken over from the generator: the admin session is over, lock again.
+            endAdminSession = false
+            adminUnlockedUntil = 0
+            generatorUntil = 0
+            if (homeWish()) { becomeHome(); return }
         }
         if (webView == null || scriptsStale()) {
             val first = webView == null
@@ -300,7 +295,8 @@ class MainActivity : AppCompatActivity() {
             homeReleased = false
             DeviceOwner.syncHome(this)
         }
-        if (prefs.lockTask && !adminSession) KioskPolicy.enterLockTask(this)
+        // Without a PIN nobody could get out again, so nothing is pinned until one is set.
+        if (prefs.lockTask && prefs.hasPin && !adminSession) KioskPolicy.enterLockTask(this)
     }
 
     private fun hideSystemBars() {
@@ -1212,7 +1208,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showPinDialog() {
+        if (!prefs.hasPin) { askNewPin(); return }
         Ui.askPin(this, "Beheer", null, onSuccess = { showAdminMenu() })
+    }
+
+    /** First time in the admin menu: choose a PIN; from then on the kiosk is pinned and needs it. */
+    private fun askNewPin() {
+        Ui.askNewPin(this, onSaved = { pin ->
+            prefs.pin = pin
+            log.add("Beheer-PIN ingesteld")
+            showAdminMenu()
+            applyLockTask()
+        })
     }
 
     /** The update notice: staff tap it, enter the PIN and get the update offer (nothing else). */
@@ -1239,7 +1246,11 @@ class MainActivity : AppCompatActivity() {
         val main = mutableListOf(
             MenuItem("Kiosk verlaten", "Naar Android. Terug: tik op het app-icoon") { leaveToAndroidHome() },
             MenuItem("Instel-QR-code scannen", "Instellingen laden van een QR-code") { scanConfig() },
+            MenuItem("Generator openen", "Instellingen maken in Chrome; kiosk ${GENERATOR_MS / 60_000} min open") { openGenerator() },
         )
+        if (!DeviceOwner.isDeviceOwner(this) && !prefs.homeByAdmin) {
+            main += MenuItem("Kiosk als startscherm", "Start vanzelf na herstart en na de Home-knop") { becomeHome() }
+        }
         if (prefs.siteAdjustments) main += MenuItem("Menu van de aanmeldsite", "Locatie, licentie of praktijk opnieuw kiezen") {
             openSitePage("/Maintenance/Info")
         }
@@ -1297,7 +1308,6 @@ class MainActivity : AppCompatActivity() {
         }
         sections += "Instellingen" to listOf(
             MenuItem("Instellingen", "Tablet, herstel, updates") { startActivity(Intent(this, SettingsActivity::class.java)) },
-            MenuItem("Wizard opnieuw doorlopen") { openWizard(rerun = true) },
             MenuItem("Startadres wijzigen") { openSetup(authorized = true) },
             MenuItem("QR-code van deze tablet tonen", "Om een volgende tablet hetzelfde in te stellen") { showExportQr() },
             MenuItem("Instellingen opslaan als bestand") { exportConfigFile() },
@@ -1371,9 +1381,7 @@ class MainActivity : AppCompatActivity() {
         val changed = importedChanges
         importedChanges = false
         Toast.makeText(this, if (!changed) "Geen wijzigingen" else "Instellingen geïmporteerd", Toast.LENGTH_LONG).show()
-        if (scanScreen != null) {
-            if (prefs.isConfigured) { if (homeWish()) WizardActivity.pendingHomeSetup = true; recreate() }
-        } else if (changed) {
+        if (changed) {
             applyConfigChange("instellingen geïmporteerd")
             if (homeWish()) becomeHome()
         }
@@ -1512,7 +1520,6 @@ class MainActivity : AppCompatActivity() {
     /** Makes imported settings take effect: rebuild the page if needed and re-apply the kiosk lock. */
     private fun applyConfigChange(reason: String) {
         KioskPrefs.applyOrientation(this, prefs.orientation)
-        if (!prefs.isConfigured) return
         if (webView == null || scriptsStale()) recreateWebView()
         loadHome(reason)
         applyLockTask()
@@ -1975,8 +1982,8 @@ var v=localStorage.getItem(k);n+=k.length+v.length;if(n>262144)return null;o[k]=
      * Leaves kiosk mode for 10 minutes and opens an Android settings screen. As device owner
      * the fixed home screen is released too, so the normal launcher is reachable.
      */
-    private fun leaveKiosk(target: Intent, releaseHome: Boolean = false) {
-        adminUnlockedUntil = System.currentTimeMillis() + 10 * 60_000L
+    private fun leaveKiosk(target: Intent, releaseHome: Boolean = false, unlockMs: Long = 10 * 60_000L) {
+        adminUnlockedUntil = System.currentTimeMillis() + unlockMs
         KioskPolicy.exitLockTask(this)
         if (DeviceOwner.isDeviceOwner(this)) {
             DeviceOwner.setHome(this, false)
@@ -2040,45 +2047,19 @@ var v=localStorage.getItem(k);n+=k.length+v.length;if(n>262144)return null;o[k]=
         }
     }
 
-    private var scanScreen: View? = null
-
-    /**
-     * Shown instead of the wizard when an admin PIN exists but there is no start address (for example
-     * after an update from a version with a built-in address): scan a setup QR code, or open the admin menu.
-     */
-    private fun showScanScreen() {
-        if (scanScreen != null) return
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setBackgroundColor(Color.WHITE)
-            isClickable = true
-            setPadding(dp(32), dp(32), dp(32), dp(32))
-        }
-        box.addView(Ui.title(this, "Scan de instel-QR-code"))
-        box.addView(Ui.body(this, "Deze kiosk heeft nog geen startadres. Scan de instel-QR-code om de kiosk in te richten.", 17f, Ui.TEXT).apply {
-            gravity = Gravity.CENTER
-            setPadding(0, dp(12), 0, dp(24))
-        })
-        box.addView(Ui.button(this, "Scan instel-QR-code", primary = true) { scanConfig() },
-            LinearLayout.LayoutParams(dp(360), ViewGroup.LayoutParams.WRAP_CONTENT))
-        box.addView(Ui.gap(this, 12))
-        box.addView(Ui.button(this, "Beheer (PIN)", primary = false) { showPinDialog() },
-            LinearLayout.LayoutParams(dp(360), ViewGroup.LayoutParams.WRAP_CONTENT))
-        root.addView(box, 0, FrameLayout.LayoutParams(MATCH, MATCH))
-        scanScreen = box
-    }
-
-    private fun openWizard(rerun: Boolean = false) {
-        if (rerun) WizardActivity.grantUntil = System.currentTimeMillis() + 60_000L
-        startActivity(Intent(this, WizardActivity::class.java))
-        if (!prefs.isConfigured) finish()
-    }
-
     private fun openSetup(authorized: Boolean) {
         if (authorized) SetupActivity.adminGrantUntil = System.currentTimeMillis() + 60_000L
         startActivity(Intent(this, SetupActivity::class.java))
-        if (!prefs.isConfigured) finish()
+    }
+
+    /**
+     * Opens the generator in the browser with the kiosk released for [GENERATOR_MS]. In that window
+     * its "Instellen op deze tablet" link is accepted (SetupActivity shows the changes first).
+     */
+    private fun openGenerator() {
+        generatorUntil = System.currentTimeMillis() + GENERATOR_MS
+        leaveKiosk(Intent(Intent.ACTION_VIEW, Uri.parse(GENERATOR_URL)), unlockMs = GENERATOR_MS)
+        Toast.makeText(this, "Generator: tik op 'Instellen op deze tablet' om de instellingen over te nemen", Toast.LENGTH_LONG).show()
     }
 
     private fun confirmRemoveDeviceOwner() {
@@ -2096,6 +2077,12 @@ var v=localStorage.getItem(k);n+=k.length+v.length;if(n>262144)return null;o[k]=
     }
 
     companion object {
+        /** Until when a setup link from the generator is accepted (set by "Generator openen", behind the PIN). */
+        @Volatile var generatorUntil = 0L
+        /** Set by SetupActivity after taking over the generator's settings: lock again on return. */
+        @Volatile var endAdminSession = false
+        const val GENERATOR_URL = "https://jobvandonselaar.github.io/aanmeldkiosk/qr/"
+        private const val GENERATOR_MS = 15 * 60_000L
         private const val TAG = "Aanmeldkiosk"
         private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         private const val LOAD_TIMEOUT_MS = 60_000L

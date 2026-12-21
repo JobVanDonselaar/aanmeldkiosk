@@ -7,7 +7,7 @@ hetzelfde zelfherstel en dezelfde PIN-beveiliging als in de app. Alle instelling
 alleen een klein menu met PIN: instellingen toepassen, een paar acties en het logboek.
 
 > **Status:** de extensie (id `jaifgeppkfmefpojffmgnkamobaebkbj`) staat in de Chrome Web Store als *niet vermeld*:
-> versie 1.1.0 is gepubliceerd; 1.2.0 (klein menu, geen bewerkmodus meer) is ingediend ter beoordeling. 1.3.0 (aanmeldsite altijd open, groen icoon, generator achter de PIN, siteinstellingen uitlezen) is in ontwikkeling. Het Chrome-beleid installeert hem via de Web Store.
+> versie 1.1.0 is gepubliceerd; 1.2.0 (klein menu, geen bewerkmodus meer) is ingediend ter beoordeling. 1.3.0 (aanmeldsite altijd open, groen icoon, generator achter de PIN, siteinstellingen uitlezen) is in ontwikkeling. 1.6.0: eerste start toont de originele aanmeldsite; na de eerste PIN opent de generator. Het Chrome-beleid installeert hem via de Web Store.
 > Uitgepakt laden (zie [Installeren](#installeren)) is alleen bedoeld om te testen.
 
 ## Wat heb je nodig?
@@ -73,9 +73,9 @@ tijd ondersteunen; vervang de tablet op tijd als Chrome dat stopt.
 4. **Handmatig nog:** *Draaivergrendeling* aan, *Tabletmodus* uit, actieve uren voor Windows Update
    (bijvoorbeeld 6:00 tot 22:00) en het aanraaktoetsenbord. Start de tablet opnieuw op: hij meldt
    vanzelf aan als *Kiosk* en Chrome start schermvullend op het startadres.
-5. **Eerste instelling.** Maak de instellingen in de generator en kies **Toepassen in deze browser** (zie
-   [Instellingen aanpassen](#instellingen-aanpassen)). Of tik vijf keer in de hoek linksonder van de pagina of druk Ctrl+Shift+K:
-   het **menu** opent. Is er nog geen PIN, dan vraagt het menu eerst om een PIN.
+5. **Eerste instelling.** Tik vijf keer in de hoek linksonder van de pagina of druk Ctrl+Shift+K. Is er nog geen PIN, dan kies je er een;
+   daarna opent de generator. Maak daar de instellingen en kies **Toepassen in deze browser** (zie
+   [Instellingen aanpassen](#instellingen-aanpassen)).
 
 ### De PIN: precies 4 cijfers
 
@@ -106,14 +106,16 @@ Zet het uit op een computer waar je alleen de instellingen maakt en waar niet aa
 **Het icoon van de extensie** is **blauw**, en wordt **groen** zodra de aangepaste instellingen actief zijn op de aanmeldsite. Het blijft blauw als de
 aanmeldsite niet open is, bij de originele weergave of als de aanpassingen tijdelijk uit staan.
 
-**De eerste keer: kies hoe je begint.** Na het installeren opent een tabblad met twee knoppen.
+**De eerste keer (sinds 1.6.0): de aanmeldsite zoals hij is.** Na het installeren opent de extensie meteen de aanmeldsite, zonder
+welkomtabblad. Je ziet de site **origineel**: geen stijl, geen eigen teksten. Wel werken het zelfherstel en de extra robuuste werking. Pas als er
+instellingen uit de generator, een QR-code, een bestand of het Chrome-beleid zijn toegepast (ze bevatten altijd een stijl), gaat de vormgeving aan
+en wordt het icoon groen.
 
-*Deze computer instellen* (drie stappen):
-1. **PIN kiezen.** Een PIN van 4 cijfers, met een korte uitleg.
-2. **Inloggen op de aanmeldsite.** Na *PIN opslaan* gaat dat tabblad naar de aanmeldsite en wordt daar de kiosktab. Onderin staat een balkje: log in en kies licentie, administratie en de locatie waar de tablet staat. Het balkje staat alleen op de aanmeldsite zelf, niet op de inlogpagina van Microsoft.
-3. **Instellingen aanpassen.** Zodra je bent ingelogd en een licentie en locatie hebt gekozen, opent de **generator** vanzelf in een nieuw tabblad, eenmalig, zonder tweede PIN-vraag. De generator leest meteen de instellingen en het logo van de aanmeldsite. Na *Toepassen in deze browser* laadt de aanmeldsite opnieuw met de eigen instellingen en wordt het icoon groen.
-
-*Instel-QR-code scannen* (voor een tablet in de kioskhouder): je scant eerst de QR-code die al is gemaakt. Zit er een PIN in de code, dan vraagt de extensie er geen meer; anders kies je meteen een PIN. De instellingen worden zonder extra menu toegepast. Daarna opent de aanmeldsite met de melding om in te loggen en licentie, administratie en locatie te kiezen. De generator opent in deze route nooit vanzelf.
+**PIN instellen en de generator.** Tik vijf keer in de hoek linksonder (of Ctrl+Shift+K, of de extensieknop). Zonder PIN vraagt het menu meteen
+een **PIN van 4 cijfers**. Na *PIN opslaan* opent de **generator** met een toegangstoken (geen tweede PIN-vraag): in een nieuw tabblad terwijl de
+kiosktab op de aanmeldsite blijft, of in de schermvullende kioskstand in de kiosktab zelf. Log op de aanmeldsite in en kies licentie, administratie
+en locatie als dat nog niet is gedaan; de generator leest dan de instellingen en het logo uit. Kies **Toepassen in deze browser**: de aanmeldsite
+laadt opnieuw met de eigen instellingen. Een QR-code scannen kan in het menu bij *Instellingen toepassen* of in de generator (*Inlezen*, webcam).
 
 Vanaf dat moment kom je in deze browser **nooit meer zonder PIN** bij het menu of de generator; zelf de generator openen vraagt wel de PIN.
 

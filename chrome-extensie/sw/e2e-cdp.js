@@ -58,7 +58,7 @@ async function waitFor(fn, ms, label) { const end = Date.now() + ms; let v; whil
 const logText = () => sw("AK.log.read()");
 
 (async () => {
-  const proc = spawn(CHROME, [`--user-data-dir=${PROF}`, `--load-extension=${EXT}`, `--disable-extensions-except=${EXT}`, `--remote-debugging-port=${PORT}`,
+  const proc = spawn(CHROME, [`--user-data-dir=${PROF}`, `--load-extension=${EXT}`, `--disable-extensions-except=${EXT}`, `--remote-debugging-port=${PORT}`, "--host-resolver-rules=MAP aanmeldfunctie.exquise.nl 127.0.0.1:9",
     ...(process.env.HEADED ? [] : ["--headless=new"]), "--no-first-run", "--no-default-browser-check", "--window-size=1280,900", "about:blank"], { stdio: "ignore" });
   try {
     ws = new WebSocket(await connect());
@@ -74,7 +74,7 @@ const logText = () => sw("AK.log.read()");
     check("service worker geladen", await sw("typeof AK === 'object' && !!AK.config && !!AK.page && typeof SW === 'object'"));
 
     // configuratie
-    const r = await sw(`chrome.storage.local.set({ testUrl: ${JSON.stringify(SITE)} }).then(() => AK.pin.hash('1234')).then(h => AK.config.apply({v:1, pin:h, profile:'blazor-aanmelden', reloadAttempts:1, softCleanAttempts:1, autoFullWipe:true, escalationMin:10, nightly:'03:00', autoOpen:false}, 'test'))`);
+    const r = await sw(`chrome.storage.local.set({ testUrl: ${JSON.stringify(SITE)} }).then(() => AK.pin.hash('1234')).then(h => AK.config.apply({v:1, pin:h, profile:'blazor-aanmelden', reloadAttempts:1, softCleanAttempts:1, autoFullWipe:true, escalationMin:10, nightly:'03:00', autoOpen:false, style:'premium'}, 'test'))`);
     check("config toegepast", r && r.ok, JSON.stringify(r && r.changes));
     await sleep(800);
     check("idle-alarm gezet", await sw("chrome.alarms.getAll().then(a => a.map(x => x.name).join(','))").then(x => /idle/.test(x)), await sw("chrome.alarms.getAll().then(a => a.map(x => x.name + ':' + x.periodInMinutes).join(','))"));

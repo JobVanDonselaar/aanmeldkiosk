@@ -958,7 +958,7 @@
   <div class="scrim" id="scrim"></div>
   <aside class="drawer" id="drawer" role="dialog" aria-label="Instel-QR-code">
     <section id="result">
-      <h2>Instel-QR-code <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Scan in de app: eerste start › <b>Scan instel-QR-code</b>, of Beheermenu › <b>Instellingen importeren (QR)</b>. Het bestand (.akcfg) open je via Beheermenu › Instellingen importeren uit bestand; dat heeft geen groottebeperking. Klik op een code om hem groot te tonen.</span></span>
+      <h2>Instel-QR-code <span class="info" tabindex="0" aria-label="Uitleg">i<span class="tip" role="tooltip">Scan in de app: tik 5 keer in de hoek linksonder, voer de PIN in (de eerste keer kies je er een) en kies <b>Instel-QR-code scannen</b>. Het bestand (.akcfg) open je via Beheermenu › Meer opties › Instellingen laden uit bestand; dat heeft geen groottebeperking. Klik op een code om hem groot te tonen.</span></span>
         <button type="button" class="ic x" id="bClose" aria-label="Sluiten"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></h2>
       <div class="hb" id="cfgHalf">
         <figure class="qrTile"><canvas id="qr" width="340" height="340" aria-label="Instel-QR-code"></canvas></figure>
@@ -973,7 +973,7 @@
       </div>
       <div class="noprint" id="devBox" hidden>
         <a id="devApply" href="#" aria-disabled="true">Instellen op deze tablet</a>
-        <p id="devHint">Opent de Aanmeldkiosk-app op dit apparaat met deze instellingen. Werkt als de app nieuw is of nog niet is ingesteld. Nog geen app? <a id="devApk" href="https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest">Download eerst de app</a>. Is de app al ingesteld, tik dan op <b>Bestand</b> en open dat via Beheermenu › Instellingen importeren uit bestand. Voor een andere tablet scan je de QR-code.</p>
+        <p id="devHint">Zet deze instellingen in de Aanmeldkiosk-app op dit apparaat; de app toont eerst wat er verandert. Heeft de app al een PIN, open de generator dan vanuit de app: Beheermenu › <b>Generator openen</b> (werkt 15 minuten). Nog geen app? <a id="devApk" href="https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest">Download eerst de app</a>. Voor een andere tablet scan je de QR-code.</p>
       </div>
       <div class="ext noprint" id="extBox">
         <button id="extApply" type="button" title="Zet deze instellingen direct in de Aanmeldkiosk-extensie in deze Chrome en laadt de aanmeldsite opnieuw. Is de PIN hier al ingevoerd, dan vraagt de extensie er niet nog een keer om.">Toepassen in deze browser</button>
@@ -1031,7 +1031,7 @@
     <h4>Instellen op de Android-tablet</h4>
     <ul>
       <li>Installeer de app via de downloadlink linksboven.</li>
-      <li>Kies in de app <b>Scan instel-QR-code</b> en scan de <b>QR-code</b> onderin.</li>
+      <li>De app toont eerst de aanmeldsite zoals hij is. Tik 5 keer in de hoek linksonder, kies een PIN en tik <b>Instel-QR-code scannen</b>; scan de <b>QR-code</b> onderin.</li>
       <li>Eén code werkt voor meerdere tablets; maak een aparte code per afwijkende locatie of PIN.</li>
     </ul>
     <h4>Bewaren en delen</h4>
@@ -1056,7 +1056,7 @@
         <div id="apk"><ol>
           <li>Scan de code, of open de downloadlink op de tablet.</li>
           <li>Sta <b>onbekende apps</b> toe en tik op <b>Installeren</b>.</li>
-          <li>Open de app en kies <b>Scan instel-QR-code</b>.</li>
+          <li>Open de app, tik 5 keer linksonder, kies een PIN en tik <b>Instel-QR-code scannen</b>.</li>
         </ol></div>
       </div>
       <a id="apkMain" href="https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest">Aanmeldkiosk downloaden</a>
@@ -3231,7 +3231,7 @@ $("siteGo").onclick = async () => {
   try { const id = await extConnect(), r = await extSendTo(id, { t: "showSite", token: extTok }); if (r && r.needPin) { setExtTok(""); pinGateAsk("Voer de PIN opnieuw in."); } } catch (e) { $("extStat").textContent = e.message; }
 };
 // Eén versienummer voor generator, extensie en Android-app (zie AGENTS.md).
-const GEN_VERSION = "1.4.3";
+const GEN_VERSION = "1.6.0";
 $("genVer").textContent = GEN_VERSION;
 function extOpen(open) { $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); }
 $("extBar").onclick = () => extOpen($("extDetail").hidden);
