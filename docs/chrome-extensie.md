@@ -1,6 +1,9 @@
 # Aanmeldkiosk op een Windows-tablet (Chrome-extensie)
 
-> **Proof of concept (testversie).** Werkt alles goed, dan volgt mogelijk later publicatie in de officiële store.
+> **Testversie: nog niet ondersteund door de standaard helpdesk.** Vragen of hulp? Neem contact op met
+> **Job van Donselaar**, niet met de helpdesk.
+>
+> Werkt alles goed, dan volgt mogelijk later publicatie in de officiële store.
 
 > **Let op:** de standaard is de **Android-app** (zie de [README](../README.md#in-5-minuten-klaar)). Een Windows-tablet is minder
 > gangbaar voor een aanmeldzuil; kies deze route alleen als de tablet er al is. De generator voor aanvullende

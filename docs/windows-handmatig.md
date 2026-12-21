@@ -1,5 +1,8 @@
 # Windows-kiosk met de hand instellen (zonder script)
 
+> **Testversie: nog niet ondersteund door de standaard helpdesk.** Vragen of hulp? Neem contact op met
+> **Job van Donselaar**, niet met de helpdesk.
+
 Voor systeembeheerders die **geen PowerShell-script mogen draaien**, of die een deel van de kiosk al zelf
 regelen (Groepsbeleid, Intune, een vaste Windows-image). Hier staat per onderdeel wat de wizard
 (`windows\Aanmeldkiosk-Windows.cmd`, knop *Herstarten met beheerdersrechten*) of `installeer-kiosk.ps1` doet, zodat je het ook met de hand of via je eigen beheer

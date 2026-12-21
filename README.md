@@ -2,8 +2,11 @@
 
 **Een betrouwbare aanmeldzuil in de wachtkamer – die gewoon blijft werken.**
 
-> **Proof of concept (testversie).** Aanmeldkiosk wordt eerst getest bij praktijken waar deze problemen spelen.
-> Werkt alles goed, dan volgt mogelijk later publicatie in de officiële store.
+> **Testversie: nog niet ondersteund door de standaard helpdesk.** Vragen of hulp? Neem contact op met
+> **Job van Donselaar**, niet met de helpdesk.
+>
+> Aanmeldkiosk wordt eerst getest bij praktijken waar deze problemen spelen. Werkt alles goed, dan volgt
+> mogelijk later publicatie in de officiële store.
 
 Aanmeldkiosk maakt van een gewone Android-tablet een robuuste aanmeldzuil. De app toont de
 aanmeldpagina van je praktijk schermvullend, liggend of staand, en houdt hem de hele dag in de
