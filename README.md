@@ -38,11 +38,13 @@ is alleen nodig voor eigen vormgeving en instellingen.
 
 ### 1. Download de app
 
-Open op de tablet de pagina met de nieuwste versie:
+Open op de tablet deze link; de download van de nieuwste versie start meteen:
 
-**➜ [Nieuwste versie downloaden](https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest)**
+**➜ [Aanmeldkiosk downloaden](https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest/download/Aanmeldkiosk.apk)**
 
-Tik onder *Assets* op **`Aanmeldkiosk-…apk`**.
+`https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest/download/Aanmeldkiosk.apk` wijst altijd naar de
+nieuwste versie. Liever eerst de releasenotes lezen? Die staan op de
+[pagina met de nieuwste versie](https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest).
 
 ### 2. Installeer de app
 

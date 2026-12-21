@@ -75,7 +75,8 @@ else { $apkUrl = $apkName }  # relatief: naast het json-bestand
 $manifest = [ordered]@{ versionCode = $code; versionName = $name; apkUrl = $apkUrl; sha256 = $sha }
 [IO.File]::WriteAllText((Join-Path (Resolve-Path $out) "version.json"),
     ($manifest | ConvertTo-Json), (New-Object Text.UTF8Encoding($false)))
-$assets = @((Join-Path $out $apkName), (Join-Path $out "version.json"))
+# Ook als Aanmeldkiosk.apk (vaste naam): .../releases/latest/download/Aanmeldkiosk.apk wijst zo altijd naar de nieuwste versie.
+$assets = @((Join-Path $out $apkName), (Join-Path $out "version.json"), "dist\Aanmeldkiosk.apk")
 Write-Host "Klaar: $out\$apkName en $out\version.json (sha256 $sha)"
 
 if ($NoGitHub) { return }

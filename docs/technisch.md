@@ -194,6 +194,8 @@ Nieuwe versies staan als [release op GitHub](https://github.com/JobVanDonselaar/
 De app kijkt standaard op
 `https://github.com/JobVanDonselaar/aanmeldkiosk/releases/latest/download/version.json`
 (aan te passen in *Instellingen > Update-adres* of via MDM `update_url`; leeg = updates uit).
+Sinds 1.6.0 staat de APK in elke release ook onder de vaste naam `Aanmeldkiosk.apk` (`publiceer-update.ps1` uploadt hem
+mee). `…/releases/latest/download/Aanmeldkiosk.apk` is daardoor een directe downloadlink naar de nieuwste versie.
 
 De app zoekt alleen als er minstens 15 minuten niemand het scherm heeft aangeraakt. Een gevonden
 update toont bovenin een kleine melding (*↑ Update beschikbaar*); een tik daarop vraagt de PIN en
