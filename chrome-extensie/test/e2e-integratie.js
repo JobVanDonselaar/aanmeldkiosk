@@ -147,9 +147,9 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     await shot(beheer, "menu-pagina.png");
     await click(beheer, "#go-pin"); await sleep(200);
     check("PIN aanpassen: scherm met terugknop", await ev(beheer, "!document.getElementById('s-pin').hidden && !document.querySelector('#s-pin [data-back]').hidden"));
-    // Eerste PIN: daarna opent de generator met een toegangstoken (zie e2e-eerste-start.js).
+    // Sinds 1.6.1: na de eerste PIN het menu; de generator opent niet vanzelf (zie e2e-eerste-start.js).
     const tg = (await send("Target.getTargets")).targetInfos;
-    check("eerste PIN: generator geopend met #tok=", tg.some(t => /127\.0\.0\.1:8098\/gen\.html#tok=/.test(t.url)), tg.map(t => t.url).join(" | "));
+    check("eerste PIN: generator opent niet vanzelf", !tg.some(t => /127\.0\.0\.1:8098\/gen\.html/.test(t.url)), tg.map(t => t.url).join(" | "));
     check("aanmeldsite is vanzelf geopend in gewone Chrome (kiosktab bekend)", typeof (await sw("chrome.storage.session.get('kioskTabId').then(x=>x.kioskTabId)")) === "number");
     check("vinkje automatisch openen: standaard aan", (await sw("AK.config.load()")).autoOpen === true);
     await send("Target.closeTarget", { targetId: beheer.targetId });
@@ -289,8 +289,8 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     await reattach(site); await waitFor(async () => (await ev(site, "!document.getElementById('v-pin').hidden")), 6000);
     await typePin(site, PIN); await waitFor(async () => (await ev(site, "!document.getElementById('v-main').hidden")), 6000);
     const btns = await ev(site, "[...document.querySelectorAll('#s-menu button')].map(b=>b.textContent.trim()).join(' | ')");
-    check("menu: PIN aanpassen, toepassen, generator, 6 acties, info; geen Alles wissen/Naar het startadres/Importeren-plakken",
-      ["PIN aanpassen", "Instellingen toepassen", "Openen in generator", "Originele weergave", "Cache wissen", "Sitegegevens wissen", "Menu van de aanmeldsite", "Pagina herladen", "Chrome herstarten", "Info en logboek"].every(x => btns.includes(x))
+    check("menu: generator, QR scannen, PIN aanpassen, toepassen, 6 acties, info; geen Alles wissen/Naar het startadres/Importeren-plakken",
+      ["Generator openen", "QR-code scannen", "PIN aanpassen", "Instellingen toepassen", "Originele weergave", "Cache wissen", "Sitegegevens wissen", "Menu van de aanmeldsite", "Pagina herladen", "Chrome herstarten", "Info en logboek"].every(x => btns.includes(x))
       && !/Alles wissen|Naar het startadres|Plakken|Exporteren/.test(btns), btns);
     await shot(site, "menu-pagina-acties.png");
     await click(site, "#go-apply"); await sleep(300);

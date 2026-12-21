@@ -5,7 +5,6 @@
  * acties, generator, info en logboek. Afspraken: ../lib/berichten.md. Alle tekst via textContent.
  */
 (function () {
-  const GENERATOR_URL = "https://jobvandonselaar.github.io/aanmeldkiosk/qr/";
   const IDLE_MS = 3 * 60 * 1000;          // pagina in de kiosktab: terug naar aanmelden na 3 min zonder aanraking
   const PASS_KEY = "menuPass", PASS_MS = 15000;
   const $ = id => document.getElementById(id);
@@ -121,6 +120,14 @@
     box.checked = AK.config.autoOpenOn(cfg);
     box.disabled = !has;                 // zonder PIN kan het niet uit
     $("auto-note").hidden = has;
+    const f = await send({ t: "getFullscreen" });
+    $("full-on").checked = !!(f && f.fullscreen);
+    $("full-on").disabled = !has;
+  }
+  async function toggleFull() {
+    const want = $("full-on").checked, r = await send({ t: "setFullscreen", on: want });
+    if (!r || !r.ok) { toast("Opslaan is niet gelukt.", true); return refreshAuto(); }
+    toast(want ? "Volledig scherm staat aan." : "Volledig scherm staat uit.");
   }
   async function toggleAuto() {
     const box = $("auto-open"), want = box.checked;
@@ -166,10 +173,9 @@
     // Eerste keer: na de PIN opent de generator (zonder tweede PIN-vraag).
     if (wasFirst && !pendingDoc) {
       await send({ t: "firstStart" });
-      if (popup) { window.close(); return; }
     } else await send({ t: "action", a: "applyConfig" });
     screen(pendingDoc ? "apply" : "menu");
-    toast(wasFirst && !pendingDoc ? "PIN opgeslagen. De generator is geopend." : "PIN opgeslagen.");
+    toast(wasFirst && !pendingDoc ? "PIN opgeslagen. Kies hieronder wat je wilt instellen." : "PIN opgeslagen.");
     refreshAuto();
   }
 
@@ -281,10 +287,10 @@
 
   // ------------------------------------------------------------ generator
   async function openGenerator() {
-    const url = GENERATOR_URL + "#ak=" + await AK.config.encode(await AK.config.exportDoc());
-    if (popup) { chrome.tabs.create({ url }); window.close(); return; }
-    if (!await confirmDlg("De instellingen worden in de generator geopend. U verlaat dan deze pagina. Doorgaan?")) return;
-    location.href = url;
+    const ak = await AK.config.encode(await AK.config.exportDoc());
+    const r = await send({ t: "openGenerator", ak });
+    if (!r || !r.ok) return toast("De generator kon niet worden geopend.", true);
+    if (popup) window.close();
   }
 
   // ------------------------------------------------------------ info en logboek
@@ -351,8 +357,10 @@
   // ------------------------------------------------------------ koppelen
   function wire() {
     $("auto-open").onchange = toggleAuto;
+    $("full-on").onchange = toggleFull;
     $("go-pin").onclick = () => showPinForm(false);
     $("go-apply").onclick = () => screen("apply");
+    $("go-scan").onclick = () => { screen("apply"); startScan(); };
     $("go-info").onclick = () => screen("info");
     $("pin-save").onclick = savePin;
     q(document, "[data-back]").forEach(b => b.addEventListener("click", () => firstRun ? closeMenu() : screen("menu")));

@@ -36,7 +36,7 @@ Aanmeldkiosk maakt van een Windows-tablet een aanmeldzuil voor een praktijk of w
 • Groen icoon als eigen instellingen actief zijn
 • Beheer met een PIN van 4 cijfers
 • Herlaadt bij storingen en houdt het scherm aan
-• Eerste start toont de aanmeldsite zoals hij is; na het kiezen van een PIN opent de generator
+• Eerste start toont de aanmeldsite zoals hij is; na het kiezen van een PIN: volledig scherm, QR-code scannen of de generator
 
 Voor wie: beheerders van tablets met een vaste aanmeldpagina.
 

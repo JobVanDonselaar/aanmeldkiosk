@@ -18,6 +18,7 @@ import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 
@@ -216,24 +217,26 @@ object Ui {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(ctx, 24), dp(ctx, 4), dp(ctx, 24), 0)
         }
-        box.addView(body(ctx, "Kies een PIN van 4 tot 12 cijfers en schrijf hem op een veilige plek op. " +
-            "Daarna wordt het scherm vastgezet. Terug in het beheermenu: tik 5 keer snel in de hoek " +
-            "linksonder (of houd de hoek 3 seconden ingedrukt) en voer de PIN in.").apply { setPadding(0, 0, 0, dp(ctx, 12)) })
-        val first = pinInput(ctx)
+        box.addView(body(ctx, "Kies 4 tot 12 cijfers en schrijf de PIN op. Terug in het beheermenu: " +
+            "tik 5 keer snel linksonder en voer de PIN in.").apply { setPadding(0, 0, 0, dp(ctx, 12)) })
+        val first = pinInput(ctx).apply { imeOptions = EditorInfo.IME_ACTION_NEXT }
         box.addView(first, WIDE)
         box.addView(body(ctx, "Herhaal de PIN", 14f).apply { setPadding(0, dp(ctx, 10), 0, dp(ctx, 4)) })
-        val repeat = pinInput(ctx)
+        val repeat = pinInput(ctx).apply { imeOptions = EditorInfo.IME_ACTION_DONE }
         box.addView(repeat, WIDE)
         val error = body(ctx, "", 14f, DANGER).apply { setPadding(0, dp(ctx, 8), 0, 0); visibility = View.GONE }
         box.addView(error)
         val dialog = AlertDialog.Builder(ctx)
             .setTitle("Beheer-PIN instellen")
-            .setView(box)
+            // In een ScrollView: met het toetsenbord open (telefoon) blijft het tweede veld bereikbaar.
+            .setView(ScrollView(ctx).apply { isFillViewport = true; addView(box) })
             .setCancelable(false)
             .setPositiveButton("PIN opslaan", null)
             .setNegativeButton("Annuleren", null)
             .create()
-        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        dialog.window?.setSoftInputMode(
+            WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+        )
         dialog.setOnShowListener {
             val submit = {
                 val pin = first.text.toString().trim()
@@ -246,6 +249,7 @@ object Ui {
                 else { error.text = msg; error.visibility = View.VISIBLE; repeat.setText("") }
             }
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { submit() }
+            first.setOnEditorActionListener { _, _, _ -> repeat.requestFocus(); true }
             repeat.setOnEditorActionListener { _, _, _ -> submit(); true }
             first.requestFocus()
         }

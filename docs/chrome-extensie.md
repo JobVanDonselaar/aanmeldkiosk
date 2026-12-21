@@ -39,10 +39,10 @@ Zonder script of beheerdersrechten; dit vervangt de oude werkwijze waarbij de aa
 1. **Extensie installeren.** Open `ext.vandonselaar.nl` (stuurt door naar de Chrome Web Store). Chrome: *Toevoegen aan Chrome*.
    Edge: eerst *Extensies uit andere winkels toestaan*, dan *Toevoegen aan Chrome*.
 2. **Inloggen.** De aanmeldsite opent vanzelf, zoals hij is. Log eenmalig in en kies licentie, administratie en locatie.
-3. **Volledig scherm.** **F11**, of het menu met de drie puntjes › het icoon voor volledig scherm naast *Zoomen*. Na een
-   herstart opent de aanmeldsite vanzelf; druk dan opnieuw op F11.
-4. **Eigen vormgeving (optioneel).** 5 keer linksonder of Ctrl+Shift+K, PIN kiezen; de generator (`qr.vandonselaar.nl`)
-   opent. Kies *Toepassen in deze browser*.
+3. **PIN en volledig scherm.** Tik 5 keer linksonder (of Ctrl+Shift+K) en kies een PIN. Je komt in het menu: zet
+   **Altijd volledig scherm** aan. Het venster gaat schermvullend, ook na een herstart (sinds 1.6.1).
+4. **Eigen vormgeving (optioneel).** In hetzelfde menu: **Generator openen** (`qr.vandonselaar.nl`, zonder tweede PIN-vraag)
+   en daar *Toepassen in deze browser*, of **QR-code scannen** voor een code die elders is gemaakt.
 
 Helemaal afgeschermd (automatisch aanmelden, schermvullend starten, geen andere vensters) gaat met de route hieronder.
 
@@ -89,7 +89,7 @@ Helemaal afgeschermd (automatisch aanmelden, schermvullend starten, geen andere 
    (bijvoorbeeld 6:00 tot 22:00) en het aanraaktoetsenbord. Start de tablet opnieuw op: hij meldt
    vanzelf aan als *Kiosk* en Chrome start schermvullend op het startadres.
 5. **Eerste instelling.** Tik vijf keer in de hoek linksonder van de pagina of druk Ctrl+Shift+K. Is er nog geen PIN, dan kies je er een;
-   daarna opent de generator. Maak daar de instellingen en kies **Toepassen in deze browser** (zie
+   daarna kom je in het menu. Kies **Generator openen**, maak daar de instellingen en kies **Toepassen in deze browser** (zie
    [Instellingen aanpassen](#instellingen-aanpassen)).
 
 ### De PIN: precies 4 cijfers
@@ -126,11 +126,16 @@ welkomtabblad. Je ziet de site **origineel**: geen stijl, geen eigen teksten. We
 instellingen uit de generator, een QR-code, een bestand of het Chrome-beleid zijn toegepast (ze bevatten altijd een stijl), gaat de vormgeving aan
 en wordt het icoon groen.
 
-**PIN instellen en de generator.** Tik vijf keer in de hoek linksonder (of Ctrl+Shift+K, of de extensieknop). Zonder PIN vraagt het menu meteen
-een **PIN van 4 cijfers**. Na *PIN opslaan* opent de **generator** met een toegangstoken (geen tweede PIN-vraag): in een nieuw tabblad terwijl de
-kiosktab op de aanmeldsite blijft, of in de schermvullende kioskstand in de kiosktab zelf. Log op de aanmeldsite in en kies licentie, administratie
-en locatie als dat nog niet is gedaan; de generator leest dan de instellingen en het logo uit. Kies **Toepassen in deze browser**: de aanmeldsite
-laadt opnieuw met de eigen instellingen. Een QR-code scannen kan in het menu bij *Instellingen toepassen* of in de generator (*Inlezen*, webcam).
+**PIN instellen en het menu (sinds 1.6.1).** Tik vijf keer in de hoek linksonder (of Ctrl+Shift+K, of de extensieknop). Zonder PIN vraagt het menu meteen
+een **PIN van 4 cijfers**. Na *PIN opslaan* kom je in het **menu**; de generator opent niet meer vanzelf. Bovenaan staan:
+
+- **Generator openen**: met een toegangstoken (geen tweede PIN-vraag) en de huidige instellingen; in een nieuw tabblad terwijl de kiosktab terug
+  naar de aanmeldsite gaat, of in de schermvullende stand in de kiosktab zelf. Log op de aanmeldsite in en kies licentie, administratie en locatie
+  als dat nog niet is gedaan; de generator leest dan de instellingen en het logo uit. Kies **Toepassen in deze browser**.
+- **QR-code scannen** (webcam) voor een instel-QR-code die elders is gemaakt of geprint.
+- Vinkje **Altijd volledig scherm (aanmeldtablet)**: zet het venster van de kiosktab schermvullend (zoals F11), bij het starten van de browser en
+  elke minuut opnieuw als iemand het met F11 heeft uitgezet en er een minuut niet is aangeraakt. Schermvullend is ook de vergrendelde stand:
+  andere tabbladen en vensters gaan dicht. Standaard uit; alleen lokaal opgeslagen (`storage.local.fullscreen`), niet in de generator of QR.
 
 Vanaf dat moment kom je in deze browser **nooit meer zonder PIN** bij het menu of de generator; zelf de generator openen vraagt wel de PIN.
 

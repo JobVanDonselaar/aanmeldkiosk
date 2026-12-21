@@ -319,6 +319,34 @@ function startServiceWorker() {
     try { const w = await chrome.windows.get(tab.windowId); return w.state === "fullscreen"; } catch (_) { return false; }
   }
 
+  /**
+   * Altijd volledig scherm (1.6.1): lokale keuze (storage.local "fullscreen"), bij de eerste PIN of in het menu.
+   * Zet het venster van de kiosktab schermvullend (zoals F11). Daarmee is de kiosk ook "vergrendeld" (isLocked).
+   */
+  async function wantFull() { try { return (await chrome.storage.local.get("fullscreen")).fullscreen === true; } catch (_) { return false; } }
+  async function ensureFull(reason) {
+    if (!(await wantFull())) return false;
+    const tab = await kioskTab();
+    if (!tab) return false;
+    try {
+      const w = await chrome.windows.get(tab.windowId);
+      if (w.state === "fullscreen") return false;
+      await chrome.windows.update(tab.windowId, { state: "fullscreen", focused: true });
+      await log("Volledig scherm (" + reason + ")");
+      return true;
+    } catch (_) { return false; }
+  }
+  async function setFullscreen(on, reason) {
+    await chrome.storage.local.set({ fullscreen: !!on });
+    await log("Altijd volledig scherm: " + (on ? "aan" : "uit"));
+    if (on) { if ((await getKioskTabId()) == null) await ensureKioskTab(reason); await ensureFull(reason); }
+    else {
+      const tab = await kioskTab();
+      if (tab) { try { const w = await chrome.windows.get(tab.windowId); if (w.state === "fullscreen") await chrome.windows.update(tab.windowId, { state: "maximized" }); } catch (_) { /* */ } }
+    }
+    return { ok: true, fullscreen: !!on };
+  }
+
   /** Startpagina: altijd de aanmeldfunctie, ook bij de eerste start (de PIN komt via het menu: 5x linksonder). */
   const startTarget = cfg => cfg.url;
 
@@ -704,6 +732,9 @@ function startServiceWorker() {
     const lastTouch = Math.max((await sess("lastTouchAt")) || 0, (await sess("committedAt")) || 0);
     const quiet = t - lastTouch;
 
+    // Altijd volledig scherm: met F11 uitgezet? Na een minuut zonder aanraking weer schermvullend.
+    if (quiet >= MIN) await ensureFull("weer volledig scherm");
+
     // Inlogvensters (popup) die blijven hangen sluiten.
     const popups = (await sess("popups")) || {};
     for (const [id, at] of Object.entries(popups)) if (t - at > SW.POPUP_MAX_MS) { try { await chrome.tabs.remove(Number(id)); } catch (_) { /* */ } }
@@ -968,7 +999,10 @@ function startServiceWorker() {
 
   async function handlePage(msg, sender) {
     if (msg.t === "touch") { await touched(); return { ok: true }; }
-    if (msg.t === "firstStart") return firstStart(msg.mode);
+    if (msg.t === "firstStart") return firstStart();
+    if (msg.t === "openGenerator") return openGeneratorTok(typeof msg.ak === "string" ? msg.ak : "");
+    if (msg.t === "setFullscreen") return setFullscreen(msg.on === true, "menu");
+    if (msg.t === "getFullscreen") return { ok: true, fullscreen: await wantFull() };
     if (msg.t === "siteInfo") return readSite();   // menu: gekozen locatie tonen
     if (msg.t === "online") {
       await touched();
@@ -1162,12 +1196,22 @@ function startServiceWorker() {
    */
   async function firstStart() {
     await patchState({ setup: "done" });
-    const token = await mintToken(), url = (await AK.config.generatorUrl()) + "#tok=" + token;
     if ((await getKioskTabId()) == null) await ensureKioskTab("eerste PIN");
+    await log("Eerste PIN ingesteld");
+    return { ok: true };
+  }
+  /**
+   * Menu (na de PIN) › Generator openen: met een toegangstoken (geen tweede PIN-vraag) en de huidige instellingen (#ak=).
+   * Vergrendeld (schermvullend): in de kiosktab zelf; anders in een nieuw tabblad.
+   */
+  async function openGeneratorTok(ak) {
+    const token = await mintToken();
+    const url = (await AK.config.generatorUrl()) + "#" + (/^[A-Za-z0-9_\-:.~%]+$/.test(ak) ? "ak=" + ak + "&" : "") + "tok=" + token;
+    if ((await getKioskTabId()) == null) await ensureKioskTab("generator");
     const kt = await kioskTab();
     if (await isLocked() && kt) await chrome.tabs.update(kt.id, { url, active: true });
-    else { await loadStart("eerste PIN"); await chrome.tabs.create({ url, active: true }); }
-    await log("Eerste PIN ingesteld: generator geopend");
+    else { await loadStart("generator geopend"); await chrome.tabs.create({ url, active: true }); }
+    await log("Generator geopend vanuit het menu");
     return { ok: true };
   }
   /** Contentscript: ingelogd, licentie en locatie gekozen. Eenmalig de generator openen met een toegangstoken (geen tweede PIN-vraag). */
@@ -1291,6 +1335,8 @@ function startServiceWorker() {
   self.akIconOn = () => iconOn;
   self.akShowSite = showSite;   // voor de E2E-test
   self.akIconTitle = () => iconTitle;   // voor de E2E-test
+  self.akSetFullscreen = on => setFullscreen(on, "test");   // voor de E2E-test
+  self.akTick = () => tick();   // voor de E2E-test
 
   // Badge op de extensieknop zolang er instellingen van de generator wachten.
   async function updateBadge() {
@@ -1335,6 +1381,7 @@ function startServiceWorker() {
     // Bij het starten van Chrome staan de herstelde tabs er net: even wachten, zodat er geen tweede sitetab bijkomt.
     if (reason === "Chrome gestart") await sleep(2000);
     await ensureKioskTab(reason);
+    await ensureFull(reason);
     updateIcon();
     if (st.fault) await openStoring();
   }

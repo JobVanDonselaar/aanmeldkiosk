@@ -184,8 +184,11 @@ Direct gebruik na `bouw.ps1`: de map `chrome-extensie/` zelf laden als uitgepakt
 
 ## Eerste start (na 1.3.0)
 
-Sinds 1.6.0: menu → sw: `{t:'firstStart'}` (na de eerste PIN): `state.setup='done'`, een generatortoken en meteen de generator
-`<generator>#tok=…`: in de kiosktab zelf als de kioskstand vergrendeld is, anders in een nieuw tabblad (de kiosktab blijft op `cfg.url`).
+Sinds 1.6.1: menu → sw: `{t:'firstStart'}` (na de eerste PIN): alleen `state.setup='done'`; het menu blijft open.
+Menu → sw: `{t:'openGenerator', ak}`: een generatortoken en `<generator>#ak=<AK1>&tok=…`: in de kiosktab zelf als de kioskstand
+vergrendeld is, anders in een nieuw tabblad (de kiosktab gaat terug naar `cfg.url`).
+Menu → sw: `{t:'setFullscreen', on}` / `{t:'getFullscreen'}`: `storage.local.fullscreen`; aan = het venster van de kiosktab
+`state:'fullscreen'` (bij `boot`, en in `tick` na een minuut zonder aanraking); uit = `maximized`.
 `setupReady` hieronder doet alleen nog iets bij een oude stand `setup='login'|'qr'` van vóór 1.6.0.
 Contentscript → sw: `{t:'setupReady'}` (alleen kiosktab, alleen ja/nee, geen tokens): één keer `state.setup='done'`, een generatortoken (zoals `checkPin`, 2 uur) en een nieuw tabblad
 `<generator>#tok=<32 hex>`. De generator haalt `#tok=` meteen uit de url, bewaart het in sessionStorage en slaat de PIN-poort over. Testhaak: `storage.local.testGen` (alleen met TEST_OVERRIDE, alleen localhost).

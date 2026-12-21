@@ -1,5 +1,5 @@
 // E2E eerste start (headless, verse profielmap): extensie installeren → de aanmeldsite opent zoals hij is (geen welkomtabblad,
-// geen vormgeving) → menu (5x linksonder) vraagt een PIN → na 'PIN opslaan' opent de generator met #tok= → toepassen zet de
+// geen vormgeving) → menu (5x linksonder) vraagt een PIN → na 'PIN opslaan' het menu → Generator openen (met #tok=) → toepassen zet de
 // vormgeving aan. De echte aanmeldsite wordt geblokkeerd (host-resolver-rules); getest wordt op de testsite.
 // Vooraf: chrome-extensie\bouw.ps1 -ZonderZip en test\serve.ps1 (poort 8099). Draaien: node chrome-extensie/test/e2e-eerste-start.js
 // Eigen poorten: CDP 9342, generator-stand-in 8098. Nooit de Chrome van de gebruiker (9338/9339/9341).
@@ -52,12 +52,19 @@ async function waitFor(fn, ms) { const end = Date.now() + ms; let v; while (Date
     await sleep(400);
     check("PIN van 5 cijfers wordt geweigerd (precies 4)", await inPage(menuT, "/precies 4 cijfers/.test(document.getElementById('pin-msg').textContent)"));
     await inPage(menuT, "(()=>{document.getElementById('np1').value='4321'; document.getElementById('np2').value='4321'; document.getElementById('pin-save').click(); return true})()");
+    await sleep(1500);
+    check("na 'PIN opslaan' opent de generator niet vanzelf", !(await pages()).some(t => t.url.startsWith(GEN)));
+    const menuTxt = await inPage(menuT, "document.getElementById('s-menu').hidden ? '' : document.body.innerText");
+    check("na 'PIN opslaan' toont het menu: Generator openen, QR-code scannen, Altijd volledig scherm",
+      /Generator openen/.test(menuTxt) && /QR-code scannen/.test(menuTxt) && /Altijd volledig scherm/.test(menuTxt), menuTxt.slice(0, 200));
+    check("vinkje volledig scherm staat uit en kan aan", await inPage(menuT, "(()=>{const b=document.getElementById('full-on'); return !b.checked && !b.disabled})()"));
+    await inPage(menuT, "(()=>{document.getElementById('b-gen').click(); return true})()");
     const genT = await waitFor(async () => (await pages()).find(t => t.url.startsWith(GEN)), 10000);
-    check("na 'PIN opslaan' opent de generator", !!genT, genT && genT.url);
-    const tok = genT && (/#tok=([0-9a-f]{32})$/.exec(genT.url) || [])[1];
-    check("met toegangstoken in #tok= (geen tweede PIN-vraag)", !!tok && await sw(`chrome.storage.session.get('genTokens').then(x => !!(x.genTokens||{})['${tok}'])`));
+    check("'Generator openen' opent de generator", !!genT, genT && genT.url);
+    const tok = genT && (/[#&]tok=([0-9a-f]{32})$/.exec(genT.url) || [])[1];
+    check("met toegangstoken (geen tweede PIN-vraag) en de instellingen (#ak=)", !!tok && /#ak=AK1/.test(genT.url) && await sw(`chrome.storage.session.get('genTokens').then(x => !!(x.genTokens||{})['${tok}'])`));
     const site2 = await waitFor(async () => (await pages()).find(t => t.url.startsWith(SITE)), 8000);
-    check("de kiosktab staat weer op de aanmeldsite", !!site2 && (await sw("chrome.storage.session.get('kioskTabId').then(x=>x.kioskTabId)")) === kid0);
+    check("de kiosktab staat nog op de aanmeldsite", !!site2 && (await sw("chrome.storage.session.get('kioskTabId').then(x=>x.kioskTabId)")) === kid0);
     check("PIN 4321 werkt", (await sw("AK.config.load().then(c => AK.pin.verify('4321', c.pin))")) === true);
     check("na alleen een PIN nog steeds de originele site", (await sw("AK.config.load().then(c => c.lookSet)")) === false);
     await waitFor(() => inPage(genT, "typeof chrome !== 'undefined' && !!chrome.runtime && !!chrome.runtime.sendMessage"), 8000);
@@ -67,6 +74,17 @@ async function waitFor(fn, ms) { const end = Date.now() + ms; let v; while (Date
     await sleep(3500);
     const site3 = (await pages()).find(t => t.url.startsWith(SITE));
     check("daarna vormgeving actief (paginascript, icoon groen)", !!site3 && await inPage(site3, "!!window.__akCfg") && (await waitFor(() => sw("self.akIconOn()"), 5000)) === true);
+    // Altijd volledig scherm: via het menu (sw-bericht zoals het vinkje), dan het venster van de kiosktab schermvullend.
+    const winState = () => sw(`chrome.storage.session.get('kioskTabId').then(x => chrome.tabs.get(x.kioskTabId)).then(t => chrome.windows.get(t.windowId)).then(w => w.state)`);
+    const fs = await sw("self.akSetFullscreen(true)");
+    check("Altijd volledig scherm aan: opgeslagen", fs && fs.ok && (await sw("chrome.storage.local.get('fullscreen').then(x=>x.fullscreen)")) === true);
+    check("... en het venster is schermvullend", (await waitFor(async () => (await winState()) === "fullscreen" || null, 5000)) === true, await winState());
+    await sw(`chrome.storage.session.get('kioskTabId').then(x => chrome.tabs.get(x.kioskTabId)).then(t => chrome.windows.update(t.windowId, { state: "normal" }))`);
+    await sw("chrome.storage.session.set({ lastTouchAt: Date.now() - 120000, committedAt: 0 })");
+    await sw("self.akTick()");
+    check("met F11 uit en een minuut niet aangeraakt: weer schermvullend", (await waitFor(async () => (await winState()) === "fullscreen" || null, 5000)) === true, await winState());
+    await sw("self.akSetFullscreen(false)");
+    check("uit: niet meer schermvullend", (await waitFor(async () => (await winState()) !== "fullscreen" || null, 5000)) === true, await winState());
   } catch (e) { fails++; console.log("FOUT onverwacht: " + (e && e.stack || e)); }
   finally {
     try { await send("Browser.close"); } catch (_) { try { proc.kill(); } catch (__) { /* */ } }

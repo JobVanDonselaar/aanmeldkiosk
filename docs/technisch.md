@@ -94,7 +94,8 @@ wijzigen* betekent een leeg veld deze site). Het siteprofiel staat dan standaard
 `enhancedLook` uit): alleen extra robuuste werking en zelfherstel. Zonder PIN zet de app het scherm niet vast
 (`applyLockTask` vereist `hasPin`) en vraagt hij niets over het startscherm. 5x linksonder (of 3 s vasthouden,
 of 5x volume-omlaag) vraagt dan een nieuwe PIN (`Ui.askNewPin`); daarna gaat het vastzetten aan en opent het
-beheermenu. `WizardActivity` is verwijderd.
+beheermenu. `WizardActivity` is verwijderd. Sinds 1.6.1 staat de PIN-dialoog in een `ScrollView` met
+`SOFT_INPUT_ADJUST_RESIZE` en *Volgende* op het toetsenbord: op een telefoon klapte het tweede veld onder het toetsenbord in.
 
 **Generator op de tablet (v1.6.0).** Beheermenu > *Generator openen* opent
 `https://jobvandonselaar.github.io/aanmeldkiosk/qr/` in de browser via `leaveKiosk` (15 min ontgrendeld) en zet
