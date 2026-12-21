@@ -1,0 +1,6 @@
+{
+  "name": "hl-redirect",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "hl.vandonselaar.nl", "custom_domain": true }]
+}

@@ -361,6 +361,9 @@ Berichtencontract: `chrome-extensie/lib/berichten.md`.
   proefdraai en bewaart per scherm een PNG (`docs/img/wizard-installeer-*.png`, `wizard-verwijder-*.png`; schermopname, de wizard moet dus zichtbaar zijn).
   Zelftest zonder zichtbaar venster: `kiosk-stappen.ps1 -Test` (buiten beeld, klikt zelf door alle schermen en slaat op in %TEMP%; fouten in `%TEMP%\kiosk-stappen-test.log`, nooit een MessageBox; stopt binnen een minuut). Syntaxcontrole: `[Management.Automation.Language.Parser]::ParseFile(...)` op elk `.ps1` in Windows PowerShell 5.1. De scripts bevatten alleen ASCII (Windows PowerShell 5.1 leest ze anders als ANSI).
 
+- **Korte link `hl.vandonselaar.nl`:** Cloudflare Worker (`hl-redirect/`, custom domain) die met een 302 doorstuurt naar de infopagina
+  (`https://jobvandonselaar.github.io/aanmeldkiosk/info/`). Uitrollen: `npx wrangler login` en `npx wrangler deploy` in `hl-redirect/`.
+
 ## Beperkingen
 
 - Welke camera (voor/achter) gebruikt wordt, bepaalt de aanmeldpagina zelf.
