@@ -93,6 +93,7 @@
 
   async function enterMenu() {
     $("v-pin").hidden = true; $("v-main").hidden = false;
+    send({ t: "unlockFull" });   // PIN goed: F11 mag nu even
     try { await AK.log.add("Menu geopend (" + (popup ? "extensieknop" : "pagina") + ")"); } catch (_) { /* logboek niet beschikbaar */ }
     pendingDoc = pendingDoc || await loadPending();
     $("pend").hidden = !pendingDoc;

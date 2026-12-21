@@ -80,9 +80,17 @@ async function waitFor(fn, ms) { const end = Date.now() + ms; let v; while (Date
     check("Altijd volledig scherm aan: opgeslagen", fs && fs.ok && (await sw("chrome.storage.local.get('fullscreen').then(x=>x.fullscreen)")) === true);
     check("... en het venster is schermvullend", (await waitFor(async () => (await winState()) === "fullscreen" || null, 5000)) === true, await winState());
     await sw(`chrome.storage.session.get('kioskTabId').then(x => chrome.tabs.get(x.kioskTabId)).then(t => chrome.windows.update(t.windowId, { state: "normal" }))`);
-    await sw("chrome.storage.session.set({ lastTouchAt: Date.now() - 120000, committedAt: 0 })");
+    const setNormal = () => sw(`chrome.storage.session.get('kioskTabId').then(x => chrome.tabs.get(x.kioskTabId)).then(t => chrome.windows.update(t.windowId, { state: "normal" }))`);
+    await setNormal();
+    check("met F11 uit zonder PIN: meteen weer schermvullend", (await waitFor(async () => (await winState()) === "fullscreen" || null, 5000)) === true, await winState());
+    await sw(`chrome.runtime.sendMessage({ t: "unlockFull" })`).catch(() => {});
+    await sw("chrome.storage.session.set({ fullUnlockUntil: Date.now() + 300000 })");
+    await setNormal();
+    await new Promise(r => setTimeout(r, 1500));
+    check("na de PIN mag F11: blijft uit volledig scherm", (await winState()) !== "fullscreen", await winState());
+    await sw("chrome.storage.session.set({ fullUnlockUntil: Date.now() - 1000 })");
     await sw("self.akTick()");
-    check("met F11 uit en een minuut niet aangeraakt: weer schermvullend", (await waitFor(async () => (await winState()) === "fullscreen" || null, 5000)) === true, await winState());
+    check("vrijgave verlopen: weer schermvullend", (await waitFor(async () => (await winState()) === "fullscreen" || null, 5000)) === true, await winState());
     await sw("self.akSetFullscreen(false)");
     check("uit: niet meer schermvullend", (await waitFor(async () => (await winState()) !== "fullscreen" || null, 5000)) === true, await winState());
   } catch (e) { fails++; console.log("FOUT onverwacht: " + (e && e.stack || e)); }

@@ -336,7 +336,24 @@ function startServiceWorker() {
       return true;
     } catch (_) { return false; }
   }
+  /** Na de PIN mag het venster even uit volledig scherm (F11); daarna keert het vanzelf terug. */
+  const FULL_UNLOCK_MS = 5 * 60 * 1000;
+  async function unlockFull() { await setSess({ fullUnlockUntil: now() + FULL_UNLOCK_MS }); await log("Volledig scherm: even vrijgegeven na PIN"); return { ok: true }; }
+  async function fullUnlocked() { return ((await sess("fullUnlockUntil")) || 0) > now(); }
+  // F11 (of een andere manier om uit volledig scherm te gaan) zonder PIN: meteen terug naar volledig scherm.
+  let backTimer = 0;
+  chrome.windows.onBoundsChanged.addListener(w => {
+    clearTimeout(backTimer);
+    backTimer = setTimeout(async () => {
+      try {
+        if (!(await wantFull()) || (await fullUnlocked())) return;
+        const tab = await kioskTab();
+        if (tab && tab.windowId === w.id && w.state !== "fullscreen") await ensureFull("F11 zonder PIN");
+      } catch (_) { /* */ }
+    }, 400);
+  });
   async function setFullscreen(on, reason) {
+    await setSess({ fullUnlockUntil: 0 });
     await chrome.storage.local.set({ fullscreen: !!on });
     await log("Altijd volledig scherm: " + (on ? "aan" : "uit"));
     if (on) { if ((await getKioskTabId()) == null) await ensureKioskTab(reason); await ensureFull(reason); }
@@ -732,8 +749,8 @@ function startServiceWorker() {
     const lastTouch = Math.max((await sess("lastTouchAt")) || 0, (await sess("committedAt")) || 0);
     const quiet = t - lastTouch;
 
-    // Altijd volledig scherm: met F11 uitgezet? Na een minuut zonder aanraking weer schermvullend.
-    if (quiet >= MIN) await ensureFull("weer volledig scherm");
+    // Altijd volledig scherm: de vrijgave na de PIN is verlopen? Dan weer schermvullend.
+    if (!(await fullUnlocked())) await ensureFull("weer volledig scherm");
 
     // Inlogvensters (popup) die blijven hangen sluiten.
     const popups = (await sess("popups")) || {};
@@ -1002,6 +1019,7 @@ function startServiceWorker() {
     if (msg.t === "firstStart") return firstStart();
     if (msg.t === "openGenerator") return openGeneratorTok(typeof msg.ak === "string" ? msg.ak : "");
     if (msg.t === "setFullscreen") return setFullscreen(msg.on === true, "menu");
+    if (msg.t === "unlockFull") return unlockFull();
     if (msg.t === "getFullscreen") return { ok: true, fullscreen: await wantFull() };
     if (msg.t === "siteInfo") return readSite();   // menu: gekozen locatie tonen
     if (msg.t === "online") {
