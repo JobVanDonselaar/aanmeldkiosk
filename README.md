@@ -452,7 +452,7 @@ daarna weer aan. Toont Play Protect toch een melding, kies *Meer details* >
 log je opnieuw in.
 
 **Kan het ook op een telefoon?**
-Ja, de pagina past zich aan het scherm aan. Voor de wachtkamer raden we een tablet aan.
+Ja, de pagina past zich aan het scherm aan. Voor de wachtkamer wordt een tablet aanbevolen.
 
 **Zien patiënten meldingen van Android?**
 Bij gewoon vastzetten toont Android zelf soms kort een melding. Wil je dat helemaal
