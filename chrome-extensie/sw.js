@@ -1007,6 +1007,17 @@ function startServiceWorker() {
         if (!(await isPending()) && now() - last > 10000) { await setSess({ onlineReloadAt: now() }); await log("Netwerk weer beschikbaar – herladen"); await reloadKiosk(); }
         return { ok: true };
       }
+      case "f11": {
+        await touched();
+        const w = await chrome.windows.get(tab.windowId);
+        if ((await wantFull()) && !(await fullUnlocked())) {
+          if (w.state !== "fullscreen") await ensureFull("F11");
+          await openMenu(tab.id, sender.url || cfg.url, "F11");   // PIN vragen, het venster blijft schermvullend
+        } else {
+          await chrome.windows.update(tab.windowId, { state: w.state === "fullscreen" ? "maximized" : "fullscreen" });
+        }
+        return { ok: true };
+      }
       case "openMenu":
         await touched();
         await openMenu(tab.id, sender.url || cfg.url, msg.how || "?");

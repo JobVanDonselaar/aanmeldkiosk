@@ -167,6 +167,12 @@
   } catch (_) { return; }
 
   window.addEventListener("pointerdown", onDown, true);
+  // F11 zelf tegenhouden: de extensie vraagt eerst de PIN (of schakelt zelf als dat mag), zodat het scherm niet even uit volledig scherm gaat.
+  window.addEventListener("keydown", e => {
+    if (!active || e.key !== "F11" || e.repeat) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    send({ t: "f11" });
+  }, true);
   window.addEventListener("pointerup", () => clearTimeout(holdTimer), true);
   window.addEventListener("pointercancel", () => clearTimeout(holdTimer), true);
   window.addEventListener("pointermove", e => { if (holdTimer && !inCorner(e)) clearTimeout(holdTimer); }, true);

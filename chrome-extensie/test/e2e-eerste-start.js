@@ -80,6 +80,9 @@ async function waitFor(fn, ms) { const end = Date.now() + ms; let v; while (Date
     check("Altijd volledig scherm aan: opgeslagen", fs && fs.ok && (await sw("chrome.storage.local.get('fullscreen').then(x=>x.fullscreen)")) === true);
     check("... en het venster is schermvullend", (await waitFor(async () => (await winState()) === "fullscreen" || null, 5000)) === true, await winState());
     await sw(`chrome.storage.session.get('kioskTabId').then(x => chrome.tabs.get(x.kioskTabId)).then(t => chrome.windows.update(t.windowId, { state: "normal" }))`);
+    const site4 = (await pages()).find(t => t.url.startsWith(SITE));
+    await inPage(site4, "window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F11', bubbles: true })), true");
+    check("F11 op de pagina: PIN-vraag, venster blijft schermvullend", (await waitFor(async () => (await sw(`chrome.storage.session.get('kioskTabId').then(x => chrome.tabs.get(x.kioskTabId)).then(t => t.url || t.pendingUrl)`)).includes("f11=1") || null, 5000)) === true && (await winState()) === "fullscreen", await winState());
     const setNormal = () => sw(`chrome.storage.session.get('kioskTabId').then(x => chrome.tabs.get(x.kioskTabId)).then(t => chrome.windows.update(t.windowId, { state: "normal" }))`);
     await setNormal();
     check("met F11 uit zonder PIN: meteen weer schermvullend", (await waitFor(async () => (await winState()) === "fullscreen" || null, 5000)) === true, await winState());
