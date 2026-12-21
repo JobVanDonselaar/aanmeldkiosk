@@ -92,6 +92,8 @@ Helemaal afgeschermd (automatisch aanmelden, schermvullend starten, geen andere 
    **Mag je geen scripts draaien, of regelt je beheerder een deel zelf?** Alle onderdelen zijn met de hand of via
    Groepsbeleid/Intune in te stellen: zie **[windows-handmatig.md](windows-handmatig.md)**. Het minimum is het Chrome-beleid plus Chrome
    automatisch in `--kiosk` laten starten en herstarten.
+   Zonder script: een snelkoppeling met `msedge.exe --kiosk <adres> --no-first-run` of `chrome.exe --kiosk <adres> --no-first-run`. Edge zonder
+   `--edge-kiosk-type=fullscreen` (daarmee draait de extensie niet, waarschijnlijk door InPrivate). F11/Esc werken dan niet; Alt+F4 sluit de browser wel af.
 4. **Handmatig nog:** *Draaivergrendeling* aan, *Tabletmodus* uit, actieve uren voor Windows Update
    (bijvoorbeeld 6:00 tot 22:00) en het aanraaktoetsenbord. Start de tablet opnieuw op: hij meldt
    vanzelf aan als *Kiosk* en Chrome start schermvullend op het startadres.

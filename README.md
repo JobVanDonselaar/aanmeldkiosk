@@ -79,6 +79,15 @@ Anders blijven er twee manieren om de aanmeldsite te openen en kan het oude icoo
 
 Installeer daarna Aanmeldkiosk: de app op Android, of de extensie op een Windows-tablet. Het volledig scherm (F11) regelt de extensie zelf.
 
+**Windows-tablet echt schermvullend starten (optioneel).** Maak op het bureaublad een snelkoppeling en vervang `<adres>` door het adres van de
+aanmeldfunctie. Sluit de browser eerst helemaal af. In deze kioskstand werken F11 en Esc niet; het menu opent nog met 5 keer tikken linksonder en de PIN.
+Alt+F4 sluit de browser wel af: voorkomen is aan de systeembeheerder (bewaker die de browser opnieuw start, of een kioskaccount).
+
+- Edge: `"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --kiosk <adres> --no-first-run`
+- Chrome: `"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk <adres> --no-first-run`
+
+Laat bij Edge `--edge-kiosk-type=fullscreen` weg: met die schakelaar blijkt de extensie niet te draaien (waarschijnlijk omdat Edge dan in InPrivate start).
+
 ---
 
 ## In 5 minuten klaar

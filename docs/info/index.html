@@ -122,9 +122,7 @@
 
   <section class="why">
     <h2>Wanneer een Windows-tablet?</h2>
-    <p>Kies dit alleen als u al een Windows-tablet heeft liggen; een Android-tablet (pagina 1) is voor een aanmeldzuil de eerste keuze. Na het installeren opent de extensie de aanmeldsite zelf en houdt hem open. Loopt de site vast of valt het netwerk weg,
-      dan herstelt hij dat vanzelf; 's nachts ruimt hij tijdelijke bestanden op. De site als app installeren
-      (<i>Apps › Kiosk installeren</i>) is daardoor niet meer nodig.</p>
+    <p>Kies dit alleen als u al een Windows-tablet heeft liggen; een Android-tablet (pagina 1) is voor een aanmeldzuil de eerste keuze. Na het installeren opent de extensie de aanmeldsite zelf, houdt hem open en herstelt hem bij storingen.</p>
   </section>
 
   <div class="cols" style="grid-template-columns:1fr 1fr">
@@ -148,18 +146,19 @@
 
   <section class="card">
     <h2>Eigen vormgeving (later, optioneel)</h2>
-    <p>Begin met de aanmeldsite zoals hij is. Kies in hetzelfde menu <i>Generator openen</i> en klik daar <i>Toepassen in deze browser</i>, of kies <i>QR-code scannen</i>. Zie pagina 3.
-      Het icoon van de extensie wordt dan groen. Zonder eigen vormgeving blijft het blauw; het herstel werkt dan ook.</p>
+    <p>Begin met de aanmeldsite zoals hij is. Kies in hetzelfde menu <i>Generator openen</i> en klik daar <i>Toepassen in deze browser</i>, of kies <i>QR-code scannen</i>. Zie pagina 3.</p>
   </section>
 
   <section class="card">
     <h2>Goed om te weten</h2>
     <ul>
       <li><b>Na een herstart</b> opent de aanmeldsite vanzelf, schermvullend.</li>
-      <li><b>Even uit volledig scherm?</b> Druk op F11 en voer de PIN in; daarna is het scherm vijf minuten uit volledig scherm, en dan gaat het weer aan. Zonder PIN springt het terug. Uitzetten doe je met het vinkje in het menu.</li>
+      <li><b>Even uit volledig scherm?</b> Druk op F11 en voer de PIN in; na vijf minuten gaat het weer aan. Zonder PIN springt het terug.</li>
+      <li><b>Vergrendeld starten</b> (F11 en Esc werken dan niet): snelkoppeling met
+        <span class="url" style="font-size:9pt">"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --kiosk <i>adres</i> --no-first-run</span> (Edge) of
+        <span class="url" style="font-size:9pt">"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk <i>adres</i> --no-first-run</span> (Chrome). Sluit de browser eerst af; <i>adres</i> is dat van de aanmeldfunctie.</li>
       <li><b>Andere tabbladen</b> gaan dicht zolang volledig scherm aan staat. Zet het daarom niet aan op een gewone werkplek-pc.</li>
-      <li><b>Helemaal afgeschermd</b> (vanzelf aanmelden, schermvullend starten, geen andere vensters): daarvoor is er een
-        installatiescript voor de systeembeheerder. Vraag ernaar als u dat wilt.</li>
+      <li><b>Alt+F4</b> sluit de browser altijd af; voorkomen is aan de systeembeheerder (bewaker of kioskaccount, via een installatiescript).</li>
     </ul>
   </section>
 
