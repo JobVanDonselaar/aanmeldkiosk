@@ -320,7 +320,7 @@ function startServiceWorker() {
   }
 
   /**
-   * Altijd volledig scherm (1.6.1): lokale keuze (storage.local "fullscreen"), bij de eerste PIN of in het menu.
+   * Altijd volledig scherm (1.6.1; F11 alleen na PIN sinds 1.6.2): lokale keuze (storage.local "fullscreen"), bij de eerste PIN of in het menu.
    * Zet het venster van de kiosktab schermvullend (zoals F11). Daarmee is de kiosk ook "vergrendeld" (isLocked).
    */
   async function wantFull() { try { return (await chrome.storage.local.get("fullscreen")).fullscreen === true; } catch (_) { return false; } }
