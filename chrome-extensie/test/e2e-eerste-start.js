@@ -48,6 +48,8 @@ async function waitFor(fn, ms) { const end = Date.now() + ms; let v; while (Date
     await waitFor(() => inPage(menuT, "!document.getElementById('s-pin').hidden"), 8000);
     const txt = await inPage(menuT, "document.body.innerText");
     check("menu zonder PIN: meteen 'Stel een PIN in' met uitleg, geen keuzescherm", /Stel een PIN in/.test(txt) && /5 keer tikken/.test(txt) && !document_has(txt, "Deze computer instellen") && !/\bu\b/.test(txt), txt.slice(0, 240));
+    const keysRes = await inPage(menuT, "(()=>{const k=[...document.querySelectorAll('#pin-keys button')]; const t=d=>k.find(b=>b.textContent===d).click(); ['1','2','3','4','5','6'].forEach(t); k.find(b=>b.getAttribute('aria-label')).click(); return [k.length, document.getElementById('np1').value, document.getElementById('np2').value, document.getElementById('np1').getAttribute('inputmode')].join('|')})()");
+    check("eigen cijferblok voor de PIN: 4 cijfers in het eerste veld, daarna het tweede; geen schermtoetsenbord", keysRes === "11|1234|5|none", String(keysRes));
     await inPage(menuT, "(()=>{document.getElementById('np1').value='12345'; document.getElementById('np2').value='12345'; document.getElementById('pin-save').click(); return true})()");
     await sleep(400);
     check("PIN van 5 cijfers wordt geweigerd (precies 4)", await inPage(menuT, "/precies 4 cijfers/.test(document.getElementById('pin-msg').textContent)"));

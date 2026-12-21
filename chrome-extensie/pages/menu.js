@@ -160,6 +160,28 @@
     $("np1").value = $("np2").value = ""; $("pin-msg").textContent = "";
     screen("pin"); $("np1").focus();
   }
+  // Eigen cijferblok voor het kiezen van de PIN (op de tablet is er dan geen schermtoetsenbord van Windows nodig).
+  let pinField = null;
+  function setupPinKeys() {
+    const box = $("pin-keys"), f1 = $("np1"), f2 = $("np2");
+    if (popup || !box) return;
+    [f1, f2].forEach(f => { f.setAttribute("inputmode", "none"); f.addEventListener("focus", () => { pinField = f; }); });
+    const press = k => {
+      const f = pinField || f1;
+      if (k === "<") f.value = f.value.slice(0, -1);
+      else if (f.value.length < 4) f.value += k;
+      if (f === f1 && f1.value.length === 4) { pinField = f2; f2.focus(); }
+      $("pin-msg").textContent = "";
+    };
+    for (const k of ["1", "2", "3", "4", "5", "6", "7", "8", "9", "<", "0"]) {
+      const b = el("button", "", k === "<" ? "⌫" : k); b.type = "button";
+      if (k === "<") b.setAttribute("aria-label", "Wis laatste cijfer");
+      b.addEventListener("pointerdown", e => e.preventDefault());   // het veld houdt de focus
+      b.addEventListener("click", () => press(k));
+      box.appendChild(b);
+    }
+  }
+  setupPinKeys();
   async function savePin() {
     const p1 = $("np1").value.trim(), p2 = $("np2").value.trim(), msg = $("pin-msg");
     msg.textContent = "";

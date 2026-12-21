@@ -71,5 +71,9 @@ body.popup #close { display: none; }
 body.popup .list.two { grid-template-columns: 1fr 1fr; }
 body.popup button.item { font-size: 14px; line-height: 1.2; }
 
+.pinkeys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 360px; margin: 4px 0 10px; }
+.pinkeys button { font: inherit; font-size: 26px; min-height: 64px; border-radius: 12px; border: 1px solid var(--rand); background: #fff; color: var(--tekst); cursor: pointer; touch-action: manipulation; }
+.pinkeys button:active { background: #e0eaff; }
+body.popup .pinkeys { display: none; }
 .steps { margin: 8px 0 14px; padding-left: 22px; line-height: 1.5; }
 .steps li { margin-bottom: 4px; }
