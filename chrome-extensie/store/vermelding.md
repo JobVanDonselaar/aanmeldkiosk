@@ -1,4 +1,4 @@
-# Chrome Web Store: invulvelden (Aanmeldkiosk 1.3.0)
+# Chrome Web Store: invulvelden (Aanmeldkiosk 1.6.3)
 
 Alles hieronder is bedoeld om te kopiëren in het Developer Dashboard. De tekst volgt `manifest.json`;
 wijzigt het manifest (permissies, hosts), pas dan de onderbouwing hier aan.
@@ -26,27 +26,26 @@ wijzigt het manifest (permissies, hosts), pas dan de onderbouwing hier aan.
 Zet een Windows-tablet om in een aanmeldzuil: één klik instellen vanuit de generator, zelfherstel en beheer met een PIN.
 ```
 
-### Lange beschrijving (1061 tekens, platte tekst)
+### Lange beschrijving (1015 tekens, platte tekst)
 
 ```
-Aanmeldkiosk maakt van een Windows-tablet een aanmeldzuil voor een praktijk of wachtkamer. Na het installeren opent de aanmeldpagina meteen, zoals hij is. Hij blijft altijd open en herstelt zichzelf bij storingen.
+Aanmeldkiosk houdt de aanmeldpagina van een praktijk of wachtkamer op een Windows-tablet gezond. Na het installeren opent de aanmeldpagina meteen, zoals hij is. Hij blijft open, herstelt zichzelf bij storingen, houdt het scherm aan en begint elke nacht schoon. Voor patiënten verandert er niets.
 
 Zo stel je hem in:
 1. Installeer de extensie: de aanmeldpagina opent vanzelf.
-2. Tik 5 keer in de hoek linksonder (of Ctrl+Shift+K) en kies een PIN van 4 cijfers.
-3. Zet in het menu "Altijd volledig scherm" aan op de aanmeldtablet.
-4. Optioneel: open de generator voor eigen stijl, teksten en talen, of scan een instel-QR-code.
+2. Log in zoals je gewend bent.
+3. Start de browser voortaan schermvullend met een snelkoppeling: chrome.exe --kiosk <adres van de aanmeldpagina> --no-first-run (Edge: msedge.exe).
 
-• Herlaadt bij storingen, ruimt 's nachts op en houdt het scherm aan
-• Altijd volledig scherm, ook na een herstart
-• Instellen in één keer vanuit de online generator, met "Toepassen in deze browser" en Ongedaan maken
-• Neemt instellingen en logo van de aanmeldsite over in het voorbeeld
+Optioneel:
+• Beheermenu met PIN: tik 5 keer in de hoek linksonder (of Ctrl+Shift+K)
+• Eigen stijl, teksten en talen via de online generator, in één keer toe te passen of met een instel-QR-code
 • Groen icoon als eigen instellingen actief zijn
 
 Voor wie: beheerders van tablets met een vaste aanmeldpagina.
 
 Geen gegevens verzameld; niet verbonden aan de aanbieder van de aanmeldpagina.
 
+Uitleg: https://hl.vandonselaar.nl
 Generator: https://qr.vandonselaar.nl
 ```
 
