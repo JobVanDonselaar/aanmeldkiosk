@@ -1,7 +1,6 @@
 # Aanmeldkiosk – technische informatie
 
-> **Testversie: nog niet ondersteund door de standaard helpdesk.** Vragen of hulp? Neem contact op met
-> **Job van Donselaar**, niet met de helpdesk.
+> **Testversie.** Vragen of hulp? Vraag bij de Helpdesk naar **Job van Donselaar**.
 
 Deze pagina is bedoeld voor IT-beheerders. De handleiding voor de praktijk staat in de
 [README](../README.md).

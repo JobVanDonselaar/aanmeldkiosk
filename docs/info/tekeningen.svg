@@ -1,166 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg">
-  <!-- Tekeningen voor de infopagina's; gebruik: <use href="tekeningen.svg#id"/> -->
+  <!-- Tekeningen voor de infopagina's; gebruik: <use href="tekeningen.svg#id"/>.
+       De schermen (s-…) volgen de echte schermen: aanmeldscherm in stijl Origineel, Android, browser, Windows en de app. -->
   <defs>
-    <!-- Android-tablet (liggend), scherm op 58,36 · 124×84 -->
+    <!-- Android-tablet (liggend), scherm op 58,36 · 124×80 -->
     <symbol id="f-tab" viewBox="0 0 240 160">
-      <rect x="48" y="26" width="144" height="104" rx="14" fill="#1e293b"/>
-      <rect x="58" y="36" width="124" height="84" rx="5" fill="#fff"/>
-      <circle cx="186.5" cy="78" r="1.8" fill="#475569"/>
+      <ellipse cx="120" cy="129" rx="66" ry="3" fill="#0f172a" opacity=".1"/>
+      <rect x="51" y="29" width="138" height="94" rx="7" fill="#16191f"/>
+      <rect x="51.5" y="29.5" width="137" height="93" rx="6.5" fill="none" stroke="#4b5563" stroke-width=".8"/>
+      <circle cx="120" cy="32.6" r="1" fill="#475569"/>
     </symbol>
     <!-- Windows-tablet met standaard, scherm op 58,30 · 124×80 -->
     <symbol id="f-surf" viewBox="0 0 240 160">
-      <path d="M92 116 L82 146 H158 L148 116 Z" fill="#94a3b8"/>
-      <rect x="70" y="144" width="100" height="5" rx="2.5" fill="#64748b"/>
-      <rect x="50" y="22" width="140" height="96" rx="8" fill="#1e293b"/>
-      <rect x="58" y="30" width="124" height="80" rx="3" fill="#fff"/>
+      <ellipse cx="120" cy="146" rx="70" ry="3" fill="#0f172a" opacity=".1"/>
+      <path d="M88 116L80 144H160L152 116z" fill="#aab4c0"/><path d="M80 144h80v2H80z" fill="#7c8896"/>
+      <rect x="51" y="23" width="138" height="94" rx="4" fill="#16191f"/>
+      <rect x="51.5" y="23.5" width="137" height="93" rx="3.5" fill="none" stroke="#4b5563" stroke-width=".8"/>
+      <circle cx="120" cy="26.6" r="1" fill="#475569"/>
     </symbol>
+    <!-- app-icoon -->
+    <symbol id="app" viewBox="0 0 108 108"><rect width="108" height="108" rx="24" fill="#1e5aa8"/><rect x="29" y="31" width="50" height="46" rx="3" fill="none" stroke="#fff" stroke-width="6"/><path d="M42.5 53.5l7.5 7.5 15.5-15.5" fill="none" stroke="#fff" stroke-width="4.6"/></symbol>
+    <symbol id="mk" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 12.2l2.8 2.8 5.4-5.6" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
 
-    <!-- schermen, 124×84 -->
-    <symbol id="s-dl" viewBox="0 0 124 84">
-      <rect width="124" height="14" fill="#f1f5f9"/>
-      <rect x="8" y="3" width="108" height="8" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width=".8"/>
-      <text x="62" y="9.4" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="6" font-weight="700" fill="#175cd3">apk.vandonselaar.nl</text>
-      <circle cx="62" cy="44" r="17" fill="#175cd3"/>
-      <path d="M62 34v17M54 44l8 8 8-8" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="34" y="70" width="56" height="5" rx="2.5" fill="#e2e8f0"/>
-      <rect x="34" y="70" width="38" height="5" rx="2.5" fill="#22c55e"/>
-    </symbol>
-    <symbol id="s-inst" viewBox="0 0 124 84">
-      <rect x="47" y="10" width="30" height="30" rx="8" fill="#0f172a"/>
-      <rect x="55" y="15" width="14" height="20" rx="3" fill="none" stroke="#fff" stroke-width="2"/>
-      <path d="M58.5 25l2.3 2.3 4.4-4.8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="62" y="51" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.5" font-weight="700" fill="#0f172a">Aanmeldkiosk</text>
-      <rect x="32" y="59" width="60" height="16" rx="8" fill="#16a34a"/>
-      <text x="62" y="70" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7.5" font-weight="700" fill="#fff">Installeren</text>
-    </symbol>
-    <symbol id="s-login" viewBox="0 0 124 84">
-      <circle cx="62" cy="18" r="9" fill="#e0ecff"/>
-      <circle cx="62" cy="15.5" r="3.4" fill="#175cd3"/>
-      <path d="M55.5 24.5a6.5 6.5 0 0 1 13 0" fill="#175cd3"/>
-      <rect x="30" y="33" width="64" height="10" rx="3" fill="#fff" stroke="#cbd5e1"/>
-      <rect x="34" y="36.5" width="30" height="3" rx="1.5" fill="#94a3b8"/>
-      <rect x="30" y="47" width="64" height="10" rx="3" fill="#fff" stroke="#cbd5e1"/>
-      <g fill="#475569"><circle cx="36" cy="52" r="1.6"/><circle cx="41" cy="52" r="1.6"/><circle cx="46" cy="52" r="1.6"/><circle cx="51" cy="52" r="1.6"/><circle cx="56" cy="52" r="1.6"/></g>
-      <rect x="30" y="62" width="64" height="11" rx="5.5" fill="#175cd3"/>
-      <text x="62" y="69.8" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="6.5" font-weight="700" fill="#fff">Inloggen</text>
-    </symbol>
-    <symbol id="s-pin" viewBox="0 0 124 84">
-      <rect x="51" y="19" width="22" height="19" rx="4" fill="#0f172a"/>
-      <path d="M55 19v-4a7 7 0 0 1 14 0v4" fill="none" stroke="#0f172a" stroke-width="3.2"/>
-      <circle cx="62" cy="27.5" r="2.4" fill="#fff"/>
-      <g fill="#175cd3"><circle cx="47" cy="50" r="4"/><circle cx="57" cy="50" r="4"/><circle cx="67" cy="50" r="4"/><circle cx="77" cy="50" r="4"/></g>
-      <circle cx="0" cy="84" r="14" fill="#fde68a" opacity=".7"/>
-      <circle cx="0" cy="84" r="22" fill="none" stroke="#f59e0b" stroke-width="1.6" opacity=".55"/>
-      <circle cx="0" cy="84" r="30" fill="none" stroke="#f59e0b" stroke-width="1.2" opacity=".3"/>
-    </symbol>
-    <symbol id="s-ext" viewBox="0 0 124 84">
-      <rect width="124" height="14" fill="#f1f5f9"/>
-      <rect x="8" y="3" width="108" height="8" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width=".8"/>
-      <text x="62" y="9.4" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="6" font-weight="700" fill="#175cd3">ext.vandonselaar.nl</text>
-      <path d="M44 28h9a5 5 0 1 1 10 0h9v9a5 5 0 1 1 0 10v9H44z" fill="#175cd3"/>
-      <rect x="80" y="36" width="34" height="12" rx="6" fill="#16a34a"/>
-      <text x="97" y="44.4" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="6" font-weight="700" fill="#fff">Toevoegen</text>
-      <rect x="22" y="64" width="80" height="4" rx="2" fill="#e2e8f0"/>
-      <rect x="32" y="72" width="60" height="4" rx="2" fill="#e2e8f0"/>
-    </symbol>
-    <symbol id="s-kiosk" viewBox="0 0 124 84">
-      <rect width="124" height="84" fill="#e0ecff"/>
-      <rect x="40" y="16" width="44" height="46" rx="6" fill="#fff" stroke="#cbd5e1"/>
-      <rect x="48" y="23" width="28" height="28" rx="7" fill="#0f172a"/>
-      <rect x="56" y="27.5" width="12" height="17" rx="2.5" fill="none" stroke="#fff" stroke-width="1.8"/>
-      <path d="M59 36l2 2 3.8-4.2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M50 58h-2a1 1 0 0 1-1-1v-2l5-5" fill="none" stroke="#0f172a" stroke-width="0"/>
-      <rect x="44" y="64" width="36" height="9" rx="3" fill="#0f172a"/>
-      <text x="62" y="70.6" text-anchor="middle" font-family="Consolas, monospace" font-size="6" font-weight="700" fill="#fde68a">--kiosk</text>
-      <g fill="none" stroke="#175cd3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M8 18V8h10M116 18V8h-10M8 66v10h10M116 66v10h-10"/>
-      </g>
-    </symbol>
-    <symbol id="s-welcome" viewBox="0 0 124 84">
-      <rect width="124" height="84" fill="#fff"/>
-      <rect width="124" height="18" fill="#175cd3"/>
-      <circle cx="14" cy="9" r="4.5" fill="#fff" opacity=".9"/>
-      <rect x="23" y="7" width="30" height="4" rx="2" fill="#fff" opacity=".8"/>
-      <text x="62" y="39" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Welkom</text>
-      <rect x="37" y="45" width="50" height="4" rx="2" fill="#cbd5e1"/>
-      <rect x="32" y="58" width="60" height="14" rx="7" fill="#175cd3"/>
-      <text x="62" y="67.6" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="7" font-weight="700" fill="#fff">Aanmelden</text>
-    </symbol>
-
-    <!-- losse figuren -->
-    <symbol id="g-finger" viewBox="0 0 60 70">
-      <path d="M22 6c0-3.3 2.7-6 6-6s6 2.7 6 6v22l12 3c4 1 6.5 4.7 5.9 8.8L48 60c-.6 4.5-4.4 8-9 8H25c-3 0-5.7-1.5-7.4-4L6 47c-2-3-1.2-7 1.8-9 2.6-1.7 6-1.3 8.2 1L22 45z" fill="#fcd6b5" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M34 30v12M42 33v10" stroke="#1e293b" stroke-width="2" stroke-linecap="round" opacity=".5"/>
-      <path d="M24.5 7a3.5 3.5 0 0 1 7 0" fill="#fff" opacity=".8"/>
-    </symbol>
+    <!-- schermen, 1240×800 -->
+    <symbol id="s-welcome" viewBox="0 0 1240 800"><rect x="0" y="0" width="1240" height="800" rx="0" fill="#fff" /><rect x="32" y="24" width="64" height="14.5" rx="0" fill="#ae1c28" /><rect x="32" y="38.5" width="64" height="14.5" rx="0" fill="#fff" /><rect x="32" y="53" width="64" height="14" rx="0" fill="#21468b" /><text x="32" y="86" font-size="17" font-weight="700" text-anchor="start" fill="#0f172a" font-family="Segoe UI, Roboto, sans-serif">NL</text><g opacity=".55"><rect x="128" y="24" width="64" height="33" rx="0" fill="#012169" /><path d="M128 24l64 33M192 24l-64 33" stroke="#fff" stroke-width="7"/><path d="M128 24l64 33M192 24l-64 33" stroke="#c8102e" stroke-width="2.5"/><path d="M160 24v33M128 40.5h64" stroke="#fff" stroke-width="11"/><path d="M160 24v33M128 40.5h64" stroke="#c8102e" stroke-width="6"/><text x="128" y="75" font-size="17" font-weight="400" text-anchor="start" fill="#334155" font-family="Segoe UI, Roboto, sans-serif">EN</text></g><text x="620" y="300" font-size="50" font-weight="400" text-anchor="middle" fill="#6b7280" font-family="Segoe UI, Roboto, sans-serif">Welkom bij praktijk Voorbeeld</text><text x="620" y="362" font-size="31" font-weight="300" text-anchor="middle" fill="#6b7280" font-family="Segoe UI, Roboto, sans-serif">Hoofdlocatie</text><rect x="212" y="424" width="384" height="180" rx="7" fill="#0a80c4" /><rect x="644" y="424" width="384" height="180" rx="7" fill="#0a80c4" /><text x="404" y="525" font-size="30" font-weight="600" text-anchor="middle" fill="#fff" font-family="Segoe UI, Roboto, sans-serif">Ik heb een QR code</text><text x="669" y="505" font-size="30" font-weight="600" text-anchor="start" fill="#fff" font-family="Segoe UI, Roboto, sans-serif">Zonder QR code</text><text x="669" y="545" font-size="30" font-weight="600" text-anchor="start" fill="#fff" font-family="Segoe UI, Roboto, sans-serif">aanmelden</text></symbol>
+    <symbol id="s-home" viewBox="0 0 1240 800"><rect x="0" y="0" width="1240" height="800" rx="0" fill="#34506f" /><path d="M0 560Q320 400 640 540T1240 440V800H0z" fill="#2b4460"/><text x="40" y="48" font-size="26" font-weight="600" text-anchor="start" fill="#fff" font-family="Segoe UI, Roboto, sans-serif">09:41</text><rect x="130" y="130" width="120" height="120" rx="30" fill="#4f9d69" /><rect x="145" y="272" width="90" height="14" rx="7" fill="#fff" opacity=".65"/><rect x="410" y="130" width="120" height="120" rx="30" fill="#d9a441" /><rect x="425" y="272" width="90" height="14" rx="7" fill="#fff" opacity=".65"/><rect x="690" y="130" width="120" height="120" rx="30" fill="#7a6bb5" /><rect x="705" y="272" width="90" height="14" rx="7" fill="#fff" opacity=".65"/><rect x="970" y="130" width="120" height="120" rx="30" fill="#c8605a" /><rect x="985" y="272" width="90" height="14" rx="7" fill="#fff" opacity=".65"/><rect x="130" y="400" width="120" height="120" rx="30" fill="#5b7083" /><rect x="145" y="542" width="90" height="14" rx="7" fill="#fff" opacity=".65"/><rect x="970" y="400" width="120" height="120" rx="30" fill="#3f8fb5" /><rect x="985" y="542" width="90" height="14" rx="7" fill="#fff" opacity=".65"/><rect x="410" y="400" width="120" height="120" rx="30" fill="#fff" /><circle cx="470" cy="460" r="36" fill="none" stroke="#0a80c4" stroke-width="8"/><path d="M453 461l12 12 23-25" fill="none" stroke="#0a80c4" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><text x="470" y="560" font-size="28" font-weight="400" text-anchor="middle" fill="#fff" font-family="Segoe UI, Roboto, sans-serif">Aanmeldfunctie</text><rect x="590" y="400" width="360" height="196" rx="26" fill="#fff" /><path d="M590 498h360" stroke="#e2e8f0" stroke-width="3"/><text x="622" y="464" font-size="36" font-weight="400" text-anchor="start" fill="#1f2937" font-family="Segoe UI, Roboto, sans-serif">App-info</text><text x="622" y="562" font-size="36" font-weight="600" text-anchor="start" fill="#c62828" font-family="Segoe UI, Roboto, sans-serif">Verwijderen</text></symbol>
+    <symbol id="s-inst" viewBox="0 0 1240 800"><rect x="0" y="0" width="1240" height="800" rx="0" fill="#fff" /><rect x="0" y="0" width="1240" height="92" rx="0" fill="#e8ebf0" /><path d="M52 34l-14 13 14 13M90 34l14 13-14 13" fill="none" stroke="#64748b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="150" y="18" width="1040" height="56" rx="28" fill="#fff" /><text x="182" y="56" font-size="30" font-weight="400" text-anchor="start" fill="#1f2937" font-family="Segoe UI, Roboto, sans-serif">apk.vandonselaar.nl</text><rect x="0" y="0" width="1240" height="800" rx="0" fill="#0f172a" opacity=".5"/><rect x="270" y="190" width="700" height="420" rx="44" fill="#fff" /><use href="#app" x="322" y="240" width="92" height="92"/><text x="442" y="302" font-size="44" font-weight="600" text-anchor="start" fill="#1f2937" font-family="Segoe UI, Roboto, sans-serif">Aanmeldkiosk</text><text x="322" y="412" font-size="36" font-weight="400" text-anchor="start" fill="#475569" font-family="Segoe UI, Roboto, sans-serif">Wil je deze app installeren?</text><text x="560" y="542" font-size="36" font-weight="600" text-anchor="middle" fill="#1e5aa8" font-family="Segoe UI, Roboto, sans-serif">Annuleren</text><rect x="690" y="494" width="230" height="76" rx="38" fill="#1e5aa8" /><text x="805" y="544" font-size="36" font-weight="600" text-anchor="middle" fill="#fff" font-family="Segoe UI, Roboto, sans-serif">Installeren</text></symbol>
+    <symbol id="s-apps" viewBox="0 0 1240 800"><rect x="0" y="0" width="1240" height="800" rx="0" fill="#f7f8fa" /><rect x="0" y="0" width="1240" height="92" rx="0" fill="#e8ebf0" /><path d="M52 34l-14 13 14 13M90 34l14 13-14 13" fill="none" stroke="#64748b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="150" y="18" width="1040" height="56" rx="28" fill="#fff" /><text x="182" y="56" font-size="30" font-weight="400" text-anchor="start" fill="#1f2937" font-family="Segoe UI, Roboto, sans-serif">edge://apps</text><text x="70" y="180" font-size="48" font-weight="600" text-anchor="start" fill="#1f2937" font-family="Segoe UI, Roboto, sans-serif">Apps</text><rect x="70" y="220" width="1100" height="140" rx="18" fill="#fff" stroke="#dbe1e8" stroke-width="3"/><rect x="100" y="250" width="80" height="80" rx="18" fill="#fff" stroke="#cbd5e1" stroke-width="3"/><circle cx="140" cy="290" r="24" fill="none" stroke="#0a80c4" stroke-width="6"/><path d="M129 291l8 8 15-17" fill="none" stroke="#0a80c4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><text x="212" y="303" font-size="36" font-weight="600" text-anchor="start" fill="#1f2937" font-family="Segoe UI, Roboto, sans-serif">Aanmeldfunctie</text><g fill="#475569"><circle cx="1090" cy="290" r="6"/><circle cx="1112" cy="290" r="6"/><circle cx="1134" cy="290" r="6"/></g><rect x="70" y="384" width="1100" height="140" rx="18" fill="#fff" stroke="#dbe1e8" stroke-width="3"/><rect x="100" y="414" width="80" height="80" rx="18" fill="#5b7083" /><rect x="212" y="444" width="240" height="20" rx="10" fill="#cbd5e1" /><rect x="700" y="340" width="440" height="190" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="3"/><text x="736" y="402" font-size="36" font-weight="400" text-anchor="start" fill="#1f2937" font-family="Segoe UI, Roboto, sans-serif">Openen</text><rect x="712" y="434" width="416" height="80" rx="10" fill="#fdecec" /><text x="736" y="488" font-size="36" font-weight="600" text-anchor="start" fill="#c62828" font-family="Segoe UI, Roboto, sans-serif">Verwijderen</text></symbol>
+    <symbol id="s-ext" viewBox="0 0 1240 800"><rect x="0" y="0" width="1240" height="800" rx="0" fill="#fff" /><rect x="0" y="0" width="1240" height="92" rx="0" fill="#e8ebf0" /><path d="M52 34l-14 13 14 13M90 34l14 13-14 13" fill="none" stroke="#64748b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="150" y="18" width="1040" height="56" rx="28" fill="#fff" /><text x="182" y="56" font-size="30" font-weight="400" text-anchor="start" fill="#1f2937" font-family="Segoe UI, Roboto, sans-serif">ext.vandonselaar.nl</text><text x="70" y="158" font-size="32" font-weight="400" text-anchor="start" fill="#475569" font-family="Segoe UI, Roboto, sans-serif">Chrome Web Store</text><path d="M0 190h1240" stroke="#e2e8f0" stroke-width="3"/><use href="#app" x="70" y="234" width="112" height="112"/><text x="212" y="284" font-size="48" font-weight="600" text-anchor="start" fill="#1f2937" font-family="Segoe UI, Roboto, sans-serif">Aanmeldkiosk</text><text x="212" y="332" font-size="30" font-weight="400" text-anchor="start" fill="#64748b" font-family="Segoe UI, Roboto, sans-serif">Extensie · Tools</text><rect x="740" y="246" width="430" height="88" rx="44" fill="#0b57d0" /><text x="955" y="302" font-size="34" font-weight="600" text-anchor="middle" fill="#fff" font-family="Segoe UI, Roboto, sans-serif">Toevoegen aan Chrome</text><rect x="340" y="396" width="560" height="362" rx="10" fill="#fff" stroke="#cbd5e1" stroke-width="4"/><use href="#s-welcome" x="342" y="398" width="556" height="358.7"/></symbol>
+    <symbol id="s-kiosk" viewBox="0 0 1240 800"><rect x="0" y="0" width="1240" height="800" rx="0" fill="#2f6f9f" /><path d="M0 620Q420 360 1240 560V800H0z" fill="#26608c"/><rect x="0" y="736" width="1240" height="64" rx="0" fill="#eef2f6" /><g fill="#0a6cbd"><rect x="600" y="749" width="17" height="17" rx="2" fill="#0a6cbd" /><rect x="600" y="770" width="17" height="17" rx="2" fill="#0a6cbd" /><rect x="621" y="749" width="17" height="17" rx="2" fill="#0a6cbd" /><rect x="621" y="770" width="17" height="17" rx="2" fill="#0a6cbd" /></g><rect x="150" y="70" width="940" height="610" rx="16" fill="#fff" /><text x="196" y="140" font-size="34" font-weight="600" text-anchor="start" fill="#1f2937" font-family="Segoe UI, Roboto, sans-serif">Snelkoppeling maken</text><path d="M1030 114l24 24M1054 114l-24 24" stroke="#64748b" stroke-width="4" stroke-linecap="round"/><text x="196" y="236" font-size="38" font-weight="400" text-anchor="start" fill="#1e5aa8" font-family="Segoe UI, Roboto, sans-serif">Voor welk item wilt u een snelkoppeling maken?</text><text x="196" y="328" font-size="30" font-weight="400" text-anchor="start" fill="#334155" font-family="Segoe UI, Roboto, sans-serif">Geef de locatie van het item op:</text><rect x="196" y="350" width="848" height="78" rx="6" fill="#fff" stroke="#0a6cbd" stroke-width="4"/><text x="216" y="400" font-size="30" font-weight="400" text-anchor="start" fill="#1f2937" font-family="Consolas, monospace">…\msedge.exe" <tspan font-weight="700" fill="#1e5aa8">--kiosk</tspan> https://aanmeldf…</text><path d="M150 566h940" stroke="#e2e8f0" stroke-width="3"/><rect x="640" y="590" width="200" height="64" rx="6" fill="#0a6cbd" /><text x="740" y="633" font-size="30" font-weight="600" text-anchor="middle" fill="#fff" font-family="Segoe UI, Roboto, sans-serif">Volgende</text><rect x="860" y="590" width="184" height="64" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/><text x="952" y="633" font-size="30" font-weight="400" text-anchor="middle" fill="#1f2937" font-family="Segoe UI, Roboto, sans-serif">Annuleren</text></symbol>
+    <symbol id="s-pin" viewBox="0 0 1240 800"><use href="#s-welcome" width="1240" height="800"/><rect x="0" y="0" width="1240" height="800" rx="0" fill="#0f172a" opacity=".5"/><rect x="300" y="190" width="640" height="400" rx="36" fill="#fff" /><text x="352" y="274" font-size="46" font-weight="600" text-anchor="start" fill="#1f2937" font-family="Segoe UI, Roboto, sans-serif">Beheer</text><g fill="#1f2937"><circle cx="370" cy="376" r="10"/><circle cx="406" cy="376" r="10"/><circle cx="442" cy="376" r="10"/><circle cx="478" cy="376" r="10"/></g><path d="M352 416h536" stroke="#1e5aa8" stroke-width="5"/><text x="530" y="532" font-size="36" font-weight="600" text-anchor="middle" fill="#1e5aa8" font-family="Segoe UI, Roboto, sans-serif">Annuleren</text><text x="776" y="532" font-size="36" font-weight="600" text-anchor="middle" fill="#1e5aa8" font-family="Segoe UI, Roboto, sans-serif">Ontgrendelen</text><g fill="none" stroke="#fff" stroke-width="8"><circle cx="0" cy="800" r="70" fill="#fff" fill-opacity=".6"/><circle cx="0" cy="800" r="130" opacity=".7"/><circle cx="0" cy="800" r="190" opacity=".4"/></g></symbol>
     <symbol id="g-five" viewBox="0 0 40 40">
-      <circle cx="20" cy="20" r="18" fill="#fbbf24" stroke="#1e293b" stroke-width="2.4"/>
-      <text x="20" y="26.5" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="17" font-weight="800" fill="#1e293b">5×</text>
-    </symbol>
-    <symbol id="g-shield" viewBox="0 0 40 44">
-      <path d="M20 2l16 6v12c0 10-7 18-16 22C11 38 4 30 4 20V8z" fill="#22c55e" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M13 21l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-    </symbol>
-    <symbol id="g-pin" viewBox="0 0 36 46">
-      <path d="M18 44C9 32 3 25 3 17a15 15 0 0 1 30 0c0 8-6 15-15 27z" fill="#ef4444" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
-      <circle cx="18" cy="17" r="6" fill="#fff"/>
-    </symbol>
-    <symbol id="g-keys" viewBox="0 0 92 26">
-      <g font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#1e293b" text-anchor="middle">
-        <rect x="1" y="1" width="28" height="22" rx="5" fill="#fff" stroke="#1e293b" stroke-width="2"/><text x="15" y="15.5">Ctrl</text>
-        <rect x="33" y="1" width="34" height="22" rx="5" fill="#fff" stroke="#1e293b" stroke-width="2"/><text x="50" y="15.5">Shift</text>
-        <rect x="71" y="1" width="20" height="22" rx="5" fill="#fff" stroke="#1e293b" stroke-width="2"/><text x="81" y="15.5">K</text>
-      </g>
-    </symbol>
-    <symbol id="g-spark" viewBox="0 0 20 20">
-      <path d="M10 0l2.2 7.8L20 10l-7.8 2.2L10 20l-2.2-7.8L0 10l7.8-2.2z" fill="#fff"/>
-    </symbol>
-    <symbol id="mk" viewBox="0 0 24 24">
-      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M9 11.5l2 2 4-4.5M10.5 18h3"/></g>
-    </symbol>
-  
-    <!-- Android-startscherm met de oude app en het menu Verwijderen -->
-    <symbol id="s-home" viewBox="0 0 124 84">
-      <rect width="124" height="84" fill="#dbeafe"/>
-      <g>
-        <rect x="14" y="10" width="16" height="16" rx="5" fill="#22c55e"/><rect x="40" y="10" width="16" height="16" rx="5" fill="#f59e0b"/>
-        <rect x="66" y="10" width="16" height="16" rx="5" fill="#8b5cf6"/><rect x="92" y="10" width="16" height="16" rx="5" fill="#ef4444"/>
-        <rect x="14" y="40" width="16" height="16" rx="5" fill="#64748b"/><rect x="92" y="40" width="16" height="16" rx="5" fill="#0ea5e9"/>
-      </g>
-      <rect x="36.5" y="36.5" width="23" height="23" rx="7" fill="none" stroke="#175cd3" stroke-width="1.6" stroke-dasharray="3 2"/>
-      <rect x="40" y="40" width="16" height="16" rx="5" fill="#fff" stroke="#94a3b8"/>
-      <circle cx="48" cy="48" r="5" fill="none" stroke="#175cd3" stroke-width="1.6"/>
-      <path d="M43 48h10M48 43c2 2.6 2 7.4 0 10M48 43c-2 2.6-2 7.4 0 10" fill="none" stroke="#175cd3" stroke-width="1"/>
-      <g>
-        <rect x="56" y="54" width="52" height="25" rx="4" fill="#fff" stroke="#cbd5e1"/>
-        <text x="62" y="64" font-family="Segoe UI, sans-serif" font-size="6" fill="#475569">App-info</text>
-        <path d="M58 67.5h48" stroke="#e2e8f0"/>
-        <text x="62" y="75.5" font-family="Segoe UI, sans-serif" font-size="6.2" font-weight="700" fill="#dc2626">Verwijderen</text>
-      </g>
-    </symbol>
-    <!-- browserpagina met de geinstalleerde apps -->
-    <symbol id="s-apps" viewBox="0 0 124 84">
-      <rect width="124" height="14" fill="#f1f5f9"/>
-      <rect x="8" y="3" width="108" height="8" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width=".8"/>
-      <text x="14" y="9.4" font-family="Consolas, monospace" font-size="5.6" font-weight="700" fill="#0f172a">edge://apps</text>
-      <g fill="#e2e8f0"><rect x="12" y="22" width="10" height="10" rx="3"/><rect x="27" y="25" width="44" height="4" rx="2"/></g>
-      <rect x="6" y="38" width="112" height="16" rx="4" fill="#fee2e2"/>
-      <rect x="12" y="41" width="10" height="10" rx="3" fill="#fff" stroke="#94a3b8"/>
-      <circle cx="17" cy="46" r="3" fill="none" stroke="#175cd3" stroke-width="1.2"/>
-      <rect x="27" y="44" width="38" height="4" rx="2" fill="#94a3b8"/>
-      <rect x="76" y="41" width="38" height="10" rx="5" fill="#dc2626"/>
-      <text x="95" y="48" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="5.6" font-weight="700" fill="#fff">Verwijderen</text>
-      <g fill="#e2e8f0"><rect x="12" y="60" width="10" height="10" rx="3"/><rect x="27" y="63" width="50" height="4" rx="2"/></g>
-    </symbol>
-    <symbol id="g-trash" viewBox="0 0 40 44">
-      <path d="M8 13h24l-2.4 27H10.4z" fill="#ef4444" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
-      <rect x="4" y="8" width="32" height="6" rx="2" fill="#fca5a5" stroke="#1e293b" stroke-width="2.4"/>
-      <path d="M15 8V4h10v4" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M16 19v15M24 19v15" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
-    </symbol>
-    <symbol id="g-check" viewBox="0 0 40 40">
-      <circle cx="20" cy="20" r="17" fill="#22c55e" stroke="#1e293b" stroke-width="2.4"/>
-      <path d="M12 20.5l5.5 5.5 10.5-11.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="20" cy="20" r="18" fill="#1e5aa8"/>
+      <text x="20" y="26" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700" fill="#fff">5×</text>
     </symbol>
   </defs>
 </svg>

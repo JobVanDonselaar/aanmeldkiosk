@@ -1,7 +1,6 @@
 # Windows-kiosk met de hand instellen (zonder script)
 
-> **Testversie: nog niet ondersteund door de standaard helpdesk.** Vragen of hulp? Neem contact op met
-> **Job van Donselaar**, niet met de helpdesk.
+> **Testversie.** Vragen of hulp? Vraag bij de Helpdesk naar **Job van Donselaar**.
 
 Voor systeembeheerders die **geen PowerShell-script mogen draaien**, of die een deel van de kiosk al zelf
 regelen (Groepsbeleid, Intune, een vaste Windows-image). Hier staat per onderdeel wat de wizard

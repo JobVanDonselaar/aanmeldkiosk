@@ -2,8 +2,7 @@
 
 **Een betrouwbare aanmeldzuil in de wachtkamer – die gewoon blijft werken.**
 
-> **Testversie: nog niet ondersteund door de standaard helpdesk.** Vragen of hulp? Neem contact op met
-> **Job van Donselaar**, niet met de helpdesk.
+> **Testversie.** Vragen of hulp? Vraag bij de Helpdesk naar **Job van Donselaar**.
 >
 > Aanmeldkiosk wordt eerst getest bij praktijken waar deze problemen spelen. Werkt alles goed, dan volgt
 > mogelijk later publicatie in de officiële store.
