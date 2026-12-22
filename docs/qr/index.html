@@ -1034,7 +1034,7 @@ if (window.AK_FILM) for (const n of ["localStorage", "sessionStorage"]) {
 
   <div class="pop" id="popHelp" role="dialog" aria-label="Help">
     <h3>Zo werkt het</h3>
-    <button type="button" class="filmBtn" id="bFilm"><span class="pl" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11.2-6.8a1 1 0 0 0 0-1.72L9.5 4.34A1 1 0 0 0 8 5.2z"/></svg></span><span><b>Bekijk de uitleg</b><small id="bFilmSub">Animatie van anderhalve minuut, stap voor stap</small></span></button>
+    <button type="button" class="filmBtn" id="bFilm"><span class="pl" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11.2-6.8a1 1 0 0 0 0-1.72L9.5 4.34A1 1 0 0 0 8 5.2z"/></svg></span><span><b>Bekijk de uitleg</b><small id="bFilmSub">Rondleiding van anderhalve minuut, in dit scherm</small></span></button>
     <h4>Instellen op deze computer</h4>
     <ul>
       <li>Open de aanmeldsite en lees de instellingen uit met de extensie.</li>
@@ -3248,7 +3248,7 @@ $("siteGo").onclick = async () => {
   try { const id = await extConnect(), r = await extSendTo(id, { t: "showSite", token: extTok }); if (r && r.needPin) { setExtTok(""); pinGateAsk("Voer de PIN opnieuw in."); } } catch (e) { $("extStat").textContent = e.message; }
 };
 // Eén versienummer voor generator, extensie en Android-app (zie AGENTS.md).
-const GEN_VERSION = "1.7.0";
+const GEN_VERSION = "1.7.1";
 $("genVer").textContent = GEN_VERSION;
 function extOpen(open) { $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); }
 $("extBar").onclick = () => extOpen($("extDetail").hidden);
@@ -3325,11 +3325,13 @@ if (openedByExt) openPop("popHelp", true);
 
 // Uitlegfilm: pas geladen na een klik.
 $("bFilm").onclick = () => {
-  const start = () => { openPop(null); window.akUitleg.open(); };
+  const sub = $("bFilmSub"), fail = () => { sub.textContent = "Laden lukte niet. Probeer het opnieuw."; };
+  // De film ligt over dit scherm heen; de help gaat pas dicht als de film hem heeft overgenomen.
+  const start = () => { openPop("popHelp", true); window.akUitleg.open({ hasExt: extState.ok, ready: () => openPop(null), fail }); };
   if (window.akUitleg) return start();
-  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "uitleg.css?v=1"; document.head.appendChild(css);
-  const js = document.createElement("script"); js.src = "uitleg.js?v=1";
-  js.onload = start; js.onerror = () => { js.remove(); css.remove(); $("bFilmSub").textContent = "Laden lukte niet. Probeer het opnieuw."; };
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "uitleg.css?v=2"; document.head.appendChild(css);
+  const js = document.createElement("script"); js.src = "uitleg.js?v=2";
+  js.onload = start; js.onerror = () => { js.remove(); css.remove(); fail(); };
   document.head.appendChild(js);
 };
 
@@ -3347,11 +3349,13 @@ if (window.AK_FILM) {
       pvKey = ""; setUserLogo(null); followHints(); update();
     },
     detail: v => extOpen(v), pop: v => openPop(v, true), drawer: v => openDrawer(v),
-    apk: v => document.querySelector(`#apkTabs [data-t="${v}"]`).click(),
-    tab: v => pvGo(v), panel: v => { if (openPanel !== v) showPanel(v || openPanel); },
+    tab: v => pvGo(v),
+    bd: v => { bdS.d = bdS.m = bdS.y = ""; bdS.raw = v; for (const k of v) bdType(k); if (pvScreen === "birthday") bdShow($("pv").contentDocument); },
+    orient: v => { pvOrient = v; pvResize(); },
+    panel: v => { if (openPanel !== v) showPanel(v || openPanel); },
     name: v => { $("name").value = v; update(); },
     style: v => setField("style", v), pattern: v => setField("bgPattern", v),
-    bg: v => { if (v) document.querySelector(`#bgSwatches [data-c="${v}"]`).click(); else setField("bgMode", ""); },
+    bg: v => { if (v) document.querySelector(`#bgSwatches [data-c="${v}"]`).dispatchEvent(new MouseEvent("click")); /* borrelt niet op: sluit geen open venstertje */ else setField("bgMode", ""); },
     room: v => box("pvApR", v), lock: v => box("lockTask", v),
   };
   document.querySelector("#winSteps li:last-child").hidden = true;   // de snelkoppeling (met het adres) hoort niet in de film

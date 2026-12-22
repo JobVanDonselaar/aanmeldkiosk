@@ -2,89 +2,126 @@
 /*
  * Uitlegfilm van de generator (knop "Bekijk de uitleg" in de help).
  *
- * De film speelt op de echte pagina: index.html?film=1 in een frame van 1600×900, met demogegevens en eigen geheugen
- * (zie AK_FILM in index.html). Verandert de generator, dan verandert de film dus mee. Hieroverheen liggen de camera
- * (zoom), de cursor, het licht op een onderdeel en de bijschriften.
+ * De film speelt in het scherm dat al openstaat: index.html?film=1 ligt op ware grootte (1:1, geen zoom) over de pagina,
+ * met demogegevens en eigen geheugen (zie AK_FILM in index.html). Verandert de generator, dan verandert de film dus mee.
+ * Hieroverheen liggen de cursor, het licht op een onderdeel, een tekstballon met een klein bewegend plaatje en de balk
+ * rechtsonder.
  *
  * BEATS is het script. Per beat:
- *   d     duur in seconden          ch   begin van een hoofdstuk (naam in de balk)
- *   cap   [kop, zin]                cam  uitsnede [x, y, b, h] in pixels van het frame; null = alles
- *   cur   cursor gaat hierheen      click  klik; st geldt dan vanaf de klik
- *   st    stand van de pagina       spot  licht op dit onderdeel        v  getekende laag (titel, site, tablet, slot)
- * De tijden in BEATS zijn op normaal tempo; SPEED speelt alles sneller af.
+ *   d     duur in seconden          ch    begin van een hoofdstuk (naam in de balk)
+ *   cap   [kop, zin]                ic    plaatje in de ballon (zie ICONS)
+ *   at    [onderdeel, kant]         plek van de ballon: right, left, top, of "gutter" (links boven het open paneel)
+ *   cur   cursor gaat hierheen      click klik; st geldt dan vanaf de klik
+ *   st    stand van de pagina       spot  licht op dit onderdeel (dim: de rest iets donkerder)
+ *   type  tekst intypen in Naam     keys  cijfers intikken op de tablet
+ *   v     getekende laag (vlieg, feest, scan, slot)
+ * Een onderdeel in het tabletvoorbeeld begint met "pv:". cap, cur, spot en at gelden door tot een volgende beat ze wijzigt,
+ * behalve spot en dim: die gelden alleen voor de beat zelf.
  * Alles volgt uit de tijd t, zodat pauzeren en spoelen altijd kloppen.
  */
 window.akUitleg = (() => {
-  const W = 1600, H = 900, SIDE = [0, 0, 760, 428], CLICK = 1.15, SPEED = 1.3;
-  const tabBtn = t => `.tabs button[data-tab="${t}"]`, dockBtn = p => `#dock [data-p="${p}"]`;
-  const START = { ext: false, site: false, detail: false, pop: null, apk: "android", tab: "start", panel: null, name: "", style: "uit", bg: "", pattern: "none", room: true, lock: false, drawer: false };
+  const CLICK = 1;
+  const tabBtn = t => `.tabs button[data-tab="${t}"]`, dockBtn = p => `#dock [data-p="${p}"]`, orient = o => `#pvOrient [data-o="${o}"]`;
+  // Volgorde = volgorde van toepassen; pop als laatste, want wijzigingen kunnen een open venstertje sluiten.
+  const START = { ext: false, site: false, detail: false, tab: "start", bd: "", panel: null, name: "", style: "uit", bg: "", pattern: "none", room: true, lock: false, drawer: false, orient: "landscape", pop: "popHelp" };
 
-  const BEATS = [
-    { ch: "Begin", d: 4, v: "title", cap: ["", ""], cam: null },
+  /** hasExt: staat de extensie echt in deze browser, dan slaat de film het installeren over. */
+  const script = hasExt => [
+    { ch: "Begin", d: 3.4, cap: ["Zo werkt het", "In anderhalve minuut langs alle knoppen van dit scherm."], ic: "wave", at: ["#popHelp", "right"], cur: "#popHelp h3" },
+    { d: 1.8, cur: "pv:#app", click: 1, st: { pop: null } },
 
-    { ch: "Downloaden", d: 4, cap: ["Downloads staan linksboven", "Voor de Android-app en voor de extensie op Windows."], cam: SIDE, cur: "#bApk", click: 1, st: { pop: "popApk" } },
-    { d: 5, cap: ["Android: installeer de app", "Scan de code met de tablet, of open de downloadknop op de tablet."], cam: [180, 0, 720, 405], spot: "#apkHalf .apkRow" },
-    { d: 2.5, spot: "#apkMain", cur: "#apkMain" },
-    { d: 3.5, cap: ["Windows: installeer de extensie", "Voor Chrome en Edge, via de Chrome Web Store."], cam: [130, 0, 880, 495], cur: '#apkTabs [data-t="windows"]', click: 1, st: { apk: "windows" } },
-    { d: 3.5, spot: "#winMain", cur: "#winMain" },
+    { ch: "Extensie", d: 4, ic: "plug", at: [hasExt ? "#extBar" : "#extCard", "right"],
+      cap: hasExt ? ["Groen: de extensie is actief", "Deze pagina kan de aanmeldsite uitlezen."] : ["Eerst de extensie", "Installeer hem met de blauwe knop. Daarna wordt dit blok groen."],
+      cur: hasExt ? "#extBar" : "#extInstall", click: hasExt ? 0 : 1, spot: hasExt ? "#extBar" : "#extCard", dim: 1 },
+    { d: 4.5, cap: ["De aanmeldsite komt vanzelf over", "Log daar in en kies je locatie. Naam, logo en kleur verschijnen hier."], ic: "sync", at: ["#extBar", "right"], st: { ext: true }, spot: "#extBar", v: "vlieg" },
+    { d: 5, cap: ["Klik op de groene balk", "Je ziet wat er is uitgelezen. De extensie leest alleen en wijzigt niets."], ic: "eye", at: ["#extDetail", "right"], cur: "#extBar", click: 1, st: { site: true, detail: true }, spot: "#extDetail" },
 
-    { ch: "Extensie", d: 4.5, cap: ["Blauw blok? Dan ontbreekt de extensie", "Installeer hem met deze knop. De pagina merkt het vanzelf."], cam: SIDE, st: { pop: null }, spot: "#extCard", cur: "#extInstall" },
-    { d: 4.5, cap: ["Groen? Dan is de extensie geladen", "Deze pagina kan nu de aanmeldsite uitlezen."], st: { ext: true }, spot: "#extBar" },
+    { ch: "Schermen", d: 3.6, cap: ["Startscherm", "Vinkjes bepalen wat de patiënt ziet. Klik op een tekst om die te wijzigen."], ic: "tap", at: ["#pvOpts", "right"], cur: tabBtn("start"), click: 1, st: { detail: false }, spot: "#pvOpts" },
+    { d: 4.6, cap: ["Geboortedatum", "De patiënt tikt de datum in één keer in."], ic: "calendar", at: [tabBtn("birthday"), "right"], cur: tabBtn("birthday"), click: 1, st: { tab: "birthday" }, keys: "12031985" },
+    { d: 3, cap: ["Geslacht", "Non-binair tonen kun je aan- of uitzetten."], ic: "people", at: [tabBtn("gender"), "right"], cur: tabBtn("gender"), click: 1, st: { tab: "gender" } },
+    { d: 3, cap: ["Aangemeld", "Tijdstip, behandelaar en kamer. Haal je een vinkje weg, dan verdwijnt het."], ic: "check", at: ["#pvOpts", "right"], cur: tabBtn("done"), click: 1, st: { tab: "done" }, v: "feest" },
+    { d: 2.4, cur: "#pvApR", click: 1, st: { room: false } },
+    { d: 2.5, cap: ["Niet gevonden", "Er is geen afspraak bij deze gegevens."], ic: "search", at: [tabBtn("notfound"), "right"], cur: tabBtn("notfound"), click: 1, st: { tab: "notfound" } },
+    { d: 2.5, cap: ["Te laat", "De tijd om aan te melden is voorbij."], ic: "clock", at: [tabBtn("toolate"), "right"], cur: tabBtn("toolate"), click: 1, st: { tab: "toolate" } },
+    { d: 2.5, cap: ["Niet compleet", "Er ontbreken nog gegevens van de patiënt."], ic: "form", at: [tabBtn("wid"), "right"], cur: tabBtn("wid"), click: 1, st: { tab: "wid" } },
+    { d: 2.5, cap: ["Foutpagina", "Dit staat er als de aanmeldsite niet werkt."], ic: "alert", at: [tabBtn("error"), "right"], cur: tabBtn("error"), click: 1, st: { tab: "error" } },
 
-    { ch: "Aanmeldsite", d: 5, cap: ["Log in op de aanmeldsite", "Kies je licentie en locatie, en kom terug naar deze pagina."], cam: null, v: "site" },
-    { d: 5.5, cap: ["De instellingen komen vanzelf over", "Naam, logo, kleur en velden. De extensie leest alleen, en wijzigt niets."], v: "fly" },
-    { d: 1.8, st: { site: true }, v: "land" },
-    { d: 6, cap: ["Controleer wat is uitgelezen", "Klik op de groene balk. Iets veranderd op de site? Lees opnieuw uit."], cam: [0, 0, 1100, 619], cur: "#extBar", click: 1, st: { detail: true }, spot: "#extDetail" },
+    { ch: "Instellen", d: 2.6, cap: ["Algemeen", "Naam van de tablet, beheer-PIN, formaat en talen."], ic: "sliders", at: [dockBtn("algemeen"), "gutter"], cur: dockBtn("algemeen"), click: 1, st: { tab: "start", panel: "algemeen" } },
+    { d: 2.6, cur: "#name", click: 1, type: "Wachtkamer 1" },
+    { d: 2.6, cap: ["Stijl", "Vormgeving, achtergrond en patroon. De tablet verandert direct mee."], ic: "palette", at: [dockBtn("stijl"), "gutter"], cur: dockBtn("stijl"), click: 1, st: { panel: "stijl" } },
+    { d: 2.3, cur: '#styleTiles [data-style="premium"]', click: 1, st: { style: "premium" } },
+    { d: 2, cur: '#bgSwatches [data-c="#eaf5ee"]', click: 1, st: { bg: "#eaf5ee" } },
+    { d: 2.4, cur: '#patTiles [data-p="waves"]', click: 1, st: { pattern: "waves" } },
+    { d: 2.8, cap: ["Android-tablet", "Account, scherm vastzetten en updates. Alleen voor de app."], ic: "lock", at: [dockBtn("tablet"), "gutter"], cur: dockBtn("tablet"), click: 1, st: { panel: "tablet" } },
+    { d: 2.4, cur: "#lockTask", click: 1, st: { lock: true } },
 
-    { ch: "Schermen", d: 4.5, cap: ["Links staan alle schermen", "Klik er een aan en zie wat de patiënt ziet."], cam: null, st: { detail: false }, spot: "#pvTabs" },
-    { d: 2.8, cur: tabBtn("birthday"), click: 1, st: { tab: "birthday" } },
-    { d: 2.8, cur: tabBtn("gender"), click: 1, st: { tab: "gender" } },
-    { d: 3, cap: ["Vinkjes bepalen wat zichtbaar is", "Haal er een weg en het voorbeeld verandert mee."], cur: tabBtn("done"), click: 1, st: { tab: "done" } },
-    { d: 3.5, cam: [0, 60, 1240, 698], cur: "#pvApR", click: 1, st: { room: false } },
-    { d: 4, cap: ["Ook de meldingen kun je bekijken", "Niet gevonden, te laat of niet compleet."], cam: null, cur: tabBtn("notfound"), click: 1, st: { tab: "notfound" } },
+    { ch: "Opslaan", d: 6.2, cap: ["Opslaan", "Al je keuzes in één QR-code. Scan hem met de app, of kies Toepassen in deze browser."], ic: "qr", at: ["#cfgHalf", "left"], cur: "#bQr", click: 1, st0: { panel: null }, st: { drawer: true }, v: "scan" },
+    { d: 3.4, cap: ["Nieuwe tablet?", "Hier installeer je de app voor Android of de extensie voor Windows."], ic: "download", at: ["#popApk", "right"], cur: "#bApk", click: 1, st0: { drawer: false }, st: { pop: "popApk" } },
 
-    { ch: "Instellen", d: 3.5, cap: ["Onderin stel je alles in", "Drie tegels, van links naar rechts."], st: { tab: "start" }, spot: "#dock", cur: dockBtn("algemeen") },
-    { d: 3, cap: ["Algemeen", "Naam van de tablet, beheer-PIN, formaat en talen."], cam: [300, 169, 1300, 731], cur: dockBtn("algemeen"), click: 1, st: { panel: "algemeen" } },
-    { d: 3, cur: "#name", click: 1, type: "Wachtkamer 1" },
-    { d: 3, cap: ["Stijl", "Kies een vormgeving, een achtergrond en een patroon."], cur: dockBtn("stijl"), click: 1, st: { panel: "stijl" } },
-    { d: 2.8, cur: '#styleTiles [data-style="premium"]', click: 1, st: { style: "premium" } },
-    { d: 2.6, cur: '#bgSwatches [data-c="#eaf5ee"]', click: 1, st: { bg: "#eaf5ee" } },
-    { d: 2.8, cur: '#patTiles [data-p="waves"]', click: 1, st: { pattern: "waves" } },
-    { d: 3, cap: ["Android-tablet", "Account, scherm vastzetten en updates. Alleen voor de app."], cur: dockBtn("tablet"), click: 1, st: { panel: "tablet" } },
-    { d: 3, cur: "#lockTask", click: 1, st: { lock: true } },
-
-    { ch: "Opslaan", d: 4, cap: ["Als laatste: Opslaan", "Al je keuzes zitten nu in één QR-code."], cam: null, st: { panel: null }, cur: "#bQr", click: 1, st2: { drawer: true } },
-    { d: 4.5, cap: ["Op deze computer", "Toepassen in deze browser. Meer is niet nodig."], cam: [700, 180, 900, 506], spot: "#extApply", cur: "#extApply" },
-    { d: 11, cap: ["Op een Android-tablet", "Tik 5 keer linksonder, kies een PIN en scan de QR-code."], cam: null, spot: "#cfgHalf .qrTile", v: "tablet" },
-    { d: 3, v: "end", cap: ["", ""] },
+    { ch: "Knoppen", d: 2.7, cap: ["Liggend of staand", "Bekijk het voorbeeld in beide standen."], ic: "rotate", at: ["#pvOrient", "top"], cur: orient("portrait"), click: 1, st0: { pop: null }, st: { orient: "portrait" } },
+    { d: 1.9, cur: orient("landscape"), click: 1, st: { orient: "landscape" } },
+    { d: 2.3, cap: ["Opnieuw beginnen", "Wist alles, na een bevestiging."], ic: "restart", at: ["#pvRestart", "top"], cur: "#pvRestart", spot: "#pvRestart" },
+    { d: 2.9, cap: ["Inlezen", "Ga verder met een eerdere QR-code of een bestand."], ic: "import", at: ["#popImp", "right"], cur: "#bImp", click: 1, st: { pop: "popImp" } },
+    { d: 2.6, cap: ["Voorbeeld", "De echte aanmeldsite met jouw stijl, in een los venster."], ic: "eye", at: ["#pvPortrait", "top"], cur: "#pvPortrait", spot: "#pvPortrait", st: { pop: null } },
+    { d: 3, cap: ["Aan de slag", "Deze uitleg vind je terug onder het vraagteken."], ic: "check", at: ["#popHelp", "right"], cur: "#bHelp", click: 1, st: { pop: "popHelp" }, v: "slot" },
   ];
-  // Uitwerken: begintijden, hoofdstukken, tijdlijn van standen en camera.
-  let T = 0; const chs = [], states = [], ripples = [];
-  let cap = null, cam = null, cur = null;
-  for (const b of BEATS) {
-    b.t = T; b.at = T + (b.click ? CLICK : 0);
-    if (b.ch) chs.push({ name: b.ch, t: T });
-    if (b.click) ripples.push(b.at);
-    if (b.st) states.push({ t: b.st2 ? T : b.at, st: b.st });
-    if (b.st2) states.push({ t: b.at, st: b.st2 });
-    if (b.type) for (let i = 1; i <= b.type.length; i++) states.push({ t: b.at + .1 + i * .09, st: { name: b.type.slice(0, i) } });
-    b.cap = cap = b.cap || cap;
-    b.camFrom = cam; b.cam = cam = b.cam === undefined ? cam : b.cam;
-    b.curFrom = cur; b.curTo = cur = b.cur || cur;
-    T += b.d;
+
+  const I = (s, x = "") => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ${x}>${s}</svg>`;
+  const ICONS = {
+    wave: I('<rect x="8" y="10" width="32" height="24" rx="4"/><path d="M18 41h12"/><path class="a-pop" d="M20 17l10 5-10 5z" fill="currentColor"/>'),
+    plug: I('<g class="a-slide"><path d="M6 24h9M15 16h6v16h-6zM21 20h4M21 28h4"/></g><path d="M42 24h-7M35 15h-3a4 4 0 0 0-4 4v10a4 4 0 0 0 4 4h3z"/>'),
+    sync: I('<g class="a-spin"><path d="M38 24a14 14 0 0 1-25 8.600M10 24a14 14 0 0 1 25-8.600"/><path d="M35 8v8h-8M13 40v-8h8"/></g>'),
+    eye: I('<g class="a-blink"><path d="M5 24s7-12 19-12 19 12 19 12-7 12-19 12S5 24 5 24z"/><circle class="a-look" cx="24" cy="24" r="5" fill="currentColor"/></g>'),
+    tap: I('<rect x="6" y="9" width="36" height="26" rx="4"/><path d="M14 18h20"/><circle class="a-ring" cx="24" cy="27" r="5"/><circle cx="24" cy="27" r="2" fill="currentColor"/>'),
+    calendar: I('<rect x="8" y="11" width="32" height="29" rx="4"/><path d="M8 20h32M17 7v7M31 7v7"/><g class="a-seq" stroke-width="5"><path d="M16 28h.01"/><path d="M24 28h.01"/><path d="M32 28h.01"/></g>'),
+    people: I('<g class="a-hop"><circle cx="16" cy="16" r="6"/><path d="M6 38c0-7 4-11 10-11s10 4 10 11"/></g><g class="a-hop b"><circle cx="33" cy="18" r="5"/><path d="M32 28c6 0 10 3 10 10"/></g>'),
+    check: I('<circle cx="24" cy="24" r="17"/><path class="a-draw" pathLength="1" d="M16 25l6 6 11-13"/>'),
+    search: I('<g class="a-seek"><circle cx="21" cy="21" r="11"/><path d="M30 30l10 10"/></g>'),
+    clock: I('<circle cx="24" cy="24" r="17"/><path class="a-hand" d="M24 24V12"/><path d="M24 24l7 4"/>'),
+    form: I('<rect x="10" y="6" width="28" height="36" rx="4"/><g class="a-lines"><path pathLength="1" d="M17 16h14"/><path pathLength="1" d="M17 24h14"/></g><path class="a-pulse" d="M17 32h5"/>'),
+    alert: I('<g class="a-shake"><path d="M24 7l18 32H6z"/><path d="M24 19v9M24 33.500h.01"/></g>'),
+    sliders: I('<path d="M6 15h36M6 33h36"/><circle class="a-knob" cx="16" cy="15" r="5" fill="var(--uf-ink)"/><circle class="a-knob b" cx="32" cy="33" r="5" fill="var(--uf-ink)"/>'),
+    palette: I('<path d="M24 6a18 18 0 1 0 0 36c3 0 4-2 4-4 0-3-2-3-2-6 0-2 2-4 4-4h5c4 0 7-3 7-7 0-9-8-15-18-15z"/><g class="a-hue" stroke-width="6"><path d="M15 23h.01" stroke="#f472b6"/><path d="M21 15h.01" stroke="#facc15"/><path d="M31 16h.01" stroke="#4ade80"/></g>'),
+    lock: I('<rect x="10" y="21" width="28" height="20" rx="4"/><path class="a-lock" d="M16 21v-6a8 8 0 0 1 16 0v6"/><path d="M24 29v4"/>'),
+    qr: I('<path d="M8 16V8h8M32 8h8v8M40 32v8h-8M16 40H8v-8"/><path d="M17 17h5v5h-5zM27 17h4M27 27h4v4M17 27v4h4"/><path class="a-scan" d="M8 24h32" stroke="#4ade80"/>'),
+    download: I('<path class="a-drop" d="M24 7v20M15 19l9 9 9-9"/><path d="M8 32v8h32v-8"/>'),
+    rotate: I('<rect class="a-turn" x="7" y="13" width="34" height="22" rx="4"/>'),
+    restart: I('<g class="a-back"><path d="M10 24a14 14 0 1 0 5-10.700"/><path d="M10 8v9h9"/></g>'),
+    import: I('<path d="M12 6h16l8 8v28H12z"/><path class="a-drop" d="M24 18v14M18 27l6 6 6-6"/>'),
+  };
+  const COLORS = ["#22c55e", "#60a5fa", "#facc15", "#f472b6", "#2dd4bf"];
+
+  // Uitwerken: begintijden, hoofdstukken en de tijdlijn van standen.
+  let BEATS, T, chs, states, ripples;
+  function compile(hasExt) {
+    BEATS = script(hasExt); T = 0; chs = []; states = []; ripples = [];
+    let cap = null, cur = null, ic = null, at = null;
+    for (const b of BEATS) {
+      b.t = T; b.at0 = T + (b.click ? CLICK : 0);
+      if (b.ch) chs.push({ name: b.ch, t: T });
+      if (b.click) ripples.push(b.at0);
+      if (b.st0) states.push({ t: T, st: b.st0 });
+      if (b.st) states.push({ t: b.at0, st: b.st });
+      if (b.v === "vlieg") states.push({ t: T + 2.6, st: { site: true } });
+      if (b.type) for (let i = 1; i <= b.type.length; i++) states.push({ t: b.at0 + .1 + i * .11, st: { name: b.type.slice(0, i) } });
+      if (b.keys) for (let i = 1; i <= b.keys.length; i++) states.push({ t: b.at0 + .5 + i * .3, st: { bd: b.keys.slice(0, i) } });
+      b.cap = cap = b.cap || cap; b.ic = ic = b.ic || ic; b.at = at = b.at || at;
+      b.curFrom = cur; b.curTo = cur = b.cur || cur;
+      T += b.d;
+    }
+    chs.forEach((c, i) => c.end = i + 1 < chs.length ? chs[i + 1].t : T);
   }
-  chs.forEach((c, i) => c.end = i + 1 < chs.length ? chs[i + 1].t : T);
-  const SITE_BEAT = BEATS.find(b => b.v === "site"), FLY = BEATS.find(b => b.v === "fly"), LAND = BEATS.find(b => b.v === "land");
+  compile(false);
 
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k;
-  const io = k => k < .5 ? 8 * k ** 4 : 1 - (-2 * k + 2) ** 4 / 2, out = k => 1 - (1 - k) ** 3;
+  const io = k => k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2, out = k => 1 - (1 - k) ** 3;
   /** 0→1 vanaf a in d seconden */
   const ramp = (t, a, d, e = out) => e(clamp((t - a) / d));
   const calm = matchMedia("(prefers-reduced-motion:reduce)");
   const mmss = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
-  const PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>', PAUSE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+  const PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>', PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
 
-  let dlg, q, win, doc, S = 1, vw = 0, vh = 0, t = 0, last = 0, playing = false, raf = 0, curCap = null, applied = {}, chain = Promise.resolve(), wanted = "", rects = new Map(), qrDrawn = false;
+  let dlg, q, win, doc, t = 0, last = 0, playing = false, raf = 0, curBeat = null, applied = {}, chain = Promise.resolve(), wanted = "", rects = new Map(), qrDrawn = false, sz = { w: 0, h: 0 };
 
   /** Demo-antwoord van de aanmeldsite, met een getekend logo. */
   function demoSite() {
@@ -100,37 +137,18 @@ window.akUitleg = (() => {
   function build() {
     dlg = document.createElement("dialog"); dlg.className = "uf"; dlg.tabIndex = -1; dlg.setAttribute("aria-label", "Uitleg van de generator");
     dlg.innerHTML = `
-      <div class="uf-view">
-        <iframe title="Voorbeeld van de generator" inert tabindex="-1" aria-hidden="true"></iframe>
-        <div class="uf-veil"></div><div class="uf-spot"></div>
-        <div class="uf-site" aria-hidden="true"><div class="top"><i></i><i></i><i></i><b>Aanmeldsite</b></div>
-          <div class="row"><span>Ingelogd</span><em></em><span class="ok">✓</span></div>
-          <div class="row"><span>Licentie</span><em>Demo</em><span class="ok">✓</span></div>
-          <div class="row"><span>Administratie</span><em>De Linde</em><span class="ok">✓</span></div>
-          <div class="row"><span>Locatie</span><em>Centrum</em><span class="ok">✓</span></div></div>
-        ${[["Naam", "#0f172a"], ["Logo", "#0f766e"], ["Kleur", "#0f766e"], ["Velden", "#2563eb"], ["Welkomstbericht", "#b45309"]].map(c => `<div class="uf-chip" style="--c:${c[1]}" aria-hidden="true"><i></i>${c[0]}</div>`).join("")}
-        <div class="uf-tab" aria-hidden="true"><div class="scr">
-          <div class="p home"><b>Welkom</b><small>De aanmeldsite, zoals hij is</small><span class="btn">Aanmelden</span><span class="tap"></span></div><span class="cnt"></span>
-          <div class="p pin" style="background:#fff"><b>Kies een PIN</b><div class="dots"><i></i><i></i><i></i><i></i></div></div>
-          <div class="p scan"><div class="vf"><canvas width="340" height="340"></canvas><i></i></div><small>Instel-QR-code scannen</small></div>
-          <div class="p done"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>De tablet is ingesteld</b><small>Wachtkamer 1</small></div>
-        </div></div>
-        <div class="uf-rip"></div>
-        <svg class="uf-cur" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5l15.2 9.2-6.7 1.5-3.6 6.1z" fill="#0f172a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
-        <div class="uf-card title"><h2>Van aanmeldsite naar tablet</h2><p>Zo stel je de aanmeldkiosk in, van download tot QR-code.</p></div>
-        <div class="uf-card end"><h2>Klaar om te beginnen</h2><p>Deze uitleg vind je terug onder het vraagteken linksonder.</p><div class="acts"><button type="button" class="go">Aan de slag</button><button type="button" class="alt again">Opnieuw bekijken</button></div></div>
-        <div class="uf-load">Uitleg laden…</div>
-      </div>
-      <div class="uf-cap" aria-live="polite"></div>
-      <div class="uf-bar"><button type="button" class="uf-ic pp"></button><div class="uf-chs"></div><span class="uf-time"></span></div>
-      <button type="button" class="uf-ic uf-x" aria-label="Uitleg sluiten" title="Sluiten (Esc)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+      <iframe title="Voorbeeld van de generator" inert tabindex="-1" aria-hidden="true"></iframe>
+      <div class="uf-spot"></div>
+      ${["Logo", "Naam", "Kleur", "Locatie"].map((n, i) => `<div class="uf-chip" aria-hidden="true"><i style="background:${COLORS[i]}"></i>${n}</div>`).join("")}
+      ${COLORS.concat(COLORS, COLORS, COLORS).map(c => `<i class="uf-dot" style="background:${c}"></i>`).join("")}
+      <div class="uf-phone" aria-hidden="true"><div><canvas width="200" height="200"></canvas><i></i><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></b></div></div>
+      <div class="uf-rip"></div>
+      <div class="uf-say"><span class="uf-ico" aria-hidden="true"></span><div class="uf-txt" aria-live="polite"></div><div class="acts" hidden><button type="button" class="go">Aan de slag</button><button type="button" class="alt again">Opnieuw</button></div><i class="tip"></i></div>
+      <svg class="uf-cur" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.500l15.200 9.200-6.700 1.500-3.600 6.100z" fill="#0f172a" stroke="#fff" stroke-width="1.600" stroke-linejoin="round"/></svg>
+      <div class="uf-bar"><button type="button" class="uf-ic pp"></button><div class="uf-chs"></div><span class="uf-time"></span><button type="button" class="uf-ic uf-x" aria-label="Uitleg sluiten" title="Sluiten (Esc)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
     q = s => dlg.querySelector(s);
-    for (const c of chs) {
-      const b = document.createElement("button"); b.type = "button"; b.className = "uf-ch"; b.style.flex = `${c.end - c.t} 1 0`;
-      b.innerHTML = "<i><b></b></i><span></span>"; b.lastChild.textContent = c.name; b.setAttribute("aria-label", "Naar " + c.name); b.onclick = () => seek(c.t); c.el = b; q(".uf-chs").appendChild(b);
-    }
     q(".pp").onclick = () => t >= T ? seek(0) : play(!playing);
-    q(".again").onclick = () => seek(0);
+    q(".again").onclick = () => { dlg.focus(); seek(0); };
     q(".go").onclick = q(".uf-x").onclick = () => dlg.close();
     dlg.addEventListener("close", stop);
     dlg.addEventListener("keydown", e => {
@@ -144,131 +162,176 @@ window.akUitleg = (() => {
     dlg.addEventListener("click", e => e.stopPropagation());
     document.body.appendChild(dlg);
   }
-
-  function layout() {
-    const w = innerWidth, h = innerHeight, small = w < 760, capH = small ? 130 : clamp(h * .13, 92, 140), foot = 74, top = small ? 64 : 24, side = small ? 12 : 72;
-    S = Math.min((w - 2 * side) / W, (h - top - capH - foot) / H); vw = W * S; vh = H * S;
-    const y = top + Math.max(0, (h - top - capH - foot - vh) / 2);
-    Object.assign(q(".uf-view").style, { width: vw + "px", height: vh + "px", left: (w - vw) / 2 + "px", top: y + "px", fontSize: 13 * S + "px" });
-    q(".uf-cap").style.top = y + vh + clamp(h * .018, 10, 22) + "px";
-    draw();
+  function buildChapters() {
+    q(".uf-chs").textContent = "";
+    for (const c of chs) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "uf-ch"; b.style.flex = `${c.end - c.t} 1 0`; b.title = c.name;
+      b.innerHTML = "<i><b></b></i>"; b.setAttribute("aria-label", "Naar " + c.name); b.onclick = () => seek(c.t); c.el = b; q(".uf-chs").appendChild(b);
+    }
   }
 
-  /** Plek van een onderdeel in het frame; is het (nog) niet zichtbaar, dan de laatst bekende plek. */
+  /** Het element bij een selector; "pv:" zoekt in het tabletvoorbeeld. */
+  const find = sel => { if (!sel || !doc) return null; if (!sel.startsWith("pv:")) return doc.querySelector(sel); const p = doc.getElementById("pv").contentDocument; return p && p.querySelector(sel.slice(3)); };
+  /** Plek van een onderdeel op het scherm; is het (nog) niet zichtbaar, dan de laatst bekende plek. */
   function rect(sel) {
-    const e = sel && doc && doc.querySelector(sel), r = e && e.getBoundingClientRect();
-    if (r && r.width) rects.set(sel, { x: r.left, y: r.top, w: r.width, h: r.height });
+    const e = find(sel); let r = e && e.getBoundingClientRect();
+    if (r && r.width) {
+      let o = { x: r.left, y: r.top, w: r.width, h: r.height };
+      if (sel.startsWith("pv:")) { const f = doc.getElementById("pv").getBoundingClientRect(), k = f.width / doc.getElementById("pv").offsetWidth; o = { x: f.left + o.x * k, y: f.top + o.y * k, w: o.w * k, h: o.h * k }; }
+      rects.set(sel, o);
+    }
     return rects.get(sel) || null;
   }
-  const visible = sel => { const e = doc && doc.querySelector(sel); return !!e && e.getBoundingClientRect().width > 0 && e.checkVisibility({ visibilityProperty: true }); };
-  const view = c => { if (!c) return { x: W / 2, y: H / 2, z: 1 }; const z = Math.min(W / c[2], H / c[3]); return { x: clamp(c[0] + c[2] / 2, W / 2 / z, W - W / 2 / z), y: clamp(c[1] + c[3] / 2, H / 2 / z, H - H / 2 / z), z }; };
-  const aim = sel => { const r = rect(sel); return r ? { x: r.x + Math.min(r.w * .5, 150), y: r.y + r.h * .55 } : { x: W * .55, y: H * .6 }; };
+  const visible = sel => { const e = find(sel); return !!e && e.getBoundingClientRect().width > 0 && e.checkVisibility({ visibilityProperty: true }); };
+  const tablet = () => rect("#screen") || { x: sz.w * .3, y: 40, w: sz.w * .6, h: sz.h * .6 };
+  const aim = sel => { const r = rect(sel); return r ? { x: r.x + Math.min(r.w * .5, 130), y: r.y + Math.min(r.h * .55, 400) } : { x: sz.w * .55, y: sz.h * .6 }; };
 
   /** De pagina in de stand van tijdstip t zetten; alleen de verschillen, na elkaar. */
   function sync() {
     if (!win) return;
-    const s = { ...START }; for (const c of states) if (c.t <= t) Object.assign(s, c.st);
+    const s = { ...START, ext: hasExt }; for (const c of states) if (c.t <= t) Object.assign(s, c.st);
     const key = JSON.stringify(s); if (key === wanted) return; wanted = key;
     const w = win;
     chain = chain.then(async () => {
-      for (const k of Object.keys(START)) if (w === win && s[k] !== applied[k]) { applied[k] = s[k]; await w.AK_FILM.set[k](k === "site" ? (s.site ? demoSite() : null) : s[k]); }
+      for (const k of Object.keys(START)) if (w === win && s[k] !== applied[k]) {
+        const was = applied[k]; applied[k] = s[k];
+        await w.AK_FILM.set[k](k === "site" ? (s.site ? demoSite() : null) : s[k]);
+        if (w === win && playing && !calm.matches) enliven(k, s[k], was);
+      }
     }).catch(e => console.error("Uitlegfilm:", e));
+  }
+  /** Kleine beweging in het tabletvoorbeeld bij een wijziging. */
+  function enliven(k, v, was) {
+    const pv = doc.getElementById("pv").contentDocument, app = pv && pv.getElementById("app"); if (!app) return;
+    if (k === "tab") {
+      if (v === "notfound" || v === "error") app.animate([0, -14, 12, -8, 5, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 520, easing: "ease-out" });
+      else app.animate([{ opacity: 0, transform: "translateY(26px)" }, { opacity: 1, transform: "none" }], { duration: 460, easing: "cubic-bezier(.2,.8,.2,1)" });
+    } else if (k === "bd" && v.length > was.length) {
+      const e = pv.querySelector(`[data-sim="key"][data-k="${v.at(-1)}"]`);
+      if (e) e.animate([{ transform: "scale(.86)", backgroundColor: "#60a5fa" }, { transform: "none" }], { duration: 320, easing: "ease-out" });
+    } else if (k === "site" || k === "style" || k === "pattern" || k === "bg") app.animate([{ transform: "scale(.985)", opacity: .55 }, { transform: "none", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" });
+    else if (k === "orient") doc.getElementById("frame").animate([{ transform: `rotate(${v === "portrait" ? -9 : 9}deg) scale(.92)`, opacity: .4 }, { transform: "none", opacity: 1 }], { duration: 560, easing: "cubic-bezier(.2,.8,.2,1)" });
   }
 
   function draw() {
-    if (!dlg) return;
+    if (!dlg || !win) return;
+    sz = { w: dlg.clientWidth, h: dlg.clientHeight };
     const b = BEATS.findLast(x => x.t <= t) || BEATS[0], u = t - b.t, still = calm.matches;
-    // camera
-    const A = view(b.camFrom), B = view(b.cam), k = still ? 1 : ramp(u, 0, 1.3, io), z = Math.exp(lerp(Math.log(A.z), Math.log(B.z), k));
-    const kk = A.z === B.z ? k : (z - A.z) / (B.z - A.z), cx = clamp(lerp(A.x, B.x, kk), W / 2 / z, W - W / 2 / z), cy = clamp(lerp(A.y, B.y, kk), H / 2 / z, H - H / 2 / z);
-    const m = S * z, ox = vw / 2 - cx * m, oy = vh / 2 - cy * m, X = x => ox + x * m, Y = y => oy + y * m;
-    q("iframe").style.transform = `translate(${ox}px,${oy}px) scale(${m})`;
+    if (b !== curBeat) enter(b);
     // licht op een onderdeel
-    const sp = q(".uf-spot"), sr = b.spot && visible(b.spot) && rect(b.spot), late = b.click ? CLICK + .35 : .9;
-    sp.style.opacity = sr ? ramp(u, late, .4) * (1 - ramp(u, b.d - .35, .35)) : 0;
-    if (sr) Object.assign(sp.style, { left: X(sr.x - 7) + "px", top: Y(sr.y - 7) + "px", width: (sr.w + 14) * m + "px", height: (sr.h + 14) * m + "px" });
+    const sp = q(".uf-spot"), sr = b.spot && visible(b.spot) && rect(b.spot), breathe = still ? 0 : Math.sin(u * 4) * 2;
+    sp.style.opacity = sr ? ramp(u, b.click && b.spot !== "#extCard" ? CLICK + .3 : .4, .4) * (1 - ramp(u, b.d - .3, .3)) : 0;
+    sp.classList.toggle("dim", !!b.dim);
+    if (sr) { const p = 5 + breathe; Object.assign(sp.style, { left: sr.x - p + "px", top: sr.y - p + "px", width: sr.w + 2 * p + "px", height: sr.h + 2 * p + "px" }); }
     // cursor: licht gebogen baan, kleine druk bij een klik
-    const c = q(".uf-cur"), from = aim(b.curFrom), to = aim(b.curTo), mv = b.cur ? (still ? 1 : ramp(u, .15, .85, io)) : 1, bow = Math.sin(mv * Math.PI) * Math.min(60, Math.hypot(to.x - from.x, to.y - from.y) * .12);
-    const near = ripples.findLast(r => r <= t + .1), dt = near === undefined ? 9 : t - near, press = dt > -.1 && dt < .15 ? .84 : 1;
-    c.style.transform = `translate(${X(lerp(from.x, to.x, mv))}px,${Y(lerp(from.y, to.y, mv) - bow)}px) scale(${press * clamp(S * 1.15, .55, 1.3)})`;
-    c.style.opacity = b.curTo && !b.v ? 1 : 0;
-    const rp = q(".uf-rip"), rk = clamp(dt / .55); rp.style.opacity = dt >= 0 && rk < 1 && !b.v ? 1 - rk : 0;
-    if (rk < 1) { const p = aim(b.curTo); rp.style.left = X(p.x) + "px"; rp.style.top = Y(p.y) + "px"; rp.style.transform = `scale(${.3 + out(rk) * .9})`; }
-    drawSite(X, Y); drawTablet(b, u);
-    q(".uf-veil").style.opacity = b.v === "site" ? ramp(u, 0, .5) : b.v === "fly" ? 1 - .75 * ramp(u, 0, .8) : b.v === "land" ? .25 * (1 - ramp(u, 0, .5)) : 0;
-    // titel en slot
-    for (const n of ["title", "end"]) {
-      const e = q(".uf-card." + n), on = b.v === n, o = !on ? 0 : n === "title" ? 1 - ramp(u, b.d - .7, .7) : ramp(u, 0, .6);
-      e.style.opacity = o; e.style.visibility = o > .01 ? "visible" : "hidden";
-      e.firstElementChild.style.transform = still ? "" : n === "title" ? `scale(${.96 + .04 * ramp(u, 0, 1.4)})` : `translateY(${(1 - ramp(u, 0, .7)) * 24}px)`;
-    }
-    // bijschrift
-    if (curCap !== b.cap) {
-      curCap = b.cap; const box = q(".uf-cap"); box.textContent = "";
-      if (b.cap[0]) {
-        const h = document.createElement("h3"), p = document.createElement("p");
-        b.cap[0].split(" ").forEach((w, i, all) => { const s = document.createElement("span"); s.className = "w"; s.textContent = w + (i < all.length - 1 ? " " : ""); s.style.animationDelay = i * .045 + "s"; h.appendChild(s); if (i < all.length - 1) h.appendChild(document.createElement("wbr")); });
-        p.textContent = b.cap[1]; box.append(h, p);
-      }
-    }
-    for (const h of chs) { h.el.firstChild.firstChild.style.transform = `scaleX(${clamp((t - h.t) / (h.end - h.t))})`; const on = t >= h.t && t < h.end; if (on !== h.el.hasAttribute("aria-current")) on ? h.el.setAttribute("aria-current", "step") : h.el.removeAttribute("aria-current"); }
-    q(".uf-time").textContent = mmss(t / SPEED) + " / " + mmss(T / SPEED);
+    const c = q(".uf-cur"), from = aim(b.curFrom || "pv:#app"), to = aim(b.curTo), mv = b.cur ? (still ? 1 : ramp(u, .1, .75, io)) : 1, bow = Math.sin(mv * Math.PI) * Math.min(70, Math.hypot(to.x - from.x, to.y - from.y) * .13);
+    const near = ripples.findLast(r => r <= t + .1), dt = near === undefined ? 9 : t - near, press = dt > -.1 && dt < .15 ? .8 : 1;
+    c.style.transform = `translate(${lerp(from.x, to.x, mv)}px,${lerp(from.y, to.y, mv) - bow}px) rotate(${-bow * .18}deg) scale(${press})`;
+    c.style.opacity = ramp(t, .3, .5);
+    const rp = q(".uf-rip"), rk = clamp(dt / .55); rp.style.opacity = dt >= 0 && rk < 1 ? 1 - rk : 0;
+    if (rk < 1) { const p = aim(b.curTo); rp.style.left = p.x + "px"; rp.style.top = p.y + "px"; rp.style.transform = `scale(${.3 + out(rk) * .9})`; }
+    fly(b, u); party(b, u); phone(b, u); place(b);
+    for (const h of chs) { h.el.firstChild.firstChild.style.transform = `scaleX(${clamp((t - h.t) / (h.end - h.t))})`; const on = t >= h.t && (t < h.end || h.end === T); if (on !== h.el.hasAttribute("aria-current")) on ? h.el.setAttribute("aria-current", "step") : h.el.removeAttribute("aria-current"); }
+    q(".uf-time").textContent = mmss(t) + " / " + mmss(T);
   }
 
-  /** De aanmeldsite schuift in; daarna vliegen de instellingen naar de groene balk. */
-  function drawSite(X, Y) {
-    const e = q(".uf-site"), on = t >= SITE_BEAT.t && t < LAND.t + LAND.d, u = t - SITE_BEAT.t, f = t - FLY.t;
-    const inn = ramp(u, .3, .8), away = ramp(t, LAND.t, .7);
-    e.style.opacity = on ? inn * (1 - away) : 0; e.style.transform = `translate(${(1 - inn + away) * 12}%,0)`;
-    e.querySelectorAll(".ok").forEach((o, i) => o.style.transform = `scale(${ramp(u, 1.1 + i * .55, .35)})`);
-    const goal = rect("#extBar") || { x: 20, y: 80, w: 240, h: 32 }, gx = X(goal.x + goal.w / 2), gy = Y(goal.y + goal.h / 2);
+  /** Nieuwe beat: ballon vullen en het onderdeel in beeld halen (smalle schermen scrollen). */
+  function enter(b) {
+    const old = curBeat; curBeat = b;
+    const e = find(b.cur || b.spot);
+    if (e && !(b.cur || "").startsWith("pv:")) { const r = e.getBoundingClientRect(); if (r.width && (r.top < 0 || r.bottom > sz.h || r.left < 0 || r.right > sz.w)) e.scrollIntoView({ block: "nearest", inline: "nearest" }); }
+    q(".uf-say .acts").hidden = b.v !== "slot";
+    if (old && old.cap === b.cap) return;
+    const box = q(".uf-txt"), h = document.createElement("h3"), p = document.createElement("p"); h.textContent = b.cap[0]; p.textContent = b.cap[1]; box.replaceChildren(h, p);
+    q(".uf-ico").innerHTML = ICONS[b.ic];
+    if (!calm.matches) q(".uf-say").animate([{ scale: ".94" }, { scale: "1.015", offset: .6 }, { scale: "1" }], { duration: 380, easing: "ease-out" });
+  }
+
+  /** De ballon staat naast het onderdeel en schuift mee (overgang in de css). */
+  function place(b) {
+    const s = q(".uf-say"), tip = q(".uf-say .tip"), w = s.offsetWidth, h = s.offsetHeight, G = 18, M = 10; let [sel, side] = b.at;
+    const r = rect(sel); if (!r) return;
+    const bar = q(".uf-bar").getBoundingClientRect(), narrow = sz.w <= 900; let x, y;
+    if (narrow) { x = (sz.w - w) / 2; y = r.y + r.h / 2 < sz.h / 2 ? sz.h - h - M : bar.bottom + M; side = "geen"; }
+    else if (side === "gutter") { const a = doc.getElementById("aside").getBoundingClientRect(), p = doc.querySelector(".panel.open"); x = a.left + 12; y = (p ? p.getBoundingClientRect().top : r.y) - h - G; }
+    else if (side === "top") { x = r.x + r.w / 2 - 34; y = r.y - h - G; }
+    else if (side === "left") { x = r.x - w - G * 2; y = r.y + 40; }
+    else { x = r.x + r.w + G; y = r.y + Math.min(r.h, 120) / 2 - h / 2; }
+    x = clamp(x, M, sz.w - w - M); y = clamp(y, M, sz.h - h - M);
+    s.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px)`; s.style.opacity = 1;
+    s.dataset.side = side;
+    if (side === "right" || side === "left") tip.style.top = clamp(r.y + Math.min(r.h, 120) / 2 - y, 18, h - 18) + "px";
+    else tip.style.top = "";
+    tip.style.left = side === "top" ? clamp(r.x + r.w / 2 - x, 18, w - 18) + "px" : "";
+  }
+
+  /** Uitgelezen gegevens vliegen van de groene balk naar de tablet. */
+  function fly(b, u) {
+    const on = b.v === "vlieg", s = on && (rect("#extBar") || rect("#extCard") || { x: 0, y: 80, w: 240, h: 30 }), d = on && tablet(), goal = [[.5, .22], [.6, .42], [.35, .68], [.5, .5]];
     dlg.querySelectorAll(".uf-chip").forEach((c, i) => {
-      const a = .4 + i * .75, k = ramp(f, a, 1.25, io), show = f > a - .3 && f < a + 1.3 && t < LAND.t + .3;
-      const x0 = vw * .66, y0 = vh * (.26 + i * .07), x = lerp(x0, gx, k), y = lerp(y0, gy, k) - Math.sin(k * Math.PI) * vh * .1;
-      c.style.opacity = show ? ramp(f, a - .3, .3) * (1 - ramp(f, a + 1.05, .2)) : 0;
-      c.style.fontSize = 17 * S + "px"; c.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${1 - .45 * k})`;
+      if (!on) { c.style.opacity = 0; return; }
+      const a = .9 + i * .32, k = ramp(u, a, 1.1, io), x = lerp(s.x + s.w / 2, d.x + d.w * goal[i][0], k), y = lerp(s.y + s.h / 2, d.y + d.h * goal[i][1], k) - Math.sin(k * Math.PI) * 60;
+      c.style.opacity = ramp(u, a, .2) * (1 - ramp(u, a + 1.05, .25)); c.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${.7 + Math.sin(k * Math.PI) * .5})`;
     });
   }
-
-  /** 5 keer tikken, PIN, scannen, klaar. */
-  function drawTablet(b, u) {
-    const e = q(".uf-tab"), on = b.v === "tablet"; if (!on) { e.style.opacity = 0; qrDrawn = false; return; }
-    const inn = ramp(u, .2, .8); e.style.opacity = inn * (1 - ramp(u, b.d - .3, .3)); e.style.transform = `translateY(${(1 - inn) * 14}%)`;
-    const P = (n, a, z) => q(".uf-tab ." + n).style.opacity = ramp(u, a, .35) * (1 - ramp(u, z, .35));
-    P("home", 0, 3.9); P("pin", 3.9, 5.9); P("scan", 5.9, 8.4); P("done", 8.4, 99);
-    const n = Math.floor((u - 1.4) / .42), f = ((u - 1.4) % .42) / .42, tap = q(".uf-tab .tap"), live = u > 1.4 && n < 5;
-    tap.style.opacity = live ? 1 - f : 0; tap.style.transform = `scale(${.5 + f * .6})`;
-    const cnt = q(".uf-tab .cnt"); cnt.textContent = clamp(n + 1, 1, 5) + "×"; cnt.style.opacity = u > 1.4 && u < 3.9 ? 1 : 0;
-    dlg.querySelectorAll(".uf-tab .dots i").forEach((d, i) => d.classList.toggle("f", u > 4.4 + i * .3));
-    if (!qrDrawn && u > 1 && doc) { const g = q(".uf-tab canvas").getContext("2d"); g.clearRect(0, 0, 340, 340); g.drawImage(doc.getElementById("qr"), 0, 0, 340, 340); qrDrawn = true; }
-    q(".uf-tab .vf i").style.transform = `translateY(${(.5 - .5 * Math.cos((u - 6) * 3)) * 14.6 * 13 * S}px)`;
-    q(".uf-tab .ck").style.transform = `scale(${ramp(u, 8.5, .5)})`;
+  /** Aangemeld: een klein beetje feest. */
+  function party(b, u) {
+    const on = b.v === "feest" && !calm.matches, f = u - CLICK - .15, k = clamp(f / 1.5), d = on && tablet();
+    dlg.querySelectorAll(".uf-dot").forEach((e, i, all) => {
+      if (!on || f < 0 || k >= 1) { e.style.opacity = 0; return; }
+      const a = i / all.length * Math.PI * 2 + i, R = d.h * (.18 + (i * 37 % 10) / 28);
+      e.style.opacity = 1 - k ** 2; e.style.transform = `translate(${d.x + d.w / 2 + Math.cos(a) * R * 1.5 * out(k)}px,${d.y + d.h * .4 + Math.sin(a) * R * out(k) + 130 * k * k}px) rotate(${k * 400 + i * 40}deg)`;
+    });
+  }
+  /** Een telefoon-formaat tablet scant de QR-code in de lade. */
+  function phone(b, u) {
+    const e = q(".uf-phone"), r = b.v === "scan" && rect("#qr"); if (!r) { e.style.opacity = 0; qrDrawn = false; return; }
+    const inn = ramp(u, 2, .9), ok = ramp(u, 4.4, .4);
+    e.style.opacity = visible("#qr") ? inn * (1 - ramp(u, b.d - .4, .35)) : 0;
+    e.style.transform = `translate(${r.x - 96 - (1 - inn) * 160}px,${r.y + r.h - 130}px) rotate(${-8 + inn * 4}deg)`;
+    if (!qrDrawn && u > 1.6) { const g = e.querySelector("canvas").getContext("2d"); g.clearRect(0, 0, 200, 200); g.drawImage(doc.getElementById("qr"), 0, 0, 200, 200); qrDrawn = true; }
+    e.querySelector("i").style.transform = `translateY(${(.5 - .5 * Math.cos((u - 2.6) * 4)) * 96}px)`;
+    e.querySelector("b").style.transform = `scale(${ok})`;
   }
 
+  /** De balk staat rechts naast de knop Opslaan; past dat niet, dan bovenin. */
+  function layout() {
+    if (!win) return;
+    const r = rect("#bQr"), room = r && innerWidth > 900 ? innerWidth - r.x - r.w - 28 : 0, bar = q(".uf-bar");
+    bar.classList.toggle("top", room < 230); bar.style.width = room < 230 ? "" : Math.min(room, 460) + "px";
+  }
   function frame(now) {
     raf = requestAnimationFrame(frame);
-    if (playing) { t = Math.min(T, t + Math.min(.1, (now - last) / 1000) * SPEED); if (t >= T) play(false); }
+    if (playing) { t = Math.min(T, t + Math.min(.1, (now - last) / 1000)); if (t >= T) play(false); }
     last = now; sync(); draw();
   }
-  function play(on) { playing = on; const p = q(".pp"); p.innerHTML = on ? PAUSE : PLAY; p.setAttribute("aria-label", on ? "Pauze" : "Afspelen"); p.title = (on ? "Pauze" : "Afspelen") + " (spatie)"; }
+  function play(on) { playing = on; dlg.classList.toggle("stil", !on && t < T); const p = q(".pp"); p.innerHTML = on ? PAUSE : PLAY; p.setAttribute("aria-label", on ? "Pauze" : "Afspelen"); p.title = (on ? "Pauze" : "Afspelen") + " (spatie)"; }
   function seek(to) { t = clamp(to, 0, T); play(t < T); }
 
-  function open() {
+  let hasExt = false, onReady = null;
+  /** o.hasExt: extensie actief op deze pagina; o.ready: de film ligt over de pagina heen; o.fail: laden lukte niet. */
+  function open(o = {}) {
     if (!dlg) build();
     if (dlg.open) return;
-    t = 0; curCap = null; applied = { ...START }; wanted = JSON.stringify(START); rects.clear(); win = doc = null; dlg.classList.remove("on");
-    play(false); dlg.showModal(); dlg.focus(); layout(); addEventListener("resize", layout);
+    hasExt = !!o.hasExt; onReady = o.ready; compile(hasExt); buildChapters();
+    t = 0; curBeat = null; applied = { ...START, pop: null }; wanted = ""; rects.clear(); win = doc = null; dlg.classList.remove("on"); q(".uf-say").style.opacity = 0;
+    play(false); dlg.showModal(); dlg.focus(); addEventListener("resize", layout);
     const f = q("iframe");
-    f.onload = () => {
-      if (!f.contentWindow.AK_FILM || !f.contentWindow.AK_FILM.ready) { q(".uf-load").textContent = "De uitleg kan niet worden geladen."; return; }
-      win = f.contentWindow; doc = f.contentDocument;
+    f.onload = async () => {
+      const w = f.contentWindow;
+      if (!w.AK_FILM || !w.AK_FILM.ready) { dlg.close(); if (o.fail) o.fail(); return; }
+      win = w; doc = f.contentDocument;
       // Vaste beginstand: een eerste bezoek opent zelf al een paneel.
-      win.AK_FILM.set.panel(null); win.AK_FILM.set.pop(null); win.AK_FILM.set.ext(false);
-      setTimeout(() => { if (!dlg.open || win !== f.contentWindow) return; dlg.classList.add("on"); last = performance.now(); play(true); raf = requestAnimationFrame(frame); }, 350);
+      w.AK_FILM.set.panel(null); w.AK_FILM.set.pop(null); sync(); await chain;
+      setTimeout(() => {
+        if (!dlg.open || win !== w) return;
+        layout(); draw(); dlg.classList.add("on"); last = performance.now(); play(true); raf = requestAnimationFrame(frame);
+        setTimeout(() => { if (onReady) onReady(); }, 400);
+      }, 350);
     };
     f.src = "index.html?film=1";
   }
-  function stop() { cancelAnimationFrame(raf); play(false); removeEventListener("resize", layout); win = doc = null; q("iframe").onload = null; q("iframe").src = "about:blank"; }
+  function stop() { cancelAnimationFrame(raf); play(false); removeEventListener("resize", layout); win = doc = null; dlg.classList.remove("on"); q("iframe").onload = null; q("iframe").src = "about:blank"; }
 
-  return { open, seek, duration: T / SPEED, chapters: chs.map(c => ({ name: c.name, t: c.t })), get time() { return t; }, pause: () => play(false) };
+  return { open, seek, get duration() { return T; }, get chapters() { return chs.map(c => ({ name: c.name, t: c.t })); }, get time() { return t; }, pause: () => play(false) };
 })();

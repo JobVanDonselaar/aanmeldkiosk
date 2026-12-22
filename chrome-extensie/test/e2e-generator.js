@@ -227,10 +227,11 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     const opslag = await ev("JSON.stringify(Object.entries(localStorage).sort())");
     await ev("document.getElementById('bFilm').click(); true");
     check("uitlegfilm laadt en speelt", await waitFor(() => ev("!!document.querySelector('.uf.on') && akUitleg.time>0.2"), 10000));
+    check("uitlegfilm ligt op ware grootte over de pagina (geen zoom)", await ev("(()=>{const f=document.querySelector('.uf iframe'), r=f.getBoundingClientRect(); return r.left===0 && r.top===0 && r.width===innerWidth && r.height===innerHeight && f.contentWindow.innerWidth===innerWidth})()"));
     check("uitlegfilm duurt 1 tot 2 minuten", await ev("akUitleg.duration>=60 && akUitleg.duration<=120"), await ev("akUitleg.duration"));
-    await ev("akUitleg.seek(119); akUitleg.pause(); true"); await sleep(1200);
-    const film = await ev("(()=>{const d=document.querySelector('.uf iframe').contentDocument, g=id=>d.getElementById(id); return {qr:g('drawer').classList.contains('open'), naam:g('name').value, stijl:g('style').value, ext:g('extCard').dataset.state, site:g('extDetail').textContent.includes('De Linde')}})()");
-    check("film: spoelen naar het eind geeft de volledige eindstand", film.qr && film.naam === "Wachtkamer 1" && film.stijl === "premium" && film.ext === "ok" && film.site, JSON.stringify(film));
+    await ev("akUitleg.seek(akUitleg.duration); true"); await sleep(1200);
+    const film = await ev("(()=>{const d=document.querySelector('.uf iframe').contentDocument, g=id=>d.getElementById(id); return {help:g('popHelp').classList.contains('open'), dicht:!g('drawer').classList.contains('open'), naam:g('name').value, stijl:g('style').value, ext:g('extCard').dataset.state, site:g('extDetail').textContent.includes('De Linde')}})()");
+    check("film: spoelen naar het eind geeft de volledige eindstand", film.help && film.dicht && film.naam === "Wachtkamer 1" && film.stijl === "premium" && film.ext === "ok" && film.site, JSON.stringify(film));
     await shot("generator-uitlegfilm-eind.png");
     await ev("document.querySelector('.uf-x').click(); true"); await sleep(300);
     check("film gesloten, eigen instellingen ongewijzigd", await ev("!document.querySelector('.uf').open") && (await ev("JSON.stringify(Object.entries(localStorage).sort())")) === opslag);

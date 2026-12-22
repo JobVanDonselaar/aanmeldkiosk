@@ -244,8 +244,9 @@ Handmatig bouwen (verhoog eerst `versionCode` en `versionName` in `app\build.gra
 Uitvoer: één APK, `app\build\outputs\apk\release\app-release.apk`.
 
 **Uitlegfilm van de generator.** `docs/qr/uitleg.js` (met `uitleg.css`) wordt pas geladen na een klik op
-*Bekijk de uitleg* en speelt op de echte pagina: `index.html?film=1` in een frame, met demogegevens, een
-nagebootste extensie en eigen geheugen in plaats van `localStorage`. Het script staat in `BEATS`; verwijst een
+*Bekijk de uitleg* en speelt op de echte pagina: `index.html?film=1` in een frame dat op ware grootte over de
+openstaande pagina ligt (geen zoom), met demogegevens, een nagebootste extensie en eigen geheugen in plaats van
+`localStorage`. Is de extensie al actief, dan slaat de film het installeren over. Het script staat in `BEATS`; verwijst een
 beat naar een id dat verandert, pas die dan mee aan. De help opent vanzelf als de extensie de generator opent
 (`#tok=` in het adres).
 

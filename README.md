@@ -592,9 +592,9 @@ korte uitleg.
 - **Inlezen** (pijl-omlaag-knop linksonder in de zijbalk, zie hieronder).
 - **Help** (knop **?** linksonder) – korte uitleg: alleen de app installeren, of werken met een
   instel-QR-code, met privacy, opslaan en meerdere tablets. Open je de generator vanuit de extensie, dan
-  staat de help meteen open. **Bekijk de uitleg** speelt een animatie van anderhalve minuut die alles laat zien in
-  volgorde van gebruik: downloads, extensie, aanmeldsite uitlezen, schermen, instellen en opslaan. Je kunt
-  pauzeren (spatie) en per hoofdstuk verder of terug (balk onderin, of ← en →). Je eigen instellingen
+  staat de help meteen open. **Bekijk de uitleg** start een rondleiding van anderhalve minuut in hetzelfde scherm,
+  met voorbeeldgegevens: extensie, alle schermen, de tegels onderin, opslaan en de knoppen linksonder. Je kunt
+  pauzeren (spatie) en per hoofdstuk verder of terug (balk rechtsonder, of ← en →). Je eigen instellingen
   veranderen niet.
 
 Is de code te groot (meer dan 1400 tekens), dan scant hij lastig. De generator toont de
