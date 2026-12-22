@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Instel-QR-code maken – kioskbrowser</title>
 <meta name="robots" content="noindex">
+<script>
+// Uitlegfilm (uitleg.js) draait deze pagina in een frame met demogegevens: eigen geheugen, dus de bewaarde instellingen blijven onaangeroerd.
+window.AK_FILM = parent !== window && /[?&]film=1(&|$)/.test(location.search) ? { ext: false, site: null } : null;
+if (window.AK_FILM) for (const n of ["localStorage", "sessionStorage"]) {
+  const m = new Map();
+  Object.defineProperty(window, n, { value: { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { m.set(k, String(v)); }, removeItem: k => { m.delete(k); }, clear: () => m.clear() } });
+}
+</script>
 <style>
   /* Studio: de tablet staat groot in beeld, instellingen zweven in panelen boven een dock. */
   :root { --ink:#0f172a; --ink-2:#1e293b; --muted:#64748b; --line:#e6e8ec; --line-2:#cbd5e1; --soft:#f1f5f9; --ok:#15803d; --warn:#b45309;
@@ -385,6 +393,11 @@
   #popHelp { width:440px; max-height:calc(100vh - 90px); overflow:auto; }
   #popHelp h4 { margin:14px 0 6px; font-size:13.5px; font-weight:650; }
   #popHelp h3 + h4 { margin-top:0; }
+  #popHelp .filmBtn { display:flex; align-items:center; gap:12px; width:100%; margin:0 0 16px; padding:12px 14px; border-radius:14px; background:var(--ink); color:#fff; text-align:left; transition:background .15s; }
+  #popHelp .filmBtn:hover { background:var(--ink-2); }
+  #popHelp .filmBtn .pl { flex:none; width:38px; height:38px; border-radius:50%; background:#fff; color:var(--ink); display:grid; place-items:center; transition:transform .2s var(--ease); }
+  #popHelp .filmBtn:hover .pl { transform:scale(1.08); }
+  #popHelp .filmBtn b { display:block; color:#fff; font-size:14px; font-weight:650; } #popHelp .filmBtn small { font-size:12px; color:#cbd5e1; }
   #popHelp .genVer { margin:14px 0 0; padding-top:10px; border-top:1px solid var(--line); font-size:11.5px; color:#94a3b8; }
   #popHelp p, #popHelp li { font-size:12.5px; line-height:1.5; color:var(--muted); margin:0 0 6px; }
   #popHelp ol, #popHelp ul { margin:0 0 6px; padding-left:18px; } #popHelp b { color:var(--ink); font-weight:600; }
@@ -1021,6 +1034,7 @@
 
   <div class="pop" id="popHelp" role="dialog" aria-label="Help">
     <h3>Zo werkt het</h3>
+    <button type="button" class="filmBtn" id="bFilm"><span class="pl" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11.2-6.8a1 1 0 0 0 0-1.72L9.5 4.34A1 1 0 0 0 8 5.2z"/></svg></span><span><b>Bekijk de uitleg</b><small id="bFilmSub">Animatie van anderhalve minuut, stap voor stap</small></span></button>
     <h4>Instellen op deze computer</h4>
     <ul>
       <li>Open de aanmeldsite en lees de instellingen uit met de extensie.</li>
@@ -1156,7 +1170,7 @@
 "use strict";
 const PREFIX = "AK1:", ITER = 20000, MAX_CHARS = 2300, SPLIT_AT = 1400;
 // Op Android (Chrome kent daar geen extensies): knop die de app op dit apparaat instelt via de instel-link.
-const ON_ANDROID = /Android/i.test(navigator.userAgent) || (navigator.userAgentData && navigator.userAgentData.platform === "Android");
+const ON_ANDROID = !window.AK_FILM && (/Android/i.test(navigator.userAgent) || (navigator.userAgentData && navigator.userAgentData.platform === "Android"));
 function setDevLink(text) {
   const a = document.getElementById("devApply");
   if (!a) return;
@@ -2976,6 +2990,7 @@ const EXT_DEV_ID = "pkjddnmbfigellnjbcgnklnebobolefg";
 const extIds = () => { const v = $("extId").value.trim(); return v && v !== EXT_STORE_ID && v !== EXT_DEV_ID ? [v] : [EXT_STORE_ID, EXT_DEV_ID]; };
 function extStatus(msg, ok) { const e = $("extStatus"); e.className = ok ? "ok" : "err"; e.textContent = msg; }
 function extSendTo(id, msg) {
+  if (window.AK_FILM) return window.AK_FILM.ext ? Promise.resolve(msg.t === "ping" ? { ok: true, version: GEN_VERSION } : msg.t === "getSiteSettings" ? window.AK_FILM.site || { ok: false, error: "geen-tab" } : { ok: false }) : Promise.reject(new Error("Geen extensie (uitlegfilm)."));
   return new Promise((resolve, reject) => {
     if (!(window.chrome && chrome.runtime && chrome.runtime.sendMessage)) return reject(new Error("Dit werkt alleen in Chrome of Edge op een computer waar de extensie op staat."));
     if (!/^[a-p]{32}$/.test(id)) return reject(new Error("Het extensie-id klopt niet (32 letters a–p)."));
@@ -3037,11 +3052,11 @@ $("siteChange").onclick = () => $("openSettings").click();
 
 // ---- PIN-scherm en siteinstellingen uitlezen (via de extensie; PIN en hash verlaten de extensie nooit)
 // De extensie controleert de PIN zelf (zelfde pauze na foute pogingen als het menu) en geeft een tijdelijk bewijs terug.
-let extTok = "";
+let extTok = "", openedByExt = false;
 try { extTok = sessionStorage.getItem("akExtTok") || ""; } catch (_) {}
 // Eerste start: de extensie opent de generator met #tok=<toegangstoken> (net na de PIN), zodat er geen tweede PIN-vraag komt. Meteen uit de url halen.
 { const m = /[#&]tok=([0-9a-f]{32})(?=&|$)/.exec(location.hash);
-  if (m) { try { sessionStorage.setItem("akExtTok", m[1]); } catch (_) {} extTok = m[1]; history.replaceState(null, "", location.pathname + location.search + location.hash.replace(/([#&])tok=[0-9a-f]{32}&?/, "$1").replace(/[#&]$/, "")); } }
+  if (m) { openedByExt = true; try { sessionStorage.setItem("akExtTok", m[1]); } catch (_) {} extTok = m[1]; history.replaceState(null, "", location.pathname + location.search + location.hash.replace(/([#&])tok=[0-9a-f]{32}&?/, "$1").replace(/[#&]$/, "")); } }
 function setExtTok(t) { extTok = t || ""; try { if (t) sessionStorage.setItem("akExtTok", t); else sessionStorage.removeItem("akExtTok"); } catch (_) {} }
 function pinGateAsk(msg) { $("pinGate").hidden = false; $("pinGateMsg").textContent = msg || ""; $("pinGateIn").value = ""; setTimeout(() => $("pinGateIn").focus(), 30); }
 $("pinGateOk").onclick = async () => {
@@ -3232,7 +3247,7 @@ $("siteGo").onclick = async () => {
   try { const id = await extConnect(), r = await extSendTo(id, { t: "showSite", token: extTok }); if (r && r.needPin) { setExtTok(""); pinGateAsk("Voer de PIN opnieuw in."); } } catch (e) { $("extStat").textContent = e.message; }
 };
 // Eén versienummer voor generator, extensie en Android-app (zie AGENTS.md).
-const GEN_VERSION = "1.6.3";
+const GEN_VERSION = "1.6.4";
 $("genVer").textContent = GEN_VERSION;
 function extOpen(open) { $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); }
 $("extBar").onclick = () => extOpen($("extDetail").hidden);
@@ -3295,6 +3310,44 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) onBa
   await importText(text, "de extensie");
   showPanel("algemeen");
 })();
+
+// Geopend vanuit de extensie: meteen de help tonen (met de knop naar de uitlegfilm).
+if (openedByExt) openPop("popHelp", true);
+
+// Uitlegfilm: pas geladen na een klik.
+$("bFilm").onclick = () => {
+  const start = () => { openPop(null); window.akUitleg.open(); };
+  if (window.akUitleg) return start();
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "uitleg.css?v=1"; document.head.appendChild(css);
+  const js = document.createElement("script"); js.src = "uitleg.js?v=1";
+  js.onload = start; js.onerror = () => { js.remove(); css.remove(); $("bFilmSub").textContent = "Laden lukte niet. Probeer het opnieuw."; };
+  document.head.appendChild(js);
+};
+
+// In de film: de stand van de pagina zetten (heen en terug, want er kan gespoeld worden).
+if (window.AK_FILM) {
+  const F = window.AK_FILM, box = (id, v) => { if ($(id).checked !== v) { $(id).checked = v; $(id).dispatchEvent(new Event("change", { bubbles: true })); } };
+  F.set = {
+    async ext(v) { F.ext = v; extState = { ok: false, version: "" }; if (v) await extProbe(); else extRender(); },
+    async site(v) {
+      F.site = v;
+      while (siteLoading) await new Promise(r => setTimeout(r, 10));   // extProbe leest zelf ook al uit
+      if (v) return siteLoad(false);
+      lastSiteSnap = siteVals = null; pvSiteCss = ""; siteLogoUrl = ""; siteUser = ""; $("loginUser").value = ""; $("logoF").hidden = false;
+      Object.assign(akEditor.screens.SAMPLE, SAMPLE0); siteReal = { name: false, location: false }; $("siteSum").textContent = "";
+      pvKey = ""; setUserLogo(null); followHints(); update();
+    },
+    detail: v => extOpen(v), pop: v => openPop(v, true), drawer: v => openDrawer(v),
+    apk: v => document.querySelector(`#apkTabs [data-t="${v}"]`).click(),
+    tab: v => pvGo(v), panel: v => { if (openPanel !== v) showPanel(v || openPanel); },
+    name: v => { $("name").value = v; update(); },
+    style: v => setField("style", v), pattern: v => setField("bgPattern", v),
+    bg: v => { if (v) document.querySelector(`#bgSwatches [data-c="${v}"]`).click(); else setField("bgMode", ""); },
+    room: v => box("pvApR", v), lock: v => box("lockTask", v),
+  };
+  document.querySelector("#winSteps li:last-child").hidden = true;   // de snelkoppeling (met het adres) hoort niet in de film
+  F.ready = true;
+}
 </script>
 </body>
 </html>

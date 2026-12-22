@@ -221,6 +221,19 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await send("Page.navigate", { url: GEN + "#tok=" + "a".repeat(32) }, S); await sleep(300);
     await send("Page.reload", {}, S); await sleep(3500);
     check("#tok= (eerste start): geen PIN-scherm, siteinstellingen meteen uitgelezen, token uit de url", await ev("document.getElementById('pinGate').hidden && !/tok=/.test(location.href) && /Kwadijk/.test(document.getElementById('extDetail').textContent)"), await ev("location.href"));
+    // geopend vanuit de extensie → help open, met de uitlegfilm; de film laat de bewaarde instellingen met rust
+    check("geopend vanuit de extensie (#tok=): help staat open met knop 'Bekijk de uitleg'", await waitFor(() => ev("document.getElementById('popHelp').classList.contains('open') && document.getElementById('bFilm').offsetWidth>0"), 5000));
+    await sleep(1500);   // uitlezen en bewaren van de pagina zelf eerst laten uitlopen
+    const opslag = await ev("JSON.stringify(Object.entries(localStorage).sort())");
+    await ev("document.getElementById('bFilm').click(); true");
+    check("uitlegfilm laadt en speelt", await waitFor(() => ev("!!document.querySelector('.uf.on') && akUitleg.time>0.2"), 10000));
+    check("uitlegfilm duurt 1 tot 2 minuten", await ev("akUitleg.duration>=60 && akUitleg.duration<=120"), await ev("akUitleg.duration"));
+    await ev("akUitleg.seek(119); akUitleg.pause(); true"); await sleep(1200);
+    const film = await ev("(()=>{const d=document.querySelector('.uf iframe').contentDocument, g=id=>d.getElementById(id); return {qr:g('drawer').classList.contains('open'), naam:g('name').value, stijl:g('style').value, ext:g('extCard').dataset.state, site:g('extDetail').textContent.includes('De Linde')}})()");
+    check("film: spoelen naar het eind geeft de volledige eindstand", film.qr && film.naam === "Wachtkamer 1" && film.stijl === "premium" && film.ext === "ok" && film.site, JSON.stringify(film));
+    await shot("generator-uitlegfilm-eind.png");
+    await ev("document.querySelector('.uf-x').click(); true"); await sleep(300);
+    check("film gesloten, eigen instellingen ongewijzigd", await ev("!document.querySelector('.uf').open") && (await ev("JSON.stringify(Object.entries(localStorage).sort())")) === opslag);
     await ev("sessionStorage.clear(); true");
     await send("Page.navigate", { url: GEN }, S); await sleep(300);
     await send("Page.reload", {}, S); await sleep(3500);
