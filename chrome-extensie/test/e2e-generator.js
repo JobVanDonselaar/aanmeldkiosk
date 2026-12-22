@@ -12,7 +12,7 @@ const ROOT = path.join(__dirname, "..", "..");
 const CHROME = process.env.CHROME || (process.env.LOCALAPPDATA + "\\ms-playwright\\chromium-1248\\chrome-win64\\chrome.exe");
 const PROF = path.join(os.tmpdir(), "ak-e2e-gen-" + Date.now());
 const SHOTS = process.env.SHOTS || path.join(os.tmpdir(), "ak-e2e-shots");
-const PORT = Number(process.env.CDP_PORT) || 9335, GENPORT = 8101, GEN = `http://localhost:${GENPORT}/index.html`;
+const PORT = Number(process.env.CDP_PORT) || 9335, GENPORT = Number(process.env.GENPORT) || 8101, GEN = `http://localhost:${GENPORT}/index.html`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0;
 const check = (n, ok, x) => { if (!ok) fails++; console.log((ok ? "OK   " : "FOUT ") + n + (x ? "  (" + String(x).slice(0, 180) + ")" : "")); };
@@ -187,7 +187,7 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
         if (msg.t==='ping') r={ok:true,version:'1.3.2',id,hasPin:true};
         else if (msg.t==='checkPin') { if (msg.pin==='1234') r={ok:true,token:TOK}; else { fails++; r={ok:false,wrong:true,attemptsLeft:5-fails}; } }
         else if (msg.t==='showSite') r={ok:true};
-        else if (msg.t==='showPortrait') { window.__avail = msg.avail; r = msg.token===TOK ? {ok:true,width:540,height:864} : {ok:false,needPin:true}; }
+        else if (msg.t==='showPortrait') { window.__avail = msg.avail; (window.__orients = window.__orients || []).push(msg.orient + (msg.resize ? ':resize' : '')); r = msg.token===TOK ? {ok:true,orient:msg.orient,width:540,height:864} : {ok:false,needPin:true}; }
         else if (msg.t==='endPortrait') r = msg.token===TOK ? {ok:true} : {ok:false,needPin:true};
         else if (msg.t==='getPinHash') r = msg.token===TOK ? {ok:true,hash:'${PH}'} : {ok:false,needPin:true};
         else if (msg.t==='applyConfig') r = msg.token===TOK ? {ok:true,applied:true,changes:['name','style'],ignored:[{key:'orientation'}],canUndo:true} : {ok:true,pending:true};
@@ -502,6 +502,9 @@ const send = (method, params = {}, sessionId) => { const id = ++seq; ws.send(JSO
     await ev("document.getElementById('pvPortrait').click(); true"); await sleep(500);
     check("knop stuurt showPortrait met token en schermmaat", await ev("window.__calls.includes('showPortrait') && !!window.__avail && window.__avail.h > 0 && window.__avail.w > 0"), await ev("JSON.stringify(window.__avail)"));
     check("na tonen staat er 'Voorbeeld sluiten' en de knop is actief", await ev("document.getElementById('pvPortrait').getAttribute('aria-pressed')==='true' && /Voorbeeld sluiten/.test(document.getElementById('pvPortraitTxt').textContent)"));
+    await ev("window.__orients=[]; document.querySelector('#pvOrient [data-o=portrait]').click(); true"); await sleep(400);
+    await ev("document.querySelector('#pvOrient [data-o=landscape]').click(); true"); await sleep(400);
+    check("open voorbeeldvenster volgt staand/liggend", await ev("window.__orients.join()==='portrait:resize,landscape:resize'"), await ev("window.__orients.join()"));
     await ev("document.getElementById('pvPortrait').click(); true"); await sleep(500);
     check("tweede klik stuurt endPortrait", await ev("window.__calls.includes('endPortrait') && document.getElementById('pvPortraitTxt').textContent==='Voorbeeld'"));
     await ev("document.getElementById('siteRead').click(); true"); await sleep(800);   // verse uitlezing: het 5-secondenvenster begint nu

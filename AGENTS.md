@@ -23,7 +23,7 @@ Antwoord in het Nederlands, kort en zakelijk. De handleiding staat in `README.md
 - **App-wijziging:** `versionCode` en `versionName` ophogen, bouwen, en altijd met
   dezelfde signing key.
 - **Versienummers:** generator, extensie (`manifest.json`) en APK (`versionName`) delen de eerste twee
-  cijfers (nu 1.6; 1.5 is overgeslagen omdat tags v1.5.x al bestaan). Die gaan samen omhoog als een wijziging meer dan één onderdeel raakt (bijv. een
+  cijfers (nu 1.7; 1.5 is overgeslagen omdat tags v1.5.x al bestaan). Die gaan samen omhoog als een wijziging meer dan één onderdeel raakt (bijv. een
   nieuwe config-sleutel): dan krijgen alle drie hetzelfde nieuwe nummer. Het laatste cijfer telt per
   onderdeel: een fix in alleen de app wordt 1.3.x voor de app, de extensie blijft staan (geen onnodige
   Store-beoordeling). De generator (`GEN_VERSION`) toont de hoogste versie van de reeks.

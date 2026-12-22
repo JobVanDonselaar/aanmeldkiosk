@@ -8,7 +8,7 @@ const fs = require("fs");
 const EXT = process.argv[2] || path.join(__dirname, "..");
 const CHROME = process.env.LOCALAPPDATA + "\\ms-playwright\\chromium-1248\\chrome-win64\\chrome.exe";
 const PROF = path.join(require("os").tmpdir(), "ak-e2e-" + Date.now());
-const PORT = Number(process.env.CDP_PORT) || 9333, SITE = "http://localhost:8099/site.html", ID = "pkjddnmbfigellnjbcgnklnebobolefg";
+const PORT = Number(process.env.CDP_PORT) || 9333, SITE = "http://localhost:" + (Number(process.env.SITEPORT) || 8099) + "/site.html", ID = "pkjddnmbfigellnjbcgnklnebobolefg";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const results = [];
 const check = (name, ok, extra) => { results.push([ok ? "OK  " : "FOUT", name, extra || ""]); console.log((ok ? "OK   " : "FOUT ") + name + (extra ? "  (" + extra + ")" : "")); };
@@ -85,7 +85,7 @@ const logText = () => sw("AK.log.read()");
     // kiosktab
     // 1.3.0: de aanmeldsite opent vanzelf; hier maakt de test zelf de kiosktab (vinkje uit, automatisch geopende tabs weg).
     const keepTab = await sw("chrome.tabs.create({ url: 'about:blank' }).then(t => t.id)");   // Chrome moet open blijven
-    await sw("chrome.tabs.query({}).then(ts => Promise.all(ts.filter(t => t.id !== " + keepTab + " && (!t.url || /^http:\\/\\/localhost:8099/.test(t.url))).map(t => chrome.tabs.remove(t.id).catch(() => {}))))"); await sleep(800);
+    await sw("chrome.tabs.query({}).then(ts => Promise.all(ts.filter(t => t.id !== " + keepTab + " && (!t.url || /^http:\\/\\/localhost:(8099|" + (Number(process.env.SITEPORT) || 8099) + ")/.test(t.url))).map(t => chrome.tabs.remove(t.id).catch(() => {}))))"); await sleep(800);
     await sw("chrome.storage.session.set({ kioskTabId: null })");
     const { targetId } = await send("Target.createTarget", { url: SITE }); pageTarget = targetId;
     await attachPage(targetId);
@@ -202,11 +202,17 @@ const logText = () => sw("AK.log.read()");
     check("nog precies één kiosktab", (await nTabs()) === 1 && (await sw("chrome.storage.session.get('kioskTabId').then(x => x.kioskTabId)")) === kid0);
     const sp2 = await ext2({ t: "showPortrait", token: tk.token, avail: AV });
     check("tweede showPortrait: zelfde venster, geen tweede tab", sp2 && sp2.ok === true && (await nTabs()) === 1 && (await sw("chrome.tabs.get(" + kid0 + ").then(t => t.windowId)")) === winInfo.id);
+    const liggend = await ext2({ t: "showPortrait", token: tk.token, avail: AV, orient: "landscape", resize: true });
+    const lb = await sw("SW.portraitBounds(" + JSON.stringify(AV) + ", 'landscape')");
+    const lw = await sw("chrome.windows.get(" + winInfo.id + ").then(w => ({ width: w.width, height: w.height }))");
+    check("liggend: zelfde venster, gevraagde maat 16:10", liggend && liggend.ok && liggend.orient === "landscape" && Math.abs(lb.width / lb.height - 1.6) < 0.01 && Math.abs(lw.width - lb.width) < 20 && Math.abs(lw.height - lb.height) < 20 && (await nTabs()) === 1, JSON.stringify({ liggend, lw }));
     const ep = await ext2({ t: "endPortrait", token: tk.token });
     check("endPortrait ok", ep && ep.ok === true, JSON.stringify(ep));
     await sleep(800);
     const w1 = await sw("chrome.tabs.get(" + kid0 + ").then(t => chrome.windows.get(t.windowId)).then(w => w.type)");
     check("na endPortrait: kiosktab (zelfde id) weer in een normaal venster, nog één kiosktab", w1 === "normal" && (await nTabs()) === 1);
+    const rz = await ext2({ t: "showPortrait", token: tk.token, avail: AV, orient: "landscape", resize: true });
+    check("resize zonder open venster opent niets", rz && rz.ok === false && rz.error === "geen-venster", JSON.stringify(rz));
     // venster sluiten door de gebruiker (met 'automatisch openen' aan, anders heropent de extensie niets)
     await sw("AK.config.apply({v:1, autoOpen:true}, 'test')");
     await ext2({ t: "showPortrait", token: tk.token, avail: AV });
@@ -217,7 +223,7 @@ const logText = () => sw("AK.log.read()");
     check("venster gesloten → kiosktab terug in een normaal venster, precies één", !!back && (await nTabs()) === 1, "tab " + back + ", aantal " + (await nTabs()));
     const lg = await logText();
     await sw("AK.config.apply({v:1, autoOpen:false}, 'test')");
-    check("logboek vermeldt staand tonen en sluiten", /aanmeldsite staand getoond/.test(lg) && /Staand venster gesloten/.test(lg));
+    check("logboek vermeldt staand tonen en sluiten", /aanmeldsite staand getoond/.test(lg) && /Voorbeeldvenster gesloten/.test(lg));
     {
       const { targetInfos } = await send("Target.getTargets");
       const t = targetInfos.find(t => t.type === "page" && t.url.startsWith(SITE)); if (t) { pageTarget = t.targetId; await attachPage(pageTarget); await waitFor(() => isoCtx(), 8000); }

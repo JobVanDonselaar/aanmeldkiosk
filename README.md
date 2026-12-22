@@ -616,8 +616,9 @@ uitzet: dan blijft het scherm in de stand van het voorbeeld. De maten zijn afgel
 van jouw tablet staat in Beheermenu › Meer opties › **Info**.
 
 Met de Chrome-extensie staat onder in de zijbalk, vóór het vraagteken, het oog-knopje **Voorbeeld**:
-de echte aanmeldsite met jouw stijl in een los, staand venster (verhouding 10:16, op je scherm
-passend), handig voor een Windows-tablet in staande stand zonder de monitor te draaien. Sluit het
+de echte aanmeldsite met jouw stijl in een los venster in de gekozen stand (liggend 16:10 of staand
+10:16, op je scherm passend). Wissel je van stand, dan past het open venster zich aan (extensie 1.7.0 of
+nieuwer; een oudere extensie toont altijd staand). Sluit het
 venster of klik op *Voorbeeld sluiten*; de site staat dan weer in een gewoon venster.
 
 **Schermen kiezen.** Bovenaan staan tabs voor elk scherm, in de volgorde van de

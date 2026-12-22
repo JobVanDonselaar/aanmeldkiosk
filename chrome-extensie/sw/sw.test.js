@@ -16,6 +16,10 @@ test("staand venster: 10:16, ~90% van de hoogte, gecentreerd", () => {
   assert.strictEqual(b.height, 936); assert.strictEqual(b.width, 585);
   assert.ok(Math.abs(b.width / b.height - 10 / 16) < 0.002);
   assert.strictEqual(b.left, Math.round((1920 - 585) / 2)); assert.strictEqual(b.top, Math.round((1040 - 936) / 2));
+  const l = SW.portraitBounds({ w: 1920, h: 1040, left: 0, top: 0 }, "landscape");
+  assert.strictEqual(l.height, 936); assert.strictEqual(l.width, 1498); assert.strictEqual(l.left, 211);
+  const ls = SW.portraitBounds({ w: 1080, h: 1880 }, "landscape");   // liggend op een staand scherm: breedte past
+  assert.ok(ls.width <= 1080 && Math.abs(ls.width / ls.height - 16 / 10) < 0.01);
   const n = SW.portraitBounds({ w: 400, h: 2000 });   // smal scherm: breedte past
   assert.ok(n.width <= 400 && Math.abs(n.width / n.height - 10 / 16) < 0.01);
   const d = SW.portraitBounds(null); assert.ok(d.width > 0 && d.height > 0);
