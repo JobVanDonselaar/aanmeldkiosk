@@ -357,7 +357,7 @@ Dit blok staat standaard dicht. De standaardwaarden zijn voor bijna elke praktij
     werking* (alleen met siteprofiel). Eigen CSS gaat alleen nog via een instel-QR-code, instellingenbestand of MDM. *Extra robuuste werking* staat standaard aan, ook als de originele
     site wordt getoond. Dit verandert niets aan het uiterlijk: het vangt bekende problemen van de
     aanmeldpagina op, zoals bij het wisselen van taal of als het inloggen op *Authoriseren* blijft staan
-    (na 30 seconden laadt de kiosk dan het startadres), zodat het aanmeldscherm blijft werken. Laat het aan.
+    (na 60 seconden laadt de kiosk dan het startadres), zodat het aanmeldscherm blijft werken. Laat het aan.
 - **Automatisch herstel bij foutmelding** – hoe vaak de kiosk eerst gewoon herlaadt, daarna
   tijdelijke bestanden wist en pas als laatste redmiddel alle sitegegevens wist.
 - **Onderhoud**

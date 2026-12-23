@@ -358,9 +358,9 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     // ---------------------------------------------------------------- 8b. inloggen blijft op "Authoriseren" staan (login-callback zonder code)
     await sw("chrome.storage.session.remove('authStuckAt')");
     await ev(site, "history.pushState(null, '', '/authentication/login-callback'); true");
-    await sleep(20000);
-    check("Authoriseren: na 20 s nog niets gedaan", /login-callback$/.test(await turl(site)), await turl(site));
-    check("Authoriseren: na 30 s vanzelf naar het startadres", await waitUrl(site, /\/site\.html/, 22000).then(x => x !== false, () => false) && /site\.html/.test(await turl(site)), await turl(site));
+    await sleep(45000);
+    check("Authoriseren: na 45 s nog niets gedaan", /login-callback$/.test(await turl(site)), await turl(site));
+    check("Authoriseren: na 60 s vanzelf naar het startadres", await waitUrl(site, /\/site\.html/, 22000).then(x => x !== false, () => false) && /site\.html/.test(await turl(site)), await turl(site));
     check("Authoriseren: in het logboek", /Inloggen bleef hangen op Authoriseren/.test(await sw("AK.log.read()")));
     await reattach(site); await waitFor(() => isoCtx(site), 6000); await sleep(1500);
     await toSw(site, { t: "authStuck" });

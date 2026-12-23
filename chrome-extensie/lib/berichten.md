@@ -62,7 +62,7 @@ niets tot de service worker bevestigt dat deze tab de kiosktab is.
 | `heartbeat` | `ts`, `touches` (aantal aanrakingen sinds vorige) | `{ok}` | Elke 10 s. Ontbreekt > 30 s → sw herlaadt de tab (vastgelopen renderer). |
 | `touch` | – | `{ok}` | Eerste aanraking na ≥ 1 s rust (reset de idle-timer). Ook toegestaan vanaf eigen pagina's (§2). `heartbeat.touches > 0` telt ook als aanraking. |
 | `error` | `kind` (`blazor`\|`conn`\|`selector`), `detail` (tekst, ≤ 200) | `{ok}` | Foutmonitor ziet een storing. Sw start of vervolgt de herstelladder. |
-| `authStuck` (1.8.0) | – | `{ok}` | Staat 30 s op `/authentication/login-callback` ("Authoriseren", alleen met `cultureGuard`). Sw laadt het startadres; binnen 10 min opnieuw: de herstelladder. |
+| `authStuck` (1.8.0) | – | `{ok}` | Staat 60 s op `/authentication/login-callback` ("Authoriseren", alleen met `cultureGuard`). Sw laadt het startadres; binnen 10 min opnieuw: de herstelladder. |
 | `healthy` | – | `{ok}` | Foutmonitor ziet geen storing meer (herstel geslaagd; zet de ladder terug na rust). |
 | `online` | – | `{ok}` | `online`-event: sw herlaadt de tab. |
 | `openMenu` | `how` (`tap`\|`hold`\|`key`) | `{ok}` | Tik-gebaar herkend. Sw navigeert deze tab naar `pages/menu.html?return=<url>` (het menu als pagina; de PIN staat op die pagina; sinds 1.2.0, in 1.1.0 was dit de bewerkmodus). |

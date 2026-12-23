@@ -11,7 +11,7 @@
 
   const HEARTBEAT_MS = 10000, CHECK_MS = 5000, TOUCH_REST_MS = 1000;
   // Zonder inlogcode in het adres doet de site op deze pagina niets meer ("Authoriseren" blijft staan, F5 helpt niet).
-  const AUTH_PATH = "/authentication/login-callback", AUTH_STUCK_MS = 30000;
+  const AUTH_PATH = "/authentication/login-callback", AUTH_STUCK_MS = 60000;   // ruim boven de ~33 s die de site bij een trage server zelf nodig heeft
   const GESTURE_TAPS = 5, GESTURE_WINDOW_MS = 3000, GESTURE_HOLD_MS = 3000, ZONE_PX = 90;
   const BUILTIN = [
     { sel: "#blazor-error-ui", kind: "blazor" },

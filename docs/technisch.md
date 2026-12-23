@@ -81,8 +81,8 @@ Blijft het misgaan, dan stopt de kiosk met herladen en toont hij het storingssch
 automatische nieuwe poging na enkele minuten. Alle acties staan in het herstel-logboek.
 
 **Blijft staan op "Authoriseren"** (sinds 1.8.0, app en extensie). Wordt de terugkeerpagina van de inlog
-(`/authentication/login-callback`) zonder eenmalige inlogcode geopend, bijvoorbeeld na herladen of een hersteld
-tabblad, dan doet de aanmeldsite niets meer; herladen helpt niet. Staat de kiosk daar 30 seconden, dan laadt hij het
+(`/authentication/login-callback`) zonder eenmalige inlogcode geopend, bijvoorbeeld door terug te gaan vanaf het startscherm, na herladen of een hersteld
+tabblad, dan doet de aanmeldsite niets meer; herladen helpt niet. Staat de kiosk daar 60 seconden (bij een trage server heeft de site zelf tot ongeveer 33 seconden nodig), dan laadt hij het
 startadres. Gebeurt dat binnen 10 minuten opnieuw, dan volgen de herstelstappen hierboven. Hoort bij *Extra robuuste
 werking* (`cultureGuard`).
 

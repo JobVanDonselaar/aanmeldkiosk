@@ -2131,7 +2131,8 @@ var v=localStorage.getItem(k);n+=k.length+v.length;if(n>262144)return null;o[k]=
         private const val LOAD_TIMEOUT_MS = 60_000L
         private const val TICK_MS = 30_000L
         private const val AUTH_CALLBACK_PATH = "/authentication/login-callback"
-        private const val AUTH_STUCK_MS = 30_000L
+        // Well above the ~33 s the site itself may need when its server is slow.
+        private const val AUTH_STUCK_MS = 60_000L
         private const val AUTH_REPEAT_MS = 10 * 60_000L
         private const val FAULT_RETRY_MS = 5 * 60_000L
         private const val CORNER_HOLD_MS = 3_000L
