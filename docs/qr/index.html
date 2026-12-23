@@ -3248,7 +3248,7 @@ $("siteGo").onclick = async () => {
   try { const id = await extConnect(), r = await extSendTo(id, { t: "showSite", token: extTok }); if (r && r.needPin) { setExtTok(""); pinGateAsk("Voer de PIN opnieuw in."); } } catch (e) { $("extStat").textContent = e.message; }
 };
 // Eén versienummer voor generator, extensie en Android-app (zie AGENTS.md).
-const GEN_VERSION = "1.7.1";
+const GEN_VERSION = "1.8.0";
 $("genVer").textContent = GEN_VERSION;
 function extOpen(open) { $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); }
 $("extBar").onclick = () => extOpen($("extDetail").hidden);

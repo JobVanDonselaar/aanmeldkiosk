@@ -355,6 +355,18 @@ const loginfo = async () => (await sw("AK.log.read()")).split("\n").slice(0, 14)
     site = await openTab("site", SITE);
     await waitFor(() => isoCtx(site), 8000); await sleep(1500);
 
+    // ---------------------------------------------------------------- 8b. inloggen blijft op "Authoriseren" staan (login-callback zonder code)
+    await sw("chrome.storage.session.remove('authStuckAt')");
+    await ev(site, "history.pushState(null, '', '/authentication/login-callback'); true");
+    await sleep(20000);
+    check("Authoriseren: na 20 s nog niets gedaan", /login-callback$/.test(await turl(site)), await turl(site));
+    check("Authoriseren: na 30 s vanzelf naar het startadres", await waitUrl(site, /\/site\.html/, 22000).then(x => x !== false, () => false) && /site\.html/.test(await turl(site)), await turl(site));
+    check("Authoriseren: in het logboek", /Inloggen bleef hangen op Authoriseren/.test(await sw("AK.log.read()")));
+    await reattach(site); await waitFor(() => isoCtx(site), 6000); await sleep(1500);
+    await toSw(site, { t: "authStuck" });
+    check("Authoriseren: binnen 10 min weer → herstelladder", await waitFor(async () => /blijft hangen op Authoriseren/.test(await sw("AK.log.read()")), 5000));
+    await sleep(5000);
+
     // ---------------------------------------------------------------- 9. Chrome herstarten = alle vensters sluiten
     await send("Page.navigate", { url: `chrome-extension://${ID}/pages/menu.html?return=${encodeURIComponent(SITE)}` }, site.sid);
     await reattach(site); await waitFor(async () => (await ev(site, "!document.getElementById('v-pin').hidden")), 6000);

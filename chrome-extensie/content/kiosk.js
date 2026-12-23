@@ -10,6 +10,8 @@
   window.__akKioskCs = true;
 
   const HEARTBEAT_MS = 10000, CHECK_MS = 5000, TOUCH_REST_MS = 1000;
+  // Zonder inlogcode in het adres doet de site op deze pagina niets meer ("Authoriseren" blijft staan, F5 helpt niet).
+  const AUTH_PATH = "/authentication/login-callback", AUTH_STUCK_MS = 30000;
   const GESTURE_TAPS = 5, GESTURE_WINDOW_MS = 3000, GESTURE_HOLD_MS = 3000, ZONE_PX = 90;
   const BUILTIN = [
     { sel: "#blazor-error-ui", kind: "blazor" },
@@ -19,7 +21,7 @@
 
   let cfg = { errorSelector: "", idleRefreshMin: 0, cultureGuard: true, hold: false };
   let active = false, started = false, touches = 0, lastTouchAt = 0, reported = false;
-  let timers = [], observer = null;
+  let timers = [], observer = null, authSince = 0;
 
   function send(msg) {
     return new Promise(resolve => {
@@ -58,8 +60,15 @@
     }
     return null;
   }
+  function checkAuth() {
+    if (!cfg.cultureGuard || location.pathname.replace(/\/+$/, "").toLowerCase() !== AUTH_PATH) { authSince = 0; return; }
+    const now = Date.now();
+    if (!authSince) authSince = now;
+    else if (now - authSince >= AUTH_STUCK_MS) { authSince = now; send({ t: "authStuck" }); }
+  }
   function check() {
     if (!active || cfg.hold) return;
+    checkAuth();
     const hit = findShown();
     if (hit && !reported) {
       reported = true;
@@ -114,7 +123,7 @@
     started = false;
     timers.forEach(clearInterval); timers = [];
     if (observer) { observer.disconnect(); observer = null; }
-    reported = false;
+    reported = false; authSince = 0;
   }
   function applyHold() {
     if (!active) return;

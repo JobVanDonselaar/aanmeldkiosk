@@ -440,6 +440,16 @@ function startServiceWorker() {
   async function isPending() { return recoveryPending || ((await getState()).pendingUntil || 0) > now(); }
   async function setPending(on, ms) { recoveryPending = on; await patchState({ pendingUntil: on ? now() + (ms || 15000) : 0 }); }
 
+  /** De inlogpagina van de site blijft op "Authoriseren" staan: startadres laden. Binnen 10 min weer: de gewone herstelladder. */
+  async function onAuthStuck() {
+    if (await isPending() || await held() || (await getState()).fault) return;
+    const last = (await sess("authStuckAt")) || 0;
+    await setSess({ authStuckAt: now() });
+    if (now() - last < 10 * 60000) return onPageError("inloggen blijft hangen op Authoriseren");
+    await log("Inloggen bleef hangen op Authoriseren – startadres geladen");
+    await loadStart("inloggen bleef hangen");
+  }
+
   /** Foutmelding op de pagina (contentscript): volgende stap van de ladder. */
   async function onPageError(detail) {
     if (await isPending() || await held()) return;
@@ -998,6 +1008,9 @@ function startServiceWorker() {
       case "error":
         if (!frame0) return { ok: true };
         onPageError(String(msg.detail || msg.kind || "").slice(0, 200)).catch(e => console.error(e));
+        return { ok: true };
+      case "authStuck":
+        if (frame0) onAuthStuck().catch(e => console.error(e));
         return { ok: true };
       case "healthy": return { ok: true };
       case "setupReady": return setupReady();

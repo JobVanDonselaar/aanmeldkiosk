@@ -80,6 +80,12 @@ Komt de fout binnen 10 minuten na een herstel terug, dan gaat de app naar de vol
 Blijft het misgaan, dan stopt de kiosk met herladen en toont hij het storingsscherm met een
 automatische nieuwe poging na enkele minuten. Alle acties staan in het herstel-logboek.
 
+**Blijft staan op "Authoriseren"** (sinds 1.8.0, app en extensie). Wordt de terugkeerpagina van de inlog
+(`/authentication/login-callback`) zonder eenmalige inlogcode geopend, bijvoorbeeld na herladen of een hersteld
+tabblad, dan doet de aanmeldsite niets meer; herladen helpt niet. Staat de kiosk daar 30 seconden, dan laadt hij het
+startadres. Gebeurt dat binnen 10 minuten opnieuw, dan volgen de herstelstappen hierboven. Hoort bij *Extra robuuste
+werking* (`cultureGuard`).
+
 ## Beheerde configuratie (MDM)
 
 Met een MDM (Android Enterprise) kunnen onder meer `start_url`, `admin_pin`, `lock_task`,

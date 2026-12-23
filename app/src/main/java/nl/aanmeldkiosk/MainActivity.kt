@@ -141,6 +141,12 @@ class MainActivity : AppCompatActivity() {
         log.add("Pagina laadt niet binnen ${LOAD_TIMEOUT_MS / 1000}s")
         handleLoadError("Time-out bij laden")
     }
+    private var lastAuthStuckAt = 0L
+    private var authWatching = false
+    private val authWatchdog = Runnable {
+        authWatching = false
+        onAuthStuck()
+    }
     private val ticker = object : Runnable {
         override fun run() {
             checkNightly()
@@ -761,11 +767,13 @@ class MainActivity : AppCompatActivity() {
 
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
             updateSiteBackBar(url)
+            watchAuthCallback(url)
         }
 
         override fun onPageFinished(view: WebView, url: String?) {
             handler.removeCallbacks(loadWatchdog)
             updateSiteBackBar(url)
+            watchAuthCallback(url)
             if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
                 view.evaluateJavascript(monitorJs, null)
             }
@@ -1026,6 +1034,41 @@ class MainActivity : AppCompatActivity() {
         )
         showOverlay("Een moment geduld…\nDe pagina wordt automatisch hersteld.")
         handler.postDelayed({ performRecovery(action, "automatisch") }, delayMs)
+    }
+
+    /**
+     * The site's sign-in return page. Opened without the one-time code (restored or reloaded page) the
+     * site does nothing there: "Authoriseren" stays forever and a reload does not help.
+     */
+    private fun isAuthCallback(url: String?): Boolean {
+        if (url.isNullOrEmpty() || !prefs.cultureGuard || !prefs.siteAdjustments) return false
+        val origin = KioskPrefs.originOf(prefs.url) ?: return false
+        if (KioskPrefs.originOf(url) != origin) return false
+        return (Uri.parse(url).path ?: "").lowercase().trimEnd('/') == AUTH_CALLBACK_PATH
+    }
+
+    private fun watchAuthCallback(url: String?) {
+        if (!isAuthCallback(url)) {
+            handler.removeCallbacks(authWatchdog)
+            authWatching = false
+        } else if (!authWatching) {
+            authWatching = true
+            handler.postDelayed(authWatchdog, AUTH_STUCK_MS)
+        }
+    }
+
+    /** Still on the sign-in return page: load the start address. Again within 10 min: the normal recovery steps. */
+    private fun onAuthStuck() {
+        if (recoveryPending || faultShown || mainFrameFailed || !isAuthCallback(webView?.url)) return
+        val now = System.currentTimeMillis()
+        val again = now - lastAuthStuckAt < AUTH_REPEAT_MS
+        lastAuthStuckAt = now
+        if (again) {
+            onPageErrorDetected("inloggen blijft hangen op Authoriseren")
+        } else {
+            log.add("Inloggen bleef hangen op Authoriseren – startadres geladen")
+            loadHome("inloggen bleef hangen")
+        }
     }
 
     private fun actionLabel(a: Recovery) = when (a) {
@@ -2087,6 +2130,9 @@ var v=localStorage.getItem(k);n+=k.length+v.length;if(n>262144)return null;o[k]=
         private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         private const val LOAD_TIMEOUT_MS = 60_000L
         private const val TICK_MS = 30_000L
+        private const val AUTH_CALLBACK_PATH = "/authentication/login-callback"
+        private const val AUTH_STUCK_MS = 30_000L
+        private const val AUTH_REPEAT_MS = 10 * 60_000L
         private const val FAULT_RETRY_MS = 5 * 60_000L
         private const val CORNER_HOLD_MS = 3_000L
         private const val PREVIEW_ORIGINAL_MS = 10 * 60_000L
