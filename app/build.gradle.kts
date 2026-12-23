@@ -20,8 +20,8 @@ android {
         applicationId = "nl.aanmeldkiosk.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 61
-        versionName = "1.8.0"
+        versionCode = 62
+        versionName = "1.8.1"
     }
 
     // One general app: no built-in address or site profile; configured by a setup QR code.
@@ -52,8 +52,8 @@ android {
     // Test builds only (-PtestVersion=N): versionCode 9000+N and name "<versie>-testN". Higher than
     // any real release, so a test tablet must uninstall the app before it can get real updates again.
     (findProperty("testVersion") as String?)?.toInt()?.let { n ->
-        defaultConfig.versionCode = 61 + n
-        defaultConfig.versionName = "1.8.0"
+        defaultConfig.versionCode = 62 + n
+        defaultConfig.versionName = "1.8.1"
     }
 
     // Built-in translations (docs/qr/lang/talen.json) are shared with the QR generator: one source.
