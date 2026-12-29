@@ -89,7 +89,7 @@ async function run(withExt) {
       check(`${N}: installatieblok en link weg, demotekst zichtbaar`, !(await shown("#extCard")) && !(await shown("#extInstall")) && !(await shown("#noExt")) && await shown("#demoNote"));
       check(`${N}: verzorgde stijl en logo, niets van de bezoeker gelezen`, await ev("document.getElementById('style').value === 'premium' && !!userLogo && document.getElementById('name').value === '' && pvOrient === 'landscape'"));
       const app = await ev("document.getElementById('pv').contentDocument.getElementById('app').textContent");
-      check(`${N}: Praktijk Voorbeeld, Hoofdlocatie`, /Praktijk Voorbeeld/.test(app) && /Hoofdlocatie/.test(app));
+      check(`${N}: De Linde, Hoofdlocatie`, /De Linde/.test(app) && /Hoofdlocatie/.test(app));
       check(`${N}: pagina past in de breedte`, await ev("document.documentElement.scrollWidth <= innerWidth"));
 
       const steps = [];

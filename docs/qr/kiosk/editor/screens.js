@@ -131,9 +131,9 @@
   const LANG_CODE = /^[a-z]{2,3}$/;
 
   // Sample data of the mock-up.
-  const SAMPLE = { name: "Praktijk Voorbeeld", loc: "Hoofdlocatie" };
+  const SAMPLE = { name: "De Linde", loc: "Hoofdlocatie" };
   const APPT_KEYS = { "111": "appt_time_with_room", "011": "appt_with_room", "101": "appt_time_room", "110": "appt_with_time", "001": "appt_room", "010": "appt_with", "100": "appt_time" };
-  const APPT_SAMPLE = ["07:45", "Jos van de Ven", "Kamer 1-A"];
+  const APPT_SAMPLE = ["07:45", "L. de Vries", "1-A"];
   const APPT = ["Uw afspraak is om 10:30 in kamer 2", "Your appointment is at 10:30 in room 2"];
 
   // Which text a clicked label belongs to.
