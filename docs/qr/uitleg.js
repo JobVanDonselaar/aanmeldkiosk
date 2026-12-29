@@ -123,14 +123,10 @@ window.akUitleg = (() => {
 
   let dlg, q, win, doc, t = 0, last = 0, playing = false, raf = 0, curBeat = null, applied = {}, chain = Promise.resolve(), wanted = "", rects = new Map(), qrDrawn = false, sz = { w: 0, h: 0 };
 
-  /** Demo-antwoord van de aanmeldsite, met een getekend logo. */
+  /** Demo-antwoord van de aanmeldsite, met het getekende logo van index.html (demoLogo). */
   function demoSite() {
-    const c = document.createElement("canvas"); c.width = c.height = 240;
-    const g = c.getContext("2d"); g.fillStyle = "#0f766e"; g.beginPath(); g.roundRect(0, 0, 240, 240, 54); g.fill();
-    g.strokeStyle = "#fff"; g.lineWidth = 20; g.lineCap = "round"; g.beginPath(); g.moveTo(120, 190); g.lineTo(120, 96); g.stroke();
-    g.fillStyle = "#fff"; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(120 + s * 38, 88, 44, 24, s * -.7, 0, 7); g.fill(); }
     return { ok: true, location: { id: 1, name: "Centrum" }, administration: "De Linde", licence: "Demo", user: "balie@voorbeeld.nl",
-      settings: { color: "#0f766e", logo: c.toDataURL("image/png").split(",")[1], before: 120, after: 60, widCheck: false, useQrCode: true, showAppointmentTime: true, showDoctorName: true, showRoomName: true, showContactInfo: true, secondsOnScreen: 25 },
+      settings: { color: "#0f766e", logo: demoLogo().split(",")[1], before: 120, after: 60, widCheck: false, useQrCode: true, showAppointmentTime: true, showDoctorName: true, showRoomName: true, showContactInfo: true, secondsOnScreen: 25 },
       welcome: { locationName: "Centrum", message: "Fijn dat u er bent" } };
   }
 

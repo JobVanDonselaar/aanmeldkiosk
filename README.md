@@ -557,6 +557,9 @@ overige instellingen blijven).
 Maak met de **[QR-generator](https://qr.vandonselaar.nl/)** een instel-QR-code.
 Alles gebeurt in je eigen browser: er wordt niets verstuurd of opgeslagen.
 
+**Eerst rondkijken?** Open de **[demo](https://qr.vandonselaar.nl/?demo)**: de generator met voorbeeldgegevens, zonder extensie
+of licentie. De knoppen op de voorbeeldtablet werken zoals in de wachtkamer. Je eigen instellingen veranderen niet.
+
 **Snel starten zonder eigen vormgeving?** Gebruik de **[eenvoudige pagina](https://jobvandonselaar.github.io/aanmeldkiosk/qr/eenvoudig.html)**.
 Daar staan alleen:
 

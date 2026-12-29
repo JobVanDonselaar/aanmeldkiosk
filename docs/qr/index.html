@@ -8,7 +8,9 @@
 <script>
 // Uitlegfilm (uitleg.js) draait deze pagina in een frame met demogegevens: eigen geheugen, dus de bewaarde instellingen blijven onaangeroerd.
 window.AK_FILM = parent !== window && /[?&]film=1(&|$)/.test(location.search) ? { ext: false, site: null } : null;
-if (window.AK_FILM) for (const n of ["localStorage", "sessionStorage"]) {
+// Demomodus (?demo): voorbeeldstijl en nepgegevens, geen extensie of aanmeldsite. Ook met eigen geheugen, om dezelfde reden.
+window.AK_DEMO = !window.AK_FILM && new URLSearchParams(location.search).has("demo");
+if (window.AK_FILM || window.AK_DEMO) for (const n of ["localStorage", "sessionStorage"]) {
   const m = new Map();
   Object.defineProperty(window, n, { value: { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { m.set(k, String(v)); }, removeItem: k => { m.delete(k); }, clear: () => m.clear() } });
 }
@@ -300,6 +302,11 @@ if (window.AK_FILM) for (const n of ["localStorage", "sessionStorage"]) {
   #extCard { display:none; }
   @media (min-width:901px) { #extCard { display:block; } }
   #extCard[hidden] { display:none !important; }
+  #demoNote { display:flex; flex-wrap:wrap; gap:0 8px; margin:0; font-size:11.5px; line-height:1.5; color:var(--muted); }
+  #demoNote[hidden] { display:none; }
+  @media (min-width:901px) { #demoNote { padding:0 10px; } }
+  #demoNote a { color:inherit; text-decoration:underline; white-space:nowrap; }
+  #demoNote a:hover { color:var(--ink); }
   #extCard .extBig { display:none; border-radius:16px; padding:14px 14px 12px; background:linear-gradient(160deg,#eff6ff,#e0ecff); box-shadow:0 0 0 1px #bfd4fb,0 10px 24px -14px rgba(23,92,211,.55); }
   #extCard[data-state=missing] .extBig { display:block; }
   #extCard .extBig h3 { margin:0 0 4px; font-size:15px; color:#0f2a5e; }
@@ -751,6 +758,7 @@ if (window.AK_FILM) for (const n of ["localStorage", "sessionStorage"]) {
       <div class="acts"><button type="button" id="siteChange" title="Opent de instellingen op de aanmeldsite zelf (de generator wijzigt ze niet)">Wijzigen op de aanmeldsite</button><button type="button" id="siteRead" title="Leest de instellingen van de aanmeldsite opnieuw uit (alleen lezen)">Opnieuw uitlezen</button><button type="button" id="siteGo" hidden></button><button type="button" id="logoUseSiteD" hidden>Logo van de aanmeldsite gebruiken</button></div>
     </div>
   </section>
+  <p id="demoNote" class="noprint" hidden><span>Demo met voorbeeldgegevens</span><a href="./">Naar de gewone generator</a></p>
   <div id="pvTabs">
     <button type="button" class="tabNav" id="tabPrev" aria-label="Vorig scherm" title="Vorig scherm (←)">‹</button>
     <div class="tabs" role="toolbar" aria-label="Ga naar scherm">
@@ -836,6 +844,9 @@ if (window.AK_FILM) for (const n of ["localStorage", "sessionStorage"]) {
 .ak-ghost:hover{border-color:#0f172a;color:#0f172a;background:#fff}
 .ak-edit [data-sim]:not([data-sim=lang]):not([data-sim=key]){cursor:default}
 .ak-edit [data-test-id^=button-]{cursor:pointer}
+.ak-demo [data-sim]:not(:disabled),.ak-demo [data-sim]:not(:disabled) [data-ed]{cursor:pointer !important}
+.ak-demo [data-sim] [data-ed]{outline:0 !important;background-color:transparent !important}
+.ak-demo [data-sim] [data-ed]::after{content:none !important}
 #ak-lsel{position:fixed;z-index:50;pointer-events:none;border:2px solid #0f172a;border-radius:14px;box-shadow:0 0 0 4000px rgba(15,23,42,.06);display:none}
 #ak-lsel.on{display:block}
 #ak-lsel b{position:absolute;left:-2px;top:-30px;background:#0f172a;color:#fff;font:600 14px/1 system-ui,sans-serif;padding:7px 10px;border-radius:8px 8px 8px 0;white-space:nowrap}
@@ -1170,7 +1181,7 @@ if (window.AK_FILM) for (const n of ["localStorage", "sessionStorage"]) {
 "use strict";
 const PREFIX = "AK1:", ITER = 20000, MAX_CHARS = 2300, SPLIT_AT = 1400;
 // Op Android (Chrome kent daar geen extensies): knop die de app op dit apparaat instelt via de instel-link.
-const ON_ANDROID = !window.AK_FILM && (/Android/i.test(navigator.userAgent) || (navigator.userAgentData && navigator.userAgentData.platform === "Android"));
+const ON_ANDROID = !window.AK_FILM && !window.AK_DEMO && (/Android/i.test(navigator.userAgent) || (navigator.userAgentData && navigator.userAgentData.platform === "Android"));
 function setDevLink(text) {
   const a = document.getElementById("devApply");
   if (!a) return;
@@ -1435,7 +1446,19 @@ $("backExt").addEventListener("click", e => { e.preventDefault(); bmChoose(false
 $("openLive").addEventListener("click", e => { e.preventDefault(); $("liveStatus").hidden = false; $("liveStatus").dataset.kind = ""; $("liveStatus").textContent = "Sleep naar de bladwijzerbalk."; });
 $("liveOpen").onclick = () => akLive.open();
 $("pvLive").onclick = () => { if (openPanel !== "algemeen") showPanel("algemeen"); akLive.open(); };
+// Beginstand van de demomodus; het logo en de accentkleur (die anders van de aanmeldsite komen) horen erbij.
+const DEMO_COLOR = "#0f766e";
+const DEMO_STATE = { v: 1, style: "premium", background: { color: "#eaf5ee", pattern: "waves" } };
+/** Getekend voorbeeldlogo, voor de demomodus en de uitlegfilm (uitleg.js). */
+function demoLogo() {
+  const c = document.createElement("canvas"); c.width = c.height = 240;
+  const g = c.getContext("2d"); g.fillStyle = DEMO_COLOR; g.beginPath(); g.roundRect(0, 0, 240, 240, 54); g.fill();
+  g.strokeStyle = "#fff"; g.lineWidth = 20; g.lineCap = "round"; g.beginPath(); g.moveTo(120, 190); g.lineTo(120, 96); g.stroke();
+  g.fillStyle = "#fff"; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(120 + s * 38, 88, 44, 24, s * -.7, 0, 7); g.fill(); }
+  return c.toDataURL("image/png");
+}
 function loadState() {
+  if (window.AK_DEMO) return DEMO_STATE;
   try {
     const c = JSON.parse(localStorage.getItem(STATE_KEY) || "null");
     if (!c || typeof c !== "object" || Array.isArray(c)) return null;
@@ -1602,7 +1625,7 @@ $("json2").onclick = () => current.parts && saveCfg(fileBase() + "-deel2.akcfg",
 // Stand-in for the practice logo: square, like most logos uploaded to the check-in site.
 const LOGO_DEFAULT = akEditor.screens.LOGO_DEFAULT;
 const LOGO_KEY = "akQrGenerator.logo";
-let userLogo = null;
+let userLogo = window.AK_DEMO ? demoLogo() : null;
 try { const v = localStorage.getItem(LOGO_KEY); if (v && /^data:image\/(png|jpeg|webp);base64,/.test(v)) userLogo = v; } catch (_) {}
 const logoCard = () => userLogo || LOGO_DEFAULT;
 const LOGO = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80"><rect x="1" y="1" width="238" height="78" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5"/><text x="120" y="50" font-family="Segoe UI,Arial,sans-serif" font-size="26" font-weight="600" fill="#64748b" text-anchor="middle">Uw logo</text></svg>');
@@ -1779,6 +1802,7 @@ function renderPreview() {
   });
   doc.documentElement.classList.toggle("ak-lite", lite);
   doc.documentElement.classList.toggle("ak-edit", pvEdit && site);
+  doc.documentElement.classList.toggle("ak-demo", window.AK_DEMO);
   doc.documentElement.classList.toggle("ak-nobrand", on && !$("practiceBrand").checked);
   pvDeco(doc, on, style);
   $("practiceBrand").closest("label").hidden = !on;
@@ -2025,7 +2049,7 @@ function pvAttach() {
   doc.addEventListener("pointerdown", onEdPointer, true);
   // Een korte tik moet altijd openen, ook als het voorbeeld tussen indrukken en loslaten opnieuw getekend wordt (dan komt er geen click).
   doc.addEventListener("pointerup", e => {
-    if (!pvEdit || e.button > 0 || !e.target.closest) return;
+    if (!pvEdit || e.button > 0 || !e.target.closest || demoBtn(e.target)) return;
     const el = e.target.closest("[data-ed]");
     if (!el || el.closest("[data-ak-fixed],[data-ak-show],button:disabled") || (e.target.closest("#ak-lsel"))) return;
     const k = el.dataset.ed, code = pvLang;
@@ -2042,6 +2066,8 @@ function pvAttach() {
 
 // ---- inline text editor (popover next to the clicked text)
 let edState = null, hintTimer = 0;
+/** Demomodus: de knoppen op de tablet werken zoals op de echte site; de overige teksten blijven te wijzigen. */
+const demoBtn = t => window.AK_DEMO && !!(t && t.closest && t.closest("[data-sim]"));
 function pvHint(msg, warn = false) {
   const h = $("pvHint");
   h.innerHTML = msg;
@@ -2063,6 +2089,7 @@ for (const b of document.querySelectorAll(".pvMode:not(#pvOrient) button")) b.on
 function onEdClick(e) {
   if (!pvEdit) return;
   const t = e.target.closest ? e.target : e.target.parentElement;
+  if (demoBtn(t)) { if (edState) edClose(true); lselSet(null); return; }   // onSimClick handelt de knop af
   const fixed = t && t.closest && t.closest("[data-ak-fixed]");
   if (fixed) { e.preventDefault(); e.stopImmediatePropagation(); pvHint(FIXED_MSG, true); return; }
   const ghost = t && t.closest && t.closest("[data-ak-show]");
@@ -2164,7 +2191,7 @@ function lselAttach(doc) {
 }
 // A disabled button (like "Verder" before a valid date) gets no click event; open its text on pointerdown instead.
 function onEdPointer(e) {
-  if (!pvEdit) return;
+  if (!pvEdit || demoBtn(e.target)) return;
   const edEl = e.target.closest && e.target.closest("[data-ed]");
   if (edEl && edEl.closest("button:disabled")) { e.preventDefault(); edOpen(edEl.dataset.ed); }
 }
@@ -2992,6 +3019,7 @@ const extIds = () => { const v = $("extId").value.trim(); return v && v !== EXT_
 function extStatus(msg, ok) { const e = $("extStatus"); e.className = ok ? "ok" : "err"; e.textContent = msg; }
 function extSendTo(id, msg) {
   if (window.AK_FILM) return window.AK_FILM.ext ? Promise.resolve(msg.t === "ping" ? { ok: true, version: GEN_VERSION } : msg.t === "getSiteSettings" ? window.AK_FILM.site || { ok: false, error: "geen-tab" } : { ok: false }) : Promise.reject(new Error("Geen extensie (uitlegfilm)."));
+  if (window.AK_DEMO) return Promise.reject(new Error("Dit is de demo: er is geen verbinding met de extensie. Toepassen kan in de gewone generator."));
   return new Promise((resolve, reject) => {
     if (!(window.chrome && chrome.runtime && chrome.runtime.sendMessage)) return reject(new Error("Dit werkt alleen in Chrome of Edge op een computer waar de extensie op staat."));
     if (!/^[a-p]{32}$/.test(id)) return reject(new Error("Het extensie-id klopt niet (32 letters a–p)."));
@@ -3175,7 +3203,7 @@ const FOLLOW_NAME = { pvQr: "QR-aanmelden", pvApT: "het tijdstip", pvApW: "de be
 const FOLLOW = { pvQr: "useQrCode", pvApT: "showAppointmentTime", pvApW: "showDoctorName", pvApR: "showRoomName", pvContact: "showContactInfo" };
 var siteVals = null;
 var siteReal = { name: false, location: false };   // echte naam/locatie uit de aanmeldsite gelezen? (voor de uitleg in het teksteditor-paneel)
-var pvSiteCss = "";   // accentkleur van de aanmeldsite, alleen voor het voorbeeld
+var pvSiteCss = window.AK_DEMO ? siteBrandCss({ settings: { color: DEMO_COLOR } }) : "";   // accentkleur van de aanmeldsite, alleen voor het voorbeeld
 function siteBrandCss(r) {
   const hex = /^#[0-9a-f]{3,8}$/i, col = r.colors && typeof r.colors === "object" ? r.colors : null;
   if (col) { const e = Object.keys(col).filter(k => /^\d+$/.test(k) && hex.test(col[k])).map(k => `--brand-${k}:${col[k]} !important;`); if (e.length > 3) return ":root{" + e.join("") + "}"; }
@@ -3248,7 +3276,7 @@ $("siteGo").onclick = async () => {
   try { const id = await extConnect(), r = await extSendTo(id, { t: "showSite", token: extTok }); if (r && r.needPin) { setExtTok(""); pinGateAsk("Voer de PIN opnieuw in."); } } catch (e) { $("extStat").textContent = e.message; }
 };
 // Eén versienummer voor generator, extensie en Android-app (zie AGENTS.md).
-const GEN_VERSION = "1.8.0";
+const GEN_VERSION = "1.8.1";
 $("genVer").textContent = GEN_VERSION;
 function extOpen(open) { $("extDetail").hidden = !open; $("extBar").setAttribute("aria-expanded", String(open)); }
 $("extBar").onclick = () => extOpen($("extDetail").hidden);
@@ -3277,7 +3305,8 @@ $("pvPortrait").onclick = async () => {
 };
 function extRender() {
   $("pvPortrait").hidden = !extState.ok;
-  $("extCard").hidden = false;
+  $("extCard").hidden = window.AK_DEMO;
+  $("demoNote").hidden = !window.AK_DEMO;
   $("extCard").dataset.state = extState.ok ? "ok" : "missing";
   if (extState.ok) $("extBarTxt").textContent = "Extensie actief" + (extState.version ? " · v" + extState.version : "");
   updateSiteLinks();
@@ -3330,7 +3359,7 @@ $("bFilm").onclick = () => {
   const start = () => { openPop("popHelp", true); window.akUitleg.open({ hasExt: extState.ok, ready: () => openPop(null), fail }); };
   if (window.akUitleg) return start();
   const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "uitleg.css?v=2"; document.head.appendChild(css);
-  const js = document.createElement("script"); js.src = "uitleg.js?v=2";
+  const js = document.createElement("script"); js.src = "uitleg.js?v=3";
   js.onload = start; js.onerror = () => { js.remove(); css.remove(); fail(); };
   document.head.appendChild(js);
 };

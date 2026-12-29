@@ -256,6 +256,13 @@ openstaande pagina ligt (geen zoom), met demogegevens, een nagebootste extensie 
 beat naar een id dat verandert, pas die dan mee aan. De help opent vanzelf als de extensie de generator opent
 (`#tok=` in het adres).
 
+**Demomodus van de generator.** `?demo` in het adres (`AK_DEMO` in `index.html`) toont de generator met de nepgegevens uit
+`editor/screens.js` (`SAMPLE`), een vaste beginstijl (`DEMO_STATE`) en het getekende logo (`demoLogo()`, ook gebruikt door de
+film). Net als de film heeft de demo eigen geheugen in plaats van `localStorage`: wat de bezoeker eerder bewaarde wordt niet
+gelezen of gewijzigd. `extSendTo` weigert elk bericht, dus er is geen verbinding met de extensie of de aanmeldsite. Knoppen op
+de voorbeeldtablet gaan naar het volgende scherm in plaats van de teksteditor te openen (`demoBtn`). Controle:
+`node chrome-extensie/test/e2e-demo.js` (met en zonder extensie, 1920×900 en telefoon).
+
 **Gedeelde bestanden met de generator.** Het paginascript (`docs/qr/kiosk/enhancer.js`), de
 datuminvoer (`birthday.js`), de stijlen (`theme/*.css`) en de vertalingen (`docs/qr/lang/talen.json`)
 staan in `docs/qr` en komen via `sourceSets.assets.srcDir` in de APK. `PageEnhancer.kt` vult in
